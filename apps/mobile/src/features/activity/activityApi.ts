@@ -1,4 +1,4 @@
-import type { TrailUpload } from '@qabza/shared';
+import type { Database, TrailUpload } from '@qabza/shared';
 
 import type { QabzaClient } from '@/lib/supabase';
 
@@ -6,7 +6,7 @@ import type { QabzaClient } from '@/lib/supabase';
 
 export interface UploadedActivity {
   id: string;
-  status: 'pending' | 'processing' | 'done' | 'rejected';
+  status: Database['public']['Enums']['activity_status'];
   distanceM: number;
 }
 

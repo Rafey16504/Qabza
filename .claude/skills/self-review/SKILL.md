@@ -62,6 +62,9 @@ needs its own intermediate state (SQL function bodies are parsed whole: no temp 
 Loops come from one cleaned piece at a time (never across a pause/gap), are unioned with the corridor before
 `area_cells`, and `activities.loop_area_m2` is rewritten identically on re-runs; area assertions allow for the
 half-cell edge bias of centre sampling on grid-aligned fixtures.
+Capture worker: jobs run in `ended_at` order and defer (try-locks, never wait) on earlier nearby jobs or held
+regions; status changes only in the worker; pgTAP scopes cells/jobs to its own activities, since pg_cron commits
+real work while tests run; new player tables are added to the `account_deletion` cascade test.
 
 **C. Location & privacy** — raw trails readable only by their owner (RLS + test) · privacy zones applied before
 storing/showing · tracking only during an activity, stopped when it ends · no coordinates in logs/analytics ·
@@ -124,6 +127,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Worker checks: ended_at order + defer, tests scoped against live cron commits, cascade test (step 10).
 - 2026-12-01: Loop checks: per-piece loops, corridor ∪ loops into one cell set, edge bias in area tests (step 9).
 - 2026-12-01: Capture checks: grid via area_cells, claim-then-classify under concurrency (step 8).
 - 2026-12-01: Upload checks: RPC-only writes, retry vs permanent errors, airplane-mode emulator check, integration tests (step 7).

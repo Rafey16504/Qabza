@@ -10,7 +10,7 @@ const messages: Record<UploadStatus, string> = {
   queued: 'Saved on this phone. Uploading next.',
   uploading: 'Uploading…',
   waiting: "Waiting for network. It uploads by itself when you're back online.",
-  uploaded: 'Uploaded. Your territory is worked out on the server.',
+  uploaded: 'Saved.',
   rejected: "The server couldn't accept this trail, so it won't count.",
   empty: 'Not enough location was recorded to claim anything.',
 };

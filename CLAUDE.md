@@ -14,7 +14,7 @@ claims the area a closed loop encloses. Ownership is kept internally on a fine g
 captures become contests instead of whole-polygon steals; players see smooth territory on the map. Launches in
 Pakistan first.
 
-**Status**: Steps 1–9 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
+**Status**: Steps 1–10 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
 CI), `packages/shared`, and `apps/mobile` (Expo SDK 58 dev build, Expo Router with Map / Record / Profile placeholder
 tabs, running on the Android emulator), and a local Supabase stack (`supabase/`: PostGIS, pgTAP,
 `public.profiles` with RLS + signup trigger; types generated into `packages/shared`), and step 4 auth (email OTP via
@@ -27,7 +27,9 @@ GiST-indexed `MultiLineStringM` trail, `upload_activity` RPC validates + compute
 app SQLite upload queue with backoff, local trail deleted once uploaded), and step 8 corridor capture (10 m EPSG:6933 grid, `public.cells`,
 `private.capture_corridor`: trail cleaning, geography buffer, cells), and step 9 loop capture (`private.trail_loops`:
 areas enclosed where the route returns within 20 m of itself; `private.capture_activity` = corridor + loops, records
-`activities.loop_area_m2`; not yet triggered by uploads). Git repo on GitHub (`main`). Build order with one prompt per step is in
+`activities.loop_area_m2`), and step 10 the capture worker (`private.capture_jobs` queue claimed with SKIP LOCKED by two
+pg_cron workers in `ended_at` order, region advisory locks, retries; results in `public.capture_results`, which the
+activity summary hears over Realtime). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that

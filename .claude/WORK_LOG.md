@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-01: Step 10: capture worker: uploads queue themselves and two pg_cron workers capture them in the order they were walked (region locks, retries, deterministic for overlapping uploads); the activity summary shows covered / new / challenged area as soon as the server finishes, over Realtime.
 - 2026-12-01: Step 9: loop capture: wherever a route comes back within 20 m of itself (or crosses itself) the enclosed area is captured on top of the corridor, figure-eights give two areas, tails keep their corridor, and each activity records its enclosed area in m².
 - 2026-12-01: Step 8: server-side corridor capture: trails are cleaned (bad accuracy, teleports, vehicle speed and signal gaps earn nothing), buffered into a 20 m corridor and claimed as 10 m grid cells in a new `cells` ownership table; other players' cells are recorded as challenged for the contest rules.
 - 2026-12-01: Step 7: finished activities upload to the server (`activities` table + validated, idempotent `upload_activity` RPC that computes distance server-side); an offline-safe SQLite upload queue retries with backoff, shows uploading / waiting for network / uploaded, and deletes the phone's copy of the trail once the server has it.
