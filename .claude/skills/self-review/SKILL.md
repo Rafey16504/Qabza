@@ -56,6 +56,9 @@ Use the real commands from `QUICK_START.md` if they differ. A gate that couldn't
 areas · `ST_MakeValid` on loops · tuning values in the one config place with units · low accuracy and impossible
 speed earn nothing · re-processing an activity is idempotent · contests touch only the cells covered · GiST indexes ·
 fixture tests (line, loop, figure-eight, drift, teleport, opposite sides of a building).
+Cells come only from `private.area_cells` (10 m EPSG:6933 grid) · ownership writes claim first (`on conflict do
+nothing`) and classify after, so a concurrent capture can't record a cell it didn't get · plpgsql where a function
+needs its own intermediate state (SQL function bodies are parsed whole: no temp table created in the same body).
 
 **C. Location & privacy** — raw trails readable only by their owner (RLS + test) · privacy zones applied before
 storing/showing · tracking only during an activity, stopped when it ends · no coordinates in logs/analytics ·
@@ -118,6 +121,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Capture checks: grid via area_cells, claim-then-classify under concurrency (step 8).
 - 2026-12-01: Upload checks: RPC-only writes, retry vs permanent errors, airplane-mode emulator check, integration tests (step 7).
 - 2026-12-01: Lint once without the generated expo-env.d.ts, like CI (step 6).
 - 2026-12-01: Recorder checks: engine isolation, interrupted-activity lifecycle, screen-off GPX playback (step 6).

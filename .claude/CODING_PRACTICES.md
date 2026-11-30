@@ -73,6 +73,9 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   queued in SQLite by `uploadQueue.ts`: idempotent per local activity id, backoff on failure, points deleted once
   the server confirms. Postgres validation errors (`22023`, `22P02`, …) are permanent; everything else retries.
   Log error codes only, never payloads.
+- **The grid is 10 m squares in EPSG:6933** (`private.grid_srid()` / `grid_cell_size_m()`), keyed by integer
+  `(cx, cy)`; a cell is covered when its centre is inside the area. Turn any area into cells with
+  `private.area_cells`, and change ownership only through the capture functions (`private.capture_corridor`).
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
   two players on opposite sides of a building).
 
