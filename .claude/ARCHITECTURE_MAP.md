@@ -49,6 +49,7 @@ Qabza/
 apps/mobile/       # Expo app (Expo Router): src/app (thin routes), src/features/<feature>, src/components/ui, src/lib
                    #   features: auth, activity (recording + background location), map (territory layer), profile
 apps/server/       # Hono API, only if capture processing outgrows Postgres functions
+scripts/           # Python (stdlib) scripts for repeated mechanical tasks (CLAUDE.md rule 5), listed in QUICK_START
 supabase/          # migrations (PostGIS), tests/database (pgTAP), config
 .github/workflows/ # + ios-unsigned.yml (unsigned iOS build for xtool)
 ```
