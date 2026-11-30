@@ -91,6 +91,9 @@ auth feature: email → 6-digit OTP sign-in (local Mailpit/Inbucket for codes), 
 cascades their data; as easy as sign-up). Onboarding: display name; terms checkbox not pre-checked.
 Zod-validate inputs; accessible labels and error announcements. Unit tests for validation; pgTAP for the deletion
 function. Google and Apple sign-in come in step 18; leave a clean slot for them.
+From step 3: a profiles row already exists per user (signup trigger); onboarding only updates display_name
+(null until set, 1–40 chars). Deleting the auth user cascades to profiles. Codes arrive in local Mailpit (:54324).
+Keep new functions `security invoker` in `private`, exposed via a thin public RPC only where needed.
 Done when: sign up → OTP → name → tabs → sign out → delete account works on the emulator.
 ```
 
