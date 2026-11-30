@@ -34,6 +34,7 @@ Qabza/
 │       ├── assets/          #   icon, adaptive icon, splash (Expo template art until step 16)
 │       ├── vitest.config.ts #   unit tests for plain TS (src/**/*.test.ts), no RN runtime
 │       └── src/
+│           ├── expo-types.d.ts # committed twin of the generated expo-env.d.ts (CI has no `expo start`)
 │           ├── app/         #   routes only. _layout.tsx: AuthProvider + SessionGate (Stack.Protected per auth
 │           │                #   status) → (auth)/ sign-in, verify · loading · account-error · onboarding · (tabs)/
 │           │                #   index (Map), record, profile

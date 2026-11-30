@@ -75,7 +75,8 @@ pgTAP assertions scope to the test's own rows (the local DB has real sign-ups; n
 `EXPO_PUBLIC_*`, accessibility (labels, 44pt, contrast over the map, not colour-only), safe-play rules.
 `app.config.ts` changed → `cd apps/mobile && npx expo config --type public` loads (TS imports need `tsx/cjs`) · new
 public env names added to `src/lib/env.ts` by literal name · generated files (`expo-env.d.ts`, `.expo/`, `android/`,
-`ios/`) ignored by git, ESLint *and* Prettier: run `format:check` after `expo start` has run once.
+`ios/`) ignored by git, ESLint *and* Prettier: run `format:check` after `expo start` has run once. Lint also with
+`expo-env.d.ts` moved aside (CI never has it; `src/expo-types.d.ts` stands in) since a lint pass can differ.
 Maps: only `features/map/QabzaMap.tsx` imports the map SDK (ESLint `no-restricted-imports`); wrapper props stay plain
 (`LatLng`, no SDK types) · map commands wait for the map to load · new config plugin → emulator test after
 `expo prebuild -p android --clean` (a stale `android/` silently lacks it) · location prompts foreground-only until step 6.
@@ -113,6 +114,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Lint once without the generated expo-env.d.ts, like CI (step 6).
 - 2026-12-01: Recorder checks: engine isolation, interrupted-activity lifecycle, screen-off GPX playback (step 6).
 - 2026-12-01: Map checks: SDK only behind QabzaMap, wait for map load, clean prebuild after a new plugin (step 5).
 - 2026-11-30: Account-deletion cascade + definer rules, auth-gated UI checks (step 4).
