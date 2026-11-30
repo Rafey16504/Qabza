@@ -35,6 +35,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-secure-store',
+    '@rnmapbox/maps',
+    [
+      'expo-location',
+      {
+        // Foreground only for now; step 6 turns on background location for recording.
+        locationWhenInUsePermission:
+          'Qabza shows where you are on the map while the app is open. Other players never see your location.',
+        isIosBackgroundLocationEnabled: false,
+        isAndroidBackgroundLocationEnabled: false,
+        isAndroidForegroundServiceEnabled: false,
+      },
+    ],
     [
       'expo-splash-screen',
       {

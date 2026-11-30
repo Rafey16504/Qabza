@@ -50,5 +50,23 @@ export default defineConfig(
       reactHooks.configs.flat['recommended-latest'],
     ],
   },
+  {
+    // The map SDK stays behind the provider-neutral wrapper, so a switch to MapLibre touches one file.
+    files: ['apps/mobile/src/**/*.{ts,tsx}'],
+    ignores: ['apps/mobile/src/features/map/QabzaMap.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@rnmapbox/*', '@maplibre/*'],
+              message: 'Use QabzaMap from @/features/map instead of the map SDK.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
 );

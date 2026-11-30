@@ -5,6 +5,10 @@ Format: `- YYYY-MM-DD: what was done`
 
 ---
 
+## 2026-12
+
+- 2026-12-01: Step 5: Map tab with Mapbox Outdoors behind a provider-neutral `QabzaMap` wrapper, location puck that follows the player, recenter button, foreground-only location with a plain-language rationale screen.
+
 ## 2026-11
 
 - 2026-11-30: Step 4: email OTP sign-in with a session gate, display-name onboarding, sign out, and one-tap account deletion (server-side cascade, pgTAP-tested).
