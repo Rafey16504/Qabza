@@ -39,7 +39,7 @@ jobs:
           cache: npm
       - run: npm ci
       # Postgres + Auth for migrations, pgTAP and type generation; Kong + PostgREST for the integration tests.
-      - run: npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - run: npx supabase start -x storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - run: npm run test:db
       - run: npm run test:integration
       - name: Generated DB types are up to date
