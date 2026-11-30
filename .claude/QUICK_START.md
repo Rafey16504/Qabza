@@ -11,7 +11,7 @@ is needed from step 3 (local Supabase).
 
 ```bash
 npm install                      # all workspaces (apps/*, packages/*)
-cp .env.example .env             # fill in locally; never commit .env
+cp apps/mobile/.env.example apps/mobile/.env   # app env (Expo reads it from apps/mobile); never commit
 ```
 
 ## Checks (same as CI)
@@ -23,7 +23,21 @@ npm run format:check             # Prettier (npm run format to fix); *.md and .c
 npm test                         # Vitest across workspaces (npm run test:watch for watch mode)
 ```
 
-Add a dependency to one workspace: `npm install <pkg> -w @qabza/shared`.
+Add a dependency to one workspace: `npm install <pkg> -w @qabza/shared`. In the app, use
+`cd apps/mobile && npx expo install <pkg>` so versions match the Expo SDK.
+
+## Mobile app (Expo dev build, not Expo Go)
+
+```bash
+npm run android                  # prebuild + compile + install the dev build on the running emulator/device
+npm run dev:mobile               # Metro for the installed dev build (after the first `npm run android`)
+```
+Native code changes (new native package, config plugin, app.config.ts) need `npm run android` again; JS changes only
+need Metro. `apps/mobile/android/` is generated (gitignored); delete it to force a clean prebuild. First build takes ~15 min.
+
+**Windows "Filename longer than 260 characters" (ninja)**: enable long paths (`LongPathsEnabled=1`) *and* replace
+`%LOCALAPPDATA%\Android\Sdk\cmake\3.22.1\bin\ninja.exe` with ninja ≥ 1.12 (github.com/ninja-build/ninja releases;
+the bundled 1.10.2 ignores long paths). Done on this PC (old one kept as `ninja.exe.bak`).
 
 ## Scripts (`scripts/`, Python 3.10+, stdlib only)
 
@@ -33,7 +47,6 @@ None yet; add a line per script: `python scripts/<name>.py   # what it does`.
 ## Coming in later steps
 
 ```bash
-npm run dev:mobile               # step 2: Metro for the Expo dev build (not Expo Go)
 npm run db:start                 # step 3: local Supabase stack with PostGIS
 npx supabase migration new <name>   # new migration (never hand-name it)
 npm run test:db                  # step 3: pgTAP tests

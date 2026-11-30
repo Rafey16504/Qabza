@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-11
 
+- 2026-11-30: Step 2: Expo SDK 58 app shell (apps/mobile) with Expo Router Map / Record / Profile tabs, Zod-validated env, React ESLint rules; dev build runs on the Android emulator.
 - 2026-11-30: Added the rule to script repeated mechanical tasks as Python scripts in `scripts/` to save tokens.
 - 2026-11-30: Step 1: npm-workspaces monorepo (Node 26 LTS pin, strict TS, ESLint + Prettier, Vitest), packages/shared with a Zod trail-point schema, and CI on PRs.
 - 2026-11-30: Decided the architecture (Mapbox, expo-location + SQLite recorder, async PostGIS capture worker, Supabase Free plan) and wrote docs/build-plan.md with 21 step prompts.
