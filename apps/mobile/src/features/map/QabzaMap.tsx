@@ -1,4 +1,11 @@
-import Mapbox, { Camera, LocationPuck, MapView, Viewport } from '@rnmapbox/maps';
+import Mapbox, {
+  Camera,
+  LineLayer,
+  LocationPuck,
+  MapView,
+  ShapeSource,
+  Viewport,
+} from '@rnmapbox/maps';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -17,6 +24,20 @@ const basemapUrls: Record<Basemap, string> = {
 
 const toPosition = ({ longitude, latitude }: LatLng): [number, number] => [longitude, latitude];
 
+// Blue core on a white casing so the trail stands out on parks, roads and water alike.
+const trailCasingStyle = {
+  lineColor: '#FFFFFF',
+  lineWidth: 9,
+  lineCap: 'round',
+  lineJoin: 'round',
+} as const;
+const trailLineStyle = {
+  lineColor: '#0A5FC2',
+  lineWidth: 5,
+  lineCap: 'round',
+  lineJoin: 'round',
+} as const;
+
 interface QabzaMapProps {
   basemap?: Basemap;
   /** Draw the player's position. Needs foreground location permission. */
@@ -27,6 +48,8 @@ interface QabzaMapProps {
   /** Space (pt) the system bars cover, so the compass, logo and attribution stay visible. */
   topInset?: number;
   bottomInset?: number;
+  /** A route to draw as a line (e.g. the activity being recorded), oldest point first. Needs 2+ points to show. */
+  trail?: LatLng[];
 }
 
 export function QabzaMap({
@@ -36,6 +59,7 @@ export function QabzaMap({
   onFollowingChange,
   topInset = 0,
   bottomInset = 0,
+  trail,
 }: QabzaMapProps) {
   const viewportRef = useRef<ComponentRef<typeof Viewport>>(null);
   // Viewport commands sent before the native map has loaded are dropped, so wait for it.
@@ -85,6 +109,15 @@ export function QabzaMap({
           }
         }}
       />
+      {trail && trail.length >= 2 && (
+        <ShapeSource
+          id="qabza-trail"
+          shape={{ type: 'LineString', coordinates: trail.map(toPosition) }}
+        >
+          <LineLayer id="qabza-trail-casing" style={trailCasingStyle} />
+          <LineLayer id="qabza-trail-line" style={trailLineStyle} />
+        </ShapeSource>
+      )}
       {showUserLocation && <LocationPuck pulsing={{ isEnabled: true }} />}
     </MapView>
   );

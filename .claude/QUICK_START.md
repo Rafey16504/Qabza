@@ -51,6 +51,8 @@ Repeated mechanical tasks live here as scripts (CLAUDE.md rule 5). Run with `pyt
 Add a line per script.
 ```bash
 python scripts/emu_ui.py list|tap|type|screenshot   # drive the emulator by accessibility label (flow checks)
+python scripts/gpx_fixtures.py                      # regenerate fixtures/gpx/*.gpx (synthetic Lahore routes, 1 fix/s)
+python scripts/gpx_playback.py fixtures/gpx/<f>.gpx # play a GPX into the emulator GPS in real time (--speed, --max-s)
 ```
 Git Bash rewrites `/sdcard/...` paths for adb; set `MSYS_NO_PATHCONV=1` when calling adb directly.
 
@@ -79,7 +81,9 @@ adb devices                      # should list emulator-5554 as "device"
 adb emu geo fix <lng> <lat>      # set a fake GPS position (test capture by sending a series of these)
 ```
 From the emulator, reach host services at `10.0.2.2`. The emulator's Extended controls > Location can also play
-back a GPX/KML route, useful for testing trail and loop capture.
+back a GPX/KML route (Routes tab > Import GPX > `fixtures/gpx/*.gpx`, then play), useful for testing recording and
+capture. Screen off: `adb shell input keyevent KEYCODE_SLEEP` (wake: `KEYCODE_WAKEUP`). Recorded points live in the
+app's SQLite file `qabza-activity.db` (`adb exec-out run-as com.qabza.app ...` to inspect; never paste coordinates).
 
 ## iPhone (no Mac)
 

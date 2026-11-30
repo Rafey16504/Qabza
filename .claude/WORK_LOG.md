@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-01: Step 6: activity recorder (walk / run / cycle) that keeps recording in the background with the screen off, saves every GPS point on the phone first, resumes or finishes after a crash, warns honestly when GPS is lost, and shows a big live distance / time / pace screen with the trail on the map.
 - 2026-12-01: Step 5: Map tab with Mapbox Outdoors behind a provider-neutral `QabzaMap` wrapper, location puck that follows the player, recenter button, foreground-only location with a plain-language rationale screen.
 
 ## 2026-11

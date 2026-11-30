@@ -28,15 +28,23 @@ Qabza/
 ├── .github/workflows/ci.yml # PRs + main: checks job (typecheck, lint, format, test) + database job (supabase start, pgTAP, types drift)
 ├── apps/
 │   └── mobile/              # @qabza/mobile: Expo SDK 58 dev build (Expo Router, NativeTabs), com.qabza.app
+│       ├── index.ts         #   entry: loads features/activity/recorder (defines the background task) before expo-router/entry
 │       ├── app.config.ts    #   app config; validates EXPO_PUBLIC_* env via src/lib/env.ts (tsx/cjs loader)
 │       ├── .env.example     #   app env names (Supabase URL + key, Mapbox public token); copy to apps/mobile/.env
 │       ├── assets/          #   icon, adaptive icon, splash (Expo template art until step 16)
 │       ├── vitest.config.ts #   unit tests for plain TS (src/**/*.test.ts), no RN runtime
 │       └── src/
+│           ├── expo-types.d.ts # committed twin of the generated expo-env.d.ts (CI has no `expo start`)
 │           ├── app/         #   routes only. _layout.tsx: AuthProvider + SessionGate (Stack.Protected per auth
 │           │                #   status) → (auth)/ sign-in, verify · loading · account-error · onboarding · (tabs)/
 │           │                #   index (Map), record, profile
 │           ├── features/
+│           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
+│           │                #   Android foreground service); recorder.ts (engine singleton, lifecycle, launch recovery);
+│           │                #   activityDb.ts + activityStore.ts (expo-sqlite: activities, points); recorderConfig.ts (tuning);
+│           │                #   stats / gapDetector / format (+ tests); ActivityProvider + activityContext (useActivity),
+│           │                #   useLiveTrail; RecordScreen, ActivityControls, LiveStats, ActivityTypePicker, GpsLostBanner,
+│           │                #   BackgroundRationale, ActivitySummary
 │           │   └── auth/    #   api.ts (Supabase calls, client as param), AuthProvider.tsx + authContext.ts (useAuth,
 │           │                #   status), schemas.ts / errors.ts (+ tests), EmailSignInForm, VerifyCodeForm,
 │           │                #   OnboardingForm, AccountActions (sign out + delete), SessionGate
@@ -60,7 +68,8 @@ Qabza/
 │   │                        #   2 account deletion (public.delete_account → private.delete_current_user)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
-├── scripts/                 # Python (stdlib) scripts for repeated chores (CLAUDE.md rule 5): emu_ui.py
+├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py
+├── scripts/                 # Python (stdlib) scripts for repeated chores (CLAUDE.md rule 5): emu_ui.py, gpx_fixtures.py, gpx_playback.py
 ├── package.json             # npm workspaces (apps/*, packages/*), root scripts, Node 26 pin (volta + engines)
 ├── tsconfig.base.json       # strict compiler options every workspace extends
 ├── tsconfig.json            # typechecks the root config files only
@@ -75,7 +84,7 @@ Qabza/
 ## Planned structure (not created yet; confirm when scaffolding)
 
 ```
-apps/mobile/src/features/  # activity (recording + background location), profile
+apps/mobile/src/features/  # profile, territory
 apps/server/       # Hono API, only if capture processing outgrows Postgres functions
 .github/workflows/ # + ios-unsigned.yml (unsigned iOS build for xtool)
 ```

@@ -35,16 +35,20 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-secure-store',
+    'expo-sqlite',
     '@rnmapbox/maps',
     [
       'expo-location',
       {
-        // Foreground only for now; step 6 turns on background location for recording.
+        // Background location only records a running activity: Android shows a foreground-service notification,
+        // iOS the blue location indicator. Asked at the first activity, never at launch.
         locationWhenInUsePermission:
-          'Qabza shows where you are on the map while the app is open. Other players never see your location.',
-        isIosBackgroundLocationEnabled: false,
-        isAndroidBackgroundLocationEnabled: false,
-        isAndroidForegroundServiceEnabled: false,
+          'Qabza shows where you are on the map and records your route during an activity. Other players never see your location.',
+        locationAlwaysAndWhenInUsePermission:
+          'Qabza keeps recording your activity when your phone is locked. It records only while an activity is running.',
+        isIosBackgroundLocationEnabled: true,
+        isAndroidBackgroundLocationEnabled: true,
+        isAndroidForegroundServiceEnabled: true,
       },
     ],
     [
