@@ -105,7 +105,8 @@ A GPS trail reveals where someone lives, works and runs every day.
 
 1. Contest rules: what wins an overlapped cell (most recent, most visits, more distance, defence window)?
 2. Does territory decay without revisits?
-3. Internal grid: H3 (needs the `h3` Postgres extension) or a PostGIS square grid; cell size.
+3. Internal grid: H3 (needs the `h3` Postgres extension) or a PostGIS square grid; cell size. Step 3 check: `h3` /
+   `h3_postgis` are not in the local Supabase Postgres 17 image (pgmq 1.5.1 and pg_cron 1.6.4 are).
 4. Final corridor width after field tests (20 / 30 / 40 m); loop-closure distance and minimum loop area.
 5. Activity types: are cycling captures weighted differently from walking and running?
 6. Mapbox street coverage on Pakistani streets (field check); when to move to MapLibre if MAU grows.

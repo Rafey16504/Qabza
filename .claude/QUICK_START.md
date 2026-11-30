@@ -44,13 +44,19 @@ the bundled 1.10.2 ignores long paths). Done on this PC (old one kept as `ninja.
 Repeated mechanical tasks live here as scripts (CLAUDE.md rule 5). Run with `python scripts/<name>.py --help`.
 None yet; add a line per script: `python scripts/<name>.py   # what it does`.
 
-## Coming in later steps
+## Database (local Supabase, Docker Desktop running)
 
 ```bash
-npm run db:start                 # step 3: local Supabase stack with PostGIS
+docker ps --filter "name=supabase_"   # another project's stack up? npx supabase stop --project-id <id>
+npm run db:start                 # local stack (API :54321, DB :54322, Studio :54323, Mailpit :54324)
+npm run db:stop                  # stop it (keeps data)
+npm run db:reset                 # recreate the DB from supabase/migrations
+npm run test:db                  # pgTAP tests in supabase/tests/database
+npm run db:types                 # regenerate packages/shared/src/database.types.ts (CI fails if it drifts)
 npx supabase migration new <name>   # new migration (never hand-name it)
-npm run test:db                  # step 3: pgTAP tests
+npx supabase db advisors         # security/performance lints before committing a migration
 ```
+`npx supabase status` prints the local URLs and keys (local-only demo keys; never copy them into docs).
 
 ## Android emulator
 
