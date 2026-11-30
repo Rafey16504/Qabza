@@ -187,6 +187,11 @@ ST_Polygonize for self-intersections, union adjoining loops, add the covered cel
 route outside loops keep corridor capture.
 pgTAP fixtures: simple loop, figure-eight (two areas), loop with GPS drift at closure, tiny loop below minimum,
 loop + tail. Record area in m² per activity.
+From step 8: loops come from `private.clean_trail` pieces (a loop never spans a gap or pause), loop polygons become
+cells via `private.area_cells(geometry 4326)` and go into the same `private.activity_captures` / `public.cells` path
+as `private.capture_corridor` (extend it or wrap both in one `private.capture_activity`, still idempotent); new
+tuning goes in `private.capture_config` columns. Test helpers to copy: pg_temp.track/shift/store in
+`supabase/tests/database/corridor_capture.test.sql`.
 ```
 
 ### Step 10: Processing queue + worker
@@ -198,6 +203,8 @@ the same cells serialise, re-processing an activity gives the same result. Realt
 subscribes to) tells the app "capture ready" with captured/new/challenged area.
 App: activity summary sheet shows the result when it arrives. Integration test: upload 2 overlapping activities
 concurrently, results are deterministic.
+From step 8: the capture function doesn't touch `activities.status` (the worker owns it). Outcomes depend on order
+(an earlier activity processed after a later one sees "kept" instead of "captured"), so process in `ended_at` order.
 ```
 
 ### Step 11: Contest rules (decision first)
@@ -221,6 +228,8 @@ bbox at a zoom-appropriate simplification, with a row limit. Others see shapes o
 App: territory layer in QabzaMap (fill + outline), my territory vs others distinguishable by pattern/outline and
 not colour alone, refetch on pan (debounced) and on "capture ready". Tap a territory → owner name + area.
 Check performance on the emulator with a seeded city (script to seed fake territories locally only).
+From step 8: `public.cells` is owner-read-only (captured_at/activity_id are private); others must get shapes via the
+RPC. `private.cell_geom(cx, cy)` gives a cell's 4326 square.
 ```
 
 ### Step 13: History, summary and profile
@@ -340,6 +349,10 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   ST_Length, idempotent on (owner_id, client_id)). App: SQLite migration 2 (upload_state/attempts/next_upload_at_ms/
   server_id), `uploadQueue.ts` (backoff 2 s→60 s cap, retry on foreground, no NetInfo), points deleted after upload.
   `npm run test:integration` runs in CI. A db reset orphans the emulator's session: Sign out on "Couldn't load your account".
+- Step 8 (corridor capture, 2026-12-01): migration 4. Grid = 10 m cells in EPSG:6933 keyed (cx, cy), covered by centre
+  (§7 q3 decided). `private.capture_config` (per type), `clean_trail` → `trail_corridor` → `area_cells` →
+  `capture_corridor(activity_id)` (idempotent; captured / kept / challenged into `private.activity_captures`;
+  `public.cells` owner-read). 10 km diagonal ≈ 0.3 s. Not wired to uploads yet (step 10's worker calls it).
 
 ---
 

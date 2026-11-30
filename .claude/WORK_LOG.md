@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-01: Step 8: server-side corridor capture: trails are cleaned (bad accuracy, teleports, vehicle speed and signal gaps earn nothing), buffered into a 20 m corridor and claimed as 10 m grid cells in a new `cells` ownership table; other players' cells are recorded as challenged for the contest rules.
 - 2026-12-01: Step 7: finished activities upload to the server (`activities` table + validated, idempotent `upload_activity` RPC that computes distance server-side); an offline-safe SQLite upload queue retries with backoff, shows uploading / waiting for network / uploaded, and deletes the phone's copy of the trail once the server has it.
 - 2026-12-01: Step 6: activity recorder (walk / run / cycle) that keeps recording in the background with the screen off, saves every GPS point on the phone first, resumes or finishes after a crash, warns honestly when GPS is lost, and shows a big live distance / time / pace screen with the trail on the map.
 - 2026-12-01: Step 5: Map tab with Mapbox Outdoors behind a provider-neutral `QabzaMap` wrapper, location puck that follows the player, recenter button, foreground-only location with a plain-language rationale screen.

@@ -57,6 +57,46 @@ export type Database = {
           },
         ];
       };
+      cells: {
+        Row: {
+          activity_id: string | null;
+          captured_at: string;
+          cx: number;
+          cy: number;
+          owner_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_id?: string | null;
+          captured_at: string;
+          cx: number;
+          cy: number;
+          owner_id: string;
+        };
+        Update: {
+          activity_id?: string | null;
+          captured_at?: string;
+          cx?: number;
+          cy?: number;
+          owner_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'cells_activity_id_fkey';
+            columns: ['activity_id'];
+            isOneToOne: false;
+            referencedRelation: 'activities';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'cells_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
