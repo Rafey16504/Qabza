@@ -1,7 +1,8 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
 // One connection per JS runtime, shared by the background location task and the screens. Raw trails stay on the
-// phone in this file until step 7 uploads them; they are wiped on sign out (clearLocalActivities).
+// phone in this file until the server confirms the upload (uploadQueue.ts); they are wiped on sign out
+// (clearLocalActivities). Never edit a shipped migration: append a new one.
 const databaseName = 'qabza-activity.db';
 
 const migrations: string[] = [
@@ -29,6 +30,15 @@ const migrations: string[] = [
      runtime_id text not null
    );
    create index points_activity on points (activity_id, id);`,
+  // 2: upload queue. A finished activity is queued; once uploaded its points are deleted and only the row (no
+  // coordinates) stays. Activities finished before this migration are queued too.
+  `alter table activities add column upload_state text not null default 'none'
+     check (upload_state in ('none', 'queued', 'uploaded', 'rejected'));
+   alter table activities add column upload_attempts integer not null default 0;
+   alter table activities add column next_upload_at_ms integer;
+   alter table activities add column server_id text;
+   update activities set upload_state = 'queued' where status = 'finished';
+   create index activities_upload on activities (upload_state, next_upload_at_ms);`,
 ];
 
 async function migrate(db: SQLiteDatabase): Promise<void> {

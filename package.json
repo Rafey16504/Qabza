@@ -18,6 +18,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:integration": "vitest run -c apps/mobile/vitest.integration.config.mts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "dev:mobile": "npm run start -w @qabza/mobile",

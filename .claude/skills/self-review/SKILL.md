@@ -84,6 +84,10 @@ Recorder: only `engine/expoLocationEngine.ts` touches expo-location's task; each
 reads it · every lifecycle path (start/pause/resume/finish, and an *interrupted* activity: expo restarts the task
 at launch in a separate headless runtime, so `isRunning()` is not proof it survived) banks time and bumps the segment correctly · emulator check with
 `scripts/gpx_playback.py`, app backgrounded and screen off (`KEYCODE_SLEEP`) · local trails wiped on sign out.
+Uploads: trails reach the server only via the `upload_activity` RPC (no client insert grant), idempotent per client
+id; the queue retries transient errors and stops on validation codes; logs carry error codes, never payloads; local
+points are deleted only after the server confirms · emulator check offline→online with
+`adb shell cmd connectivity airplane-mode enable|disable` · integration tests (`npm run test:integration`) pass.
 Auth-gated UI: navigation follows `useAuth().status` guards (no manual redirects after sign-in/out) · errors shown
 via `features/auth/errors.ts`, never raw `error.message` · sign-out still works offline · consent boxes start unticked.
 
@@ -114,6 +118,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Upload checks: RPC-only writes, retry vs permanent errors, airplane-mode emulator check, integration tests (step 7).
 - 2026-12-01: Lint once without the generated expo-env.d.ts, like CI (step 6).
 - 2026-12-01: Recorder checks: engine isolation, interrupted-activity lifecycle, screen-off GPX playback (step 6).
 - 2026-12-01: Map checks: SDK only behind QabzaMap, wait for map load, clean prebuild after a new plugin (step 5).

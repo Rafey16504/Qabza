@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/Button';
 import { useActivity } from './activityContext';
 import { findGaps } from './gapDetector';
 import { LiveStats } from './LiveStats';
+import { UploadStatusLine } from './UploadStatusLine';
 
-/** After Finish: the totals, an honest note about signal gaps, and Done. */
+/** After Finish: the totals, an honest note about signal gaps, the upload's progress, and Done. */
 export function ActivitySummary() {
   const { colors } = useTheme();
   const { activity, points, distanceM, elapsedMs, dismissSummary } = useActivity();
@@ -17,8 +18,8 @@ export function ActivitySummary() {
     points.length === 0
       ? 'No location was recorded, so there is nothing to claim from this one.'
       : gaps === 0
-        ? 'Saved on this phone.'
-        : `Saved on this phone. GPS dropped out ${gaps === 1 ? 'once' : `${String(gaps)} times`}; those stretches won't count.`;
+        ? null
+        : `GPS dropped out ${gaps === 1 ? 'once' : `${String(gaps)} times`}; those stretches won't count.`;
 
   return (
     <View style={styles.panel}>
@@ -26,7 +27,8 @@ export function ActivitySummary() {
         Activity finished
       </Text>
       <LiveStats type={activity.type} distanceM={distanceM} elapsedMs={elapsedMs} />
-      <Text style={[styles.note, { color: colors.text }]}>{note}</Text>
+      {note !== null && <Text style={[styles.note, { color: colors.text }]}>{note}</Text>}
+      {points.length > 0 && <UploadStatusLine activityId={activity.id} />}
       <Button label="Done" size="large" onPress={dismissSummary} />
     </View>
   );

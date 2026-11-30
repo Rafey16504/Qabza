@@ -10,6 +10,8 @@ export default defineProject({
   test: {
     name: 'mobile',
     include: ['src/**/*.test.ts'],
+    // Integration tests need the local Supabase stack: npm run test:integration (vitest.integration.config.ts).
+    exclude: ['src/**/*.integration.test.ts'],
     environment: 'node',
   },
 });

@@ -25,6 +25,7 @@ npm run typecheck                # root configs + every workspace's own typechec
 npm run lint                     # ESLint flat config, type-checked (typescript-eslint strict)
 npm run format:check             # Prettier (npm run format to fix); *.md and .claude/ are skipped
 npm test                         # Vitest across workspaces (npm run test:watch for watch mode)
+npm run test:integration         # *.integration.test.ts against the local Supabase stack (db:start first)
 ```
 
 Add a dependency to one workspace: `npm install <pkg> -w @qabza/shared`. In the app, use
@@ -82,7 +83,8 @@ adb emu geo fix <lng> <lat>      # set a fake GPS position (test capture by send
 ```
 From the emulator, reach host services at `10.0.2.2`. The emulator's Extended controls > Location can also play
 back a GPX/KML route (Routes tab > Import GPX > `fixtures/gpx/*.gpx`, then play), useful for testing recording and
-capture. Screen off: `adb shell input keyevent KEYCODE_SLEEP` (wake: `KEYCODE_WAKEUP`). Recorded points live in the
+capture. Offline test: `adb shell cmd connectivity airplane-mode enable` (and `disable`); Metro's adb reverse keeps
+working. Screen off: `adb shell input keyevent KEYCODE_SLEEP` (wake: `KEYCODE_WAKEUP`). Recorded points live in the
 app's SQLite file `qabza-activity.db` (`adb exec-out run-as com.qabza.app ...` to inspect; never paste coordinates).
 
 ## iPhone (no Mac)

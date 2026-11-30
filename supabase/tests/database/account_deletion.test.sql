@@ -1,6 +1,6 @@
 -- public.delete_account(): a player deletes their own account; nobody else's, and never anonymously.
 begin;
-select plan(13);
+select plan(15);
 
 select ok(
   (select prosecdef = false from pg_proc where oid = 'public.delete_account()'::regprocedure),
@@ -57,6 +57,12 @@ reset role;
 -- Alice deletes her account.
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
+select lives_ok(
+  $$select public.upload_activity('aaaaaaaa-0000-4000-8000-0000000000d1', 'walk', 1764500000000, 1764500300000,
+      '[{"tsMs": 1764500001000, "lat": 31.5, "lng": 74.3, "accuracyM": 5, "speedMps": 1, "segment": 0},
+        {"tsMs": 1764500002000, "lat": 31.501, "lng": 74.3, "accuracyM": 5, "speedMps": 1, "segment": 0}]')$$,
+  'the player has an uploaded activity'
+);
 select lives_ok('select public.delete_account()', 'a signed-in player can delete their account');
 select is_empty('select 1 from public.profiles', 'their profile is no longer visible');
 -- Calling again is harmless (idempotent): the user is already gone.
@@ -70,6 +76,10 @@ select is_empty(
 select is_empty(
   $$select 1 from public.profiles where id = '11111111-1111-4111-8111-111111111111'$$,
   'their profile is deleted by the cascade'
+);
+select is_empty(
+  $$select 1 from public.activities where owner_id = '11111111-1111-4111-8111-111111111111'$$,
+  'their activities and trails are deleted by the cascade'
 );
 select isnt_empty(
   $$select 1 from auth.users u join public.profiles p on p.id = u.id

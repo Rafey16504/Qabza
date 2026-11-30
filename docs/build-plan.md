@@ -164,6 +164,8 @@ Read: game-design.md §2, §3, §4, §7 q3–4; CODING_PRACTICES "Geometry & Cap
 Decide the grid with me first: show the step-3 extension check result and propose either H3 (res 12, ≈9 m edge)
 if the h3 extension is available on hosted Supabase, or a metric square grid (20 m cells, keyed by integer x/y in a
 local metric projection, not raw degrees or Web Mercator). Wait for my answer.
+Input (from step 7): public.activities.trail is geography(MultiLineStringM) with one line per pause segment and
+M = fix time in epoch ms; accuracies_m real[] follows the trail's point order (device speed isn't stored: derive it).
 Then: private.capture_config (corridorHalfWidthM=10, accuracyCutoffM, maxSpeedMps per activity type,
 maxJumpM, maxGapS = 15 to match the app's GPS-lost banner, …), point filtering (accuracy, speed, jumps) → cleaned
 line split at pause segments and at gaps > maxGapS (a straight line across lost signal earns nothing; the app tells
@@ -333,6 +335,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   in a separate headless JS runtime, so `isRunning()` can't tell a killed app: each point stores its `runtime_id` and
   recovery (`interruptedAt`) looks for a >60 s silent handover. Verified on the emulator, backgrounded + screen off.
   `scripts/gpx_playback.py` drives the emulator GPS; tab taps lag on the emulator (software map rendering), retry them.
+- Step 7 (upload, 2026-12-01): migration 3 `public.activities` (owner-only select, no client writes) +
+  `upload_activity` RPC → definer `private.insert_activity` (validates, drops single-fix segments, distance via
+  ST_Length, idempotent on (owner_id, client_id)). App: SQLite migration 2 (upload_state/attempts/next_upload_at_ms/
+  server_id), `uploadQueue.ts` (backoff 2 s→60 s cap, retry on foreground, no NetInfo), points deleted after upload.
+  `npm run test:integration` runs in CI. A db reset orphans the emulator's session: Sign out on "Couldn't load your account".
 
 ---
 

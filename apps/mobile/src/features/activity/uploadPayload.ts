@@ -1,0 +1,48 @@
+import { trailUploadSchema, type TrailUpload, type UploadPoint } from '@qabza/shared';
+
+import { recorderConfig } from './recorderConfig';
+import type { StoredPoint } from './types';
+import type { QueuedUpload } from './uploadStore';
+
+export type UploadPayload =
+  | { kind: 'ready'; upload: TrailUpload }
+  /** No segment has two fixes: nothing could ever be claimed, so the activity is dropped locally. */
+  | { kind: 'empty' }
+  /** Fails the shared schema (e.g. longer than the point cap): the server would refuse it too. */
+  | { kind: 'invalid' };
+
+/**
+ * Builds the upload for a finished activity. A fix older than the start by more than staleFixToleranceMs is a cached
+ * location the GPS replayed at start, not part of the walk, so it's dropped. The span then covers every kept fix
+ * (GPS time and the phone clock can differ by a few seconds).
+ */
+export function buildTrailUpload(
+  activity: QueuedUpload,
+  points: readonly StoredPoint[],
+): UploadPayload {
+  const earliestMs = activity.startedAtMs - recorderConfig.staleFixToleranceMs;
+  const kept: UploadPoint[] = points
+    .filter((p) => p.tsMs >= earliestMs)
+    .map(({ tsMs, lat, lng, accuracyM, speedMps, segment }) => ({
+      tsMs,
+      lat,
+      lng,
+      accuracyM,
+      speedMps,
+      segment,
+    }));
+  const perSegment = new Map<number, number>();
+  for (const p of kept) perSegment.set(p.segment, (perSegment.get(p.segment) ?? 0) + 1);
+  if (![...perSegment.values()].some((count) => count >= 2)) return { kind: 'empty' };
+
+  const first = kept[0];
+  const last = kept[kept.length - 1];
+  const parsed = trailUploadSchema.safeParse({
+    clientId: activity.id,
+    type: activity.type,
+    startedAtMs: Math.min(activity.startedAtMs, first?.tsMs ?? activity.startedAtMs),
+    endedAtMs: Math.max(activity.endedAtMs, last?.tsMs ?? activity.endedAtMs),
+    points: kept,
+  });
+  return parsed.success ? { kind: 'ready', upload: parsed.data } : { kind: 'invalid' };
+}

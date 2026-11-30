@@ -112,7 +112,8 @@ export async function resumeActivity(db: SQLiteDatabase, id: string, nowMs: numb
   );
 }
 
-/** Ends the activity. untilMs is when recording really stopped (the last fix, if the app was killed). */
+/** Ends the activity and queues it for upload. untilMs is when recording really stopped (the last fix, if the app
+ * was killed). */
 export async function finishActivity(
   db: SQLiteDatabase,
   id: string,
@@ -120,7 +121,8 @@ export async function finishActivity(
 ): Promise<void> {
   await pauseActivity(db, id, untilMs);
   await db.runAsync(
-    `update activities set status = 'finished', ended_at_ms = ? where id = ? and status = 'paused'`,
+    `update activities set status = 'finished', ended_at_ms = ?, upload_state = 'queued'
+      where id = ? and status = 'paused'`,
     untilMs,
     id,
   );
