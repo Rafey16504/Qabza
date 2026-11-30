@@ -75,7 +75,7 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   Log error codes only, never payloads.
 - **The grid is 10 m squares in EPSG:6933** (`private.grid_srid()` / `grid_cell_size_m()`), keyed by integer
   `(cx, cy)`; a cell is covered when its centre is inside the area. Turn any area into cells with
-  `private.area_cells`, and change ownership only through the capture functions (`private.capture_corridor`).
+  `private.area_cells`, and change ownership only through `private.capture_activity` (corridor + loops, one cell set per activity).
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
   two players on opposite sides of a building).
 

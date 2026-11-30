@@ -38,6 +38,10 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - Several loops in one activity give several areas; adjoining ones merge into one territory.
 - The parts of the route outside any loop still earn corridor territory.
 - Rewards enclosing large areas.
+- **Decided (step 9)**: a loop closes where the cleaned route comes back within **20 m** of itself (or crosses
+  itself), never across a pause or signal gap. **No minimum loop size**: a loop too small to enclose anything beyond
+  its own corridor simply earns the corridor (`min_loop_area_m2` stays as a knob, 0). Enclosed area is recorded per
+  activity (`activities.loop_area_m2`).
 
 ### GPS quality
 - Low reported accuracy → **award less, never more.** Uncertain points don't widen the corridor; they are dropped or
@@ -108,7 +112,8 @@ A GPS trail reveals where someone lives, works and runs every day.
 3. ~~Internal grid~~ **Decided (step 8)**: no `h3` on Supabase, so a square grid of **10 m cells in EPSG:6933**
    (global equal-area metres, true scale at 30°N), keyed by integer `(cx, cy)`; a cell is covered when its centre
    lies in the captured area.
-4. Final corridor width after field tests (20 / 30 / 40 m); loop-closure distance and minimum loop area.
+4. Final corridor width after field tests (20 / 30 / 40 m). Loop closure starts at 20 m with no minimum loop area
+   (step 9); revisit both after field tests.
 5. Activity types: are cycling captures weighted differently from walking and running?
 6. Mapbox street coverage on Pakistani streets (field check); when to move to MapLibre if MAU grows.
 7. Social layer: friends, clans/teams, leaderboards (city, neighbourhood).

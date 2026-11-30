@@ -203,7 +203,10 @@ the same cells serialise, re-processing an activity gives the same result. Realt
 subscribes to) tells the app "capture ready" with captured/new/challenged area.
 App: activity summary sheet shows the result when it arrives. Integration test: upload 2 overlapping activities
 concurrently, results are deterministic.
-From step 8: the capture function doesn't touch `activities.status` (the worker owns it). Outcomes depend on order
+From step 8/9: the worker calls `private.capture_activity(activity_id)` (corridor + loops; it replaced
+`capture_corridor`, returns captured/kept/challenged cell counts and sets `activities.loop_area_m2`); it doesn't
+touch `activities.status` (the worker owns it). A 1-hour walk with a 1.6 km² loop takes ≈ 1.1 s;
+very large loops (~100 km² ≈ 1M cells) need a statement timeout / cap decision. Outcomes depend on order
 (an earlier activity processed after a later one sees "kept" instead of "captured"), so process in `ended_at` order.
 ```
 
@@ -353,6 +356,10 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   (§7 q3 decided). `private.capture_config` (per type), `clean_trail` → `trail_corridor` → `area_cells` →
   `capture_corridor(activity_id)` (idempotent; captured / kept / challenged into `private.activity_captures`;
   `public.cells` owner-read). 10 km diagonal ≈ 0.3 s. Not wired to uploads yet (step 10's worker calls it).
+- Step 9 (loop capture, 2026-12-01): migration 5. Loops = interior rings of each clean piece buffered by half of
+  `loop_close_distance_m` (20 m), grown back and unioned (`private.trail_loops`); no min loop size (§7 q4, user call;
+  `min_loop_area_m2` = 0 knob, no min loop length needed). `capture_corridor` → `private.capture_activity` (corridor ∪
+  loops, sets `activities.loop_area_m2`). pgTAP `loop_capture.test.sql` has `pg_temp.leg`/`square` helpers.
 
 ---
 

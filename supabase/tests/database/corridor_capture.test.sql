@@ -1,4 +1,4 @@
--- Corridor capture (private.capture_corridor and friends) on synthetic coordinate fixtures around Lahore.
+-- Corridor capture (private.capture_activity on straight routes, no loops) on synthetic fixtures around Lahore.
 begin;
 select plan(27);
 
@@ -23,9 +23,9 @@ select ok(
   'capture bookkeeping and config are not readable by clients'
 );
 select ok(
-  not has_function_privilege('authenticated', 'private.capture_corridor(uuid)', 'execute')
+  not has_function_privilege('authenticated', 'private.capture_activity(uuid)', 'execute')
     and not has_function_privilege('authenticated', 'private.clean_trail(uuid)', 'execute')
-    and not has_function_privilege('anon', 'private.capture_corridor(uuid)', 'execute'),
+    and not has_function_privilege('anon', 'private.capture_activity(uuid)', 'execute'),
   'clients cannot run capture'
 );
 select is(
@@ -119,7 +119,7 @@ create temporary table results (name text primary key, captured integer, kept in
 -- Straight line: 360 fixes east at 1.4 m/s (≈ 503 m) --------------------------------------------------------------
 select pg_temp.track('line', 31.5, 74.3, 90, 360, 1.4);
 insert into acts select 'line', pg_temp.store('line', '11111111-1111-4111-8111-111111111111');
-insert into results select 'line', * from private.capture_corridor((select id from acts where name = 'line'));
+insert into results select 'line', * from private.capture_activity((select id from acts where name = 'line'));
 
 select cmp_ok(
   abs(extensions.st_area(private.trail_corridor((select id from acts where name = 'line'))::extensions.geography)
@@ -147,7 +147,7 @@ select is(
 -- Idempotency: re-running the same activity changes nothing.
 create temporary table snapshot as select * from public.cells;
 select is(
-  (select row(r.*)::text from private.capture_corridor((select id from acts where name = 'line')) r),
+  (select row(r.*)::text from private.capture_activity((select id from acts where name = 'line')) r),
   (select row(captured, kept, challenged)::text from results where name = 'line'),
   're-running an activity returns the same outcome'
 );
@@ -165,7 +165,7 @@ select is(
 select pg_temp.track('again', 31.5, 74.3, 90, 360, 1.4);
 insert into acts select 'again', pg_temp.store('again', '11111111-1111-4111-8111-111111111111');
 select is(
-  (select row(r.*)::text from private.capture_corridor((select id from acts where name = 'again')) r),
+  (select row(r.*)::text from private.capture_activity((select id from acts where name = 'again')) r),
   (select row(0, captured, 0)::text from results where name = 'line'),
   'walking your own territory again keeps every cell'
 );
@@ -179,7 +179,7 @@ select is(
 select pg_temp.track('carol', 31.5, 74.3, 90, 360, 1.4);
 insert into acts select 'carol', pg_temp.store('carol', '33333333-3333-4333-8333-333333333333');
 select is(
-  (select row(r.*)::text from private.capture_corridor((select id from acts where name = 'carol')) r),
+  (select row(r.*)::text from private.capture_activity((select id from acts where name = 'carol')) r),
   (select row(0, 0, captured)::text from results where name = 'line'),
   'another player''s cells are recorded as challenged, not taken'
 );
@@ -194,7 +194,7 @@ select pg_temp.track('drift', 31.51, 74.3, 90, 360, 1.4);
 select pg_temp.shift('drift', i, 50, 0) from generate_series(150, 157) i;
 update pts set acc = 45 where act = 'drift' and i between 150 and 157;
 insert into acts select 'drift', pg_temp.store('drift', '22222222-2222-4222-8222-222222222222');
-insert into results select 'drift', * from private.capture_corridor((select id from acts where name = 'drift'));
+insert into results select 'drift', * from private.capture_activity((select id from acts where name = 'drift'));
 select ok(
   not pg_temp.covers((select id from acts where name = 'drift'), 'drift', 153),
   'inaccurate drift fixes are dropped and earn nothing'
@@ -209,7 +209,7 @@ select cmp_ok(
 select pg_temp.track('teleport', 31.52, 74.3, 90, 360, 1.4);
 select pg_temp.shift('teleport', 200, 400, 0);
 insert into acts select 'teleport', pg_temp.store('teleport', '22222222-2222-4222-8222-222222222222');
-insert into results select 'teleport', * from private.capture_corridor((select id from acts where name = 'teleport'));
+insert into results select 'teleport', * from private.capture_activity((select id from acts where name = 'teleport'));
 select ok(
   not pg_temp.covers((select id from acts where name = 'teleport'), 'teleport', 200),
   'a teleported fix is rejected'
@@ -224,7 +224,7 @@ select cmp_ok(
 select pg_temp.track('car', 31.53, 74.3, 90, 60, 15);
 insert into acts select 'car', pg_temp.store('car', '22222222-2222-4222-8222-222222222222');
 select is(
-  (select row(r.*)::text from private.capture_corridor((select id from acts where name = 'car')) r),
+  (select row(r.*)::text from private.capture_activity((select id from acts where name = 'car')) r),
   row(0, 0, 0)::text,
   'a walk at vehicle speed captures nothing'
 );
@@ -233,7 +233,7 @@ select is(
 select pg_temp.track('gap', 31.54, 74.3, 90, 200, 1.4);
 delete from pts where act = 'gap' and i between 80 and 109;
 insert into acts select 'gap', pg_temp.store('gap', '22222222-2222-4222-8222-222222222222');
-select private.capture_corridor((select id from acts where name = 'gap'));
+select private.capture_activity((select id from acts where name = 'gap'));
 -- Fix 95 was never sent; its position is half-way across the gap, 21 m from both ends.
 select pg_temp.track('gap-mid', 31.54, 74.3, 90, 200, 1.4);
 select ok(
@@ -251,7 +251,7 @@ select pg_temp.track('paused', 31.55, 74.3, 90, 200, 1.4);
 update pts set seg = 1, ts_ms = ts_ms - 21000 where act = 'paused' and i >= 110;
 delete from pts where act = 'paused' and i between 80 and 109;
 insert into acts select 'paused', pg_temp.store('paused', '22222222-2222-4222-8222-222222222222');
-select private.capture_corridor((select id from acts where name = 'paused'));
+select private.capture_activity((select id from acts where name = 'paused'));
 select pg_temp.track('paused-mid', 31.55, 74.3, 90, 200, 1.4);
 select ok(
   not exists (
@@ -270,8 +270,8 @@ select 'north', i, extensions.st_x(q::extensions.geometry), extensions.st_y(q::e
  where act = 'south';
 insert into acts select 'south', pg_temp.store('south', '11111111-1111-4111-8111-111111111111');
 insert into acts select 'north', pg_temp.store('north', '22222222-2222-4222-8222-222222222222');
-select private.capture_corridor((select id from acts where name = 'south'));
-insert into results select 'north', * from private.capture_corridor((select id from acts where name = 'north'));
+select private.capture_activity((select id from acts where name = 'south'));
+insert into results select 'north', * from private.capture_activity((select id from acts where name = 'north'));
 select is(
   (select challenged from results where name = 'north'),
   0,
@@ -295,7 +295,7 @@ select ok(
   'a player reads only their own cells'
 );
 select throws_ok(
-  $$ select private.capture_corridor(gen_random_uuid()) $$,
+  $$ select private.capture_activity(gen_random_uuid()) $$,
   '42501', null,
   'a player cannot run capture'
 );
