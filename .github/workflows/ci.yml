@@ -27,3 +27,19 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Only Postgres + Auth are needed for migrations, pgTAP and type generation.
+      - run: npx supabase start -x realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - run: npm run test:db
+      - name: Generated DB types are up to date
+        run: npm run db:types && git diff --exit-code packages/shared/src/database.types.ts

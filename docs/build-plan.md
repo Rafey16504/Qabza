@@ -299,6 +299,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   .env.example moved there), parsed by src/lib/env.ts (all optional for now); app.config.ts imports it via `tsx/cjs`.
   ESLint: @eslint-react + react-hooks (eslint-plugin-react doesn't support ESLint 10). First Android build ~17 min;
   Windows needed ninja ≥1.12 in the SDK's cmake/3.22.1 (done, see QUICK_START). Step 4 adds the auth stack in src/app/_layout.tsx.
+- Step 3 (Supabase, 2026-11-30): Supabase CLI **v3** (config is `supabase/config.jsonc`, not toml; root devDep, approved
+  in package.json `allowScripts`). Migration 1: `private` schema, postgis + pgtap in `extensions`, `public.profiles`
+  (display_name null until onboarding; owner select/update only; rows come from a security-invoker signup trigger run
+  as supabase_auth_admin and go via the auth.users cascade). Extension check: pgmq 1.5.1, pg_cron 1.6.4; **no h3** (step 8
+  grid decision). CI `database` job runs pgTAP + types drift. Stop other projects' stacks first (constellate was up).
 
 ---
 

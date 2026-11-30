@@ -64,6 +64,9 @@ permission denied/"while using" paths work · purpose strings explain why.
 **D. Supabase** — new migration (merged ones untouched) · RLS on with `(select auth.uid())` checks, `using` +
 `with check` on update · column grants keep ids/owners/timestamps out of client control · `anon` gets nothing ·
 `private` schema helpers · pgTAP tests for every new table/function.
+Trigger functions run as the calling role (signup = `supabase_auth_admin`): invoker functions need narrow grants,
+checked in pgTAP with `has_*_privilege` (tests can't `set role supabase_auth_admin`) · generated DB types match
+(`npm run db:types`, CI diff).
 
 **E. App** — feature-first folders, thin routes, `@/` imports, Zod at boundaries, no `any`, no secrets in
 `EXPO_PUBLIC_*`, accessibility (labels, 44pt, contrast over the map, not colour-only), safe-play rules.
@@ -98,6 +101,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-11-30: Supabase checks: trigger-role grants tested via has_*_privilege, generated types in sync (step 3).
 - 2026-11-30: App checks: expo config loads, env names in src/lib/env.ts, generated files ignored by all tools (step 2).
 - 2026-11-30: Branch names follow build-plan `step-<N>-<slug>`; lockfile must match package.json (step 1).
 - 2026-11-30: Rewritten for Qabza (capture/geometry and location-privacy sections) from the earlier MacroFix checklist.
