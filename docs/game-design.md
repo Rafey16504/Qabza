@@ -50,18 +50,25 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - Indoor and urban-canyon capture is **best effort**; never promise precise indoor tracking.
 - Speed and jump checks reject impossible movement (vehicles, GPS teleports).
 
-## 3. Ownership and contests (direction decided, rules open)
+## 3. Ownership and contests (decided, step 11)
 
 - Players see **smooth, continuous territory** on the map.
 - Internally, ownership is kept over a **fine-resolution grid of small cells**, so nobody steals an entire large
   polygon by walking one line through it. The grid is never shown as hexagons; it's bookkeeping.
+- **Most recent claim wins.** A cell's claim is the activity that last covered it, compared by the activity's end
+  time (ties go to the larger activity id). The final owner of a cell is the owner of the most recent activity that
+  covered it, whatever order the server processes activities in.
+- **No decay.** Territory stays owned until another player's more recent activity covers it.
+- **Late uploads** (an activity uploaded after a later, overlapping one was captured) win only the cells where they
+  are still the most recent claim; the rest is reported as "too late" and stays with its owner.
+- Accepted trade-off: busy streets change hands often, and one big loop takes every rival cell inside it.
 
 | Situation | Result |
 |---|---|
 | Unclaimed area | The player captures it |
-| Your own territory | You keep it |
-| Another player's territory | Your capture challenges their ownership of the cells you covered |
-| Both overlap | Decided by the contest rules (open) |
+| Your own territory | You keep it; the newer visit becomes the claim, so an older rival activity uploaded late can't take it |
+| Another player's territory | Your capture takes the cells you covered if your activity ended later than their claim |
+| Both overlap (late upload) | The more recent activity wins each cell; the older one's share is reported as "too late" |
 
 ## 4. Architecture (decided)
 
@@ -109,8 +116,10 @@ A GPS trail reveals where someone lives, works and runs every day.
 
 ## 7. Open questions
 
-1. Contest rules: what wins an overlapped cell (most recent, most visits, more distance, defence window)?
-2. Does territory decay without revisits?
+1. ~~Contest rules~~ **Decided (step 11)**: most recent claim wins (§3). Considered and rejected: strength by repeat
+   visits (siege), defence window after capture.
+2. ~~Decay~~ **Decided (step 11)**: no decay. Revisit if the map goes stale (strength decay or timed expiry were the
+   alternatives).
 3. ~~Internal grid~~ **Decided (step 8)**: no `h3` on Supabase, so a square grid of **10 m cells in EPSG:6933**
    (global equal-area metres, true scale at 30°N), keyed by integer `(cx, cy)`; a cell is covered when its centre
    lies in the captured area.

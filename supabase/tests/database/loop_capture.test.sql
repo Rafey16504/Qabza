@@ -121,7 +121,7 @@ as $$
 $$;
 
 create temporary table acts (name text primary key, id uuid);
-create temporary table results (name text primary key, captured integer, kept integer, challenged integer);
+create temporary table results (name text primary key, captured integer, kept integer, taken integer, too_late integer);
 
 create function pg_temp.id(p_name text) returns uuid language sql as $$ select id from acts where name = p_name $$;
 create function pg_temp.loop_area(p_name text)
@@ -150,7 +150,7 @@ select cmp_ok(
 -- Idempotency.
 select is(
   (select row(r.*)::text from private.capture_activity(pg_temp.id('loop')) r),
-  (select row(captured, kept, challenged)::text from results where name = 'loop'),
+  (select row(captured, kept, taken, too_late)::text from results where name = 'loop'),
   're-running a loop activity returns the same outcome'
 );
 select is(

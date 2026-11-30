@@ -237,6 +237,10 @@ not colour alone, refetch on pan (debounced) and on "capture ready". Tap a terri
 Check performance on the emulator with a seeded city (script to seed fake territories locally only).
 From step 8: `public.cells` is owner-read-only (captured_at/activity_id are private); others must get shapes via the
 RPC. `private.cell_geom(cx, cy)` gives a cell's 4326 square.
+From step 11: captures now move cells between players (`contest_cells`), so a rebuild must cover every owner whose
+cells the activity touched (previous owners lose area), not just the capturer. `private.activity_captures` lists the
+activity's cells with outcome captured/kept/taken/too_late; only captured/taken change ownership. Rebuilds must stay
+idempotent and order-independent like capture itself.
 ```
 
 ### Step 13: History, summary and profile
@@ -369,6 +373,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   nearby job is queued or a 5 km region try-lock is held; 5 attempts with backoff, then status `failed`. No cap on loop
   size/time (owner's call). `public.capture_results` (owner-read, Realtime) → summary's CaptureResultLine. Emulator: GPX
   playback faster than ~2× reads as vehicle speed and earns almost nothing; the new summary line wasn't checked on screen.
+- Step 11 (contest rules, 2026-12-01): owner chose **most recent claim wins, no decay** (§3/§7 updated). Migration 7:
+  `claim_is_newer` + one function per rule (`claim_unclaimed_cells`, `keep_own_cells` refreshes own claims,
+  `contest_cells`) called by `capture_activity` (now returns captured/kept/taken/too_late; re-runs keep recorded
+  outcomes). `capture_results.challenged_m2` → `taken_m2` + new `too_late_m2`; app summary shows both (not checked on
+  screen). pgTAP `contest_rules.test.sql` covers every §3 row, ties, late uploads, loops. Big loops steal: accepted.
 
 ---
 

@@ -76,6 +76,7 @@ Qabza/
 │   │                        #   4 corridor capture (grid fns, capture_config, public.cells, clean_trail, trail_corridor);
 │   │                        #   5 loop capture (trail_loops, activities.loop_area_m2, private.capture_activity);
 │   │                        #   6 capture worker (capture_jobs queue, pg_cron run_capture_worker x2, public.capture_results)
+│   │                        #   7 contest rules (most recent claim wins: claim_unclaimed/keep_own/contest_cells; results taken/too_late)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py
