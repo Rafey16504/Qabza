@@ -1,5 +1,12 @@
-import { PlaceholderScreen } from '@/components/ui/PlaceholderScreen';
+import { FormScreen } from '@/components/ui/FormScreen';
+import { AccountActions } from '@/features/auth/AccountActions';
+import { useAuth } from '@/features/auth/authContext';
 
 export default function ProfileScreen() {
-  return <PlaceholderScreen title="Profile" body="Your stats arrive in step 13." />;
+  const { profile } = useAuth();
+  return (
+    <FormScreen title={profile?.displayName ?? 'Profile'} intro="Your stats arrive in step 13.">
+      <AccountActions />
+    </FormScreen>
+  );
 }

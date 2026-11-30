@@ -17,8 +17,8 @@ select ok(
 select ok(
   not has_function_privilege('authenticated', 'private.handle_new_user()', 'execute')
     and not has_function_privilege('anon', 'private.handle_new_user()', 'execute')
-    and not has_schema_privilege('authenticated', 'private', 'usage'),
-  'clients cannot reach the private schema or the trigger function'
+    and not has_schema_privilege('anon', 'private', 'usage'),
+  'clients cannot run the trigger function; anon cannot reach the private schema'
 );
 
 -- Two players. Inserting into auth.users fires the signup trigger.
@@ -28,7 +28,8 @@ values
   ('22222222-2222-4222-8222-222222222222', 'bob@example.test');
 
 select results_eq(
-  'select count(*)::int from public.profiles',
+  $$select count(*)::int from public.profiles
+    where id in ('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222')$$,
   array[2],
   'signup trigger creates one profile per user'
 );

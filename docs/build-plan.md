@@ -102,7 +102,8 @@ Done when: sign up → OTP → name → tabs → sign out → delete account wor
 Skills: expo:expo-overview (maps setup), expo:expo-native-ui.
 Needs from me: Mapbox public token in apps/mobile/.env (EXPO_PUBLIC_MAPBOX_TOKEN); if the Android build asks for a downloads
 token, tell me how to make a secret DOWNLOADS:READ token and put it only in apps/mobile/.env / gradle properties,
-never git. Make EXPO_PUBLIC_MAPBOX_TOKEN required in apps/mobile/src/lib/env.ts.
+never git. Make EXPO_PUBLIC_MAPBOX_TOKEN required in apps/mobile/src/lib/publicEnv.ts (schema; env.ts only reads
+the literal names) and update publicEnv.test.ts. The Map tab is now behind auth (step 4): sign in first.
 Install @rnmapbox/maps via npx expo install + config plugin. Wrap it in src/features/map/QabzaMap.tsx so the app
 never imports Mapbox directly (we may switch to MapLibre later; keep the wrapper API provider-neutral).
 Map tab: full-screen map, user location puck, recenter button (≥44pt, accessibilityLabel), a Strava-like style
@@ -307,6 +308,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   (display_name null until onboarding; owner select/update only; rows come from a security-invoker signup trigger run
   as supabase_auth_admin and go via the auth.users cascade). Extension check: pgmq 1.5.1, pg_cron 1.6.4; **no h3** (step 8
   grid decision). CI `database` job runs pgTAP + types drift. Stop other projects' stacks first (constellate was up).
+- Step 4 (auth, 2026-11-30): email OTP (6 digits, 10 min, template in supabase/templates) → onboarding (name + unticked
+  terms box; acceptance isn't stored yet, terms pages come before release) → tabs; Profile tab has sign out + delete.
+  `public.delete_account()` (invoker) → `private.delete_current_user()` (definer, auth.uid() only); authenticated now has
+  usage on `private`. Session: encrypted AsyncStorage + key in SecureStore. Env schema moved to lib/publicEnv.ts;
+  Supabase URL/key now required. Google/Apple slot: buttons go in (auth)/sign-in.tsx, functions in features/auth/api.ts.
 
 ---
 

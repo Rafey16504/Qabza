@@ -13,6 +13,9 @@ is needed from step 3 (local Supabase).
 npm install                      # all workspaces (apps/*, packages/*)
 cp apps/mobile/.env.example apps/mobile/.env   # app env (Expo reads it from apps/mobile); never commit
 ```
+In `apps/mobile/.env` set `EXPO_PUBLIC_SUPABASE_URL=http://10.0.2.2:54321` (emulator → host) and
+`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to `PUBLISHABLE_KEY` from `npx supabase status -o env`; the app refuses to start
+without both.
 
 ## Checks (same as CI)
 
@@ -42,7 +45,11 @@ the bundled 1.10.2 ignores long paths). Done on this PC (old one kept as `ninja.
 ## Scripts (`scripts/`, Python 3.10+, stdlib only)
 
 Repeated mechanical tasks live here as scripts (CLAUDE.md rule 5). Run with `python scripts/<name>.py --help`.
-None yet; add a line per script: `python scripts/<name>.py   # what it does`.
+Add a line per script.
+```bash
+python scripts/emu_ui.py list|tap|type|screenshot   # drive the emulator by accessibility label (flow checks)
+```
+Git Bash rewrites `/sdcard/...` paths for adb; set `MSYS_NO_PATHCONV=1` when calling adb directly.
 
 ## Database (local Supabase, Docker Desktop running)
 
@@ -57,6 +64,8 @@ npx supabase migration new <name>   # new migration (never hand-name it)
 npx supabase db advisors         # security/performance lints before committing a migration
 ```
 `npx supabase status` prints the local URLs and keys (local-only demo keys; never copy them into docs).
+Sign-in codes land in Mailpit (http://127.0.0.1:54324). After changing `supabase/config.jsonc` or `supabase/templates/`,
+restart the stack (`npm run db:stop` then `npm run db:start`).
 
 ## Android emulator
 
