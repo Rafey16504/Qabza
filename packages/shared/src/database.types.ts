@@ -3,6 +3,60 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      activities: {
+        Row: {
+          accuracies_m: number[];
+          client_id: string;
+          created_at: string;
+          distance_m: number;
+          ended_at: string;
+          id: string;
+          owner_id: string;
+          point_count: number;
+          started_at: string;
+          status: Database['public']['Enums']['activity_status'];
+          trail: unknown;
+          type: Database['public']['Enums']['activity_type'];
+        };
+        ComputedFields: never;
+        Insert: {
+          accuracies_m: number[];
+          client_id: string;
+          created_at?: string;
+          distance_m: number;
+          ended_at: string;
+          id?: string;
+          owner_id: string;
+          point_count: number;
+          started_at: string;
+          status?: Database['public']['Enums']['activity_status'];
+          trail: unknown;
+          type: Database['public']['Enums']['activity_type'];
+        };
+        Update: {
+          accuracies_m?: number[];
+          client_id?: string;
+          created_at?: string;
+          distance_m?: number;
+          ended_at?: string;
+          id?: string;
+          owner_id?: string;
+          point_count?: number;
+          started_at?: string;
+          status?: Database['public']['Enums']['activity_status'];
+          trail?: unknown;
+          type?: Database['public']['Enums']['activity_type'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'activities_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -28,9 +82,24 @@ export type Database = {
     };
     Functions: {
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      upload_activity: {
+        Args: {
+          activity_type: Database['public']['Enums']['activity_type'];
+          client_id: string;
+          ended_at_ms: number;
+          points: Json;
+          started_at_ms: number;
+        };
+        Returns: {
+          distance_m: number;
+          id: string;
+          status: Database['public']['Enums']['activity_status'];
+        }[];
+      };
     };
     Enums: {
-      [_ in never]: never;
+      activity_status: 'pending' | 'processing' | 'done' | 'rejected';
+      activity_type: 'walk' | 'run' | 'cycle';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -141,6 +210,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      activity_status: ['pending', 'processing', 'done', 'rejected'],
+      activity_type: ['walk', 'run', 'cycle'],
+    },
   },
 } as const;

@@ -14,6 +14,7 @@ import {
 } from './recorder';
 import { activeElapsedMs, trailDistanceM } from './stats';
 import type { LocalActivity } from './types';
+import { kickUploads, startUploadQueue } from './uploadQueue';
 import { useLiveTrail } from './useLiveTrail';
 
 const typeNames: Record<ActivityType, string> = { walk: 'walk', run: 'run', cycle: 'ride' };
@@ -60,6 +61,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
   const finishThis = (target: LocalActivity) =>
     run('finish', async () => {
       enter(await finishRecording(target));
+      kickUploads();
     });
 
   const offerRecovery = useEffectEvent((open: LocalActivity) => {
@@ -73,6 +75,9 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
       { cancelable: false },
     );
   });
+
+  // Uploads finished activities while the signed-in tabs are mounted (sign out unmounts them and stops it).
+  useEffect(() => startUploadQueue(), []);
 
   // Once per launch: line the engine up with SQLite and offer to resume or finish an interrupted activity.
   useEffect(() => {

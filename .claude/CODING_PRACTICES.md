@@ -69,6 +69,10 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **Recording goes through `RecorderEngine`** (`features/activity/engine/`); only `expoLocationEngine.ts` touches
   expo-location's background task. Each fix is written to SQLite before anything else reads it; the screen reads
   SQLite, never the engine. Local trails are deleted on sign out / account deletion (`discardLocalActivities`).
+- **Trails reach the server only through `public.upload_activity`** (clients have no insert grant on `activities`),
+  queued in SQLite by `uploadQueue.ts`: idempotent per local activity id, backoff on failure, points deleted once
+  the server confirms. Postgres validation errors (`22023`, `22P02`, …) are permanent; everything else retries.
+  Log error codes only, never payloads.
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
   two players on opposite sides of a building).
 
@@ -117,7 +121,7 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 ## Testing
 
 - Add or update tests with each feature: unit tests for logic, pgTAP for RLS and capture SQL, integration tests
-  against the local stack, e2e for critical flows.
+  (`*.integration.test.ts`, `npm run test:integration`) against the local stack, e2e for critical flows.
 - Run `/self-review` before every push or PR and fix every 🔴 and 🟡 finding.
 
 ---

@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+
+import { maxUploadPoints, trailUploadSchema, type UploadPoint } from './trailUpload';
+
+const t0 = 1_764_500_000_000;
+const point = (i: number, segment = 0): UploadPoint => ({
+  tsMs: t0 + 1000 * (i + 1),
+  lat: 31.5 + i * 0.0001,
+  lng: 74.3,
+  accuracyM: 5,
+  speedMps: 1.2,
+  segment,
+});
+const valid = {
+  clientId: '0b8f3c2e-5d1a-4c3b-9f6e-2a7d8e9f0a1b',
+  type: 'run',
+  startedAtMs: t0,
+  endedAtMs: t0 + 60_000,
+  points: [point(0), point(1), point(2, 1)],
+};
+
+describe('trailUploadSchema', () => {
+  it('accepts a valid upload (a single-fix segment is fine if another segment has two)', () => {
+    expect(trailUploadSchema.parse(valid)).toEqual(valid);
+  });
+
+  it.each([
+    ['a non-uuid client id', { clientId: 'local-1' }],
+    ['an unknown activity type', { type: 'drive' }],
+    ['an end before the start', { endedAtMs: t0 - 1 }],
+    ['a single fix', { points: [point(0)] }],
+    ['no segment with two fixes', { points: [point(0, 0), point(1, 1)] }],
+    ['fixes out of time order', { points: [point(1), point(0)] }],
+    ['a repeated timestamp', { points: [point(0), point(0)] }],
+    ['a segment going back', { points: [point(0, 1), point(1, 1), point(2, 0)] }],
+    ['a fix before the start', { startedAtMs: t0 + 1500 }],
+    ['a fix after the end', { endedAtMs: t0 + 2500 }],
+    ['a negative segment', { points: [point(0, -1), point(1, -1)] }],
+    ['an unknown key', { runtimeId: 'abc' }],
+  ])('rejects %s', (_label, patch) => {
+    expect(trailUploadSchema.safeParse({ ...valid, ...patch }).success).toBe(false);
+  });
+
+  it('caps the point count', () => {
+    const points = Array.from({ length: maxUploadPoints + 1 }, (_, i) => point(i));
+    const result = trailUploadSchema.safeParse({
+      ...valid,
+      endedAtMs: t0 + 1000 * (points.length + 1),
+      points,
+    });
+    expect(result.success).toBe(false);
+  });
+});

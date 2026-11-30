@@ -22,6 +22,12 @@ export const recorderConfig = {
   displayMinStepM: 5,
   /** Faster than this between two fixes is a GPS jump (or a vehicle): that step adds no distance. */
   maxPlausibleSpeedMps: { walk: 7, run: 10, cycle: 20 } satisfies Record<ActivityType, number>,
+  /** On upload, a fix older than the activity's start by more than this is a stale cached location: dropped. */
+  staleFixToleranceMs: 30_000,
+  /** Upload retry backoff: first wait, doubling per failed attempt up to the cap. The cap is short so a phone that
+   * comes back online uploads within a minute (there's no network listener; foregrounding the app also retries). */
+  uploadRetryBaseMs: 2_000,
+  uploadRetryMaxMs: 60_000,
   /** Pace / speed stay hidden until this much distance exists, so the first metres don't show 59:59 /km. */
   paceMinDistanceM: 50,
 } as const;
