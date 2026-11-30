@@ -1,0 +1,110 @@
+# Coding Practices
+
+Follow these for all code in this repo. When a new convention is agreed on, add it here.
+Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust them when scaffolding settles it.
+
+---
+
+## Structure & Folders
+
+- **Organize by feature first.** Code for a feature (components, hooks, API calls, schemas, types) lives together
+  in `apps/mobile/src/features/<feature>/`. Shared code moves up only once a second feature needs it.
+- **Keep the `src/app/` routes thin.** Expo Router screens compose feature components and fetch data. They don't
+  hold business logic.
+- **Keep server code out of the app.** Secrets and server routes live in `apps/server/` or the database. Anything in
+  the app bundle is public, including `EXPO_PUBLIC_*` env vars; never put secrets there (a Mapbox *public* token is
+  fine, a secret token is not).
+- **Shared schemas live in `packages/shared/`.** Zod schemas or types used by both app and server. No secrets, no
+  Node-only code.
+- **One component per file.** The filename matches the export (`TerritoryLayer.tsx` → `TerritoryLayer`).
+- Naming: components `PascalCase.tsx`; hooks `useThing.ts`; other modules `camelCase.ts`; folders `kebab-case`.
+- Absolute imports through the `@/` alias (`@/*` → `apps/mobile/src/*`). Avoid `../../../` chains.
+- Install Expo packages with `npx expo install`. Native modules Expo Go lacks (maps, background location) mean the
+  app runs as a dev build; keep that the documented default.
+
+## Reusing Components & Code
+
+- **Search before building.** Check `src/components/ui/`, `src/features/*`, `src/lib/` and `packages/shared/` first.
+- **Extract on the second use.** No speculative abstractions before that.
+- Generic, style-only building blocks go in `src/components/ui/`, free of feature details.
+- Shape reusable components with props and composition (`children`, slots), not piles of boolean flags.
+- Define each type and Zod schema once and import it everywhere.
+
+## Refactoring
+
+- Small steps that keep the app working. Don't mix a refactor with a feature change when you can avoid it.
+- Split a component past ~200 lines or a function past ~40 lines / 3 nesting levels, or one doing more than one job.
+- Delete dead code, unused imports and commented-out blocks.
+- When you move or rename files, update every import and `.claude/ARCHITECTURE_MAP.md`.
+
+## Code Quality
+
+- TypeScript `strict`. No `any`; use `unknown` and narrow it.
+- Validate every external input (forms, API bodies, uploaded trails) with Zod at the boundary.
+- Keep Supabase calls in plain functions that take the client as a parameter, so integration tests can run them
+  against the local stack.
+- Handle errors explicitly: a useful message for the user, details logged on the server. Never swallow errors.
+- Comments explain *why*, not *what*. Keep them rare.
+
+## Geometry & Capture (from `docs/game-design.md`)
+
+- **The server decides what's captured.** The app uploads the recorded trail; capture, loops, areas and ownership
+  are computed in Postgres/PostGIS (or the server). Never trust an area, polygon or ownership sent by the client.
+- Store coordinates as PostGIS `geography` (SRID 4326, lng/lat order) and measure in metres through `geography`
+  (`ST_Buffer`, `ST_Area`, `ST_DWithin`); never buffer or measure raw degrees.
+- Make every polygon valid before use (`ST_MakeValid`); self-intersecting loops and GPS drift are normal input.
+- Capture tuning values (corridor width, loop-closure distance, minimum loop area, accuracy cutoff, max speed) live
+  in one config place with their units in the name (`corridorHalfWidthM`), never as scattered literals.
+- **Bad GPS earns less, never more.** Drop points over the accuracy cutoff and segments with impossible speed or
+  jumps; never widen the corridor to cover uncertainty.
+- Ownership changes go through one function per rule (capture, contest) and are idempotent: re-processing the same
+  activity gives the same result.
+- Spatial queries need GiST indexes on geometry columns; check plans with `EXPLAIN ANALYZE` as `authenticated`
+  (not `postgres`, which bypasses RLS).
+- Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
+  two players on opposite sides of a building).
+
+## Data, Privacy & Security
+
+- Access control goes through Supabase **RLS**. Never trust user IDs sent by the client.
+- **Database changes** go in a new migration (`npx supabase migration new <name>`); never edit a merged one. Every
+  table: RLS on, policies `to authenticated` with `(select auth.uid())` ownership checks (update needs `using` +
+  `with check`), explicit column grants that keep ids, owners and timestamps out of client control; `anon` gets
+  nothing. Helper/trigger functions go in an unexposed `private` schema, `security invoker` unless there's a stated
+  reason. Each new table gets pgTAP tests in `supabase/tests/database/`.
+- **Location is sensitive.** Raw trails and their timestamps are readable only by their owner. Other players see
+  territory shapes only. Respect privacy zones before anything is stored or shown.
+- Record location only while an activity is running, with a visible indicator; stop background tracking when it ends.
+- Never log raw coordinates or trail payloads in server logs or analytics.
+- **Collect only what a feature needs.** Every new column or field needs a reason; keep a retention limit on trails.
+- **Consent is explicit.** Checkboxes are never pre-checked; marketing opt-in is separate from the terms.
+- **No third-party SDKs without review.** Note what data it sends (especially location) and where before adding it.
+- **Only licensed assets.** Fonts, icons, images and map styles need a licence that allows commercial use; keep the
+  map provider's required attribution visible.
+- Secrets only in `.env` (gitignored). Never hardcode or print them.
+- Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults.
+
+## Accessibility (WCAG 2.1 AA)
+
+- Correct `accessibilityRole`s and a logical reading order. Meaningful images get labels.
+- Every input has a visible label; icon-only buttons get an `accessibilityLabel`; errors are announced, not
+  colour-only. Territory colours must not be the only way to tell owners apart.
+- Touch targets ≥ 44×44pt (bigger for controls used while moving). Support large text without clipping.
+- Contrast ≥ 4.5:1 (3:1 for large text and controls), including over the map.
+
+## Safe & Honest Play
+
+- Never reward risky behaviour: no incentives to enter private property or roads, and reject vehicle-speed trips.
+- Don't encourage looking at the phone while moving; feedback during an activity uses sound, haptics or glanceable UI.
+- **No dark patterns, hidden fees, fake content or made-up player counts.** Deleting the account is as easy as
+  signing up.
+
+## Testing
+
+- Add or update tests with each feature: unit tests for logic, pgTAP for RLS and capture SQL, integration tests
+  against the local stack, e2e for critical flows.
+- Run `/self-review` before every push or PR and fix every 🔴 and 🟡 finding.
+
+---
+
+**Last Updated**: 2026-11-30

@@ -1,0 +1,91 @@
+# CLAUDE.md
+
+Rules and context for every Claude Code session in this repo. The files imported
+below are loaded automatically. Follow them as written.
+
+---
+
+## Project Overview
+
+**QABZA** (قبضہ, "Claim your city"): a mobile game (iOS + Android) where players capture real-world territory by
+walking, running or cycling. Capture follows where the player physically travels, not the road map. Two mechanics run
+on every activity: **trail capture** buffers the GPS trail into a corridor (20 m wide to start) and **loop capture**
+claims the area a closed loop encloses. Ownership is kept internally on a fine grid of small cells, so overlapping
+captures become contests instead of whole-polygon steals; players see smooth territory on the map. Launches in
+Pakistan first.
+
+**Status**: Not started. Only docs and Claude tooling exist; no code, no git repo yet. The design is in
+`docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
+docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that
+names a file that doesn't exist yet describes the intended setup, not the current one.
+
+**Tech Stack** (planned, confirm when scaffolding): npm workspaces · TypeScript · Vitest · ESLint + Prettier ·
+React Native + Expo (Expo Router; a dev build, since native maps and background location don't run in Expo Go) ·
+`expo-location` + `expo-task-manager` for activity recording · Mapbox (or another provider after testing) ·
+Supabase (Postgres + **PostGIS**, Auth, RLS) where capture is computed server-side · Hono API if Postgres functions
+aren't enough (hosting TBD) · EAS builds to the stores. Dev machine is Windows: Android emulator locally, iPhone via
+the `ios-unsigned` GitHub Actions workflow + xtool (`/ios-sync`, `/ios-install`) once the repo exists.
+
+**Full plan**: `docs/game-design.md`. Read it when a task touches gameplay, capture, ownership, privacy or
+architecture.
+
+---
+
+## Always-Loaded Docs
+
+@.claude/CODING_PRACTICES.md
+@.claude/ARCHITECTURE_MAP.md
+@.claude/QUICK_START.md
+
+---
+
+## Rules
+
+Analyze -> Design -> Develop -> Test
+
+### 1. Keep the docs in sync with the code (mandatory)
+
+Treat doc updates as part of the work. A task isn't finished until its docs are updated.
+Do the updates in the same turn the work is completed, without waiting to be asked.
+
+| When this changes... | ...update this |
+|---|---|
+| Folders or files are added, moved, or removed; a new key file appears | `.claude/ARCHITECTURE_MAP.md` (directory tree + key file locations) |
+| A dev/test/build/lint/migration command is added or changes | `.claude/QUICK_START.md` |
+| Project scope, stack, status, or description changes | The **Project Overview** section above |
+| A new coding convention is agreed on or established | `.claude/CODING_PRACTICES.md` |
+| A game-design or planning decision changes | `docs/game-design.md` (and tell the user) |
+| A feature or meaningful task is **completed** | Add an entry to `.claude/WORK_LOG.md` |
+
+- Update the **Last Updated** date on any doc you change.
+- Keep the docs short. Replace stale content instead of appending, so the always-loaded
+  files stay small.
+- Never record secrets, keys, or `.env` values in any doc.
+
+### 2. Work log
+
+- `.claude/WORK_LOG.md` is for the user, not loaded into context. Don't read it for
+  project context; open it only to add an entry.
+- Add an entry only when a feature or task is **done and working**, not while it's in
+  progress.
+- Format: `- YYYY-MM-DD: <one short sentence of what was built or changed>`.
+  Newest entries go at the top, under the current month heading.
+
+### 3. Git
+
+- Claude may commit, push, open PRs and merge them when the user asks for it: one branch per
+  step from the latest `main`, a `docs/graphify` refresh (when the owner runs one) as its own commit, and only files the
+  step changed (never the user's unrelated files).
+- Never force-push, rewrite pushed history, or skip hooks.
+
+### 4. Knowledge graph
+
+- Once code exists, `docs/graphify/` holds a graphify graph of the project. For "where/how/what connects to X"
+  questions, try `graphify query "<question>"` before reading many files.
+- The graph is refreshed only through `/update-graphify` (code-only, no LLM), which Claude suggests from time to
+  time and runs only when the owner says so. Never run a full `/graphify` rebuild unless the user asks; it costs a
+  lot of tokens.
+
+---
+
+**Last Updated**: 2026-11-30

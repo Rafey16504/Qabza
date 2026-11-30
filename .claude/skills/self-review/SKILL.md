@@ -1,0 +1,97 @@
+---
+name: self-review
+description: Review the current Qabza branch before it is pushed or a PR is opened (local gates, app/Supabase/PostGIS/location-privacy checklist, docs sync, PR description), then update this checklist with anything new the review taught. Use before every push or PR in Qabza, or when asked to self-review.
+argument-hint: '[base-branch]'
+---
+
+# /self-review (Qabza)
+
+Review the current branch the way its PR should be reviewed, before it is pushed. Report findings; don't edit code
+unless asked. If asked to fix findings, fix them, then run this review again. Finish every run with step 6.
+
+Sources: `CLAUDE.md`, `.claude/CODING_PRACTICES.md`, `.claude/ARCHITECTURE_MAP.md`, `.claude/QUICK_START.md`,
+`docs/game-design.md`. A rule in `CODING_PRACTICES.md` the diff breaks is a finding even if this file doesn't repeat it.
+
+## 1. Scope the change
+
+```bash
+git fetch origin main --quiet
+BASE=$(git merge-base origin/main HEAD)      # or the base passed in $ARGUMENTS
+git diff --stat $BASE; git diff $BASE
+git ls-files --others --exclude-standard     # untracked files: read the ones that belong to the change
+git branch --show-current
+```
+
+- One branch per step from the latest `main` (`feat/…`, `fix/…`, `docs/…`, `chore/…`).
+- Stray files: screenshots, scratch scripts, debug output, recorded GPX of the owner's real routes, `.ios-build/`,
+  generated `android/`/`ios/`. Any `.env*` other than `.env.example` staged is 🔴.
+- `docs/graphify/` changes go in their own `chore: refresh knowledge graph` commit.
+
+## 2. Load the requirements
+
+What was asked in the conversation, plus the parts of `docs/game-design.md` the change touches. If a change builds on
+one of its open questions without a recorded decision, that's 🟡. With no stated requirement, say "not verified".
+
+## 3. Run the gates
+
+| Gate | Command | When |
+|---|---|---|
+| typecheck | `npm run typecheck` | Always |
+| test | `npm test` | Always |
+| lint / format | `npm run lint`, `npm run format:check` | Always |
+| db | `npm run test:db` | Anything under `supabase/` changed (local stack running; **never `db:reset` without asking**) |
+| app | Run it on the emulator (or `/run`) | UI or location changes; play back a GPX route for capture changes |
+
+Use the real commands from `QUICK_START.md` if they differ. A gate that couldn't run goes under "Not verified".
+
+## 4. Review against the checklist
+
+**Severity:** 🔴 must fix (bug, security/privacy hole, data loss, broken gate) · 🟡 should fix before merge
+(rule broken, missing test, doc out of sync) · 🔵 optional. Every finding cites `file:line` and a concrete failure.
+
+**A. Correctness** — edge cases, error paths, async races, units (metres vs degrees, m² vs km²), lng/lat order.
+
+**B. Capture & geometry** — computed on the server, never trusted from the client · `geography` for distances and
+areas · `ST_MakeValid` on loops · tuning values in the one config place with units · low accuracy and impossible
+speed earn nothing · re-processing an activity is idempotent · contests touch only the cells covered · GiST indexes ·
+fixture tests (line, loop, figure-eight, drift, teleport, opposite sides of a building).
+
+**C. Location & privacy** — raw trails readable only by their owner (RLS + test) · privacy zones applied before
+storing/showing · tracking only during an activity, stopped when it ends · no coordinates in logs/analytics ·
+permission denied/"while using" paths work · purpose strings explain why.
+
+**D. Supabase** — new migration (merged ones untouched) · RLS on with `(select auth.uid())` checks, `using` +
+`with check` on update · column grants keep ids/owners/timestamps out of client control · `anon` gets nothing ·
+`private` schema helpers · pgTAP tests for every new table/function.
+
+**E. App** — feature-first folders, thin routes, `@/` imports, Zod at boundaries, no `any`, no secrets in
+`EXPO_PUBLIC_*`, accessibility (labels, 44pt, contrast over the map, not colour-only), safe-play rules.
+
+**F. Docs & git** — CLAUDE.md rule 1 table followed (map, quick start, overview, practices, game design, work log)
+with Last Updated dates · commit only the step's files · attribution lines.
+
+**G. PR description** — what and why, how it was tested (gates + device), screenshots for UI, follow-ups.
+
+Don't flag: style Prettier handles, pre-existing issues (list them separately), taste without a rule behind it.
+
+## 5. Report
+
+```
+## Self-review: <branch> vs <base>  (<N> files, +A/−D)
+### Gates          typecheck ✅ · test ✅ · lint ✅ · format ✅ · db – · app –
+### Findings       🔴/🟡/🔵 file:line — problem → failure → fix
+### Requirements   met / missing / not verified
+### Privacy        what location data the change touches and who can read it
+### Docs           in sync / missing updates
+### Pre-existing   (not caused by this branch)
+### Not verified   what couldn't be checked and why
+```
+
+## 6. Keep this checklist current
+
+If the review (or later PR feedback) taught something a future review should check, add one line to the right
+section of step 4 and a dated line to the changelog. Remove lines that turned out wrong.
+
+## Changelog
+
+- 2026-11-30: Rewritten for Qabza (capture/geometry and location-privacy sections) from the earlier MacroFix checklist.

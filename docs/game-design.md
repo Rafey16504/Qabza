@@ -1,0 +1,110 @@
+# QABZA game design
+
+The plan of record for what QABZA is and how capture works. Change it only when a design decision changes, and say
+so in the conversation. Open questions are listed at the end; don't build on an open question without asking.
+
+---
+
+## 1. Concept
+
+QABZA (قبضہ, "possession, control") is a mobile game (iOS + Android) where you claim real-world territory by
+moving through it: walking, running or cycling. **Capture depends on where you physically travel, not on the road
+map.** You can run around a building, cross a park or loop an open field, anywhere GPS works.
+
+- Brand: **QABZA**. Tagline: **Claim your city.** Secondary line: *Move. Capture. Control.*
+- Store display name (preferred): **Qabza: Claim Your City**. Alternatives: Qabza: Take Control, Qabza: Territory
+  Wars, Qabza: Own Your Ground.
+- Launch market: Pakistan, then international.
+
+## 2. Capture mechanics (decided)
+
+Both mechanics run automatically on every activity. The player never picks a mode.
+
+### Trail capture (corridor)
+Travel along any path, even without closing a loop. The recorded GPS trail is **buffered** into a corridor and the
+corridor becomes your territory. A 2 km straight walk captures a continuous 2 km strip (option A, chosen over
+capturing separate zones with gaps).
+
+- Corridor width: **20 m total (10 m each side)** to start. Test 30 m and 40 m as alternatives.
+- Not wider by default: two people on opposite sides of a building must not overlap by accident. Reward real
+  exploration, not accidental acquisition.
+- Rewards exploring new places.
+
+### Loop capture (enclosed area)
+Return close to where a loop started and the **enclosed polygon** is captured.
+
+- The backend detects closed loops anywhere in the route (not only start = end), validates the polygon (handles
+  self-intersections and GPS drift) and measures its area.
+- Several loops in one activity give several areas; adjoining ones merge into one territory.
+- The parts of the route outside any loop still earn corridor territory.
+- Rewards enclosing large areas.
+
+### GPS quality
+- Low reported accuracy → **award less, never more.** Uncertain points don't widen the corridor; they are dropped or
+  their segment earns nothing.
+- Indoor and urban-canyon capture is **best effort**; never promise precise indoor tracking.
+- Speed and jump checks reject impossible movement (vehicles, GPS teleports).
+
+## 3. Ownership and contests (direction decided, rules open)
+
+- Players see **smooth, continuous territory** on the map.
+- Internally, ownership is kept over a **fine-resolution grid of small cells**, so nobody steals an entire large
+  polygon by walking one line through it. The grid is never shown as hexagons; it's bookkeeping.
+
+| Situation | Result |
+|---|---|
+| Unclaimed area | The player captures it |
+| Your own territory | You keep it |
+| Another player's territory | Your capture challenges their ownership of the cells you covered |
+| Both overlap | Decided by the contest rules (open) |
+
+## 4. Architecture (decided)
+
+No road data is needed: only GPS coordinates and a spatial geometry engine.
+
+| Operation | PostGIS |
+|---|---|
+| Store GPS routes | `LineString` (geography, SRID 4326) |
+| Trail territory | `ST_Buffer(route::geography, 10)` |
+| Enclosed territory | `ST_MakePolygon` (+ `ST_MakeValid` / `ST_Polygonize` for self-intersecting loops) |
+| Captured area | `ST_Area` (geography → m²) |
+| Overlaps / contests | `ST_Intersection`, `ST_Intersects` |
+| Does the route close? | Distance from a point back to an earlier point (`ST_DWithin`) |
+
+- Database: Supabase Postgres with **PostGIS**. Capture is computed on the server from the uploaded trail; the
+  client never decides what it owns.
+- Map: **Mapbox** or another provider, chosen after testing on Pakistani streets.
+- Mobile: Expo (React Native), background location during a recorded activity.
+
+## 5. Privacy (proposed defaults, confirm before building)
+
+A GPS trail reveals where someone lives, works and runs every day.
+
+- Raw trails are private to their owner. Other players see territory shapes, never the trail or its timestamps.
+- Privacy zones: a radius around places the user marks (home) where nothing is recorded or shown.
+- Location is recorded only while an activity is running, with a visible indicator.
+- Store the minimum: simplify trails after capture is computed and set a retention limit.
+
+## 6. Name and brand checks
+
+- Kabza and Qabza are the same Urdu word. At least two small Google Play apps are named **Kabza**, one of them a GPS
+  loop-capture game, so the concept overlaps.
+- Decision: **keep QABZA**, with a distinctive logo, visual identity and domain.
+- Before launch: check QABZA trademark availability in Pakistan and the target markets (store name availability is
+  not enough).
+
+## 7. Open questions
+
+1. Contest rules: what wins an overlapped cell (most recent, most visits, more distance, defence window)?
+2. Does territory decay without revisits?
+3. Internal grid: H3 (needs the `h3` Postgres extension) or a PostGIS square grid; cell size.
+4. Final corridor width after field tests (20 / 30 / 40 m); loop-closure distance and minimum loop area.
+5. Activity types: are cycling captures weighted differently from walking and running?
+6. Map provider after testing (Mapbox vs alternatives) and its cost at scale.
+7. Social layer: friends, clans/teams, leaderboards (city, neighbourhood).
+8. Privacy defaults in §5.
+9. Sign-in methods (email, Google, Apple).
+
+---
+
+**Last Updated**: 2026-11-30
