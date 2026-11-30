@@ -1,6 +1,6 @@
 -- public.delete_account(): a player deletes their own account; nobody else's, and never anonymously.
 begin;
-select plan(17);
+select plan(19);
 
 select ok(
   (select prosecdef = false from pg_proc where oid = 'public.delete_account()'::regprocedure),
@@ -71,6 +71,9 @@ select 1, 1, a.owner_id, a.id, a.ended_at from public.activities a
 insert into private.activity_captures (activity_id, cx, cy, outcome)
 select a.id, 1, 1, 'captured' from public.activities a
  where a.owner_id = '11111111-1111-4111-8111-111111111111';
+insert into public.capture_results (activity_id, owner_id, status)
+select a.id, a.owner_id, 'done' from public.activities a
+ where a.owner_id = '11111111-1111-4111-8111-111111111111';
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
 select lives_ok('select public.delete_account()', 'a signed-in player can delete their account');
@@ -98,6 +101,15 @@ select is_empty(
 select is_empty(
   $$select 1 from private.activity_captures where cx = 1 and cy = 1$$,
   'their capture records are deleted by the cascade'
+);
+select is_empty(
+  $$select 1 from public.capture_results where owner_id = '11111111-1111-4111-8111-111111111111'$$,
+  'their capture results are deleted by the cascade'
+);
+select is_empty(
+  $$select 1 from private.capture_jobs j
+     where not exists (select 1 from public.activities a where a.id = j.activity_id)$$,
+  'their queued capture jobs are deleted by the cascade'
 );
 select isnt_empty(
   $$select 1 from auth.users u join public.profiles p on p.id = u.id

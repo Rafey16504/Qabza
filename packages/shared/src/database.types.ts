@@ -60,6 +60,55 @@ export type Database = {
           },
         ];
       };
+      capture_results: {
+        Row: {
+          activity_id: string;
+          challenged_m2: number;
+          covered_m2: number;
+          loop_area_m2: number;
+          new_m2: number;
+          owner_id: string;
+          processed_at: string;
+          status: Database['public']['Enums']['activity_status'];
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_id: string;
+          challenged_m2?: number;
+          covered_m2?: number;
+          loop_area_m2?: number;
+          new_m2?: number;
+          owner_id: string;
+          processed_at?: string;
+          status: Database['public']['Enums']['activity_status'];
+        };
+        Update: {
+          activity_id?: string;
+          challenged_m2?: number;
+          covered_m2?: number;
+          loop_area_m2?: number;
+          new_m2?: number;
+          owner_id?: string;
+          processed_at?: string;
+          status?: Database['public']['Enums']['activity_status'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'capture_results_activity_id_fkey';
+            columns: ['activity_id'];
+            isOneToOne: true;
+            referencedRelation: 'activities';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'capture_results_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       cells: {
         Row: {
           activity_id: string | null;
@@ -141,7 +190,7 @@ export type Database = {
       };
     };
     Enums: {
-      activity_status: 'pending' | 'processing' | 'done' | 'rejected';
+      activity_status: 'pending' | 'processing' | 'done' | 'rejected' | 'failed';
       activity_type: 'walk' | 'run' | 'cycle';
     };
     CompositeTypes: {
@@ -254,7 +303,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      activity_status: ['pending', 'processing', 'done', 'rejected'],
+      activity_status: ['pending', 'processing', 'done', 'rejected', 'failed'],
       activity_type: ['walk', 'run', 'cycle'],
     },
   },

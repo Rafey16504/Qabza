@@ -4,11 +4,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 
 import { useActivity } from './activityContext';
+import { CaptureResultLine } from './CaptureResultLine';
 import { findGaps } from './gapDetector';
 import { LiveStats } from './LiveStats';
 import { UploadStatusLine } from './UploadStatusLine';
 
-/** After Finish: the totals, an honest note about signal gaps, the upload's progress, and Done. */
+/** After Finish: the totals, an honest note about signal gaps, the upload's progress, what it captured, and Done. */
 export function ActivitySummary() {
   const { colors } = useTheme();
   const { activity, points, distanceM, elapsedMs, dismissSummary } = useActivity();
@@ -29,6 +30,7 @@ export function ActivitySummary() {
       <LiveStats type={activity.type} distanceM={distanceM} elapsedMs={elapsedMs} />
       {note !== null && <Text style={[styles.note, { color: colors.text }]}>{note}</Text>}
       {points.length > 0 && <UploadStatusLine activityId={activity.id} />}
+      {points.length > 0 && <CaptureResultLine activityId={activity.id} />}
       <Button label="Done" size="large" onPress={dismissSummary} />
     </View>
   );

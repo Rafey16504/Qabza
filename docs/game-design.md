@@ -37,7 +37,8 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   self-intersections and GPS drift) and measures its area.
 - Several loops in one activity give several areas; adjoining ones merge into one territory.
 - The parts of the route outside any loop still earn corridor territory.
-- Rewards enclosing large areas.
+- Rewards enclosing large areas. **No cap** on loop size or capture time (step 10, owner's call): a huge loop just
+  takes the worker longer, the app shows the activity as saved meanwhile.
 - **Decided (step 9)**: a loop closes where the cleaned route comes back within **20 m** of itself (or crosses
   itself), never across a pause or signal gap. **No minimum loop size**: a loop too small to enclose anything beyond
   its own corridor simply earns the corridor (`min_loop_area_m2` stays as a knob, 0). Enclosed area is recorded per
@@ -78,8 +79,9 @@ No road data is needed: only GPS coordinates and a spatial geometry engine.
 - Database: Supabase Postgres with **PostGIS**. Capture is computed on the server from the uploaded trail; the
   client never decides what it owns. Local stack for development; cloud on the **Free plan** (Mumbai region) until
   users justify Pro ($25/mo). Free projects pause after a week of inactivity, so upgrade before public launch.
-- Capture runs **asynchronously**: upload inserts a pending activity, a queue worker (pgmq + pg_cron) computes the
-  capture with per-region locking, the app is notified when done. Re-processing is idempotent.
+- Capture runs **asynchronously**: upload inserts a pending activity, a queue worker (jobs table + SKIP LOCKED, pg_cron;
+  not pgmq, which can't order by `ended_at`) captures activities in the order they were walked with per-region
+  locking, and the app hears the result over Realtime. Re-processing is idempotent.
 - Map: **Mapbox** (`@rnmapbox/maps`, free to 25k MAU) behind a provider-neutral wrapper, so moving to MapLibre +
   self-hosted tiles stays cheap if MAU grows. Street coverage in Pakistani cities still to be field-checked.
 - Mobile: Expo (React Native) dev build. Recording via `expo-location` (Android foreground service), every point

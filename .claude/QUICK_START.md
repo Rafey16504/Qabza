@@ -68,8 +68,11 @@ npm run test:db                  # pgTAP tests in supabase/tests/database
 npm run db:types                 # regenerate packages/shared/src/database.types.ts (CI fails if it drifts)
 npx supabase migration new <name>   # new migration (never hand-name it)
 npx supabase db advisors         # security/performance lints before committing a migration
+                                 # (expected: run_capture_worker search_path warning, a committing procedure can't pin it)
 ```
 `npx supabase status` prints the local URLs and keys (local-only demo keys; never copy them into docs).
+Capture runs by itself: pg_cron calls `private.run_capture_worker()` every 10 s (results in `public.capture_results`,
+failures in `cron.job_run_details`); re-run one with `select private.requeue_capture('<activity id>')` in Studio.
 Sign-in codes land in Mailpit (http://127.0.0.1:54324). After changing `supabase/config.jsonc` or `supabase/templates/`,
 restart the stack (`npm run db:stop` then `npm run db:start`).
 

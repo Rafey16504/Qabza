@@ -217,6 +217,10 @@ Don't code yet. Give me 3 contest-rule options (e.g. most recent wins; strength 
 defence window after capture) with how each plays in a dense city, how it can be gamed, and SQL cost. Same for
 territory decay. After I choose, update game-design.md §3/§7, then implement as one function per rule, idempotent,
 with pgTAP covering every row of the §3 table.
+From step 10: rules run inside `private.capture_activity`, called only by the worker (`private.process_capture_job`),
+which captures activities in `ended_at` order; `public.capture_results` reports covered/new/challenged m² (adjust its
+columns if a rule changes what "challenged" means). An activity uploaded after a later, overlapping one was already
+captured is still processed late: decide what that means under the chosen rule.
 ```
 
 ## Phase 4: Seeing territory
@@ -360,6 +364,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   `loop_close_distance_m` (20 m), grown back and unioned (`private.trail_loops`); no min loop size (§7 q4, user call;
   `min_loop_area_m2` = 0 knob, no min loop length needed). `capture_corridor` → `private.capture_activity` (corridor ∪
   loops, sets `activities.loop_area_m2`). pgTAP `loop_capture.test.sql` has `pg_temp.leg`/`square` helpers.
+- Step 10 (capture worker, 2026-12-01): migration 6. Jobs table `private.capture_jobs` (trigger-enqueued, not pgmq: needs
+  `ended_at` order) + two pg_cron jobs calling `private.run_capture_worker()` every 10 s; jobs defer while an earlier
+  nearby job is queued or a 5 km region try-lock is held; 5 attempts with backoff, then status `failed`. No cap on loop
+  size/time (owner's call). `public.capture_results` (owner-read, Realtime) → summary's CaptureResultLine. Emulator: GPX
+  playback faster than ~2× reads as vehicle speed and earns almost nothing; the new summary line wasn't checked on screen.
 
 ---
 

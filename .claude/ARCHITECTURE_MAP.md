@@ -48,7 +48,8 @@ Qabza/
 │           │                #   BackgroundRationale, ActivitySummary; upload: uploadStore.ts (queue in SQLite), uploadPayload.ts
 │           │                #   (local fixes → shared TrailUpload) + uploadPolicy.ts (backoff, permanent errors) (+ test),
 │           │                #   activityApi.ts (upload_activity RPC, + .integration.test.ts), uploadQueue.ts (runner, statuses),
-│           │                #   useUploadStatus, UploadStatusLine
+│           │                #   useUploadStatus, UploadStatusLine; capture result: captureApi.ts (fetch + Realtime watch,
+│           │                #   + test + .integration.test.ts), useCaptureResult, CaptureResultLine (summary sheet)
 │           │   └── auth/    #   api.ts (Supabase calls, client as param), AuthProvider.tsx + authContext.ts (useAuth,
 │           │                #   status), schemas.ts / errors.ts (+ tests), EmailSignInForm, VerifyCodeForm,
 │           │                #   OnboardingForm, AccountActions (sign out + delete), SessionGate
@@ -73,7 +74,8 @@ Qabza/
 │   │                        #   2 account deletion (public.delete_account → private.delete_current_user);
 │   │                        #   3 activities (public.upload_activity → private.insert_activity, owner-only trails);
 │   │                        #   4 corridor capture (grid fns, capture_config, public.cells, clean_trail, trail_corridor);
-│   │                        #   5 loop capture (trail_loops, activities.loop_area_m2, private.capture_activity)
+│   │                        #   5 loop capture (trail_loops, activities.loop_area_m2, private.capture_activity);
+│   │                        #   6 capture worker (capture_jobs queue, pg_cron run_capture_worker x2, public.capture_results)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py

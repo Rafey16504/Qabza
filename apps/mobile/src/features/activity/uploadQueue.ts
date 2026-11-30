@@ -36,6 +36,8 @@ export type UploadStatus =
   | 'empty';
 
 const statuses = new Map<string, UploadStatus>();
+// Local activity id -> the server's activity id, for uploads finished this launch (the summary watches its capture).
+const serverIds = new Map<string, string>();
 const listeners = new Set<() => void>();
 let active = false;
 // Bumped on stop, so a drain still running after sign out doesn't touch the next player's state.
@@ -60,6 +62,10 @@ export function getUploadStatus(id: string): UploadStatus | undefined {
   return statuses.get(id);
 }
 
+export function getServerActivityId(id: string): string | undefined {
+  return serverIds.get(id);
+}
+
 /** Starts the queue for the signed-in player; the returned function stops it (sign out unmounts the tabs). */
 export function startUploadQueue(): () => void {
   active = true;
@@ -74,6 +80,7 @@ export function startUploadQueue(): () => void {
     subscription.remove();
     clearTimer();
     statuses.clear();
+    serverIds.clear();
   };
 }
 
@@ -155,6 +162,7 @@ async function uploadOne(item: QueuedUpload, gen: number): Promise<void> {
     const uploaded = await uploadTrail(supabase, payload.upload);
     if (gen !== generation) return;
     await markUploaded(db, item.id, uploaded.id);
+    serverIds.set(item.id, uploaded.id);
     setStatus(item.id, 'uploaded');
   } catch (error) {
     if (gen !== generation) return;
