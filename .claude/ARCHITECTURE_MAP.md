@@ -25,9 +25,20 @@ Qabza/
 │   ├── settings.json        # Hook registration + GRAPHIFY_OUT env
 │   ├── skill-guide.md       # Which skill to use at which project phase
 │   └── WORK_LOG.md          # Completed work, newest first (for the owner)
+├── .github/workflows/ci.yml # PRs + main: npm ci, typecheck, lint, format:check, test
 ├── docs/
 │   ├── game-design.md       # Plan of record: capture mechanics, ownership, PostGIS, privacy, open questions
 │   └── build-plan.md        # Step-by-step build prompts (one chat per step) + Progress handoffs
+├── packages/
+│   └── shared/              # @qabza/shared: Zod schemas + types for app and server (exports TS source)
+│       └── src/             #   index.ts (barrel), trailPoint.ts (+ .test.ts): activity type, GPS point
+├── package.json             # npm workspaces (apps/*, packages/*), root scripts, Node 26 pin (volta + engines)
+├── tsconfig.base.json       # strict compiler options every workspace extends
+├── tsconfig.json            # typechecks the root config files only
+├── eslint.config.js         # flat config: typescript-eslint strictTypeChecked + prettier
+├── prettier.config.js       # .prettierignore skips *.md and .claude/
+├── vitest.config.ts         # test.projects: packages/*, apps/* (each has its own vitest.config.ts)
+├── .nvmrc / .gitattributes / .editorconfig / .env.example (names only, no values)
 ├── CLAUDE.md                # Project overview + rules
 └── README.md
 ```
@@ -38,9 +49,8 @@ Qabza/
 apps/mobile/       # Expo app (Expo Router): src/app (thin routes), src/features/<feature>, src/components/ui, src/lib
                    #   features: auth, activity (recording + background location), map (territory layer), profile
 apps/server/       # Hono API, only if capture processing outgrows Postgres functions
-packages/shared/   # Zod schemas and types shared by app and server (trail upload, territory shapes)
 supabase/          # migrations (PostGIS), tests/database (pgTAP), config
-.github/workflows/ # ios-unsigned.yml (unsigned iOS build for xtool)
+.github/workflows/ # + ios-unsigned.yml (unsigned iOS build for xtool)
 ```
 
 ---

@@ -1,21 +1,37 @@
 # Quick Start Commands
 
-Nothing is scaffolded yet, so no project commands exist. Replace this file's sections with real commands as each
-part is set up (CLAUDE.md rule 1).
+Run from the repo root. Replace sections with real commands as each part is set up (CLAUDE.md rule 1).
 
 ---
 
-## Expected setup (once scaffolded)
+## Setup
 
-Requires Node 22+ and Docker Desktop (local Supabase). Run from the repo root.
+Node **26 LTS** (pinned to 26.13.1 in `.nvmrc` and package.json `volta`; `engines` allows any 26.x). Docker Desktop
+is needed from step 3 (local Supabase).
 
 ```bash
-npm install                      # all workspaces
-npm run dev:mobile               # Metro for the Expo dev build (maps + background location need a dev build, not Expo Go)
-npm run db:start                 # local Supabase stack with PostGIS
+npm install                      # all workspaces (apps/*, packages/*)
+cp .env.example .env             # fill in locally; never commit .env
+```
+
+## Checks (same as CI)
+
+```bash
+npm run typecheck                # root configs + every workspace's own typecheck
+npm run lint                     # ESLint flat config, type-checked (typescript-eslint strict)
+npm run format:check             # Prettier (npm run format to fix); *.md and .claude/ are skipped
+npm test                         # Vitest across workspaces (npm run test:watch for watch mode)
+```
+
+Add a dependency to one workspace: `npm install <pkg> -w @qabza/shared`.
+
+## Coming in later steps
+
+```bash
+npm run dev:mobile               # step 2: Metro for the Expo dev build (not Expo Go)
+npm run db:start                 # step 3: local Supabase stack with PostGIS
 npx supabase migration new <name>   # new migration (never hand-name it)
-npm run test:db                  # pgTAP tests
-npm run typecheck && npm test && npm run lint
+npm run test:db                  # step 3: pgTAP tests
 ```
 
 ## Android emulator
@@ -31,7 +47,7 @@ back a GPX/KML route, useful for testing trail and loop capture.
 
 ## iPhone (no Mac)
 
-Once the repo and the `ios-unsigned` workflow exist: `/ios-sync` checks iOS parity and Apple's rules, `/ios-install`
+Once the `ios-unsigned` workflow exists: `/ios-sync` checks iOS parity and Apple's rules, `/ios-install`
 gives the install steps (GitHub macOS runner builds, xtool in WSL signs with a free Apple ID).
 
 ---

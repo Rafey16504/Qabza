@@ -51,6 +51,11 @@ Create apps/mobile with the latest Expo SDK + Expo Router + TypeScript strict, `
 src/app with a (tabs) group: Map, Record, Profile (placeholder screens), src/features/, src/components/ui/,
 src/lib/. Install expo-dev-client; app.config.ts reads env (EXPO_PUBLIC_* only, validated with Zod). Bundle id /
 package: com.qabza.app (ask me if I want another). Root script dev:mobile.
+Monorepo wiring (from step 1): keep the root `typescript ~6.0.x` (Expo SDK 58's template version; typescript-eslint
+needs < 6.1), give apps/mobile its own `typecheck` script, a `vitest.config.ts` (defineProject, or exclude it from
+root `test.projects` if it has no tests yet), and extend root ESLint with React / React Hooks rules for the app.
+Metro must resolve `@qabza/shared` (workspace package exporting TS source). Components stay PascalCase.tsx
+(CODING_PRACTICES), not the kebab-case the Expo structure skill suggests.
 Build and run the dev build on the Android emulator (Medium_Phone_API_37) with `npx expo run:android`.
 Done when: the app opens on the emulator with three tabs, typecheck/lint/test pass. Screenshot it.
 ```
@@ -281,6 +286,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
 
 - Step 0 (planning, 2026-11-30): architecture decided (game-design.md §4). Nothing scaffolded. Docker Desktop must
   be started before step 3. Node on this machine is v26; step 1 pins the current LTS with Volta.
+- Step 1 (monorepo, 2026-11-30): root npm workspaces, TS 6.0 strict base, ESLint 10 flat (type-checked) + Prettier,
+  Vitest 5 projects, CI (.github/workflows/ci.yml), packages/shared with `trailPointSchema` / `activityTypeSchema`.
+  Node pinned to 26.13.1 via `.nvmrc` + package.json `volta` field (Volta CLI itself isn't installed; local Node is
+  26.3, fine for `engines ^26`). Prettier skips *.md and .claude/. Shell heredocs fail in this Windows Bash tool: write
+  files with the Write tool.
 
 ---
 

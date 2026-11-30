@@ -22,7 +22,8 @@ git ls-files --others --exclude-standard     # untracked files: read the ones th
 git branch --show-current
 ```
 
-- One branch per step from the latest `main` (`feat/…`, `fix/…`, `docs/…`, `chore/…`).
+- One branch per step from the latest `main`: `step-<N>-<slug>` for build-plan steps, else `fix/…`, `docs/…`, `chore/…`.
+- A `package-lock.json` change must come with the `package.json` change that caused it (CI runs `npm ci`).
 - Stray files: screenshots, scratch scripts, debug output, recorded GPX of the owner's real routes, `.ios-build/`,
   generated `android/`/`ios/`. Any `.env*` other than `.env.example` staged is 🔴.
 - `docs/graphify/` changes go in their own `chore: refresh knowledge graph` commit.
@@ -94,4 +95,5 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-11-30: Branch names follow build-plan `step-<N>-<slug>`; lockfile must match package.json (step 1).
 - 2026-11-30: Rewritten for Qabza (capture/geometry and location-privacy sections) from the earlier MacroFix checklist.
