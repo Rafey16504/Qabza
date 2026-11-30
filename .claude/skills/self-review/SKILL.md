@@ -59,6 +59,9 @@ fixture tests (line, loop, figure-eight, drift, teleport, opposite sides of a bu
 Cells come only from `private.area_cells` (10 m EPSG:6933 grid) · ownership writes claim first (`on conflict do
 nothing`) and classify after, so a concurrent capture can't record a cell it didn't get · plpgsql where a function
 needs its own intermediate state (SQL function bodies are parsed whole: no temp table created in the same body).
+Loops come from one cleaned piece at a time (never across a pause/gap), are unioned with the corridor before
+`area_cells`, and `activities.loop_area_m2` is rewritten identically on re-runs; area assertions allow for the
+half-cell edge bias of centre sampling on grid-aligned fixtures.
 
 **C. Location & privacy** — raw trails readable only by their owner (RLS + test) · privacy zones applied before
 storing/showing · tracking only during an activity, stopped when it ends · no coordinates in logs/analytics ·
@@ -121,6 +124,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Loop checks: per-piece loops, corridor ∪ loops into one cell set, edge bias in area tests (step 9).
 - 2026-12-01: Capture checks: grid via area_cells, claim-then-classify under concurrency (step 8).
 - 2026-12-01: Upload checks: RPC-only writes, retry vs permanent errors, airplane-mode emulator check, integration tests (step 7).
 - 2026-12-01: Lint once without the generated expo-env.d.ts, like CI (step 6).

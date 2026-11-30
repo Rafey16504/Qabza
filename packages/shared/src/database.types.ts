@@ -11,6 +11,7 @@ export type Database = {
           distance_m: number;
           ended_at: string;
           id: string;
+          loop_area_m2: number | null;
           owner_id: string;
           point_count: number;
           started_at: string;
@@ -26,6 +27,7 @@ export type Database = {
           distance_m: number;
           ended_at: string;
           id?: string;
+          loop_area_m2?: number | null;
           owner_id: string;
           point_count: number;
           started_at: string;
@@ -40,6 +42,7 @@ export type Database = {
           distance_m?: number;
           ended_at?: string;
           id?: string;
+          loop_area_m2?: number | null;
           owner_id?: string;
           point_count?: number;
           started_at?: string;

@@ -72,7 +72,8 @@ Qabza/
 │   ├── migrations/          #   timestamped SQL (never edit a merged one): 1 private schema, postgis, pgtap, profiles;
 │   │                        #   2 account deletion (public.delete_account → private.delete_current_user);
 │   │                        #   3 activities (public.upload_activity → private.insert_activity, owner-only trails);
-│   │                        #   4 corridor capture (grid fns, capture_config, public.cells, private.capture_corridor)
+│   │                        #   4 corridor capture (grid fns, capture_config, public.cells, clean_trail, trail_corridor);
+│   │                        #   5 loop capture (trail_loops, activities.loop_area_m2, private.capture_activity)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py
