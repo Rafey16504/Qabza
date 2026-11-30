@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+coverage/
+.expo/
+package-lock.json
+# Hand-written docs and Claude tooling are not reformatted
+*.md
+.claude/
+docs/graphify/
+supabase/.temp/

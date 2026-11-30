@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.expo/
+web-build/
+
+# env (keep only the template)
+.env*
+!.env.example
+
+# supabase CLI temp
+supabase/.temp/
+supabase/.branches/
+
+# logs / OS / editors
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
