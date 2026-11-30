@@ -72,9 +72,17 @@ No road data is needed: only GPS coordinates and a spatial geometry engine.
 | Does the route close? | Distance from a point back to an earlier point (`ST_DWithin`) |
 
 - Database: Supabase Postgres with **PostGIS**. Capture is computed on the server from the uploaded trail; the
-  client never decides what it owns.
-- Map: **Mapbox** or another provider, chosen after testing on Pakistani streets.
-- Mobile: Expo (React Native), background location during a recorded activity.
+  client never decides what it owns. Local stack for development; cloud on the **Free plan** (Mumbai region) until
+  users justify Pro ($25/mo). Free projects pause after a week of inactivity, so upgrade before public launch.
+- Capture runs **asynchronously**: upload inserts a pending activity, a queue worker (pgmq + pg_cron) computes the
+  capture with per-region locking, the app is notified when done. Re-processing is idempotent.
+- Map: **Mapbox** (`@rnmapbox/maps`, free to 25k MAU) behind a provider-neutral wrapper, so moving to MapLibre +
+  self-hosted tiles stays cheap if MAU grows. Street coverage in Pakistani cities still to be field-checked.
+- Mobile: Expo (React Native) dev build. Recording via `expo-location` (Android foreground service), every point
+  written to on-device SQLite first, behind a recorder interface so a paid engine can replace it if field tests
+  show dropped points. Gaps are shown to the player, never hidden.
+- Sign-in: email OTP first; Google + Apple before launch.
+- Build order: `docs/build-plan.md`.
 
 ## 5. Privacy (proposed defaults, confirm before building)
 
@@ -100,10 +108,9 @@ A GPS trail reveals where someone lives, works and runs every day.
 3. Internal grid: H3 (needs the `h3` Postgres extension) or a PostGIS square grid; cell size.
 4. Final corridor width after field tests (20 / 30 / 40 m); loop-closure distance and minimum loop area.
 5. Activity types: are cycling captures weighted differently from walking and running?
-6. Map provider after testing (Mapbox vs alternatives) and its cost at scale.
+6. Mapbox street coverage on Pakistani streets (field check); when to move to MapLibre if MAU grows.
 7. Social layer: friends, clans/teams, leaderboards (city, neighbourhood).
 8. Privacy defaults in §5.
-9. Sign-in methods (email, Google, Apple).
 
 ---
 

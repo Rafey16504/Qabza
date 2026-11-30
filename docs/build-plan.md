@@ -1,0 +1,287 @@
+# QABZA build plan
+
+One prompt per chat. Each step is one branch and one PR from the latest `main`. Paste the **Session rules** block
+plus the step's prompt into a fresh chat (`/clear` between steps). Steps are ordered by dependency; don't skip ahead.
+
+Decisions these prompts rely on are in `docs/game-design.md` §4 (Mapbox, `expo-location`, Supabase Free plan +
+local stack, async capture worker, Google + Apple + email OTP). Open questions there are **asked**, never assumed.
+
+---
+
+## Session rules (paste at the top of every step)
+
+```
+Work on QABZA step <N> from docs/build-plan.md. Keep this chat to that one step.
+Token rules:
+- Read only what the step lists, plus CLAUDE.md (already loaded). Read docs/game-design.md only in the sections
+  the step names. Don't read .claude/WORK_LOG.md (append only).
+- Read the "Progress" section at the bottom of docs/build-plan.md first: it says what earlier steps left behind.
+- Once code exists, use `graphify query "<question>"` before opening many files; use Grep/Glob with narrow
+  patterns, and read files in ranges, not whole.
+- Don't re-explain plans back to me; act, then summarise briefly.
+Workflow: Analyze -> Design -> Develop -> Test. Branch `step-<N>-<slug>` from the latest main. Load the skills the
+step lists before writing code. Tests must pass. Run /self-review and fix every 🔴/🟡. Update the docs per CLAUDE.md
+rule 1, add a WORK_LOG line, and append a ≤5-line handoff for this step to "Progress". Commit on the step branch
+(never on main), push, open a PR, and merge it yourself once CI is green and /self-review is clean.
+If a step needs a decision that's an open question in game-design.md §7, stop and ask me with options.
+```
+
+---
+
+## Phase 0: Foundations
+
+### Step 1: Monorepo scaffold
+```
+Skills: expo:expo-overview, expo:expo-project-structure.
+Read: .claude/ARCHITECTURE_MAP.md (planned structure), .claude/QUICK_START.md.
+Build the npm-workspaces monorepo: root package.json (workspaces apps/*, packages/*), Node pinned to the current
+LTS via Volta (`volta pin node@<lts>`) + `engines`, TypeScript strict base tsconfig, ESLint (flat config) + Prettier,
+Vitest, .gitignore (.env*, node_modules, build output, supabase/.temp), .env.example (no values), and
+packages/shared (TS + Zod, one sample schema + test). Root scripts: typecheck, lint, test, format.
+Add .github/workflows/ci.yml running install, typecheck, lint and test on PRs.
+Done when: `npm install && npm run typecheck && npm run lint && npm test` pass locally and CI is green.
+Replace QUICK_START.md's "Expected setup" with the real commands that exist now.
+```
+
+### Step 2: Expo app shell (dev build on the emulator)
+```
+Skills: expo:expo-overview, expo:expo-project-structure, expo:expo-router, expo:expo-dev-client.
+Read: .claude/CODING_PRACTICES.md is loaded; read the ARCHITECTURE_MAP planned structure only.
+Create apps/mobile with the latest Expo SDK + Expo Router + TypeScript strict, `@/` alias → apps/mobile/src,
+src/app with a (tabs) group: Map, Record, Profile (placeholder screens), src/features/, src/components/ui/,
+src/lib/. Install expo-dev-client; app.config.ts reads env (EXPO_PUBLIC_* only, validated with Zod). Bundle id /
+package: com.qabza.app (ask me if I want another). Root script dev:mobile.
+Build and run the dev build on the Android emulator (Medium_Phone_API_37) with `npx expo run:android`.
+Done when: the app opens on the emulator with three tabs, typecheck/lint/test pass. Screenshot it.
+```
+
+### Step 3: Local Supabase + PostGIS baseline
+```
+Skills: supabase:supabase, supabase:supabase-postgres-best-practices.
+First: make sure Docker Desktop is running and that no other project's Supabase stack is up
+(`docker ps --filter "name=supabase_"`). If one is, show me which project and stop it with
+`npx supabase stop --project-id <id>` (keeps its data).
+Then: `npx supabase init` at the repo root (unique project_id "qabza"), add supabase CLI as a root devDependency,
+scripts db:start / db:stop / db:reset / test:db / db:types (generate TS types into packages/shared).
+Migration 1: create schemas `private`; enable postgis (in schema extensions) and pgtap; table public.profiles
+(id = auth.users.id, display_name, created_at) with RLS on, policies to authenticated using (select auth.uid()),
+explicit column grants, anon gets nothing; trigger in private schema creating a profile on signup.
+pgTAP tests in supabase/tests/database/ for RLS (own row readable/updatable, others' not, anon nothing).
+Also check and report: `select name, default_version from pg_available_extensions where name in
+('h3','h3_postgis','pgmq','pg_cron')` (needed for steps 7–9).
+Done when: db:reset + test:db pass, types generate, CI runs pgTAP (supabase start in CI) if feasible.
+```
+
+## Phase 1: Accounts and map
+
+### Step 4: Auth (email OTP)
+```
+Skills: supabase:supabase, expo:expo-router, expo:expo-data-fetching.
+Read: game-design.md §5 (privacy). 
+Supabase client in apps/mobile/src/lib (expo-secure-store / AsyncStorage session storage per Supabase RN docs),
+auth feature: email → 6-digit OTP sign-in (local Mailpit/Inbucket for codes), session gate in the root layout
+(signed-out stack vs tabs), sign-out, and account deletion (server-side function that deletes the auth user and
+cascades their data; as easy as sign-up). Onboarding: display name; terms checkbox not pre-checked.
+Zod-validate inputs; accessible labels and error announcements. Unit tests for validation; pgTAP for the deletion
+function. Google and Apple sign-in come in step 18; leave a clean slot for them.
+Done when: sign up → OTP → name → tabs → sign out → delete account works on the emulator.
+```
+
+### Step 5: Map screen (Mapbox)
+```
+Skills: expo:expo-overview (maps setup), expo:expo-native-ui.
+Needs from me: Mapbox public token in .env (EXPO_PUBLIC_MAPBOX_TOKEN); if the Android build asks for a downloads
+token, tell me how to make a secret DOWNLOADS:READ token and put it only in .env / gradle properties, never git.
+Install @rnmapbox/maps via npx expo install + config plugin. Wrap it in src/features/map/QabzaMap.tsx so the app
+never imports Mapbox directly (we may switch to MapLibre later; keep the wrapper API provider-neutral).
+Map tab: full-screen map, user location puck, recenter button (≥44pt, accessibilityLabel), a Strava-like style
+(Mapbox Outdoors/Standard to start; custom style later in step 15), attribution visible.
+Location permission: foreground only here, with a plain-language rationale screen.
+Done when: map renders on the emulator centred on a fake `adb emu geo fix` location; wrapper has no Mapbox
+types leaking out.
+```
+
+## Phase 2: Recording (reliability first)
+
+### Step 6: Activity recorder
+```
+Skills: expo:expo-overview, expo:expo-native-ui, ui-polish (only the "worst-case stress test" guide).
+Read: game-design.md §2 "GPS quality", §5; CODING_PRACTICES "Geometry & Capture" + "Safe & Honest Play".
+Feature src/features/activity: recorder behind an interface (RecorderEngine) so a paid engine can replace
+expo-location later. Implementation: expo-location + expo-task-manager background updates with an Android
+foreground service + persistent notification, iOS background location mode; request background permission only
+when the user starts a first activity, with a rationale.
+Every point goes straight to expo-sqlite (activity id, ts, lat, lng, accuracy, speed) before anything else.
+Start / pause / resume / stop; activity type (walk / run / cycle). On app launch, detect an unfinished activity
+and offer resume or finish. Detect gaps (no point for > N s) and show an honest "GPS lost" banner + haptic.
+Live screen: big glanceable distance / time / pace, large controls usable while moving, live trail on the map.
+Tuning values in one config module with units in names. Unit tests for the gap detector and stats maths.
+Test on the emulator by playing back a GPX route (Extended controls > Location); put 3 GPX fixtures in
+fixtures/gpx/ (straight line, closed loop, figure-eight around a park in Lahore).
+Done when: a 10-min GPX playback records fully with the app backgrounded and the screen off.
+```
+
+### Step 7: Trail upload + activities table
+```
+Skills: supabase:supabase, supabase:supabase-postgres-best-practices, expo:expo-data-fetching.
+Read: game-design.md §4–5.
+Zod schema for a trail upload in packages/shared (points with ts/lat/lng/accuracy/speed, activity type, client
+activity uuid for idempotency, max point count). Migration: public.activities (owner, type, started_at,
+ended_at, status enum pending/processing/done/rejected, client_id unique per owner, raw trail
+geography(LineStringM or LineString + separate timestamps array), distance_m) with owner-only RLS (raw trail and
+timestamps never readable by others), GiST index. Insert through an RPC (security definer only if justified, in a
+narrow function) that validates and computes distance server-side.
+App: upload queue in SQLite; retries with backoff when offline; the activity shows "uploading / waiting for
+network / processed". Re-uploading the same client id is a no-op.
+pgTAP: RLS (others can't read trails), idempotency, validation rejects. Integration test against the local stack.
+Done when: record → stop → upload works offline-then-online on the emulator.
+```
+
+## Phase 3: Capture engine (server)
+
+### Step 8: Grid + trail (corridor) capture
+```
+Skills: supabase:supabase-postgres-best-practices.
+Read: game-design.md §2, §3, §4, §7 q3–4; CODING_PRACTICES "Geometry & Capture".
+Decide the grid with me first: show the step-3 extension check result and propose either H3 (res 12, ≈9 m edge)
+if the h3 extension is available on hosted Supabase, or a metric square grid (20 m cells, keyed by integer x/y in a
+local metric projection, not raw degrees or Web Mercator). Wait for my answer.
+Then: private.capture_config (corridorHalfWidthM=10, accuracyCutoffM, maxSpeedMps per activity type,
+maxJumpM, …), point filtering (accuracy, speed, jumps) → cleaned line, ST_Buffer on geography → corridor
+polygon → covered cells. Table public.cells (cell key, owner, captured_at, activity_id) and
+private.activity_captures. Pure SQL functions, idempotent per activity, no ownership contest logic yet (unclaimed
+or own cells only; others' cells are recorded as "challenged" for step 11).
+pgTAP with coordinate fixtures: straight line (area ≈ length × 20 m), drift points dropped, teleport rejected,
+two players on opposite sides of a building don't overlap. EXPLAIN ANALYZE the cell query as authenticated.
+```
+
+### Step 9: Loop (enclosed area) capture
+```
+Skills: supabase:supabase-postgres-best-practices.
+Read: game-design.md §2 "Loop capture", §7 q4.
+Detect closed loops anywhere in the cleaned route (point returns within loopCloseDistanceM of an earlier point,
+min loop length and minLoopAreaM2 in config), build polygons with ST_MakePolygon / ST_MakeValid /
+ST_Polygonize for self-intersections, union adjoining loops, add the covered cells to the capture. Parts of the
+route outside loops keep corridor capture.
+pgTAP fixtures: simple loop, figure-eight (two areas), loop with GPS drift at closure, tiny loop below minimum,
+loop + tail. Record area in m² per activity.
+```
+
+### Step 10: Processing queue + worker
+```
+Skills: supabase:supabase, supabase:supabase-postgres-best-practices.
+Use pgmq (or a jobs table with SKIP LOCKED if pgmq isn't available) + pg_cron to process pending activities:
+status transitions, retries with a max attempt count, advisory lock per grid region so concurrent captures of
+the same cells serialise, re-processing an activity gives the same result. Realtime (or a status row the app
+subscribes to) tells the app "capture ready" with captured/new/challenged area.
+App: activity summary sheet shows the result when it arrives. Integration test: upload 2 overlapping activities
+concurrently, results are deterministic.
+```
+
+### Step 11: Contest rules (decision first)
+```
+Read: game-design.md §3, §7 q1–2.
+Don't code yet. Give me 3 contest-rule options (e.g. most recent wins; strength by repeat visits with decay;
+defence window after capture) with how each plays in a dense city, how it can be gamed, and SQL cost. Same for
+territory decay. After I choose, update game-design.md §3/§7, then implement as one function per rule, idempotent,
+with pgTAP covering every row of the §3 table.
+```
+
+## Phase 4: Seeing territory
+
+### Step 12: Territory layer on the map
+```
+Skills: supabase:supabase-postgres-best-practices, animation (only if adding capture reveal motion).
+Read: game-design.md §3 (smooth territory, never show the grid).
+Server: after each capture, rebuild per-owner territory polygons for the touched area (union cells → smooth with
+buffer(+)/buffer(-) → ST_SimplifyPreserveTopology) into a territories table; RPC returning GeoJSON for a viewport
+bbox at a zoom-appropriate simplification, with a row limit. Others see shapes only, no trails or timestamps.
+App: territory layer in QabzaMap (fill + outline), my territory vs others distinguishable by pattern/outline and
+not colour alone, refetch on pan (debounced) and on "capture ready". Tap a territory → owner name + area.
+Check performance on the emulator with a seeded city (script to seed fake territories locally only).
+```
+
+### Step 13: History, summary and profile
+```
+Skills: expo:expo-router, expo:expo-native-ui, ui-polish.
+Activity list (own only), activity detail (map of my trail, distance, time, pace, area captured), profile stats
+(total area held, activities, distance). Empty states, long names, huge numbers stress-tested.
+```
+
+## Phase 5: Trust and safety
+
+### Step 14: Privacy zones + retention
+```
+Read: game-design.md §5, §7 q8 (confirm the defaults with me first).
+Privacy zones (user-marked radius, e.g. home) applied server-side before anything is stored as territory or
+shown; trail simplification after capture; retention job for raw trails; settings screen to manage zones and
+export / delete my data. pgTAP for zone filtering.
+```
+
+### Step 15: Anti-cheat basics
+```
+Android mock-location flag recorded per point and rejected server-side; vehicle-speed segments dropped; impossible
+acceleration; activity flagged (not silently punished) with the reason shown to the user. pgTAP fixtures for a car
+trip and a mocked trail.
+```
+
+## Phase 6: Make it feel like a product
+
+### Step 16: Visual identity + design system
+```
+Skills: ui-design, expo:expo-design-system, ui-polish, animation.
+Visual direction for QABZA (own identity, not Strava's or INTVL's): colours, type, territory palette that works for
+colour-blind players and over the map (contrast ≥ 3:1), dark map style. Write DESIGN.md + theme tokens, apply to
+all screens, custom Mapbox style. Capture "claim" moment with motion + haptics, reduced-motion respected.
+```
+
+### Step 17: Field test on a real Android phone
+```
+Build a release-like APK, install on my phone (I'll connect it via USB debugging). Battery-optimisation guide
+screen for Xiaomi / Infinix / Tecno / Oppo / Vivo (link dontkillmyapp). I run 3 real activities; you analyse the
+recorded points (gaps, accuracy) and the captures, then tune config and decide with me whether expo-location is
+reliable enough or we switch the RecorderEngine to a paid engine.
+```
+
+## Phase 7: Launch prep
+
+### Step 18: Cloud + production plumbing
+```
+Skills: supabase:supabase, expo:eas-app-stores, expo:eas-update, expo:expo-dev-client.
+Needs from me: Supabase cloud project (Free plan, Mumbai region), Expo account, Google Cloud OAuth client,
+(Apple dev account when ready). Link + push migrations, Google + Apple sign-in, Sentry (review what data it sends
+and scrub coordinates), EAS build profiles (development / preview / production), EAS Update channels, env per
+profile. Note: the Free plan pauses after a week of inactivity; plan the upgrade before public launch.
+```
+
+### Step 19: iOS parity
+```
+Run /ios-sync: background location modes, permission strings, Apple sign-in, map attribution, App Store rules.
+Then /ios-install for the iPhone build.
+```
+
+### Step 20: Social layer (decision first)
+```
+Read: game-design.md §7 q7. Propose leaderboard (city / neighbourhood by area held), friends, and clubs scope with
+me before building. Then implement the chosen slice.
+```
+
+### Step 21: Store release
+```
+Skills: expo:eas-app-stores.
+Store listings (Qabza: Claim Your City), privacy labels / data safety form matching what we actually collect,
+screenshots, account deletion link, trademark check reminder (game-design.md §6), internal testing tracks.
+```
+
+---
+
+## Progress
+
+One ≤5-line handoff per finished step, newest last: what exists now, anything left undone, gotchas.
+
+- Step 0 (planning, 2026-11-30): architecture decided (game-design.md §4). Nothing scaffolded. Docker Desktop must
+  be started before step 3. Node on this machine is v26; step 1 pins the current LTS with Volta.
+
+---
+
+**Last Updated**: 2026-11-30
