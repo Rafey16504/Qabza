@@ -14,13 +14,15 @@ claims the area a closed loop encloses. Ownership is kept internally on a fine g
 captures become contests instead of whole-polygon steals; players see smooth territory on the map. Launches in
 Pakistan first.
 
-**Status**: Steps 1–5 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
+**Status**: Steps 1–6 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
 CI), `packages/shared`, and `apps/mobile` (Expo SDK 58 dev build, Expo Router with Map / Record / Profile placeholder
 tabs, running on the Android emulator), and a local Supabase stack (`supabase/`: PostGIS, pgTAP,
 `public.profiles` with RLS + signup trigger; types generated into `packages/shared`), and step 4 auth (email OTP via
 supabase-js, session gate in the root layout, display-name onboarding, sign out, account deletion RPC), and step 5
 the Map tab (Mapbox Outdoors via `@rnmapbox/maps` behind `features/map/QabzaMap.tsx`, foreground location with a
-rationale screen, recenter button). Git repo on GitHub (`main`). Build order with one prompt per step is in
+rationale screen, recenter button), and step 6 the activity recorder (`features/activity`: `RecorderEngine` over
+expo-location + task-manager with an Android foreground service, every fix to expo-sqlite first, launch recovery,
+GPS-lost banner, live stats + trail on the map). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that

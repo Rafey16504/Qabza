@@ -1,0 +1,147 @@
+import type { ActivityType } from '@qabza/shared';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Alert } from 'react-native';
+
+import { ActivityContext, type ActivityState, type RecorderPhase } from './activityContext';
+import { isGpsLost } from './gapDetector';
+import {
+  finishRecording,
+  pauseRecording,
+  recoverActivity,
+  resumeRecording,
+  startActivity,
+} from './recorder';
+import { activeElapsedMs, trailDistanceM } from './stats';
+import type { LocalActivity } from './types';
+import { useLiveTrail } from './useLiveTrail';
+
+const typeNames: Record<ActivityType, string> = { walk: 'walk', run: 'run', cycle: 'ride' };
+
+const failureMessages = {
+  start: "Couldn't start recording. Check that location is turned on, then try again.",
+  pause: "Couldn't pause. Try again.",
+  resume: "Couldn't resume recording. Check that location is turned on, then try again.",
+  finish: "Couldn't finish the activity. Try again.",
+  recover: "Couldn't check for an unfinished activity. Restart Qabza to try again.",
+} as const;
+
+/** Recorder state for the tabs: recovers an unfinished activity at launch and runs the live screen's data. */
+export function ActivityProvider({ children }: { children: ReactNode }) {
+  const [phase, setPhase] = useState<RecorderPhase>('loading');
+  const [activity, setActivity] = useState<LocalActivity | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const trail = useLiveTrail(activity);
+
+  const run = async (action: keyof typeof failureMessages, task: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await task();
+    } catch (cause) {
+      console.warn(`Activity ${action} failed`, cause);
+      setError(failureMessages[action]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const enter = (next: LocalActivity) => {
+    setActivity(next);
+    setPhase(next.status === 'finished' ? 'finished' : 'active');
+  };
+
+  // Take the activity as an argument so the launch alert's buttons act on the recovered one, not a stale render's.
+  const resumeThis = (target: LocalActivity) =>
+    run('resume', async () => {
+      enter(await resumeRecording(target));
+    });
+  const finishThis = (target: LocalActivity) =>
+    run('finish', async () => {
+      enter(await finishRecording(target));
+    });
+
+  const offerRecovery = useEffectEvent((open: LocalActivity) => {
+    Alert.alert(
+      'Unfinished activity',
+      `Your ${typeNames[open.type]} was still open when Qabza closed. Resume recording or finish it now?`,
+      [
+        { text: 'Finish', onPress: () => void finishThis(open) },
+        { text: 'Resume', onPress: () => void resumeThis(open) },
+      ],
+      { cancelable: false },
+    );
+  });
+
+  // Once per launch: line the engine up with SQLite and offer to resume or finish an interrupted activity.
+  useEffect(() => {
+    recoverActivity()
+      .then((recovery) => {
+        if (recovery.kind === 'none') {
+          setPhase('idle');
+          return;
+        }
+        setActivity(recovery.activity);
+        setPhase(recovery.kind === 'running' ? 'active' : 'interrupted');
+        if (recovery.kind === 'interrupted') offerRecovery(recovery.activity);
+      })
+      .catch((cause: unknown) => {
+        console.warn('Activity recovery failed', cause);
+        setError(failureMessages.recover);
+        setPhase('idle');
+      });
+  }, []);
+
+  const recording = activity?.status === 'recording';
+  const gpsLost =
+    phase === 'active' &&
+    isGpsLost(
+      {
+        recording,
+        runStartedAtMs: activity?.runStartedAtMs ?? null,
+        lastFixAtMs: trail.lastFixAtMs,
+      },
+      trail.nowMs,
+    );
+
+  useEffect(() => {
+    if (gpsLost) {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      AccessibilityInfo.announceForAccessibility(
+        'GPS signal lost. Recording continues when it returns.',
+      );
+    }
+  }, [gpsLost]);
+
+  const value: ActivityState = {
+    phase,
+    activity,
+    points: trail.points,
+    distanceM: activity ? trailDistanceM(trail.points, activity.type) : 0,
+    elapsedMs: activity ? activeElapsedMs(activity, trail.nowMs) : 0,
+    gpsLost,
+    busy,
+    error,
+    start: (type) =>
+      run('start', async () => {
+        enter(await startActivity(type));
+      }),
+    pause: () =>
+      run('pause', async () => {
+        if (activity) enter(await pauseRecording(activity));
+      }),
+    resume: async () => {
+      if (activity) await resumeThis(activity);
+    },
+    finish: async () => {
+      if (activity) await finishThis(activity);
+    },
+    dismissSummary: () => {
+      setActivity(null);
+      setPhase('idle');
+    },
+  };
+
+  return <ActivityContext value={value}>{children}</ActivityContext>;
+}

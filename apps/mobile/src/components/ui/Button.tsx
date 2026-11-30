@@ -4,11 +4,14 @@ import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import { errorColor } from './FormError';
 
 type ButtonVariant = 'primary' | 'secondary' | 'destructive';
+/** 'large' is for controls used while moving (recording): taller target, bigger label. */
+type ButtonSize = 'regular' | 'large';
 
 interface ButtonProps {
   label: string;
   onPress: () => void;
   variant?: ButtonVariant;
+  size?: ButtonSize;
   disabled?: boolean;
   busy?: boolean;
   accessibilityHint?: string;
@@ -18,6 +21,7 @@ export function Button({
   label,
   onPress,
   variant = 'primary',
+  size = 'regular',
   disabled = false,
   busy = false,
   accessibilityHint,
@@ -40,6 +44,7 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
+        size === 'large' && styles.large,
         filled ? { backgroundColor: tint } : { borderColor: tint, borderWidth: 1.5 },
         (pressed || inactive) && styles.dimmed,
       ]}
@@ -47,7 +52,9 @@ export function Button({
       {busy ? (
         <ActivityIndicator color={textColor} />
       ) : (
-        <Text style={[styles.label, { color: textColor }]}>{label}</Text>
+        <Text style={[styles.label, size === 'large' && styles.largeLabel, { color: textColor }]}>
+          {label}
+        </Text>
       )}
     </Pressable>
   );
@@ -61,6 +68,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  large: { minHeight: 72, borderRadius: 20 },
   dimmed: { opacity: 0.6 },
   label: { fontSize: 17, fontWeight: '600' },
+  largeLabel: { fontSize: 22, fontWeight: '700' },
 });

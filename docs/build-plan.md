@@ -140,15 +140,18 @@ Done when: a 10-min GPX playback records fully with the app backgrounded and the
 ```
 Skills: supabase:supabase, supabase:supabase-postgres-best-practices, expo:expo-data-fetching.
 Read: game-design.md §4–5.
-Zod schema for a trail upload in packages/shared (points with ts/lat/lng/accuracy/speed, activity type, client
-activity uuid for idempotency, max point count). Migration: public.activities (owner, type, started_at,
+Zod schema for a trail upload in packages/shared (points = the shared TrailPoint (tsMs/lat/lng/accuracyM/speedMps)
+plus `segment` (bumped on every resume, so the server never bridges a pause), activity type, client activity uuid
+for idempotency (the local activity id from step 6, expo-crypto randomUUID), max point count). Migration: public.activities (owner, type, started_at,
 ended_at, status enum pending/processing/done/rejected, client_id unique per owner, raw trail
 geography(LineStringM or LineString + separate timestamps array), distance_m) with owner-only RLS (raw trail and
 timestamps never readable by others), GiST index. Insert through an RPC (security definer only if justified, in a
 narrow function) that validates and computes distance server-side.
-App: upload queue in SQLite; retries with backoff when offline; the activity shows "uploading / waiting for
+App: upload queue in SQLite (features/activity/activityDb.ts: add migration 2 to its `migrations` array, never edit
+migration 1); queue finished activities from ActivitySummary/finishRecording; retries with backoff when offline; the activity shows "uploading / waiting for
 network / processed". Re-uploading the same client id is a no-op.
 pgTAP: RLS (others can't read trails), idempotency, validation rejects. Integration test against the local stack.
+Delete a local trail once the server confirms it (local retention; sign out already wipes them).
 Done when: record → stop → upload works offline-then-online on the emulator.
 ```
 
@@ -162,7 +165,9 @@ Decide the grid with me first: show the step-3 extension check result and propos
 if the h3 extension is available on hosted Supabase, or a metric square grid (20 m cells, keyed by integer x/y in a
 local metric projection, not raw degrees or Web Mercator). Wait for my answer.
 Then: private.capture_config (corridorHalfWidthM=10, accuracyCutoffM, maxSpeedMps per activity type,
-maxJumpM, …), point filtering (accuracy, speed, jumps) → cleaned line, ST_Buffer on geography → corridor
+maxJumpM, maxGapS = 15 to match the app's GPS-lost banner, …), point filtering (accuracy, speed, jumps) → cleaned
+line split at pause segments and at gaps > maxGapS (a straight line across lost signal earns nothing; the app tells
+the player so), ST_Buffer on geography → corridor
 polygon → covered cells. Table public.cells (cell key, owner, captured_at, activity_id) and
 private.activity_captures. Pure SQL functions, idempotent per activity, no ownership contest logic yet (unclaimed
 or own cells only; others' cells are recorded as "challenged" for step 11).
@@ -321,6 +326,13 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   Mapbox `Viewport` followPuck, sent only after `onDidFinishLoadingMap` (earlier commands are dropped). Map is behind a
   foreground-only rationale (useLocationAccess). New config plugins need `expo prebuild -p android --clean`; after an .env
   change restart Metro with `--clear`. `emu_ui.py list` hangs once the map is up (animated puck): use screenshots/taps.
+- Step 6 (recorder, 2026-12-01): features/activity: `RecorderEngine` (expo-location task + Android foreground service,
+  `killServiceOnDestroy: false`); index.ts loads the recorder before the router. Fixes go to expo-sqlite
+  (`qabza-activity.db`, `activities` + `points` with a `segment` per resume) as single atomic statements: exclusive
+  transactions open a 2nd connection and hit "database is locked". expo-task-manager restarts a persisted task on launch
+  in a separate headless JS runtime, so `isRunning()` can't tell a killed app: each point stores its `runtime_id` and
+  recovery (`interruptedAt`) looks for a >60 s silent handover. Verified on the emulator, backgrounded + screen off.
+  `scripts/gpx_playback.py` drives the emulator GPS; tab taps lag on the emulator (software map rendering), retry them.
 
 ---
 

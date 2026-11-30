@@ -1,0 +1,64 @@
+import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
+
+// One connection per JS runtime, shared by the background location task and the screens. Raw trails stay on the
+// phone in this file until step 7 uploads them; they are wiped on sign out (clearLocalActivities).
+const databaseName = 'qabza-activity.db';
+
+const migrations: string[] = [
+  `create table activities (
+     id text primary key not null,
+     type text not null check (type in ('walk', 'run', 'cycle')),
+     status text not null check (status in ('recording', 'paused', 'finished')),
+     started_at_ms integer not null,
+     ended_at_ms integer,
+     active_ms integer not null default 0,
+     run_started_at_ms integer,
+     segment integer not null default 0
+   );
+   create index activities_status on activities (status);
+   create table points (
+     id integer primary key autoincrement,
+     activity_id text not null references activities (id) on delete cascade,
+     segment integer not null,
+     ts_ms integer not null,
+     lat real not null,
+     lng real not null,
+     accuracy_m real,
+     speed_mps real,
+     -- Which JS runtime stored the fix: a silent handover between runtimes is how launch recovery spots a killed app.
+     runtime_id text not null
+   );
+   create index points_activity on points (activity_id, id);`,
+];
+
+async function migrate(db: SQLiteDatabase): Promise<void> {
+  const row = await db.getFirstAsync<{ user_version: number }>('pragma user_version');
+  const from = row?.user_version ?? 0;
+  for (let version = from; version < migrations.length; version++) {
+    const sql = migrations[version];
+    if (sql === undefined) break;
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(sql);
+      await db.execAsync(`pragma user_version = ${String(version + 1)}`);
+    });
+  }
+}
+
+let opening: Promise<SQLiteDatabase> | null = null;
+
+export function getActivityDb(): Promise<SQLiteDatabase> {
+  opening ??= (async () => {
+    const db = await openDatabaseAsync(databaseName);
+    // WAL lets the background task write while a screen reads; busy_timeout waits out a lock instead of failing
+    // (a failed write loses fixes); foreign keys make the cascade work.
+    await db.execAsync(
+      'pragma journal_mode = wal; pragma busy_timeout = 5000; pragma foreign_keys = on;',
+    );
+    await migrate(db);
+    return db;
+  })().catch((error: unknown) => {
+    opening = null;
+    throw error;
+  });
+  return opening;
+}

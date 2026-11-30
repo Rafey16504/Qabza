@@ -3,6 +3,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
+import { discardLocalActivities } from '@/features/activity/recorder';
 import { supabase } from '@/lib/supabase';
 
 import { deleteAccount, signOut } from './api';
@@ -19,6 +20,10 @@ export function AccountActions() {
     try {
       // On success the session ends and the root layout's guards show the sign-in screen.
       await (action === 'signOut' ? signOut(supabase) : deleteAccount(supabase));
+      // Raw trails stay on this phone until uploaded; they must not outlive the account that recorded them.
+      await discardLocalActivities().catch((cause: unknown) => {
+        console.warn('Clearing local activities failed', cause);
+      });
     } catch (caught) {
       setError(authErrorMessage(caught));
       setBusy(null);

@@ -66,6 +66,9 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   activity gives the same result.
 - Spatial queries need GiST indexes on geometry columns; check plans with `EXPLAIN ANALYZE` as `authenticated`
   (not `postgres`, which bypasses RLS).
+- **Recording goes through `RecorderEngine`** (`features/activity/engine/`); only `expoLocationEngine.ts` touches
+  expo-location's background task. Each fix is written to SQLite before anything else reads it; the screen reads
+  SQLite, never the engine. Local trails are deleted on sign out / account deletion (`discardLocalActivities`).
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
   two players on opposite sides of a building).
 
