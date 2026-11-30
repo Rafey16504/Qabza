@@ -22,6 +22,9 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - Install Expo packages with `npx expo install`. Native modules Expo Go lacks (maps, background location) mean the
   app runs as a dev build; keep that the documented default.
 
+- **Script repeated chores.** A mechanical task done a second time becomes a Python script in `scripts/`
+  (conventions in CLAUDE.md rule 5).
+
 ## Reusing Components & Code
 
 - **Search before building.** Check `src/components/ui/`, `src/features/*`, `src/lib/` and `packages/shared/` first.

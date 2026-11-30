@@ -88,6 +88,18 @@ Do the updates in the same turn the work is completed, without waiting to be ask
   time and runs only when the owner says so. Never run a full `/graphify` rebuild unless the user asks; it costs a
   lot of tokens.
 
+### 5. Scripts for repeated work (save tokens)
+
+- When Claude does the same mechanical task a second time (generating fixtures, checking doc sync, bumping
+  versions, summarising test or lint output, scaffolding a feature folder, converting GPX), write a Python script
+  for it in `scripts/` and run that from then on instead of redoing it by hand. Add scripts during development too,
+  whenever a step creates such a task.
+- Before doing a repetitive task, check `scripts/` (and the list in `.claude/QUICK_START.md`) for one that exists.
+- Scripts: Python 3.10+, standard library only (no pip installs), `snake_case.py`, a module docstring with purpose and
+  usage, `argparse` for options, run from the repo root, exit non-zero on failure, short output (print a summary,
+  not whole files). No secrets, no raw coordinates in output. Add each one to `.claude/QUICK_START.md`.
+- Scripts handle mechanics only; judgement (reviews, design, capture rules) stays with Claude.
+
 ---
 
 **Last Updated**: 2026-11-30

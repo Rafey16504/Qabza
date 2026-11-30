@@ -25,6 +25,11 @@ npm test                         # Vitest across workspaces (npm run test:watch 
 
 Add a dependency to one workspace: `npm install <pkg> -w @qabza/shared`.
 
+## Scripts (`scripts/`, Python 3.10+, stdlib only)
+
+Repeated mechanical tasks live here as scripts (CLAUDE.md rule 5). Run with `python scripts/<name>.py --help`.
+None yet; add a line per script: `python scripts/<name>.py   # what it does`.
+
 ## Coming in later steps
 
 ```bash
