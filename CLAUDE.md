@@ -14,16 +14,17 @@ claims the area a closed loop encloses. Ownership is kept internally on a fine g
 captures become contests instead of whole-polygon steals; players see smooth territory on the map. Launches in
 Pakistan first.
 
-**Status**: Not started. Only docs and Claude tooling exist; no code, no git repo yet. The design is in
+**Status**: Planning done, no code yet. Git repo on GitHub (`main`). Build order with one prompt per step is in
+`docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that
 names a file that doesn't exist yet describes the intended setup, not the current one.
 
 **Tech Stack** (planned, confirm when scaffolding): npm workspaces · TypeScript · Vitest · ESLint + Prettier ·
 React Native + Expo (Expo Router; a dev build, since native maps and background location don't run in Expo Go) ·
-`expo-location` + `expo-task-manager` for activity recording · Mapbox (or another provider after testing) ·
-Supabase (Postgres + **PostGIS**, Auth, RLS) where capture is computed server-side · Hono API if Postgres functions
-aren't enough (hosting TBD) · EAS builds to the stores. Dev machine is Windows: Android emulator locally, iPhone via
+`expo-location` + `expo-task-manager` + `expo-sqlite` for activity recording · Mapbox (`@rnmapbox/maps`) behind a
+provider-neutral wrapper · Supabase (Postgres + **PostGIS**, Auth, RLS, pgmq/pg_cron queue; Free plan, Mumbai) where
+capture is computed server-side · Hono API if Postgres functions aren't enough (hosting TBD) · EAS builds to the stores. Dev machine is Windows: Android emulator locally, iPhone via
 the `ios-unsigned` GitHub Actions workflow + xtool (`/ios-sync`, `/ios-install`) once the repo exists.
 
 **Full plan**: `docs/game-design.md`. Read it when a task touches gameplay, capture, ownership, privacy or

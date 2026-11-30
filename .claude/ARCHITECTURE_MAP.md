@@ -26,7 +26,8 @@ Qabza/
 │   ├── skill-guide.md       # Which skill to use at which project phase
 │   └── WORK_LOG.md          # Completed work, newest first (for the owner)
 ├── docs/
-│   └── game-design.md       # Plan of record: capture mechanics, ownership, PostGIS, privacy, open questions
+│   ├── game-design.md       # Plan of record: capture mechanics, ownership, PostGIS, privacy, open questions
+│   └── build-plan.md        # Step-by-step build prompts (one chat per step) + Progress handoffs
 ├── CLAUDE.md                # Project overview + rules
 └── README.md
 ```
