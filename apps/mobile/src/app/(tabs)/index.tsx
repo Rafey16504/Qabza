@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from '@/components/ui/PlaceholderScreen';
+import { MapScreen } from '@/features/map/MapScreen';
 
-export default function MapScreen() {
-  return <PlaceholderScreen title="Map" body="Territory map arrives in step 5." />;
+export default function MapTab() {
+  return <MapScreen />;
 }

@@ -14,8 +14,9 @@ npm install                      # all workspaces (apps/*, packages/*)
 cp apps/mobile/.env.example apps/mobile/.env   # app env (Expo reads it from apps/mobile); never commit
 ```
 In `apps/mobile/.env` set `EXPO_PUBLIC_SUPABASE_URL=http://10.0.2.2:54321` (emulator → host) and
-`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to `PUBLISHABLE_KEY` from `npx supabase status -o env`; the app refuses to start
-without both.
+`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to `PUBLISHABLE_KEY` from `npx supabase status -o env`, and
+`EXPO_PUBLIC_MAPBOX_TOKEN` to a Mapbox **public** `pk.*` token (account.mapbox.com → Tokens); the app and build refuse
+to start without all three. No Mapbox secret downloads token is needed (@rnmapbox/maps 10.3).
 
 ## Checks (same as CI)
 
@@ -36,7 +37,9 @@ npm run android                  # prebuild + compile + install the dev build on
 npm run dev:mobile               # Metro for the installed dev build (after the first `npm run android`)
 ```
 Native code changes (new native package, config plugin, app.config.ts) need `npm run android` again; JS changes only
-need Metro. `apps/mobile/android/` is generated (gitignored); delete it to force a clean prebuild. First build takes ~15 min.
+need Metro. `apps/mobile/android/` is generated (gitignored) and `npm run android` does **not** re-apply new config
+plugins to an existing one: after adding a plugin run `cd apps/mobile && npx expo prebuild -p android --clean --no-install`
+first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min.
 
 **Windows "Filename longer than 260 characters" (ninja)**: enable long paths (`LongPathsEnabled=1`) *and* replace
 `%LOCALAPPDATA%\Android\Sdk\cmake\3.22.1\bin\ninja.exe` with ninja ≥ 1.12 (github.com/ninja-build/ninja releases;
@@ -85,4 +88,4 @@ gives the install steps (GitHub macOS runner builds, xtool in WSL signs with a f
 
 ---
 
-**Last Updated**: 2026-11-30
+**Last Updated**: 2026-12-01

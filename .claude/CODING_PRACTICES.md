@@ -19,6 +19,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **One component per file.** The filename matches the export (`TerritoryLayer.tsx` → `TerritoryLayer`).
 - Naming: components `PascalCase.tsx`; hooks `useThing.ts`; other modules `camelCase.ts`; folders `kebab-case`.
 - Absolute imports through the `@/` alias (`@/*` → `apps/mobile/src/*`). Avoid `../../../` chains.
+- **Maps go through `QabzaMap`** (`features/map/QabzaMap.tsx`), the only file allowed to import the map SDK (ESLint
+  `no-restricted-imports`). Its props use plain types (`LatLng`, `Basemap`); add new map features as wrapper props.
 - Install Expo packages with `npx expo install`. Native modules Expo Go lacks (maps, background location) mean the
   app runs as a dev build; keep that the documented default.
 
@@ -117,4 +119,4 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 
 ---
 
-**Last Updated**: 2026-11-30
+**Last Updated**: 2026-12-01

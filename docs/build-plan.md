@@ -126,7 +126,10 @@ when the user starts a first activity, with a rationale.
 Every point goes straight to expo-sqlite (activity id, ts, lat, lng, accuracy, speed) before anything else.
 Start / pause / resume / stop; activity type (walk / run / cycle). On app launch, detect an unfinished activity
 and offer resume or finish. Detect gaps (no point for > N s) and show an honest "GPS lost" banner + haptic.
-Live screen: big glanceable distance / time / pace, large controls usable while moving, live trail on the map.
+Live screen: big glanceable distance / time / pace, large controls usable while moving, live trail on the map
+(add a provider-neutral `trail?: LatLng[]` prop to features/map/QabzaMap.tsx; never import @rnmapbox/maps elsewhere).
+The expo-location plugin in app.config.ts sets background flags false (step 5): flip them on here, then run
+`npx expo prebuild -p android --clean --no-install` before `npm run android`.
 Tuning values in one config module with units in names. Unit tests for the gap detector and stats maths.
 Test on the emulator by playing back a GPX route (Extended controls > Location); put 3 GPX fixtures in
 fixtures/gpx/ (straight line, closed loop, figure-eight around a park in Lahore).
@@ -313,7 +316,12 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   `public.delete_account()` (invoker) → `private.delete_current_user()` (definer, auth.uid() only); authenticated now has
   usage on `private`. Session: encrypted AsyncStorage + key in SecureStore. Env schema moved to lib/publicEnv.ts;
   Supabase URL/key now required. Google/Apple slot: buttons go in (auth)/sign-in.tsx, functions in features/auth/api.ts.
+- Step 5 (map, 2026-12-01): `@rnmapbox/maps` 10.3 (Mapbox v11; no downloads token needed) only in features/map/QabzaMap.tsx
+  (ESLint blocks it elsewhere); props are plain (`showUserLocation`, `following`/`onFollowingChange`, insets). Follow uses
+  Mapbox `Viewport` followPuck, sent only after `onDidFinishLoadingMap` (earlier commands are dropped). Map is behind a
+  foreground-only rationale (useLocationAccess). New config plugins need `expo prebuild -p android --clean`; after an .env
+  change restart Metro with `--clear`. `emu_ui.py list` hangs once the map is up (animated puck): use screenshots/taps.
 
 ---
 
-**Last Updated**: 2026-11-30
+**Last Updated**: 2026-12-01

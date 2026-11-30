@@ -29,7 +29,7 @@ Qabza/
 ├── apps/
 │   └── mobile/              # @qabza/mobile: Expo SDK 58 dev build (Expo Router, NativeTabs), com.qabza.app
 │       ├── app.config.ts    #   app config; validates EXPO_PUBLIC_* env via src/lib/env.ts (tsx/cjs loader)
-│       ├── .env.example     #   app env names (EXPO_PUBLIC_* + Mapbox downloads token); copy to apps/mobile/.env
+│       ├── .env.example     #   app env names (Supabase URL + key, Mapbox public token); copy to apps/mobile/.env
 │       ├── assets/          #   icon, adaptive icon, splash (Expo template art until step 16)
 │       ├── vitest.config.ts #   unit tests for plain TS (src/**/*.test.ts), no RN runtime
 │       └── src/
@@ -40,6 +40,9 @@ Qabza/
 │           │   └── auth/    #   api.ts (Supabase calls, client as param), AuthProvider.tsx + authContext.ts (useAuth,
 │           │                #   status), schemas.ts / errors.ts (+ tests), EmailSignInForm, VerifyCodeForm,
 │           │                #   OnboardingForm, AccountActions (sign out + delete), SessionGate
+│           │   └── map/     #   QabzaMap.tsx (the ONLY @rnmapbox/maps import; ESLint enforces it), types.ts (LatLng,
+│           │                #   Basemap), mapConfig.ts, MapScreen (Map tab), LocationRationale, RecenterButton,
+│           │                #   useLocationAccess + locationAccess.ts (foreground permission state, + test)
 │           ├── components/ui/ # generic UI: Button, TextField, Checkbox, FormError (announced), FormScreen, PlaceholderScreen
 │           └── lib/         #   env.ts (reads EXPO_PUBLIC_*) + publicEnv.ts (Zod schema, + .test.ts), supabase.ts
 │                            #   (typed client, AppState auto-refresh), largeSecureStore.ts (encrypted session storage)
@@ -72,11 +75,11 @@ Qabza/
 ## Planned structure (not created yet; confirm when scaffolding)
 
 ```
-apps/mobile/src/features/  # activity (recording + background location), map (territory layer), profile
+apps/mobile/src/features/  # activity (recording + background location), profile
 apps/server/       # Hono API, only if capture processing outgrows Postgres functions
 .github/workflows/ # + ios-unsigned.yml (unsigned iOS build for xtool)
 ```
 
 ---
 
-**Last Updated**: 2026-11-30
+**Last Updated**: 2026-12-01
