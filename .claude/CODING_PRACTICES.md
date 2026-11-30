@@ -84,7 +84,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **No third-party SDKs without review.** Note what data it sends (especially location) and where before adding it.
 - **Only licensed assets.** Fonts, icons, images and map styles need a licence that allows commercial use; keep the
   map provider's required attribution visible.
-- Secrets only in `.env` (gitignored). Never hardcode or print them.
+- Secrets only in `.env` (gitignored). Never hardcode or print them. App env lives in `apps/mobile/.env` and is read
+  only through `@/lib/env` (Zod-validated; add each new `EXPO_PUBLIC_*` name there by its literal name).
 - Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults.
 
 ## Accessibility (WCAG 2.1 AA)

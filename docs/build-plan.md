@@ -24,6 +24,8 @@ step lists before writing code. Tests must pass. Run /self-review and fix every 
 rule 1, add a WORK_LOG line, and append a ≤5-line handoff for this step to "Progress". Commit on the step branch
 (never on main), push, open a PR, and merge it yourself once CI is green and /self-review is clean.
 If a step needs a decision that's an open question in game-design.md §7, stop and ask me with options.
+Finish the chat with the ready-to-paste prompt for the next step: one code block holding this Session rules block
+(with <N> filled in) followed by that step's prompt, including any amendments this step made to it.
 ```
 
 ---
@@ -95,8 +97,9 @@ Done when: sign up → OTP → name → tabs → sign out → delete account wor
 ### Step 5: Map screen (Mapbox)
 ```
 Skills: expo:expo-overview (maps setup), expo:expo-native-ui.
-Needs from me: Mapbox public token in .env (EXPO_PUBLIC_MAPBOX_TOKEN); if the Android build asks for a downloads
-token, tell me how to make a secret DOWNLOADS:READ token and put it only in .env / gradle properties, never git.
+Needs from me: Mapbox public token in apps/mobile/.env (EXPO_PUBLIC_MAPBOX_TOKEN); if the Android build asks for a downloads
+token, tell me how to make a secret DOWNLOADS:READ token and put it only in apps/mobile/.env / gradle properties,
+never git. Make EXPO_PUBLIC_MAPBOX_TOKEN required in apps/mobile/src/lib/env.ts.
 Install @rnmapbox/maps via npx expo install + config plugin. Wrap it in src/features/map/QabzaMap.tsx so the app
 never imports Mapbox directly (we may switch to MapLibre later; keep the wrapper API provider-neutral).
 Map tab: full-screen map, user location puck, recenter button (≥44pt, accessibilityLabel), a Strava-like style
@@ -291,6 +294,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   Node pinned to 26.13.1 via `.nvmrc` + package.json `volta` field (Volta CLI itself isn't installed; local Node is
   26.3, fine for `engines ^26`). Prettier skips *.md and .claude/. Shell heredocs fail in this Windows Bash tool: write
   files with the Write tool.
+- Step 2 (app shell, 2026-11-30): apps/mobile = Expo SDK 58 / RN 0.88 dev build (com.qabza.app), Expo Router root
+  Stack → (tabs) NativeTabs (index=Map, record, profile), web target removed. App env lives in apps/mobile/.env (root
+  .env.example moved there), parsed by src/lib/env.ts (all optional for now); app.config.ts imports it via `tsx/cjs`.
+  ESLint: @eslint-react + react-hooks (eslint-plugin-react doesn't support ESLint 10). First Android build ~17 min;
+  Windows needed ninja ≥1.12 in the SDK's cmake/3.22.1 (done, see QUICK_START). Step 4 adds the auth stack in src/app/_layout.tsx.
 
 ---
 

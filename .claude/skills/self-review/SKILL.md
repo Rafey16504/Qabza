@@ -67,6 +67,9 @@ permission denied/"while using" paths work · purpose strings explain why.
 
 **E. App** — feature-first folders, thin routes, `@/` imports, Zod at boundaries, no `any`, no secrets in
 `EXPO_PUBLIC_*`, accessibility (labels, 44pt, contrast over the map, not colour-only), safe-play rules.
+`app.config.ts` changed → `cd apps/mobile && npx expo config --type public` loads (TS imports need `tsx/cjs`) · new
+public env names added to `src/lib/env.ts` by literal name · generated files (`expo-env.d.ts`, `.expo/`, `android/`,
+`ios/`) ignored by git, ESLint *and* Prettier: run `format:check` after `expo start` has run once.
 
 **F. Docs & git** — CLAUDE.md rule 1 table followed (map, quick start, overview, practices, game design, work log)
 with Last Updated dates · commit only the step's files · attribution lines.
@@ -95,5 +98,6 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-11-30: App checks: expo config loads, env names in src/lib/env.ts, generated files ignored by all tools (step 2).
 - 2026-11-30: Branch names follow build-plan `step-<N>-<slug>`; lockfile must match package.json (step 1).
 - 2026-11-30: Rewritten for Qabza (capture/geometry and location-privacy sections) from the earlier MacroFix checklist.
