@@ -67,12 +67,17 @@ permission denied/"while using" paths work · purpose strings explain why.
 Trigger functions run as the calling role (signup = `supabase_auth_admin`): invoker functions need narrow grants,
 checked in pgTAP with `has_*_privilege` (tests can't `set role supabase_auth_admin`) · generated DB types match
 (`npm run db:types`, CI diff).
+Every new player table cascades from `auth.users`/`profiles`, and the `account_deletion` pgTAP test covers it · any
+`security definer` has a written reason, no user-id argument (acts on `auth.uid()`), lives in `private`.
+pgTAP assertions scope to the test's own rows (the local DB has real sign-ups; never count a whole table).
 
 **E. App** — feature-first folders, thin routes, `@/` imports, Zod at boundaries, no `any`, no secrets in
 `EXPO_PUBLIC_*`, accessibility (labels, 44pt, contrast over the map, not colour-only), safe-play rules.
 `app.config.ts` changed → `cd apps/mobile && npx expo config --type public` loads (TS imports need `tsx/cjs`) · new
 public env names added to `src/lib/env.ts` by literal name · generated files (`expo-env.d.ts`, `.expo/`, `android/`,
 `ios/`) ignored by git, ESLint *and* Prettier: run `format:check` after `expo start` has run once.
+Auth-gated UI: navigation follows `useAuth().status` guards (no manual redirects after sign-in/out) · errors shown
+via `features/auth/errors.ts`, never raw `error.message` · sign-out still works offline · consent boxes start unticked.
 
 **F. Docs & git** — CLAUDE.md rule 1 table followed (map, quick start, overview, practices, game design, work log)
 with Last Updated dates · commit only the step's files · attribution lines.
@@ -101,6 +106,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-11-30: Account-deletion cascade + definer rules, auth-gated UI checks (step 4).
 - 2026-11-30: Supabase checks: trigger-role grants tested via has_*_privilege, generated types in sync (step 3).
 - 2026-11-30: App checks: expo config loads, env names in src/lib/env.ts, generated files ignored by all tools (step 2).
 - 2026-11-30: Branch names follow build-plan `step-<N>-<slug>`; lockfile must match package.json (step 1).

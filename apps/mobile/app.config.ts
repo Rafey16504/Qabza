@@ -1,9 +1,9 @@
 import 'tsx/cjs'; // lets Expo's config loader require the TS env module below
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-import { parsePublicEnv } from './src/lib/env';
+import { parsePublicEnv } from './src/lib/publicEnv';
 
-// Fails the build early (names only, no values) if apps/mobile/.env has a malformed EXPO_PUBLIC_* var.
+// Fails the build early (names only, no values) if apps/mobile/.env has a missing or malformed EXPO_PUBLIC_* var.
 parsePublicEnv(process.env);
 
 const BUNDLE_ID = 'com.qabza.app';
@@ -34,6 +34,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    'expo-secure-store',
     [
       'expo-splash-screen',
       {

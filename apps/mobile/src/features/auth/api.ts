@@ -1,0 +1,62 @@
+import type { QabzaClient } from '@/lib/supabase';
+
+// Plain functions that take the client, so integration tests can run them against the local stack.
+// Email OTP is the only provider for now; Google and Apple (step 18) get their own functions here.
+
+export async function sendEmailCode(client: QabzaClient, email: string): Promise<void> {
+  // shouldCreateUser: the same flow signs up new players and signs in returning ones.
+  const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  if (error) throw error;
+}
+
+export async function verifyEmailCode(
+  client: QabzaClient,
+  email: string,
+  code: string,
+): Promise<void> {
+  const { error } = await client.auth.verifyOtp({ email, token: code, type: 'email' });
+  if (error) throw error;
+}
+
+/** Signing out must work offline too: if the server can't revoke the session, still end it on this device. */
+export async function signOut(client: QabzaClient): Promise<void> {
+  const { error } = await client.auth.signOut();
+  if (!error) return;
+  const local = await client.auth.signOut({ scope: 'local' });
+  if (local.error) throw local.error;
+}
+
+/** Deletes the auth user server-side (cascading to their data), then clears the session on this device. */
+export async function deleteAccount(client: QabzaClient): Promise<void> {
+  const { error } = await client.rpc('delete_account');
+  if (error) throw error;
+  // The refresh token died with the user, so only local sign-out is possible (and needed).
+  await client.auth.signOut({ scope: 'local' });
+}
+
+export interface Profile {
+  id: string;
+  displayName: string | null;
+}
+
+export async function fetchProfile(client: QabzaClient, userId: string): Promise<Profile> {
+  const { data, error } = await client
+    .from('profiles')
+    .select('id, display_name')
+    .eq('id', userId)
+    .single();
+  if (error) throw error;
+  return { id: data.id, displayName: data.display_name };
+}
+
+export async function updateDisplayName(
+  client: QabzaClient,
+  userId: string,
+  displayName: string,
+): Promise<void> {
+  const { error } = await client
+    .from('profiles')
+    .update({ display_name: displayName })
+    .eq('id', userId);
+  if (error) throw error;
+}

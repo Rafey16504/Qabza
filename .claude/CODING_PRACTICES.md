@@ -75,6 +75,12 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `with check`), explicit column grants that keep ids, owners and timestamps out of client control; `anon` gets
   nothing. Helper/trigger functions go in an unexposed `private` schema, `security invoker` unless there's a stated
   reason. Each new table gets pgTAP tests in `supabase/tests/database/`.
+- **Every player table cascades on account deletion** (`references auth.users`/`profiles` `on delete cascade`), so
+  `public.delete_account()` removes everything. A `security definer` helper (only with a written reason) takes no
+  user id: it acts on `auth.uid()` only, sits in `private`, and is reached through a thin `security invoker` public RPC.
+- **Auth flow**: `SessionGate`'s `Stack.Protected` guards follow `useAuth().status`; screens never navigate after
+  sign-in/out themselves. Show Supabase errors through a code→message map (`features/auth/errors.ts`), never raw
+  `error.message`.
 - **Location is sensitive.** Raw trails and their timestamps are readable only by their owner. Other players see
   territory shapes only. Respect privacy zones before anything is stored or shown.
 - Record location only while an activity is running, with a visible indicator; stop background tracking when it ends.

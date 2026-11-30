@@ -1,0 +1,81 @@
+-- public.delete_account(): a player deletes their own account; nobody else's, and never anonymously.
+begin;
+select plan(13);
+
+select ok(
+  (select prosecdef = false from pg_proc where oid = 'public.delete_account()'::regprocedure),
+  'public RPC is security invoker'
+);
+select ok(
+  (select prosecdef and proconfig @> array['search_path=""']
+     from pg_proc where oid = 'private.delete_current_user()'::regprocedure),
+  'private helper is security definer with an empty search_path'
+);
+select ok(
+  not has_function_privilege('anon', 'public.delete_account()', 'execute')
+    and not has_function_privilege('anon', 'private.delete_current_user()', 'execute'),
+  'anon cannot call either function'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.delete_account()', 'execute'),
+  'authenticated can call the RPC'
+);
+select ok(
+  not has_function_privilege('authenticated', 'private.handle_new_user()', 'execute')
+    and not exists (
+      select 1 from information_schema.role_table_grants
+      where table_schema = 'private' and grantee in ('anon', 'authenticated')
+    ),
+  'private schema exposes no other functions or tables to clients'
+);
+
+insert into auth.users (id, email)
+values
+  ('11111111-1111-4111-8111-111111111111', 'alice@example.test'),
+  ('22222222-2222-4222-8222-222222222222', 'bob@example.test');
+
+-- No JWT: authenticated role without a sub must not delete anything.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated"}', true);
+select throws_ok(
+  'select public.delete_account()',
+  '42501',
+  'not signed in',
+  'a caller without a user id is rejected'
+);
+reset role;
+
+set local role anon;
+select throws_ok(
+  'select public.delete_account()',
+  '42501',
+  null,
+  'anon cannot delete an account'
+);
+reset role;
+
+-- Alice deletes her account.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
+select lives_ok('select public.delete_account()', 'a signed-in player can delete their account');
+select is_empty('select 1 from public.profiles', 'their profile is no longer visible');
+-- Calling again is harmless (idempotent): the user is already gone.
+select lives_ok('select public.delete_account()', 'deleting again is a no-op');
+reset role;
+
+select is_empty(
+  $$select 1 from auth.users where id = '11111111-1111-4111-8111-111111111111'$$,
+  'the auth user is deleted'
+);
+select is_empty(
+  $$select 1 from public.profiles where id = '11111111-1111-4111-8111-111111111111'$$,
+  'their profile is deleted by the cascade'
+);
+select isnt_empty(
+  $$select 1 from auth.users u join public.profiles p on p.id = u.id
+    where u.id = '22222222-2222-4222-8222-222222222222'$$,
+  'other players are untouched'
+);
+
+select * from finish();
+rollback;
