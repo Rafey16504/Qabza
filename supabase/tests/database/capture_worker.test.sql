@@ -95,7 +95,7 @@ create function pg_temp.result(p_name text)
 returns text
 language sql
 as $$
-  select row(status, covered_m2, new_m2, challenged_m2, loop_area_m2)::text
+  select row(status, covered_m2, new_m2, taken_m2, too_late_m2, loop_area_m2)::text
     from public.capture_results where activity_id = pg_temp.id(p_name)
 $$;
 
@@ -140,7 +140,7 @@ select ok(
   'a captured activity is done and leaves the queue'
 );
 select ok(
-  (select covered_m2 > 0 and new_m2 = covered_m2 and challenged_m2 = 0 and loop_area_m2 = 0
+  (select covered_m2 > 0 and new_m2 = covered_m2 and taken_m2 = 0 and too_late_m2 = 0 and loop_area_m2 = 0
      from public.capture_results where activity_id = pg_temp.id('a')),
   'the first activity on a street takes all of it'
 );
@@ -151,9 +151,9 @@ select is(
 );
 select is(private.process_capture_job(pg_temp.id('b')), 'done', 'the later activity runs once the earlier is done');
 select ok(
-  (select challenged_m2 > 0 and new_m2 < covered_m2
+  (select taken_m2 > 0 and too_late_m2 = 0 and new_m2 < covered_m2
      from public.capture_results where activity_id = pg_temp.id('b')),
-  'the later activity on the same street challenges the earlier owner'
+  'the later activity on the same street takes it from the earlier owner'
 );
 select is(private.process_capture_job(pg_temp.id('b')), 'gone', 'a job someone already finished is skipped');
 
@@ -203,7 +203,7 @@ update private.capture_jobs set attempts = 5 where activity_id = pg_temp.id('far
 select is(private.fail_capture_job(pg_temp.id('far'), '57014'), 'failed', 'the job gives up after max_attempts');
 select ok(
   pg_temp.status('far') = 'failed' and pg_temp.job('far') is null
-    and pg_temp.result('far') = '(failed,0,0,0,0)',
+    and pg_temp.result('far') = '(failed,0,0,0,0,0)',
   'a failed activity leaves the queue and its owner sees "failed"'
 );
 select private.requeue_capture(pg_temp.id('far'));

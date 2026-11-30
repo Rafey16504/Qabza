@@ -12,8 +12,10 @@ export interface CaptureResult {
   coveredM2: number;
   /** The part that was unclaimed and is now the player's. */
   newM2: number;
-  /** The part another player owns (contested, step 11). */
-  challengedM2: number;
+  /** The part won from other players: this activity is the most recent claim. */
+  takenM2: number;
+  /** Other players' area claimed more recently than this activity ended (a late upload); still theirs. */
+  tooLateM2: number;
   loopAreaM2: number;
 }
 
@@ -22,7 +24,8 @@ const captureRowSchema = z.object({
   status: z.string(),
   covered_m2: z.number(),
   new_m2: z.number(),
-  challenged_m2: z.number(),
+  taken_m2: z.number(),
+  too_late_m2: z.number(),
   loop_area_m2: z.number(),
 });
 
@@ -36,12 +39,13 @@ export function parseCaptureRow(row: unknown): CaptureResult | null {
     status,
     coveredM2: parsed.data.covered_m2,
     newM2: parsed.data.new_m2,
-    challengedM2: parsed.data.challenged_m2,
+    takenM2: parsed.data.taken_m2,
+    tooLateM2: parsed.data.too_late_m2,
     loopAreaM2: parsed.data.loop_area_m2,
   };
 }
 
-const columns = 'status, covered_m2, new_m2, challenged_m2, loop_area_m2';
+const columns = 'status, covered_m2, new_m2, taken_m2, too_late_m2, loop_area_m2';
 
 /** The capture result for a server activity id, or null if the worker hasn't finished it yet. */
 export async function fetchCaptureResult(

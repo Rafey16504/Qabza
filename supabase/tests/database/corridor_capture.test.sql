@@ -114,7 +114,7 @@ as $$
 $$;
 
 create temporary table acts (name text primary key, id uuid);
-create temporary table results (name text primary key, captured integer, kept integer, challenged integer);
+create temporary table results (name text primary key, captured integer, kept integer, taken integer, too_late integer);
 
 -- Straight line: 360 fixes east at 1.4 m/s (≈ 503 m) --------------------------------------------------------------
 select pg_temp.track('line', 31.5, 74.3, 90, 360, 1.4);
@@ -134,9 +134,9 @@ select cmp_ok(
   'captured cells × 100 m² ≈ length × 20 m'
 ) from results r, public.activities a where r.name = 'line' and a.id = (select id from acts where name = 'line');
 select is(
-  (select (kept, challenged) from results where name = 'line'),
-  row(0, 0),
-  'an empty map: nothing kept or challenged'
+  (select (kept, taken, too_late) from results where name = 'line'),
+  row(0, 0, 0),
+  'an empty map: nothing kept or contested'
 );
 select is(
   (select count(*)::integer from public.cells where owner_id = '11111111-1111-4111-8111-111111111111'),
@@ -148,7 +148,7 @@ select is(
 create temporary table snapshot as select * from public.cells;
 select is(
   (select row(r.*)::text from private.capture_activity((select id from acts where name = 'line')) r),
-  (select row(captured, kept, challenged)::text from results where name = 'line'),
+  (select row(captured, kept, taken, too_late)::text from results where name = 'line'),
   're-running an activity returns the same outcome'
 );
 select is(
@@ -161,32 +161,34 @@ select is(
   're-running an activity leaves cells unchanged'
 );
 
--- The same player walking it again keeps the cells; nothing is rewritten.
+-- The same player walking it again an hour later keeps the cells; the newer walk becomes their claim.
 select pg_temp.track('again', 31.5, 74.3, 90, 360, 1.4);
 insert into acts select 'again', pg_temp.store('again', '11111111-1111-4111-8111-111111111111');
+update public.activities set ended_at = ended_at + interval '1 hour' where id = (select id from acts where name = 'again');
 select is(
   (select row(r.*)::text from private.capture_activity((select id from acts where name = 'again')) r),
-  (select row(0, captured, 0)::text from results where name = 'line'),
+  (select row(0, captured, 0, 0)::text from results where name = 'line'),
   'walking your own territory again keeps every cell'
 );
 select is(
-  (select count(*)::integer from public.cells where activity_id = (select id from acts where name = 'line')),
+  (select count(*)::integer from public.cells where activity_id = (select id from acts where name = 'again')),
   (select captured from results where name = 'line'),
-  'kept cells still point at the activity that captured them'
+  'kept cells now carry the newer visit as their claim'
 );
 
--- Another player on the same line challenges, ownership unchanged (contests are step 11).
+-- Another player on the same line later still takes it (contest rules: contest_rules.test.sql).
 select pg_temp.track('carol', 31.5, 74.3, 90, 360, 1.4);
 insert into acts select 'carol', pg_temp.store('carol', '33333333-3333-4333-8333-333333333333');
+update public.activities set ended_at = ended_at + interval '2 hours' where id = (select id from acts where name = 'carol');
 select is(
   (select row(r.*)::text from private.capture_activity((select id from acts where name = 'carol')) r),
-  (select row(0, 0, captured)::text from results where name = 'line'),
-  'another player''s cells are recorded as challenged, not taken'
+  (select row(0, 0, captured, 0)::text from results where name = 'line'),
+  'another player''s more recent walk takes the cells'
 );
 select is(
   (select count(*)::integer from public.cells where owner_id = '33333333-3333-4333-8333-333333333333'),
-  0,
-  'challenged cells keep their owner'
+  (select captured from results where name = 'line'),
+  'taken cells change owner'
 );
 
 -- Drift: 8 fixes in the middle wander 50 m north with poor accuracy -----------------------------------------------
@@ -225,7 +227,7 @@ select pg_temp.track('car', 31.53, 74.3, 90, 60, 15);
 insert into acts select 'car', pg_temp.store('car', '22222222-2222-4222-8222-222222222222');
 select is(
   (select row(r.*)::text from private.capture_activity((select id from acts where name = 'car')) r),
-  row(0, 0, 0)::text,
+  row(0, 0, 0, 0)::text,
   'a walk at vehicle speed captures nothing'
 );
 
@@ -273,9 +275,9 @@ insert into acts select 'north', pg_temp.store('north', '22222222-2222-4222-8222
 select private.capture_activity((select id from acts where name = 'south'));
 insert into results select 'north', * from private.capture_activity((select id from acts where name = 'north'));
 select is(
-  (select challenged from results where name = 'north'),
+  (select taken + too_late from results where name = 'north'),
   0,
-  'opposite sides of a building: the second player challenges nothing'
+  'opposite sides of a building: the second player contests nothing'
 );
 select is(
   (select count(*)::integer

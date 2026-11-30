@@ -63,34 +63,37 @@ export type Database = {
       capture_results: {
         Row: {
           activity_id: string;
-          challenged_m2: number;
           covered_m2: number;
           loop_area_m2: number;
           new_m2: number;
           owner_id: string;
           processed_at: string;
           status: Database['public']['Enums']['activity_status'];
+          taken_m2: number;
+          too_late_m2: number;
         };
         ComputedFields: never;
         Insert: {
           activity_id: string;
-          challenged_m2?: number;
           covered_m2?: number;
           loop_area_m2?: number;
           new_m2?: number;
           owner_id: string;
           processed_at?: string;
           status: Database['public']['Enums']['activity_status'];
+          taken_m2?: number;
+          too_late_m2?: number;
         };
         Update: {
           activity_id?: string;
-          challenged_m2?: number;
           covered_m2?: number;
           loop_area_m2?: number;
           new_m2?: number;
           owner_id?: string;
           processed_at?: string;
           status?: Database['public']['Enums']['activity_status'];
+          taken_m2?: number;
+          too_late_m2?: number;
         };
         Relationships: [
           {

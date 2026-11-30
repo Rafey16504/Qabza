@@ -79,7 +79,7 @@ afterAll(async () => {
 
 describe('capture worker (local stack)', () => {
   // Alice walked the street first, Bob an hour later; the uploads race. Whoever's upload lands first, Alice's walk is
-  // captured first: she takes the whole street, and Bob challenges her on the part he shares with it.
+  // captured first: she takes the whole street, and Bob, the more recent walk, takes the part he shares with it.
   it.each([
     ['earlier walk uploaded first', false],
     ['later walk uploaded first', true],
@@ -109,11 +109,13 @@ describe('capture worker (local stack)', () => {
       expect(aliceResult.status).toBe('done');
       expect(aliceResult.coveredM2).toBeGreaterThan(0);
       expect(aliceResult.newM2).toBe(aliceResult.coveredM2);
-      expect(aliceResult.challengedM2).toBe(0);
+      expect(aliceResult.takenM2).toBe(0);
+      expect(aliceResult.tooLateM2).toBe(0);
       expect(bobResult.status).toBe('done');
-      expect(bobResult.challengedM2).toBeGreaterThan(0);
+      expect(bobResult.takenM2).toBeGreaterThan(0);
+      expect(bobResult.tooLateM2).toBe(0);
       expect(bobResult.newM2).toBeGreaterThan(0);
-      expect(bobResult.newM2 + bobResult.challengedM2).toBe(bobResult.coveredM2);
+      expect(bobResult.newM2 + bobResult.takenM2).toBe(bobResult.coveredM2);
 
       const { data } = await bob
         .from('activities')

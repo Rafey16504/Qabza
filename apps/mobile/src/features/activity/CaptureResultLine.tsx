@@ -17,8 +17,9 @@ function describe(result: CaptureResult): string[] {
     `Covered ${formatArea(result.coveredM2)}`,
     `New territory: ${formatArea(result.newM2)}`,
   ];
-  if (result.challengedM2 > 0) {
-    lines.push(`Challenged: ${formatArea(result.challengedM2)} owned by other players`);
+  if (result.takenM2 > 0) lines.push(`Taken from other players: ${formatArea(result.takenM2)}`);
+  if (result.tooLateM2 > 0) {
+    lines.push(`${formatArea(result.tooLateM2)} stayed with players who were there more recently`);
   }
   if (result.loopAreaM2 > 0) lines.push(`Loops enclosed ${formatArea(result.loopAreaM2)}`);
   return lines;

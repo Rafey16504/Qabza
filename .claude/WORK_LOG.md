@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-01: Step 11: contest rules: the most recent activity to cover a cell owns it (no decay), whatever order uploads arrive in; late uploads only win where they're still newest, and the summary shows new / taken from others / too-late area.
 - 2026-12-01: Step 10: capture worker: uploads queue themselves and two pg_cron workers capture them in the order they were walked (region locks, retries, deterministic for overlapping uploads); the activity summary shows covered / new / challenged area as soon as the server finishes, over Realtime.
 - 2026-12-01: Step 9: loop capture: wherever a route comes back within 20 m of itself (or crosses itself) the enclosed area is captured on top of the corridor, figure-eights give two areas, tails keep their corridor, and each activity records its enclosed area in m².
 - 2026-12-01: Step 8: server-side corridor capture: trails are cleaned (bad accuracy, teleports, vehicle speed and signal gaps earn nothing), buffered into a 20 m corridor and claimed as 10 m grid cells in a new `cells` ownership table; other players' cells are recorded as challenged for the contest rules.

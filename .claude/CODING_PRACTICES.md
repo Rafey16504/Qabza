@@ -75,7 +75,10 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   Log error codes only, never payloads.
 - **The grid is 10 m squares in EPSG:6933** (`private.grid_srid()` / `grid_cell_size_m()`), keyed by integer
   `(cx, cy)`; a cell is covered when its centre is inside the area. Turn any area into cells with
-  `private.area_cells`, and change ownership only through `private.capture_activity` (corridor + loops, one cell set per activity).
+  `private.area_cells`, and change ownership only through `private.capture_activity` (corridor + loops, one cell set per
+  activity), which applies one function per contest rule: `claim_unclaimed_cells`, `keep_own_cells`, `contest_cells`.
+  A cell's claim is `(captured_at, activity_id)` and the newer claim always wins (`private.claim_is_newer`), so results
+  don't depend on processing order; re-runs keep an activity's recorded outcomes.
 - **Capture runs only in the worker** (`private.run_capture_worker`, pg_cron): uploads enqueue a `private.capture_jobs`
   row by trigger; jobs run in `ended_at` order, defer (never wait) while an earlier nearby job is queued or a region lock
   is held, and own `activities.status`. Results reach the app only through `public.capture_results` (owner-read,
