@@ -97,6 +97,8 @@ checked in pgTAP with `has_*_privilege` (tests can't `set role supabase_auth_adm
 Every new player table cascades from `auth.users`/`profiles`, and the `account_deletion` pgTAP test covers it · any
 `security definer` has a written reason, no user-id argument (acts on `auth.uid()`), lives in `private`.
 pgTAP assertions scope to the test's own rows (the local DB has real sign-ups; never count a whole table).
+A changed RPC signature (drop + create) breaks `has_function_privilege('…(old args)')` strings in older pgTAP files: grep
+`supabase/tests` for the old signature · player edits on `activities` go through owner-only RPCs (no update grant).
 
 **E. App** — feature-first folders, thin routes, `@/` imports, Zod at boundaries, no `any`, no secrets in
 `EXPO_PUBLIC_*`, accessibility (labels, 44pt, contrast over the map, not colour-only), safe-play rules.
@@ -119,7 +121,7 @@ points are deleted only after the server confirms · emulator check offline→on
 `adb shell cmd connectivity airplane-mode enable|disable` · integration tests (`npm run test:integration`) pass.
 History/profile: own data only through the invoker `my_*` RPCs (pgTAP: another player's id returns nothing) · a screen
 mounted twice (two maps) must not share a Realtime topic · a refresh on focus must not cut a paged list back to page 1 ·
-styled `Pressable` navigates with `router.push` (`Link asChild` drops function styles) · stress the UI with
+a filtered list resets (never merges) when its filter changes · bulk actions (dismiss all) send the ids on screen · styled `Pressable` navigates with `router.push` (`Link asChild` drops function styles) · stress the UI with
 `scripts/seed_history.py` (empty, 1,284 rows, 40-char name, huge totals), then `--clear`.
 Auth-gated UI: navigation follows `useAuth().status` guards (no manual redirects after sign-in/out) · errors shown
 via `features/auth/errors.ts`, never raw `error.message` · sign-out still works offline · consent boxes start unticked.
@@ -166,6 +168,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-02: Old pgTAP signature strings after an RPC drop + create; filtered lists reset; bulk actions send visible ids (step 20).
 - 2026-12-02: Motion hints: iOS CoreMotion is change-only (repeat readings like Android's polling); pgTAP joins qualify columns a new activities column can shadow; restored DBs need `migration up` (step 19).
 - 2026-12-01: i18n/RTL checks: strings modules, start/end, sourceChecks test, typed-route regen (step 18).
 - 2026-12-01: Config plugins checked via introspect modResults; __pycache__ ignored (step 17).

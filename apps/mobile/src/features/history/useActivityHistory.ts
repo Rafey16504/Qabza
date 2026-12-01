@@ -1,9 +1,15 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 
-import { fetchActivityPage, type ActivitySummaryRow, type PageCursor } from './historyApi';
+import {
+  fetchActivityPage,
+  noActivityFilter,
+  type ActivityFilter,
+  type ActivitySummaryRow,
+  type PageCursor,
+} from './historyApi';
 import { mergeFirstPage } from './historyPaging';
 
 export interface ActivityHistory {
@@ -25,8 +31,11 @@ export interface ActivityHistory {
   loadMore: () => void;
 }
 
-/** The player's activities, newest first, a page at a time. A refresh reloads the first page over the loaded rows. */
-export function useActivityHistory(): ActivityHistory {
+/**
+ * The player's activities, newest first, a page at a time. A refresh reloads the first page over the loaded rows.
+ * `filter` must be memoised: a new filter clears the list and loads its first page.
+ */
+export function useActivityHistory(filter: ActivityFilter = noActivityFilter): ActivityHistory {
   const [activities, setActivities] = useState<ActivitySummaryRow[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [loadedAtMs, setLoadedAtMs] = useState(() => Date.now());
@@ -40,12 +49,13 @@ export function useActivityHistory(): ActivityHistory {
   // Each refresh starts a new generation; a page that arrives for an older one is ignored.
   const generationRef = useRef(0);
   const busyRef = useRef(false);
+  const filterRef = useRef(filter);
 
   const refresh = useCallback((pulled = false) => {
     const generation = ++generationRef.current;
     busyRef.current = true;
     setRefreshing(pulled);
-    fetchActivityPage(supabase, null).then(
+    fetchActivityPage(supabase, null, { filter: filterRef.current }).then(
       (page) => {
         if (generation !== generationRef.current) return;
         const merged = mergeFirstPage(listRef.current, page.activities, page.done);
@@ -78,7 +88,7 @@ export function useActivityHistory(): ActivityHistory {
     const generation = generationRef.current;
     busyRef.current = true;
     setLoadingMore(true);
-    fetchActivityPage(supabase, cursorRef.current).then(
+    fetchActivityPage(supabase, cursorRef.current, { filter: filterRef.current }).then(
       (page) => {
         if (generation !== generationRef.current) return;
         cursorRef.current = page.cursor;
@@ -98,6 +108,18 @@ export function useActivityHistory(): ActivityHistory {
       },
     );
   }, [done, loaded]);
+
+  // A different filter is a different list: drop the rows (a merge would mix the two) and load from the top.
+  useEffect(() => {
+    if (filterRef.current === filter) return;
+    filterRef.current = filter;
+    listRef.current = [];
+    cursorRef.current = null;
+    setActivities([]);
+    setDone(false);
+    setLoaded(false);
+    refresh();
+  }, [filter, refresh]);
 
   return {
     activities,

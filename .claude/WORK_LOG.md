@@ -7,6 +7,8 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-02: Step 20: Profile segments (Progress / Activities / Inbox), server-side activity search (name, type, period) with rename, and a "needs attention" inbox (waiting uploads, activities that earned nothing with the reason, dismiss one or all).
+
 - 2026-12-02: Step 19: recording v2 (pre-start panel, live claim estimate, Start-moving chip, hold-to-finish, save screen with auto name + note, summary → detail link) and phone motion hints that drop vehicle segments with a phone_vehicle flag.
 
 - 2026-12-01: Step 18: welcome hero (Join / Sign in), placeholder terms + privacy pages, 6-card game tour, map area chip, and English / Urdu (typed strings, Noto Nastaliq, RTL with reload, Western digits).

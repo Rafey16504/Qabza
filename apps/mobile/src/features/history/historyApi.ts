@@ -1,4 +1,4 @@
-import { activityTypeSchema, type ActivityType } from '@qabza/shared';
+import { activityNameSchema, activityTypeSchema, type ActivityType } from '@qabza/shared';
 import { z } from 'zod';
 
 import { activityFlagsSchema, type ActivityFlag } from '@/features/activity/activityFlags';
@@ -57,6 +57,44 @@ export interface PageCursor {
 }
 
 export const historyPageSize = 30;
+
+/** What the Activities list is narrowed to (all optional; the server applies them, keyset paging still works). */
+export interface ActivityFilter {
+  /** Part of the name, any case; blank = any. */
+  search: string;
+  type: ActivityType | null;
+  /** Started at or after (ms). */
+  startedFromMs: number | null;
+  /** Started before (ms). */
+  startedBeforeMs: number | null;
+}
+
+export const noActivityFilter: ActivityFilter = {
+  search: '',
+  type: null,
+  startedFromMs: null,
+  startedBeforeMs: null,
+};
+
+/** The RPC arguments for a filter; unset parts are left out (the server treats them as "any"). */
+export function filterArgs(filter: ActivityFilter): {
+  search?: string;
+  activity_type?: ActivityType;
+  started_from?: string;
+  started_before?: string;
+} {
+  const search = filter.search.trim();
+  return {
+    ...(search ? { search } : {}),
+    ...(filter.type ? { activity_type: filter.type } : {}),
+    ...(filter.startedFromMs === null
+      ? {}
+      : { started_from: new Date(filter.startedFromMs).toISOString() }),
+    ...(filter.startedBeforeMs === null
+      ? {}
+      : { started_before: new Date(filter.startedBeforeMs).toISOString() }),
+  };
+}
 
 const statusSchema = z.enum(['pending', 'processing', 'done', 'rejected', 'failed']);
 const area = z.number().nonnegative();
@@ -151,10 +189,14 @@ export function parseActivityDetail(row: unknown): ActivityDetail | null {
 export async function fetchActivityPage(
   client: QabzaClient,
   after: PageCursor | null,
-  pageSize = historyPageSize,
+  {
+    filter = noActivityFilter,
+    pageSize = historyPageSize,
+  }: { filter?: ActivityFilter; pageSize?: number } = {},
 ): Promise<{ activities: ActivitySummaryRow[]; cursor: PageCursor | null; done: boolean }> {
   const { data, error } = await client.rpc('my_activities', {
     page_size: pageSize,
+    ...filterArgs(filter),
     ...(after ? { before_started_at: after.startedAt, before_id: after.id } : {}),
   });
   if (error) throw error;
@@ -189,4 +231,22 @@ export async function fetchProfileStats(client: QabzaClient): Promise<ProfileSta
     activityCount: row.activity_count,
     distanceM: row.distance_m,
   };
+}
+
+/**
+ * Renames one of the player's activities and returns the stored (trimmed) name. Throws a ZodError for a name the
+ * server would refuse, before any request; `P0002` = not theirs or gone.
+ */
+export async function renameActivity(
+  client: QabzaClient,
+  activityId: string,
+  name: string,
+): Promise<string> {
+  const clean = activityNameSchema.parse(name);
+  const { data, error } = await client.rpc('rename_activity', {
+    activity_id: activityId,
+    new_name: clean,
+  });
+  if (error) throw error;
+  return z.string().parse(data);
 }

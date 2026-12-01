@@ -17,6 +17,8 @@ interface ButtonProps {
   disabled?: boolean;
   busy?: boolean;
   accessibilityHint?: string;
+  /** Spoken instead of the label when the label alone is ambiguous (e.g. one "Dismiss" per row). */
+  accessibilityLabel?: string;
 }
 
 const variantsFor = (colors: Colors) => ({
@@ -41,6 +43,7 @@ export function Button({
   disabled = false,
   busy = false,
   accessibilityHint,
+  accessibilityLabel,
 }: ButtonProps) {
   const { colors } = useTheme();
   const { text, ...surface } = variantsFor(colors)[variant];
@@ -49,7 +52,7 @@ export function Button({
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy }}
       disabled={inactive}

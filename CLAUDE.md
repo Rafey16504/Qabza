@@ -51,9 +51,11 @@ welcome + Urdu (welcome hero with Join / Sign in, placeholder legal pages, a 6-c
 English / Urdu via `src/i18n` typed strings, Noto Nastaliq Urdu, RTL layout with an app reload on switch, Western digits),
 and step 19 recording v2 (pre-start panel with route slot + options sheet + countdown, live claim estimate as the big number,
 "Start moving" chip, hold-to-finish → save screen with an auto name + private note, summary links to the detail; motion
-hints from `modules/qabza-motion` drop vehicle segments at upload with the `phone_vehicle` flag).
+hints from `modules/qabza-motion` drop vehicle segments at upload with the `phone_vehicle` flag), and step 20 the Activities tab + inbox (Profile = Progress / Activities / Inbox
+segments; server-side search by name / type / period with keyset paging, rename via `rename_activity`; `my_inbox` lists
+activities that earned nothing with the reason, dismissable one by one or all, plus uploads still on the phone).
 Next: the rest of the game loop modelled on a reference app's features
-(steps 20–26: activities inbox, routes, progression, social, seasons, watch sync) before
+(steps 21–26: routes, progression, social, seasons, watch sync) before
 launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
@@ -142,4 +144,4 @@ Do the updates in the same turn the work is completed, without waiting to be ask
 
 ---
 
-**Last Updated**: 2026-12-01
+**Last Updated**: 2026-12-02
