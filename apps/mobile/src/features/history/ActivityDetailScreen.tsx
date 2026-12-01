@@ -17,6 +17,7 @@ import type { MapViewport } from '@/features/map/types';
 import { useTerritories } from '@/features/territory/useTerritories';
 
 import { ActivityDetailStats } from './ActivityDetailStats';
+import { ActivityFlagNotice } from './ActivityFlagNotice';
 import type { ActivityDetail } from './historyApi';
 import { activityTypeLabel, formatActivityDate } from './historyFormat';
 import { useActivityDetail } from './useActivityDetail';
@@ -71,7 +72,9 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
         ) : (
           <View style={[styles.center, { backgroundColor: colors.card }]}>
             <Text style={[styles.message, text]}>
-              No route is stored for this activity: it was all inside your privacy zones.
+              {activity.flags.includes('mock_location') && activity.distanceM === 0
+                ? 'No route is stored for this activity: every location came from a mock-location app.'
+                : 'No route is stored for this activity: it was all inside your privacy zones.'}
             </Text>
           </View>
         )}
@@ -80,6 +83,7 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
         <Text selectable style={[styles.date, text]}>
           {formatActivityDate(activity.startedAtMs, openedAtMs)}
         </Text>
+        <ActivityFlagNotice flags={activity.flags} />
         <ActivityDetailStats activity={activity} />
         <Text style={[styles.note, text]}>
           The map shows territory as it is now; the numbers are what this activity did when it was

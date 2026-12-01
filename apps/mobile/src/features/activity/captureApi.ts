@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 import type { QabzaClient } from '@/lib/supabase';
 
+import { activityFlagsSchema, type ActivityFlag } from './activityFlags';
+
 // What the server's capture worker gave one uploaded activity (public.capture_results). Plain functions that take
 // the client, so the integration test runs them against the local stack.
 
@@ -17,6 +19,8 @@ export interface CaptureResult {
   /** Other players' area claimed more recently than this activity ended (a late upload); still theirs. */
   tooLateM2: number;
   loopAreaM2: number;
+  /** Anti-cheat reasons some fixes earned nothing (shown to the player). */
+  flags: ActivityFlag[];
 }
 
 // Realtime payloads arrive untyped, so rows are parsed at the boundary.
@@ -27,6 +31,7 @@ const captureRowSchema = z.object({
   taken_m2: z.number(),
   too_late_m2: z.number(),
   loop_area_m2: z.number(),
+  flags: activityFlagsSchema,
 });
 
 /** The parsed result, or null while the row is missing or not final. */
@@ -42,10 +47,11 @@ export function parseCaptureRow(row: unknown): CaptureResult | null {
     takenM2: parsed.data.taken_m2,
     tooLateM2: parsed.data.too_late_m2,
     loopAreaM2: parsed.data.loop_area_m2,
+    flags: parsed.data.flags,
   };
 }
 
-const columns = 'status, covered_m2, new_m2, taken_m2, too_late_m2, loop_area_m2';
+const columns = 'status, covered_m2, new_m2, taken_m2, too_late_m2, loop_area_m2, flags';
 
 /** The capture result for a server activity id, or null if the worker hasn't finished it yet. */
 export async function fetchCaptureResult(

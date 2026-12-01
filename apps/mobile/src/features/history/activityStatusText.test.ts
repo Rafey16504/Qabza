@@ -14,4 +14,16 @@ describe('activityStatusText', () => {
     expect(activityStatusText({ status: 'failed', claimedM2: null })).toBe("Capture didn't finish");
     expect(activityStatusText({ status: 'rejected', claimedM2: null })).toBe('Not counted');
   });
+
+  it("says when part of a flagged activity didn't count", () => {
+    expect(activityStatusText({ status: 'done', claimedM2: 700, flags: ['vehicle_speed'] })).toBe(
+      "+700 m² claimed · part didn't count",
+    );
+    expect(
+      activityStatusText({ status: 'done', claimedM2: 0, flags: ['mock_location'], distanceM: 0 }),
+    ).toBe("Didn't count");
+    expect(
+      activityStatusText({ status: 'pending', claimedM2: null, flags: ['mock_location'] }),
+    ).toBe('Capturing…');
+  });
 });

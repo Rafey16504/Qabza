@@ -23,6 +23,7 @@ const fix = (offsetMs: number, segment = 0): StoredPoint => ({
   lng: 74.3,
   accuracyM: 5,
   speedMps: 1,
+  mocked: false,
 });
 
 describe('buildTrailUpload', () => {

@@ -54,6 +54,7 @@ function walkEast(lat: number, lng: number): TrailUpload {
       lng: lng + 0.0000148 * i,
       accuracyM: 5,
       speedMps: 1.4,
+      mocked: false,
       segment: 0,
     })),
   };

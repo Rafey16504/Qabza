@@ -10,6 +10,7 @@ export type Database = {
           created_at: string;
           distance_m: number;
           ended_at: string;
+          flags: Database['public']['Enums']['activity_flag'][];
           id: string;
           loop_area_m2: number | null;
           moving_s: number;
@@ -28,6 +29,7 @@ export type Database = {
           created_at?: string;
           distance_m: number;
           ended_at: string;
+          flags?: Database['public']['Enums']['activity_flag'][];
           id?: string;
           loop_area_m2?: number | null;
           moving_s: number;
@@ -45,6 +47,7 @@ export type Database = {
           created_at?: string;
           distance_m?: number;
           ended_at?: string;
+          flags?: Database['public']['Enums']['activity_flag'][];
           id?: string;
           loop_area_m2?: number | null;
           moving_s?: number;
@@ -70,6 +73,7 @@ export type Database = {
         Row: {
           activity_id: string;
           covered_m2: number;
+          flags: Database['public']['Enums']['activity_flag'][];
           loop_area_m2: number;
           new_m2: number;
           owner_id: string;
@@ -82,6 +86,7 @@ export type Database = {
         Insert: {
           activity_id: string;
           covered_m2?: number;
+          flags?: Database['public']['Enums']['activity_flag'][];
           loop_area_m2?: number;
           new_m2?: number;
           owner_id: string;
@@ -93,6 +98,7 @@ export type Database = {
         Update: {
           activity_id?: string;
           covered_m2?: number;
+          flags?: Database['public']['Enums']['activity_flag'][];
           loop_area_m2?: number;
           new_m2?: number;
           owner_id?: string;
@@ -235,6 +241,7 @@ export type Database = {
         Returns: {
           distance_m: number;
           ended_at: string;
+          flags: Database['public']['Enums']['activity_flag'][];
           id: string;
           moving_s: number;
           new_m2: number;
@@ -250,6 +257,7 @@ export type Database = {
           covered_m2: number;
           distance_m: number;
           ended_at: string;
+          flags: Database['public']['Enums']['activity_flag'][];
           id: string;
           loop_area_m2: number;
           moving_s: number;
@@ -295,6 +303,7 @@ export type Database = {
       };
     };
     Enums: {
+      activity_flag: 'mock_location' | 'vehicle_speed' | 'impossible_acceleration';
       activity_status: 'pending' | 'processing' | 'done' | 'rejected' | 'failed';
       activity_type: 'walk' | 'run' | 'cycle';
     };
@@ -408,6 +417,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      activity_flag: ['mock_location', 'vehicle_speed', 'impossible_acceleration'],
       activity_status: ['pending', 'processing', 'done', 'rejected', 'failed'],
       activity_type: ['walk', 'run', 'cycle'],
     },

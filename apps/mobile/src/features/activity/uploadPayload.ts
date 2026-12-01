@@ -23,12 +23,13 @@ export function buildTrailUpload(
   const earliestMs = activity.startedAtMs - recorderConfig.staleFixToleranceMs;
   const kept: UploadPoint[] = points
     .filter((p) => p.tsMs >= earliestMs)
-    .map(({ tsMs, lat, lng, accuracyM, speedMps, segment }) => ({
+    .map(({ tsMs, lat, lng, accuracyM, speedMps, mocked, segment }) => ({
       tsMs,
       lat,
       lng,
       accuracyM,
       speedMps,
+      mocked,
       segment,
     }));
   const perSegment = new Map<number, number>();

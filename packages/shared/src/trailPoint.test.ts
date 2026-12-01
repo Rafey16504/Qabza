@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { activityTypeSchema, trailPointSchema } from './trailPoint';
 
-const valid = { tsMs: 1_764_500_000_000, lat: 31.5204, lng: 74.3587, accuracyM: 5, speedMps: 2.8 };
+const valid = {
+  tsMs: 1_764_500_000_000,
+  lat: 31.5204,
+  lng: 74.3587,
+  accuracyM: 5,
+  speedMps: 2.8,
+  mocked: false,
+};
 
 describe('trailPointSchema', () => {
   it('accepts a valid point', () => {

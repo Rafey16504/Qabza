@@ -72,6 +72,10 @@ Territory: shapes only from `rebuild_territory_tiles` (a pure function of cells 
 within `margin_m` of a changed cell, tiles nested in the lock regions (and the lock box covering the margin) · the
 viewport RPC returns no ids/timestamps and stays bounded · pgTAP never rebuilds or scans every tile (a seeded city
 makes it slow and wrong); clear `scripts/seed_territories.py` data before `test:db`/`test:integration`.
+Anti-cheat: caught fixes earn nothing *and* flag the activity (`activities.flags`, copied to `capture_results`); a new
+check adds an `activity_flag` value plus its sentence in `activityFlags.ts` · flags are set once at insert, drops are
+recomputed from the stored trail (idempotent) · lone GPS spikes never flag an honest player · speed checks use
+straight-line distance over a window (path length over jittery fixes inflates speed).
 
 **C. Location & privacy** — raw trails readable only by their owner (RLS + test) · privacy zones applied before
 storing/showing · tracking only during an activity, stopped when it ends · no coordinates in logs/analytics ·
@@ -143,6 +147,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Anti-cheat checks: flag + drop together, flags at insert, no flag for lone spikes (step 15).
 - 2026-12-01: Privacy checks: zone stripping for new trail data, raw-trail retention, edge tolerance (step 14).
 - 2026-12-01: History checks: invoker my_* RPCs, unique Realtime topics, focus refresh keeps pages, seed_history (step 13).
 - 2026-12-01: Territory checks: tile rebuild + margin locks, bounded RPC, seed cleanup, onCameraChanged (step 12).

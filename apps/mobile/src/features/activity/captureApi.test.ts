@@ -9,6 +9,7 @@ const row = {
   taken_m2: 1000,
   too_late_m2: 500,
   loop_area_m2: 0,
+  flags: ['vehicle_speed'],
 };
 
 describe('parseCaptureRow', () => {
@@ -20,6 +21,7 @@ describe('parseCaptureRow', () => {
       takenM2: 1000,
       tooLateM2: 500,
       loopAreaM2: 0,
+      flags: ['vehicle_speed'],
     });
     expect(parseCaptureRow({ ...row, status: 'failed' })?.status).toBe('failed');
   });
@@ -29,5 +31,6 @@ describe('parseCaptureRow', () => {
     expect(parseCaptureRow({})).toBeNull();
     expect(parseCaptureRow({ ...row, new_m2: '2000' })).toBeNull();
     expect(parseCaptureRow({ ...row, status: 'processing' })).toBeNull();
+    expect(parseCaptureRow({ ...row, flags: undefined })).toBeNull();
   });
 });

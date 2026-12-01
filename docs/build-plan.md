@@ -293,6 +293,9 @@ Build a release-like APK, install on my phone (I'll connect it via USB debugging
 screen for Xiaomi / Infinix / Tecno / Oppo / Vivo (link dontkillmyapp). I run 3 real activities; you analyse the
 recorded points (gaps, accuracy) and the captures, then tune config and decide with me whether expo-location is
 reliable enough or we switch the RecorderEngine to a paid engine.
+From step 15: also check the anti-cheat thresholds against the real activities (`private.capture_config`
+vehicle_speed_mps 6/7/13, vehicle_window_s 60, max_accel_mps2 2 over accel_window_s 10): no honest activity may be
+flagged (`activities.flags`); tighten vehicle speed only if real car or rickshaw stretches slip under it.
 ```
 
 ## Phase 7: Launch prep
@@ -403,6 +406,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   → definer `apply_privacy_zone`: strips trails/routes, releases own cells, rebuilds tiles under blocking region locks);
   `prepare_activity` trigger stores `moving_s`, strips zone fixes and sets `route`; `trail`/`accuracies_m` nullable;
   hourly `expire_raw_trails` cron; `export_my_data`. App: Account → "Privacy zones and your data" (zones, add on map, export).
+- Step 15 (anti-cheat, 2026-12-01): owner chose to drop mocked fixes (not void the activity) and generous vehicle speeds.
+  Migration 11: `activities.flags` (+ copied to `capture_results.flags` by trigger), `insert_activity` drops `mocked` fixes
+  (missing = false; all mocked → stored with no trail), `private.trail_motion` (vehicle: both 30 s halves fast, dilated;
+  accel over 10 s windows; lone spikes skipped) sets flags in `prepare_activity` and drops fixes in `clean_trail`. App:
+  SQLite migration 3 `points.mocked`; reasons in summary, history row and detail (checked on the emulator).
 
 ---
 

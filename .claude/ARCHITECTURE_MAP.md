@@ -50,7 +50,8 @@ Qabza/
 │           │                #   (local fixes → shared TrailUpload) + uploadPolicy.ts (backoff, permanent errors) (+ test),
 │           │                #   activityApi.ts (upload_activity RPC, + .integration.test.ts), uploadQueue.ts (runner, statuses),
 │           │                #   useUploadStatus, UploadStatusLine; capture result: captureApi.ts (fetch + Realtime watch,
-│           │                #   + test + .integration.test.ts), useCaptureResult, CaptureResultLine (summary sheet)
+│           │                #   + test + .integration.test.ts), useCaptureResult, CaptureResultLine (summary sheet);
+│           │                #   activityFlags.ts (anti-cheat flags + player-facing reasons, + test)
 │           │   └── auth/    #   api.ts (Supabase calls, client as param), AuthProvider.tsx + authContext.ts (useAuth,
 │           │                #   status), schemas.ts / errors.ts (+ tests), EmailSignInForm, VerifyCodeForm,
 │           │                #   OnboardingForm, AccountActions (sign out + delete), AccountHeaderButton, SessionGate
@@ -58,7 +59,7 @@ Qabza/
 │           │                #   historyPaging.ts (merge a reloaded first page, + test), historyFormat.ts +
 │           │                #   activityStatusText.ts (+ tests), useActivityHistory / useActivityDetail / useProfileStats,
 │           │                #   ProfileScreen (stats + paged list), ProfileStats, ActivityRow, ActivityDetailScreen
-│           │                #   (route map over today's territory), ActivityDetailStats
+│           │                #   (route map over today's territory), ActivityDetailStats, ActivityFlagNotice (anti-cheat reasons)
 │           │   └── map/     #   QabzaMap.tsx (the ONLY @rnmapbox/maps import; ESLint enforces it; trail + territory layers),
 │           │                #   types.ts (LatLng, Basemap, MapBounds, MapViewport, MapTerritory), mapConfig.ts,
 │           │                #   mapBounds.ts (boundsOf, + test), circle.ts (circleRing, centerOf, + test), territoryStyle.ts,
@@ -93,6 +94,8 @@ Qabza/
 │   │                        #   8 territories (per-tile smoothed shapes rebuilt by capture_activity; territories_in_view RPC)
 │   │                        #   9 activity history (invoker my_activities / my_activity / my_stats, moving_seconds)
 │   │                        #   10 privacy + retention (privacy_zones, zone stripping trigger, routes, expire_raw_trails cron, export_my_data)
+│   │                        #   11 anti-cheat (activity_flag, activities/capture_results.flags, mocked fixes dropped at upload,
+│   │                        #      trail_motion: vehicle speed + impossible acceleration in prepare_activity and clean_trail)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py

@@ -39,6 +39,8 @@ const migrations: string[] = [
    alter table activities add column server_id text;
    update activities set upload_state = 'queued' where status = 'finished';
    create index activities_upload on activities (upload_state, next_upload_at_ms);`,
+  // 3: the OS's mock-location flag per fix (anti-cheat): uploaded so the server can reject mocked fixes.
+  `alter table points add column mocked integer not null default 0 check (mocked in (0, 1));`,
 ];
 
 async function migrate(db: SQLiteDatabase): Promise<void> {

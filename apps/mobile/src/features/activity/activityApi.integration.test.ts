@@ -53,6 +53,7 @@ const trail = (clientId = randomUUID()): TrailUpload => ({
     lng: 74.3,
     accuracyM: 5,
     speedMps: 3,
+    mocked: false,
     segment: 0,
   })),
 });
