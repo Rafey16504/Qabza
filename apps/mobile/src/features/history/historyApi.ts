@@ -1,6 +1,7 @@
 import { activityTypeSchema, type ActivityType } from '@qabza/shared';
 import { z } from 'zod';
 
+import { activityFlagsSchema, type ActivityFlag } from '@/features/activity/activityFlags';
 import type { LatLng } from '@/features/map/types';
 import type { QabzaClient } from '@/lib/supabase';
 
@@ -19,6 +20,8 @@ export interface ActivitySummaryRow {
   distanceM: number;
   /** Area that became the player's (unclaimed + taken), or null until capture is done. */
   claimedM2: number | null;
+  /** Anti-cheat reasons parts of the activity earned nothing. */
+  flags: ActivityFlag[];
 }
 
 export interface ActivityDetail extends ActivitySummaryRow {
@@ -62,6 +65,7 @@ const baseRow = z.object({
   moving_s: z.number().nonnegative(),
   new_m2: area.nullable(),
   taken_m2: area.nullable(),
+  flags: activityFlagsSchema,
 });
 
 function toSummary(row: z.infer<typeof baseRow>): ActivitySummaryRow {
@@ -73,6 +77,7 @@ function toSummary(row: z.infer<typeof baseRow>): ActivitySummaryRow {
     movingS: row.moving_s,
     distanceM: row.distance_m,
     claimedM2: row.new_m2 === null || row.taken_m2 === null ? null : row.new_m2 + row.taken_m2,
+    flags: row.flags,
   };
 }
 

@@ -15,6 +15,7 @@ const row = (
   movingS: 60,
   distanceM: 100,
   claimedM2,
+  flags: [],
 });
 
 describe('mergeFirstPage', () => {

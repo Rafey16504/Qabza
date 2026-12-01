@@ -95,6 +95,11 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `my_stats`): RLS decides the rows, the stored simplified `route` goes out as GeoJSON (no fix times; null when zones hid
   it all), area held = own cells × cell area. Times shown are the stored `moving_s` (each segment's first to last fix),
   never wall-clock including pauses. History never reads the raw `trail` (it is deleted after 30 days).
+- **Anti-cheat drops and flags, never silently punishes**: the phone sends each fix's OS `mocked` flag and
+  `insert_activity` drops mocked fixes (splitting the trail there); `private.trail_motion` (vehicle speed, impossible
+  acceleration, tuned in `capture_config`) runs in `prepare_activity` (flags, from the full trail) and in `clean_trail`
+  (drops). Reasons live in `activities.flags` (copied to `capture_results.flags`) and every flag has a player-facing
+  sentence in `features/activity/activityFlags.ts`. A new check adds an `activity_flag` value and its sentence.
 - Each Realtime watcher gets its own channel topic (supabase-js reuses a subscribed channel for the same topic and
   throws on new callbacks).
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,

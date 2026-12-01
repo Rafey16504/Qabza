@@ -9,6 +9,7 @@ const point = (i: number, segment = 0): UploadPoint => ({
   lng: 74.3,
   accuracyM: 5,
   speedMps: 1.2,
+  mocked: false,
   segment,
 });
 const valid = {

@@ -14,7 +14,7 @@ claims the area a closed loop encloses. Ownership is kept internally on a fine g
 captures become contests instead of whole-polygon steals; players see smooth territory on the map. Launches in
 Pakistan first.
 
-**Status**: Steps 1–14 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
+**Status**: Steps 1–15 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
 CI), `packages/shared`, and `apps/mobile` (Expo SDK 58 dev build, Expo Router with Map / Record / Profile placeholder
 tabs, running on the Android emulator), and a local Supabase stack (`supabase/`: PostGIS, pgTAP,
 `public.profiles` with RLS + signup trigger; types generated into `packages/shared`), and step 4 auth (email OTP via
@@ -37,7 +37,9 @@ vs others (dashed) and shows owner + area on tap; `scripts/seed_territories.py` 
 invoker RPCs `my_activities` / `my_activity` / `my_stats`; `scripts/seed_history.py` for worst-case data), and step 14 privacy +
 retention (privacy zones 100–1000 m, max 5, stripped server-side at upload, at capture and retroactively; simplified
 routes kept for history; raw trails deleted after 30 days by pg_cron; Account → Privacy and data screen with zones and
-JSON export). Git repo on GitHub (`main`). Build order with one prompt per step is in
+JSON export), and step 15 anti-cheat basics (per-fix mock-location flag dropped at upload; vehicle-speed and
+impossible-acceleration fixes dropped by capture; the activity is flagged and the reason shown in the summary and
+history). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that

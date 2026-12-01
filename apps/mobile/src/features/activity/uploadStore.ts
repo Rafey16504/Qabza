@@ -62,8 +62,10 @@ export async function getUploadPoints(
     lng: number;
     accuracy_m: number | null;
     speed_mps: number | null;
+    mocked: number;
   }>(
-    `select id, segment, ts_ms, lat, lng, accuracy_m, speed_mps from points where activity_id = ? order by id`,
+    `select id, segment, ts_ms, lat, lng, accuracy_m, speed_mps, mocked
+       from points where activity_id = ? order by id`,
     activityId,
   );
   return rows.map((row) => ({
@@ -74,6 +76,7 @@ export async function getUploadPoints(
     lng: row.lng,
     accuracyM: row.accuracy_m,
     speedMps: row.speed_mps,
+    mocked: row.mocked === 1,
   }));
 }
 

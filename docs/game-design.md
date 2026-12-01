@@ -49,6 +49,12 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   their segment earns nothing.
 - Indoor and urban-canyon capture is **best effort**; never promise precise indoor tracking.
 - Speed and jump checks reject impossible movement (vehicles, GPS teleports).
+- **Anti-cheat (decided, step 15)**: caught fixes earn nothing and the activity is **flagged with the reason shown to
+  the player**, never silently punished. Mock-location fixes (the phone's per-fix flag) are dropped at upload and the
+  rest of the activity still counts (owner's call over voiding it). Vehicle speed = straight-line speed held over both
+  30 s halves of a minute above walk 6 / run 7 / cycle 13 m/s (plus the 30 s around it); impossible acceleration =
+  speed over the 10 s before vs after a fix differing by > 2 m/s². Lone GPS spikes are not flagged. Thresholds are
+  generous until the field test (step 17); slow traffic can slip under them.
 
 ## 3. Ownership and contests (decided, step 11)
 

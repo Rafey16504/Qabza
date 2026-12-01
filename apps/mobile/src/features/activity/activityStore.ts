@@ -29,6 +29,7 @@ interface PointRow {
   lng: number;
   accuracy_m: number | null;
   speed_mps: number | null;
+  mocked: number;
 }
 
 const toActivity = (row: ActivityRow): LocalActivity => ({
@@ -50,6 +51,7 @@ const toPoint = (row: PointRow): StoredPoint => ({
   lng: row.lng,
   accuracyM: row.accuracy_m,
   speedMps: row.speed_mps,
+  mocked: row.mocked === 1,
 });
 
 /** The recording or paused activity, if any. */
@@ -128,7 +130,7 @@ export async function finishActivity(
   );
 }
 
-const pointColumns = 5;
+const pointColumns = 6;
 // SQLite's default limit is 32766 bound variables; batches from the engine are far smaller, this is a safety cap.
 const maxPointsPerInsert = 1000;
 
@@ -151,12 +153,15 @@ export async function appendPoints(
       .map(() => `(${new Array<string>(pointColumns).fill('?').join(', ')})`)
       .join(', ');
     const result = await db.runAsync(
-      `with fix (ts_ms, lat, lng, accuracy_m, speed_mps) as (values ${rows})
-       insert into points (activity_id, segment, ts_ms, lat, lng, accuracy_m, speed_mps, runtime_id)
-       select a.id, a.segment, fix.ts_ms, fix.lat, fix.lng, fix.accuracy_m, fix.speed_mps, ?
+      `with fix (ts_ms, lat, lng, accuracy_m, speed_mps, mocked) as (values ${rows})
+       insert into points (activity_id, segment, ts_ms, lat, lng, accuracy_m, speed_mps, mocked, runtime_id)
+       select a.id, a.segment, fix.ts_ms, fix.lat, fix.lng, fix.accuracy_m, fix.speed_mps, fix.mocked, ?
          from fix cross join (select id, segment from activities where status = 'recording' limit 1) as a
         where fix.ts_ms > coalesce((select max(ts_ms) from points where activity_id = a.id), 0)`,
-      [...chunk.flatMap((p) => [p.tsMs, p.lat, p.lng, p.accuracyM, p.speedMps]), runtimeId],
+      [
+        ...chunk.flatMap((p) => [p.tsMs, p.lat, p.lng, p.accuracyM, p.speedMps, p.mocked ? 1 : 0]),
+        runtimeId,
+      ],
     );
     stored += result.changes;
   }
@@ -170,7 +175,7 @@ export async function getPointsAfter(
   afterId: number,
 ): Promise<StoredPoint[]> {
   const rows = await db.getAllAsync<PointRow>(
-    `select id, segment, ts_ms, lat, lng, accuracy_m, speed_mps
+    `select id, segment, ts_ms, lat, lng, accuracy_m, speed_mps, mocked
        from points where activity_id = ? and id > ? order by id`,
     activityId,
     afterId,

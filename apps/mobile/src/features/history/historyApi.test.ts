@@ -12,6 +12,7 @@ const row = {
   moving_s: 1700,
   new_m2: 500,
   taken_m2: 200,
+  flags: [],
 };
 
 describe('parseActivityRows', () => {
@@ -33,6 +34,11 @@ describe('parseActivityRows', () => {
   it('drops malformed rows and handles a non-array', () => {
     expect(parseActivityRows([{ ...row, type: 'drive' }, row]).activities).toHaveLength(1);
     expect(parseActivityRows(null)).toEqual({ activities: [], cursor: null });
+  });
+
+  it('carries the anti-cheat flags', () => {
+    const page = parseActivityRows([{ ...row, flags: ['mock_location'] }]);
+    expect(page.activities[0]?.flags).toEqual(['mock_location']);
   });
 });
 

@@ -10,5 +10,7 @@ export const trailPointSchema = z.strictObject({
   lng: z.number().min(-180).max(180),
   accuracyM: z.number().nonnegative().nullable(),
   speedMps: z.number().nonnegative().nullable(),
+  /** The OS reported the fix as coming from a mock-location provider; the server rejects such fixes (anti-cheat). */
+  mocked: z.boolean(),
 });
 export type TrailPoint = z.infer<typeof trailPointSchema>;

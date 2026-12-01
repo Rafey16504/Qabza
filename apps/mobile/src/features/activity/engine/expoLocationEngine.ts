@@ -19,6 +19,7 @@ function toTrailPoint(location: Location.LocationObject): TrailPoint {
     lng: location.coords.longitude,
     accuracyM: known(location.coords.accuracy),
     speedMps: known(location.coords.speed),
+    mocked: location.mocked === true,
   };
 }
 
