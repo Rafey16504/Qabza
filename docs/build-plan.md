@@ -271,6 +271,10 @@ is gone (e.g. the simplified line, or "route no longer stored"); privacy zones m
 Android mock-location flag recorded per point and rejected server-side; vehicle-speed segments dropped; impossible
 acceleration; activity flagged (not silently punished) with the reason shown to the user. pgTAP fixtures for a car
 trip and a mocked trail.
+From step 14: the `private.prepare_activity` insert trigger strips privacy-zone fixes through `private.strip_zones`,
+which keeps `accuracies_m` in step with the kept fixes; any new per-fix array (e.g. mock flags) must be stripped the
+same way (and in `apply_privacy_zone`). Raw trails are deleted 30 days after the activity once no capture job is
+queued (`private.expire_raw_trails`), so store the flag and its reason on `activities`, never derive them later.
 ```
 
 ## Phase 6: Make it feel like a product
@@ -394,6 +398,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   a Stack (index, activity/[id], account; sign out/delete moved behind the "Account" header button). QabzaMap gained segmented
   `trail` + `fitBounds`. Realtime topics are unique per watcher (two maps crashed). `seed_history.py` = worst-case data;
   checked on the emulator (empty, 1,284 rows, 40-char name). Not done: summary sheet doesn't link to the new detail.
+- Step 14 (privacy + retention, 2026-12-01): owner chose strict zones (100–1000 m, max 5, retroactive) and 30-day raw
+  trails with routes kept until deletion (§5). Migration 10: `public.privacy_zones` (insert only via `add_privacy_zone`
+  → definer `apply_privacy_zone`: strips trails/routes, releases own cells, rebuilds tiles under blocking region locks);
+  `prepare_activity` trigger stores `moving_s`, strips zone fixes and sets `route`; `trail`/`accuracies_m` nullable;
+  hourly `expire_raw_trails` cron; `export_my_data`. App: Account → "Privacy zones and your data" (zones, add on map, export).
 
 ---
 

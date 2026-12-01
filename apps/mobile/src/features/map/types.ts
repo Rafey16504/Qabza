@@ -30,3 +30,11 @@ export interface MapTerritory {
   isMine: boolean;
   coordinates: MultiPolygonCoordinates;
 }
+
+/** A privacy zone to draw: a circle. `draft` is the one being placed (drawn bolder). */
+export interface MapZone {
+  key: string;
+  center: LatLng;
+  radiusM: number;
+  draft?: boolean;
+}

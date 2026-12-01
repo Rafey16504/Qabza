@@ -82,6 +82,10 @@ describe('parseActivityDetail', () => {
     expect(parsed?.capture).toBeNull();
   });
 
+  it('reads a missing route (all inside privacy zones) as no segments', () => {
+    expect(parseActivityDetail({ ...detail, trail: null })?.segments).toEqual([]);
+  });
+
   it('rejects a trail that is not a MultiLineString', () => {
     expect(
       parseActivityDetail({ ...detail, trail: { type: 'Point', coordinates: [1, 2] } }),

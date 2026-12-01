@@ -77,7 +77,8 @@ npx supabase db advisors         # security/performance lints before committing 
 `npx supabase status` prints the local URLs and keys (local-only demo keys; never copy them into docs).
 Capture runs by itself: pg_cron calls `private.run_capture_worker()` every 10 s (results in `public.capture_results`,
 failures in `cron.job_run_details`); re-run one with `select private.requeue_capture('<activity id>')` in Studio.
-Territory shapes rebuild with each capture; after a bulk change or a `private.territory_config` tweak run
+Raw trails older than 30 days are deleted hourly by `private.expire_raw_trails()` (pg_cron `expire-raw-trails`);
+activities keep their simplified `route`. Territory shapes rebuild with each capture; after a bulk change or a `private.territory_config` tweak run
 `select private.rebuild_all_territories()` (~18 s for the 200-player seed).
 Sign-in codes land in Mailpit (http://127.0.0.1:54324). After changing `supabase/config.jsonc` or `supabase/templates/`,
 restart the stack (`npm run db:stop` then `npm run db:start`).

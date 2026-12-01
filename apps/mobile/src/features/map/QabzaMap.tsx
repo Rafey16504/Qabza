@@ -12,9 +12,10 @@ import { StyleSheet } from 'react-native';
 
 import { env } from '@/lib/env';
 
+import { circleRing } from './circle';
 import { mapConfig } from './mapConfig';
 import { territoryStyle } from './territoryStyle';
-import type { Basemap, LatLng, MapBounds, MapTerritory, MapViewport } from './types';
+import type { Basemap, LatLng, MapBounds, MapTerritory, MapViewport, MapZone } from './types';
 
 // The only file that imports the map SDK. Props and callbacks use plain types (types.ts), so a switch to
 // MapLibre stays inside this file.
@@ -70,6 +71,27 @@ function territoryCollection(territories: MapTerritory[]): GeoJSON.FeatureCollec
   };
 }
 
+// Privacy zones: translucent grey fill with a dashed outline; the zone being placed gets a thicker one.
+const isDraft = ['==', ['get', 'draft'], true] as const;
+const zoneFillStyle = { fillColor: '#5B6470', fillOpacity: 0.18 } as const;
+const zoneOutlineStyle = {
+  lineColor: '#3A4048',
+  lineWidth: ['case', isDraft, 3, 2],
+  lineDasharray: [2, 1] as number[],
+} as const;
+
+function zoneCollection(zones: MapZone[]): GeoJSON.FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: zones.map((z) => ({
+      type: 'Feature',
+      id: z.key,
+      properties: { draft: z.draft === true },
+      geometry: { type: 'Polygon', coordinates: [circleRing(z.center, z.radiusM)] },
+    })),
+  };
+}
+
 function trailLines(trail: LatLng[] | LatLng[][] | undefined): GeoJSON.MultiLineString | null {
   if (!trail || trail.length === 0) return null;
   const lines = (isSegmented(trail) ? trail : [trail]).filter((line) => line.length >= 2);
@@ -101,6 +123,8 @@ interface QabzaMapProps {
   fitBounds?: MapBounds;
   /** Territory shapes, drawn under the trail. */
   territories?: MapTerritory[];
+  /** Privacy zones, drawn over territory and under the trail. */
+  zones?: MapZone[];
   /** A territory was tapped (its key). */
   onTerritoryPress?: (key: string) => void;
   /** The camera stopped moving for a moment (mapConfig.viewportSettleMs): what the map now shows. */
@@ -117,6 +141,7 @@ export function QabzaMap({
   trail,
   fitBounds,
   territories,
+  zones,
   onTerritoryPress,
   onViewportChange,
 }: QabzaMapProps) {
@@ -133,6 +158,7 @@ export function QabzaMap({
   );
   const territoryShape = useMemo(() => territoryCollection(territories ?? []), [territories]);
   const trailShape = useMemo(() => trailLines(trail), [trail]);
+  const zoneShape = useMemo(() => (zones ? zoneCollection(zones) : null), [zones]);
 
   useEffect(() => {
     if (!follow) return;
@@ -215,6 +241,12 @@ export function QabzaMap({
         <LineLayer id="qabza-territory-others" filter={['!', isMine]} style={othersOutlineStyle} />
         <LineLayer id="qabza-territory-mine" filter={isMine} style={mineOutlineStyle} />
       </ShapeSource>
+      {zoneShape && (
+        <ShapeSource id="qabza-zones" shape={zoneShape}>
+          <FillLayer id="qabza-zones-fill" style={zoneFillStyle} />
+          <LineLayer id="qabza-zones-outline" style={zoneOutlineStyle} />
+        </ShapeSource>
+      )}
       {trailShape && (
         <ShapeSource id="qabza-trail" shape={trailShape}>
           <LineLayer id="qabza-trail-casing" style={trailCasingStyle} />

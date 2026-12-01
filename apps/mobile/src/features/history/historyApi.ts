@@ -30,7 +30,10 @@ export interface ActivityDetail extends ActivitySummaryRow {
     tooLateM2: number;
     loopAreaM2: number;
   } | null;
-  /** One line per recorded segment (a pause is never bridged). */
+  /**
+   * The simplified route, one line per recorded segment (a pause or a privacy zone is never bridged).
+   * Empty when no route is stored (privacy zones hid all of it).
+   */
   segments: LatLng[][];
 }
 
@@ -100,10 +103,12 @@ const detailRow = baseRow.extend({
   covered_m2: area.nullable(),
   too_late_m2: area.nullable(),
   loop_area_m2: area.nullable(),
-  trail: z.object({
-    type: z.literal('MultiLineString'),
-    coordinates: z.array(z.array(positionSchema)),
-  }),
+  trail: z
+    .object({
+      type: z.literal('MultiLineString'),
+      coordinates: z.array(z.array(positionSchema)),
+    })
+    .nullable(),
 });
 
 export function parseActivityDetail(row: unknown): ActivityDetail | null {
@@ -123,7 +128,7 @@ export function parseActivityDetail(row: unknown): ActivityDetail | null {
           loopAreaM2: d.loop_area_m2 ?? 0,
         }
       : null,
-    segments: d.trail.coordinates.map((line) =>
+    segments: (d.trail?.coordinates ?? []).map((line) =>
       line.map(([longitude, latitude]) => ({ latitude, longitude })),
     ),
   };

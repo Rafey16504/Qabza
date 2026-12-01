@@ -7,6 +7,8 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-01: Step 14: privacy zones (fixes and territory inside them removed, also retroactively), simplified routes kept for history, raw trails deleted after 30 days, and a Privacy and data screen with zone management and data export.
+
 - 2026-12-01: Step 13: Profile tab with stats (area held, activities, distance), paged activity history and an activity detail map.
 
 - 2026-12-01: Step 12: territory on the map: smooth per-owner shapes rebuilt with every capture (previous owners too), a viewport RPC that shows shapes, names and total area only, mine solid-outlined vs others dashed, tap for owner + area, and a local fake-city seed script (200 players) for performance checks.
