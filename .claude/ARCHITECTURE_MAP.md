@@ -73,11 +73,16 @@ Qabza/
 │           │   └── legal/   #   legalDocs.ts (terms | privacy), LegalLinks (sign-up + onboarding), LegalScreen (placeholder pages)
 │           │   └── tour/    #   tourCards.ts (6 cards, qabza.tourSeen, nextStep, + test), TourScreen (Back/Next/Skip, RTL-aware slide)
 │           │   └── welcome/ #   WelcomeScreen (hero, Join / Sign in, language), ClaimGrid (animated claimed-cells motif)
-│           │   └── history/ #   historyApi.ts (my_activities / my_activity / my_stats RPCs, + test + .integration.test.ts),
-│           │                #   historyPaging.ts (merge a reloaded first page, + test), historyFormat.ts +
-│           │                #   activityStatusText.ts (+ tests), useActivityHistory / useActivityDetail / useProfileStats,
-│           │                #   ProfileScreen (stats + paged list), ProfileStats, ActivityRow, ActivityDetailScreen
-│           │                #   (route map over today's territory), ActivityDetailStats, ActivityFlagNotice (anti-cheat reasons)
+│           │   └── history/ #   historyApi.ts (my_activities with filters / my_activity / my_stats / rename_activity, + test +
+│           │                #   .integration.test.ts), historyPaging.ts (merge a reloaded first page, + test), historyFormat.ts +
+│           │                #   activityStatusText.ts (+ tests), activityPeriod.ts (When chips → range, + test),
+│           │                #   useActivityHistory(filter) / useActivityFilter (debounced search) / useActivityDetail / useProfileStats,
+│           │                #   ProfileScreen (name + SegmentedControl: ProgressSegment | ActivitiesSegment | InboxSegment),
+│           │                #   ActivityFilters (search + type + When chips), ProfileStats, ActivityRow, ActivityDetailScreen
+│           │                #   (route map over today's territory, RenameActivity), ActivityDetailStats, ActivityFlagNotice
+│           │   └── inbox/   #   inboxApi.ts (my_inbox / dismiss_inbox, + test + .integration.test.ts), inboxReasonText.ts (+ test),
+│           │                #   useInbox (server items + phone's waiting uploads, optimistic dismiss), InboxSegment, InboxRow,
+│           │                #   WaitingUploadRow (Upload now / Remove from phone)
 │           │   └── map/     #   QabzaMap.tsx (the ONLY @rnmapbox/maps import; ESLint enforces it; trail + territory layers),
 │           │                #   qabzaMapStyle.ts (qabzaNightStyle + qabzaDayStyle: Mapbox style spec over Streets v8),
 │           │                #   types.ts (LatLng, Basemap, MapBounds, MapViewport, MapTerritory), mapConfig.ts,
@@ -98,7 +103,7 @@ Qabza/
 │           │                #   typography.ts (typeFor(colors, script): Big Shoulders + Space Grotesk + system; Noto Nastaliq Urdu), tokens.ts (spacing, radius,
 │           │                #   touch, motion), navigationTheme.ts (per scheme), contrast.ts (WCAG + CVD distance),
 │           │                #   useTheme.ts (useTheme, makeStyles: system scheme × language script); index.ts = the one entry
-│           ├── components/ui/ # generic UI: AppText, Button (pill), PressableScale, Card, StatTile, TextField, Checkbox,
+│           ├── components/ui/ # generic UI: AppText, Button (pill), PressableScale, Card, StatTile, TextField, Checkbox, ChipGroup, SegmentedControl,
 │           │                #   FormError (announced), FormScreen, BulletList, Wordmark, Icon (expo-symbols, fixed size at any font scale)
 │           └── lib/         #   preferences.ts (qabza.* AsyncStorage prefs via Zod), formatArea.ts (+ formatAreaParts) + formatNumber.ts (+ tests), useScaledBasis.ts (tile flexBasis × font scale), logCode.ts, env.ts (reads EXPO_PUBLIC_*) + publicEnv.ts (Zod schema, + .test.ts), supabase.ts
 │                            #   (typed client, AppState auto-refresh), largeSecureStore.ts (encrypted session storage)
@@ -130,6 +135,8 @@ Qabza/
 │   │                        #      trail_motion: vehicle speed + impossible acceleration in prepare_activity and clean_trail)
 │   │                        #   12 recording v2 (activities.name / note, phone_vehicle flag: upload_activity drops segments the
 │   │                        #      phone hints were in a vehicle; my_activities / my_activity / export return name + note)
+│   │                        #   13 activities inbox (my_activities search filters, rename_activity, inbox_reason + my_inbox,
+│   │                        #      dismiss_inbox, activities.inbox_dismissed_at)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py
@@ -157,4 +164,4 @@ apps/server/       # Hono API, only if capture processing outgrows Postgres func
 
 ---
 
-**Last Updated**: 2026-12-01
+**Last Updated**: 2026-12-02

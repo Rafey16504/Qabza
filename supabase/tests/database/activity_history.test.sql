@@ -4,13 +4,13 @@ select plan(19);
 
 -- Privileges ---------------------------------------------------------------------------------------------------
 select ok(
-  has_function_privilege('authenticated', 'public.my_activities(timestamptz, uuid, integer)', 'execute')
+  has_function_privilege('authenticated', 'public.my_activities(timestamptz, uuid, integer, text, public.activity_type, timestamptz, timestamptz)', 'execute')
     and has_function_privilege('authenticated', 'public.my_activity(uuid)', 'execute')
     and has_function_privilege('authenticated', 'public.my_stats()', 'execute'),
   'signed-in players can read their history and stats'
 );
 select ok(
-  not has_function_privilege('anon', 'public.my_activities(timestamptz, uuid, integer)', 'execute')
+  not has_function_privilege('anon', 'public.my_activities(timestamptz, uuid, integer, text, public.activity_type, timestamptz, timestamptz)', 'execute')
     and not has_function_privilege('anon', 'public.my_activity(uuid)', 'execute')
     and not has_function_privilege('anon', 'public.my_stats()', 'execute'),
   'anon cannot call the history RPCs'

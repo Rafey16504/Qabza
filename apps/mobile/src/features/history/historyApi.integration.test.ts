@@ -90,12 +90,12 @@ describe('history and stats (local stack)', () => {
     const result = await waitForResult(player, newer.id);
     await waitForResult(player, older.id);
 
-    const first = await fetchActivityPage(player, null, 1);
+    const first = await fetchActivityPage(player, null, { pageSize: 1 });
     expect(first.activities.map((a) => a.id)).toEqual([newer.id]);
     expect(first.done).toBe(false);
-    const second = await fetchActivityPage(player, first.cursor, 1);
+    const second = await fetchActivityPage(player, first.cursor, { pageSize: 1 });
     expect(second.activities.map((a) => a.id)).toEqual([older.id]);
-    const third = await fetchActivityPage(player, second.cursor, 1);
+    const third = await fetchActivityPage(player, second.cursor, { pageSize: 1 });
     expect(third.activities).toEqual([]);
     expect(third.done).toBe(true);
 

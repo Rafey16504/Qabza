@@ -126,6 +126,11 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   only a per-segment `foot | cycling | vehicle` goes with the upload. Only a confident (`motionMinConfidence`), sustained
   (`motionMinVehicleSpanMs`) vehicle stretch becomes its own segment, which the server drops and flags `phone_vehicle`.
   No permission or no module = no hints, never a failed recording.
+- **Activities stay write-protected**: clients have no update grant on `activities`; a player edit is a validated
+  owner-only RPC (`rename_activity`, `dismiss_inbox`: definer in `private`, acting on `auth.uid()` rows only). The inbox
+  reason comes from the server (`private.inbox_reason`, enum `public.inbox_reason`); each value has a sentence in
+  `t.inbox.reasons` (flagged rows show their flag sentences). "Earned" = new + taken + own cells kept. Dismiss sends the
+  ids on screen, never "all" blindly. Filters on `my_activities` are optional args; keyset paging stays the cursor.
 - **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save or
   Resume; nothing uploads before Save. The live big number is the local claim estimate (`claimEstimate.ts`), always
   labelled and spoken as an estimate.
@@ -191,4 +196,4 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 
 ---
 
-**Last Updated**: 2026-12-01
+**Last Updated**: 2026-12-02

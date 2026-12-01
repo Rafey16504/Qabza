@@ -8,15 +8,18 @@ import { buildTrailUpload } from './uploadPayload';
 import { isPermanentUploadError, retryDelayMs } from './uploadPolicy';
 import {
   deleteActivity,
+  deleteRejectedActivity,
   getDueUploads,
   getNextUploadAtMs,
   getUploadPoints,
+  getWaitingUploads,
   makeUploadsDue,
   markRejected,
   markUploaded,
   purgeUploadedPoints,
   scheduleUploadRetry,
   type QueuedUpload,
+  type WaitingUpload,
 } from './uploadStore';
 
 // Uploads finished activities from SQLite, oldest first, one at a time. Runs only while the signed-in tabs are
@@ -179,4 +182,16 @@ async function uploadOne(item: QueuedUpload, gen: number): Promise<void> {
     await scheduleUploadRetry(db, item.id, Date.now() + retryDelayMs(item.attempts + 1));
     setStatus(item.id, 'waiting');
   }
+}
+
+/** The phone's activities still waiting to upload or refused by the server (for the inbox). */
+export async function listWaitingUploads(): Promise<WaitingUpload[]> {
+  return getWaitingUploads(await getActivityDb());
+}
+
+/** Removes a trail the server refused for good (it would never count) from the phone. */
+export async function discardRejectedUpload(id: string): Promise<void> {
+  await deleteRejectedActivity(await getActivityDb(), id);
+  statuses.delete(id);
+  for (const listener of listeners) listener();
 }

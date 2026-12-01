@@ -428,7 +428,7 @@ welcome hero + claim-grid animation (and reduced motion), Join / Sign in heading
 pages, the tour on first map visit (once only; Skip, Back, Next, slide direction in Urdu) and from Account, the area
 chip (tap → Profile; clear of the compass in both directions), the language switch reloading into a mirrored layout
 (no reload loop), every screen in Urdu: Nastaliq not clipped (headers, tab labels, buttons, stat tiles, Alert
-dialogs), start/end mirroring, numbers + Urdu units reading right, the recording notification in Urdu. Step 19 on-screen checks (both languages, dark + light, 2× text): pre-start panel (type pills, route slot, options sheet, countdown + reduced motion), motion rationale → Android Activity Recognition prompt (deny = records without hints), live claim estimate labelled as an estimate, "Start moving" chip while still, hold-to-finish fill (RTL start edge, early release drains, TalkBack activate), save screen (auto name in Urdu, note, Save / Resume, kill-and-relaunch on it), summary → activity detail link (cross-tab push), a real car stretch flagged phone_vehicle and dropped, screen-awake option. Low memory on this PC: stop the Supabase stack and Gradle daemons
+dialogs), start/end mirroring, numbers + Urdu units reading right, the recording notification in Urdu. Step 19 on-screen checks (both languages, dark + light, 2× text): pre-start panel (type pills, route slot, options sheet, countdown + reduced motion), motion rationale → Android Activity Recognition prompt (deny = records without hints), live claim estimate labelled as an estimate, "Start moving" chip while still, hold-to-finish fill (RTL start edge, early release drains, TalkBack activate), save screen (auto name in Urdu, note, Save / Resume, kill-and-relaunch on it), summary → activity detail link (cross-tab push), a real car stretch flagged phone_vehicle and dropped, screen-awake option. Step 20 on-screen checks (both languages, dark + light, 2× text): Profile segments (Progress / Activities / Inbox, marigold selected pill, inbox badge count + TalkBack label, labels not clipped in Nastaliq), Activities search field (debounced, keyboard dismiss on drag, focus kept while results reload), type + When chips wrapping at 2× text, "No activities match" + Clear filters, paging with a filter on the 1,284-row seed, Rename on the detail (inline field, error for blank, header title updates), Inbox sections (On this phone: Upload now / Remove from phone; Earned nothing: reason sentences, Dismiss per row, Dismiss all), the inbox refreshing when an upload finishes. Low memory on this PC: stop the Supabase stack and Gradle daemons
 (`gradlew --stop`) around native builds.
 ```
 
@@ -594,6 +594,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   summary links to the detail. `modules/qabza-motion` (Kotlin AR receiver / Swift CoreMotion) → per-segment hints; server drops
   vehicle segments + flags `phone_vehicle` (migration 12). New native module → `prebuild --clean`. Restored local DBs may lack
   migration 12: `npx supabase migration up` (not reset). Nothing seen on screen: checks listed in 26b.
+- Step 20 (activities tab + inbox, 2026-12-02): migration 13: `my_activities` gained `search` / `activity_type` /
+  `started_from` / `started_before` (keyset unchanged), `rename_activity` + `dismiss_inbox` (definer behind invoker, ≤100 ids,
+  only rows in the inbox), `my_inbox` with `inbox_reason` (capture_failed, flagged, privacy_zones, too_short, too_late; kept own
+  cells counts as earned), `activities.inbox_dismissed_at` (cleared by `requeue_capture`). Profile = SegmentedControl (Activities
+  default; Progress = stats until step 23). `components/ui/ChipGroup` (RadiusPicker uses it). Nothing seen on screen: checks in 26b.
 
 ---
 

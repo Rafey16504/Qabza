@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseActivityDetail, parseActivityRows } from './historyApi';
+import { filterArgs, noActivityFilter, parseActivityDetail, parseActivityRows } from './historyApi';
 
 const row = {
   id: 'a1',
@@ -110,5 +110,28 @@ describe('parseActivityDetail', () => {
     expect(
       parseActivityDetail({ ...detail, trail: { type: 'Point', coordinates: [1, 2] } }),
     ).toBeNull();
+  });
+});
+
+describe('filterArgs', () => {
+  it('sends nothing for no filter or a blank search', () => {
+    expect(filterArgs(noActivityFilter)).toEqual({});
+    expect(filterArgs({ ...noActivityFilter, search: '   ' })).toEqual({});
+  });
+
+  it('trims the search and sends type and times as ISO strings', () => {
+    expect(
+      filterArgs({
+        search: ' canal ',
+        type: 'run',
+        startedFromMs: Date.UTC(2026, 10, 26),
+        startedBeforeMs: Date.UTC(2026, 11, 1),
+      }),
+    ).toEqual({
+      search: 'canal',
+      activity_type: 'run',
+      started_from: '2026-11-26T00:00:00.000Z',
+      started_before: '2026-12-01T00:00:00.000Z',
+    });
   });
 });

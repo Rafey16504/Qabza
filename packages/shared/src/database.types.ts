@@ -12,6 +12,7 @@ export type Database = {
           ended_at: string;
           flags: Database['public']['Enums']['activity_flag'][];
           id: string;
+          inbox_dismissed_at: string | null;
           loop_area_m2: number | null;
           moving_s: number;
           name: string | null;
@@ -33,6 +34,7 @@ export type Database = {
           ended_at: string;
           flags?: Database['public']['Enums']['activity_flag'][];
           id?: string;
+          inbox_dismissed_at?: string | null;
           loop_area_m2?: number | null;
           moving_s: number;
           name?: string | null;
@@ -53,6 +55,7 @@ export type Database = {
           ended_at?: string;
           flags?: Database['public']['Enums']['activity_flag'][];
           id?: string;
+          inbox_dismissed_at?: string | null;
           loop_area_m2?: number | null;
           moving_s?: number;
           name?: string | null;
@@ -241,9 +244,18 @@ export type Database = {
         Returns: string;
       };
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      dismiss_inbox: { Args: { activity_ids?: string[] }; Returns: number };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       my_activities: {
-        Args: { before_id?: string; before_started_at?: string; page_size?: number };
+        Args: {
+          activity_type?: Database['public']['Enums']['activity_type'];
+          before_id?: string;
+          before_started_at?: string;
+          page_size?: number;
+          search?: string;
+          started_before?: string;
+          started_from?: string;
+        };
         Returns: {
           distance_m: number;
           ended_at: string;
@@ -279,6 +291,17 @@ export type Database = {
           type: Database['public']['Enums']['activity_type'];
         }[];
       };
+      my_inbox: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          flags: Database['public']['Enums']['activity_flag'][];
+          id: string;
+          name: string;
+          reason: Database['public']['Enums']['inbox_reason'];
+          started_at: string;
+          type: Database['public']['Enums']['activity_type'];
+        }[];
+      };
       my_stats: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -287,6 +310,7 @@ export type Database = {
           distance_m: number;
         }[];
       };
+      rename_activity: { Args: { activity_id: string; new_name: string }; Returns: string };
       territories_in_view: {
         Args: { east: number; north: number; south: number; west: number; zoom: number };
         Returns: {
@@ -319,6 +343,7 @@ export type Database = {
         'mock_location' | 'vehicle_speed' | 'impossible_acceleration' | 'phone_vehicle';
       activity_status: 'pending' | 'processing' | 'done' | 'rejected' | 'failed';
       activity_type: 'walk' | 'run' | 'cycle';
+      inbox_reason: 'capture_failed' | 'flagged' | 'privacy_zones' | 'too_short' | 'too_late';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -433,6 +458,7 @@ export const Constants = {
       activity_flag: ['mock_location', 'vehicle_speed', 'impossible_acceleration', 'phone_vehicle'],
       activity_status: ['pending', 'processing', 'done', 'rejected', 'failed'],
       activity_type: ['walk', 'run', 'cycle'],
+      inbox_reason: ['capture_failed', 'flagged', 'privacy_zones', 'too_short', 'too_late'],
     },
   },
 } as const;

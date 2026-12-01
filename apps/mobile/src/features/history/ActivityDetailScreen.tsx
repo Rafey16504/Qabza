@@ -16,6 +16,7 @@ import { ActivityDetailStats } from './ActivityDetailStats';
 import { ActivityFlagNotice } from './ActivityFlagNotice';
 import type { ActivityDetail } from './historyApi';
 import { formatActivityDate } from './historyFormat';
+import { RenameActivity } from './RenameActivity';
 import { useActivityDetail } from './useActivityDetail';
 
 /** One activity: the route over today's territory, then its numbers and what capture made of it. */
@@ -51,7 +52,8 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
   const [openedAtMs] = useState(() => Date.now());
   const { territories } = useTerritories(viewport);
   const fitBounds = useMemo(() => boundsOf(activity.segments.flat()), [activity.segments]);
-  const title = activity.name ?? t.activityTypes.label[activity.type];
+  const [name, setName] = useState(activity.name);
+  const title = name ?? t.activityTypes.label[activity.type];
   const noRoute =
     activity.distanceM === 0 && activity.flags.includes('phone_vehicle')
       ? t.detail.noRouteVehicle
@@ -82,6 +84,7 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
         <AppText selectable variant="label">
           {formatActivityDate(activity.startedAtMs, openedAtMs, t.dates)}
         </AppText>
+        <RenameActivity activityId={activity.id} name={title} onRenamed={setName} />
         {activity.note !== null && (
           <View accessible style={styles.note}>
             <AppText variant="overline">{t.detail.note}</AppText>

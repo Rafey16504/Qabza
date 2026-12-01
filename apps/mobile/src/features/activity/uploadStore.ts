@@ -155,3 +155,43 @@ export async function markRejected(db: SQLiteDatabase, id: string): Promise<void
 export async function deleteActivity(db: SQLiteDatabase, id: string): Promise<void> {
   await db.runAsync('delete from activities where id = ?', id);
 }
+
+/** A finished activity still on the phone: waiting to upload, or refused by the server for good. */
+export interface WaitingUpload {
+  id: string;
+  type: ActivityType;
+  startedAtMs: number;
+  name: string | null;
+  state: 'queued' | 'rejected';
+  /** Failed attempts so far (0 = not tried yet). */
+  attempts: number;
+}
+
+/** Everything the inbox lists from the phone (no fixes, no coordinates), newest first. */
+export async function getWaitingUploads(db: SQLiteDatabase): Promise<WaitingUpload[]> {
+  const rows = await db.getAllAsync<{
+    id: string;
+    type: string;
+    started_at_ms: number;
+    name: string | null;
+    upload_state: string;
+    upload_attempts: number;
+  }>(
+    `select id, type, started_at_ms, name, upload_state, upload_attempts from activities
+      where status = 'finished' and upload_state in ('queued', 'rejected')
+      order by started_at_ms desc`,
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    type: activityTypeSchema.parse(row.type),
+    startedAtMs: row.started_at_ms,
+    name: row.name,
+    state: row.upload_state === 'rejected' ? 'rejected' : 'queued',
+    attempts: row.upload_attempts,
+  }));
+}
+
+/** Deletes an activity the server refused for good (never a queued one: that would lose a trail still to upload). */
+export async function deleteRejectedActivity(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync(`delete from activities where id = ? and upload_state = 'rejected'`, id);
+}

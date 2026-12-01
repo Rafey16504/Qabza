@@ -4,7 +4,8 @@ import type { Strings } from './strings/en';
 
 // Zod schemas carry no player-facing text; a failed field is turned into a sentence here, in the player's language.
 
-export type ValidatedField = 'email' | 'otp' | 'displayName' | 'zoneLabel' | 'terms';
+export type ValidatedField =
+  'email' | 'otp' | 'displayName' | 'activityName' | 'zoneLabel' | 'terms';
 
 export function issueMessage(
   field: ValidatedField,
@@ -20,6 +21,8 @@ export function issueMessage(
       return t.validation.otpFormat;
     case 'displayName':
       return tooBig === null ? t.validation.nameRequired : t.validation.tooLong(tooBig);
+    case 'activityName':
+      return tooBig === null ? t.validation.activityNameRequired : t.validation.tooLong(tooBig);
     case 'zoneLabel':
       return tooBig === null ? t.validation.checkField : t.validation.tooLong(tooBig);
     case 'terms':
