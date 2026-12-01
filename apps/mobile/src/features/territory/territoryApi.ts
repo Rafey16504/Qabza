@@ -70,6 +70,10 @@ export async function fetchTerritories(
 
 const doneRowSchema = z.object({ status: z.literal('done') });
 
+// supabase-js returns the existing channel for a topic it already has, and adding callbacks to a subscribed channel
+// throws: each watcher (the Map tab and an activity's map can both be mounted) gets its own topic.
+let watcherCount = 0;
+
 /**
  * Calls onCaptured whenever one of the player's activities finishes capture (public.capture_results is owner-read,
  * so Realtime only delivers their rows). Returns the unsubscribe function.
@@ -81,7 +85,7 @@ export function watchOwnCaptures(
   onError: (error: unknown) => void,
 ): () => void {
   const channel = client
-    .channel(`own-captures:${ownerId}`)
+    .channel(`own-captures:${ownerId}:${String(++watcherCount)}`)
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'capture_results', filter: `owner_id=eq.${ownerId}` },

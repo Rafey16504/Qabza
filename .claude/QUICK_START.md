@@ -56,6 +56,8 @@ python scripts/gpx_fixtures.py                      # regenerate fixtures/gpx/*.
 python scripts/gpx_playback.py fixtures/gpx/<f>.gpx # play a GPX into the emulator GPS in real time (--speed, --max-s)
 python scripts/seed_territories.py [--me EMAIL]      # LOCAL only: fake Lahore city (200 players) + territory rebuild
 python scripts/seed_territories.py --clear          # remove seeded players (do this before test:db / test:integration)
+python scripts/seed_history.py --email EMAIL [--long-name --cells N]  # LOCAL only: worst-case Profile data (1,284 activities)
+python scripts/seed_history.py --email EMAIL --clear [--name NAME]     # remove it (and restore the display name)
 ```
 Git Bash rewrites `/sdcard/...` paths for adb; set `MSYS_NO_PATHCONV=1` when calling adb directly.
 

@@ -2,17 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '@/features/auth/authContext';
 import type { MapViewport } from '@/features/map/types';
+import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 
 import { fetchTerritories, watchOwnCaptures, type Territory } from './territoryApi';
 import { territoryConfig } from './territoryConfig';
 import { needsRefetch } from './territoryViewport';
-
-function logCode(message: string, error: unknown): void {
-  const code =
-    typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
-  console.warn(message, code);
-}
 
 interface FetchedView {
   viewport: MapViewport;

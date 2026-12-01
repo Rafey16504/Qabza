@@ -1,17 +1,12 @@
 import { useEffect, useState } from 'react';
 
+import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 
 import { fetchCaptureResult, watchCaptureResult, type CaptureResult } from './captureApi';
 
 // Without Realtime (channel error, flaky network) the result is polled instead.
 const pollEveryMs = 15_000;
-
-function logCode(message: string, error: unknown): void {
-  const code =
-    typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
-  console.warn(message, code);
-}
 
 /** The capture result of a server activity once the worker has finished it; null until then. */
 export function useCaptureResult(serverActivityId: string | null): CaptureResult | null {

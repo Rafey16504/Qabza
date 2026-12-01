@@ -7,6 +7,8 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-01: Step 13: Profile tab with stats (area held, activities, distance), paged activity history and an activity detail map.
+
 - 2026-12-01: Step 12: territory on the map: smooth per-owner shapes rebuilt with every capture (previous owners too), a viewport RPC that shows shapes, names and total area only, mine solid-outlined vs others dashed, tap for owner + area, and a local fake-city seed script (200 players) for performance checks.
 - 2026-12-01: Step 11: contest rules: the most recent activity to cover a cell owns it (no decay), whatever order uploads arrive in; late uploads only win where they're still newest, and the summary shows new / taken from others / too-late area.
 - 2026-12-01: Step 10: capture worker: uploads queue themselves and two pg_cron workers capture them in the order they were walked (region locks, retries, deterministic for overlapping uploads); the activity summary shows covered / new / challenged area as soon as the server finishes, over Realtime.

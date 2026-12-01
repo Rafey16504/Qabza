@@ -14,7 +14,7 @@ import { env } from '@/lib/env';
 
 import { mapConfig } from './mapConfig';
 import { territoryStyle } from './territoryStyle';
-import type { Basemap, LatLng, MapTerritory, MapViewport } from './types';
+import type { Basemap, LatLng, MapBounds, MapTerritory, MapViewport } from './types';
 
 // The only file that imports the map SDK. Props and callbacks use plain types (types.ts), so a switch to
 // MapLibre stays inside this file.
@@ -70,6 +70,18 @@ function territoryCollection(territories: MapTerritory[]): GeoJSON.FeatureCollec
   };
 }
 
+function trailLines(trail: LatLng[] | LatLng[][] | undefined): GeoJSON.MultiLineString | null {
+  if (!trail || trail.length === 0) return null;
+  const lines = (isSegmented(trail) ? trail : [trail]).filter((line) => line.length >= 2);
+  return lines.length === 0
+    ? null
+    : { type: 'MultiLineString', coordinates: lines.map((line) => line.map(toPosition)) };
+}
+
+function isSegmented(trail: LatLng[] | LatLng[][]): trail is LatLng[][] {
+  return Array.isArray(trail[0]);
+}
+
 interface QabzaMapProps {
   basemap?: Basemap;
   /** Draw the player's position. Needs foreground location permission. */
@@ -80,8 +92,13 @@ interface QabzaMapProps {
   /** Space (pt) the system bars cover, so the compass, logo and attribution stay visible. */
   topInset?: number;
   bottomInset?: number;
-  /** A route to draw as a line (e.g. the activity being recorded), oldest point first. Needs 2+ points to show. */
-  trail?: LatLng[];
+  /**
+   * A route to draw, oldest point first: one line (the activity being recorded) or separate segments (a finished
+   * activity, so pauses aren't bridged). Lines with fewer than 2 points are skipped.
+   */
+  trail?: LatLng[] | LatLng[][];
+  /** Open the map framed on this box instead of the default centre (e.g. a finished route). */
+  fitBounds?: MapBounds;
   /** Territory shapes, drawn under the trail. */
   territories?: MapTerritory[];
   /** A territory was tapped (its key). */
@@ -98,6 +115,7 @@ export function QabzaMap({
   topInset = 0,
   bottomInset = 0,
   trail,
+  fitBounds,
   territories,
   onTerritoryPress,
   onViewportChange,
@@ -114,6 +132,7 @@ export function QabzaMap({
     [],
   );
   const territoryShape = useMemo(() => territoryCollection(territories ?? []), [territories]);
+  const trailShape = useMemo(() => trailLines(trail), [trail]);
 
   useEffect(() => {
     if (!follow) return;
@@ -156,10 +175,25 @@ export function QabzaMap({
       }}
     >
       <Camera
-        defaultSettings={{
-          centerCoordinate: toPosition(mapConfig.fallbackCenter),
-          zoomLevel: mapConfig.fallbackZoom,
-        }}
+        defaultSettings={
+          fitBounds
+            ? {
+                bounds: {
+                  ne: [fitBounds.east, fitBounds.north],
+                  sw: [fitBounds.west, fitBounds.south],
+                },
+                padding: {
+                  paddingTop: mapConfig.fitPaddingPt + topInset,
+                  paddingBottom: mapConfig.fitPaddingPt + bottomInset,
+                  paddingLeft: mapConfig.fitPaddingPt,
+                  paddingRight: mapConfig.fitPaddingPt,
+                },
+              }
+            : {
+                centerCoordinate: toPosition(mapConfig.fallbackCenter),
+                zoomLevel: mapConfig.fallbackZoom,
+              }
+        }
       />
       <Viewport
         ref={viewportRef}
@@ -181,11 +215,8 @@ export function QabzaMap({
         <LineLayer id="qabza-territory-others" filter={['!', isMine]} style={othersOutlineStyle} />
         <LineLayer id="qabza-territory-mine" filter={isMine} style={mineOutlineStyle} />
       </ShapeSource>
-      {trail && trail.length >= 2 && (
-        <ShapeSource
-          id="qabza-trail"
-          shape={{ type: 'LineString', coordinates: trail.map(toPosition) }}
-        >
+      {trailShape && (
+        <ShapeSource id="qabza-trail" shape={trailShape}>
           <LineLayer id="qabza-trail-casing" style={trailCasingStyle} />
           <LineLayer id="qabza-trail-line" style={trailLineStyle} />
         </ShapeSource>
