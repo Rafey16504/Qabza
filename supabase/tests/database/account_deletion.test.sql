@@ -1,6 +1,6 @@
 -- public.delete_account(): a player deletes their own account; nobody else's, and never anonymously.
 begin;
-select plan(19);
+select plan(20);
 
 select ok(
   (select prosecdef = false from pg_proc where oid = 'public.delete_account()'::regprocedure),
@@ -74,6 +74,7 @@ select a.id, 1, 1, 'captured' from public.activities a
 insert into public.capture_results (activity_id, owner_id, status)
 select a.id, a.owner_id, 'done' from public.activities a
  where a.owner_id = '11111111-1111-4111-8111-111111111111';
+select private.rebuild_territory_tiles(array[0], array[0]);
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
 select lives_ok('select public.delete_account()', 'a signed-in player can delete their account');
@@ -101,6 +102,10 @@ select is_empty(
 select is_empty(
   $$select 1 from private.activity_captures where cx = 1 and cy = 1$$,
   'their capture records are deleted by the cascade'
+);
+select is_empty(
+  $$select 1 from private.territories where owner_id = '11111111-1111-4111-8111-111111111111'$$,
+  'their territory shapes are deleted by the cascade'
 );
 select is_empty(
   $$select 1 from public.capture_results where owner_id = '11111111-1111-4111-8111-111111111111'$$,

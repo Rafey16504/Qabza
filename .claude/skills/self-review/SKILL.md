@@ -68,6 +68,10 @@ half-cell edge bias of centre sampling on grid-aligned fixtures.
 Capture worker: jobs run in `ended_at` order and defer (try-locks, never wait) on earlier nearby jobs or held
 regions; status changes only in the worker; pgTAP scopes cells/jobs to its own activities, since pg_cron commits
 real work while tests run; new player tables are added to the `account_deletion` cascade test.
+Territory: shapes only from `rebuild_territory_tiles` (a pure function of cells in tile + margin), rebuilt for every tile
+within `margin_m` of a changed cell, tiles nested in the lock regions (and the lock box covering the margin) · the
+viewport RPC returns no ids/timestamps and stays bounded · pgTAP never rebuilds or scans every tile (a seeded city
+makes it slow and wrong); clear `scripts/seed_territories.py` data before `test:db`/`test:integration`.
 
 **C. Location & privacy** — raw trails readable only by their owner (RLS + test) · privacy zones applied before
 storing/showing · tracking only during an activity, stopped when it ends · no coordinates in logs/analytics ·
@@ -90,7 +94,8 @@ public env names added to `src/lib/env.ts` by literal name · generated files (`
 `ios/`) ignored by git, ESLint *and* Prettier: run `format:check` after `expo start` has run once. Lint also with
 `expo-env.d.ts` moved aside (CI never has it; `src/expo-types.d.ts` stands in) since a lint pass can differ.
 Maps: only `features/map/QabzaMap.tsx` imports the map SDK (ESLint `no-restricted-imports`); wrapper props stay plain
-(`LatLng`, no SDK types) · map commands wait for the map to load · new config plugin → emulator test after
+(`LatLng`, no SDK types) · map commands wait for the map to load · viewport from `onCameraChanged` + settle timer
+(`onMapIdle` never fires while the puck pulses) · an effect cleanup must not abort a fetch for an equivalent view · new config plugin → emulator test after
 `expo prebuild -p android --clean` (a stale `android/` silently lacks it) · location prompts foreground-only until step 6.
 Recorder: only `engine/expoLocationEngine.ts` touches expo-location's task; each fix hits SQLite before anything
 reads it · every lifecycle path (start/pause/resume/finish, and an *interrupted* activity: expo restarts the task
@@ -130,6 +135,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Territory checks: tile rebuild + margin locks, bounded RPC, seed cleanup, onCameraChanged (step 12).
 - 2026-12-01: Contest checks: newer-claim rule, locked reads, stable re-run outcomes (step 11).
 - 2026-12-01: Worker checks: ended_at order + defer, tests scoped against live cron commits, cascade test (step 10).
 - 2026-12-01: Loop checks: per-piece loops, corridor ∪ loops into one cell set, edge bias in area tests (step 9).

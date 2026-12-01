@@ -1,18 +1,20 @@
 import Mapbox, {
   Camera,
+  FillLayer,
   LineLayer,
   LocationPuck,
   MapView,
   ShapeSource,
   Viewport,
 } from '@rnmapbox/maps';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { env } from '@/lib/env';
 
 import { mapConfig } from './mapConfig';
-import type { Basemap, LatLng } from './types';
+import { territoryStyle } from './territoryStyle';
+import type { Basemap, LatLng, MapTerritory, MapViewport } from './types';
 
 // The only file that imports the map SDK. Props and callbacks use plain types (types.ts), so a switch to
 // MapLibre stays inside this file.
@@ -38,6 +40,36 @@ const trailLineStyle = {
   lineJoin: 'round',
 } as const;
 
+// Territory: translucent fill (colour by owner group), outlines that differ in pattern too (solid thick = mine,
+// dashed = others), so the two never rely on colour alone.
+const isMine = ['==', ['get', 'mine'], true] as const;
+const territoryFillStyle = {
+  fillColor: ['case', isMine, territoryStyle.mine.fill, territoryStyle.others.fill],
+  fillOpacity: ['case', isMine, territoryStyle.mine.fillOpacity, territoryStyle.others.fillOpacity],
+} as const;
+const mineOutlineStyle = {
+  lineColor: territoryStyle.mine.line,
+  lineWidth: territoryStyle.mine.lineWidth,
+  lineJoin: 'round',
+} as const;
+const othersOutlineStyle = {
+  lineColor: territoryStyle.others.line,
+  lineWidth: territoryStyle.others.lineWidth,
+  lineDasharray: [2, 1.5] as number[],
+};
+
+function territoryCollection(territories: MapTerritory[]): GeoJSON.FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: territories.map((t) => ({
+      type: 'Feature',
+      id: t.key,
+      properties: { key: t.key, mine: t.isMine },
+      geometry: { type: 'MultiPolygon', coordinates: t.coordinates },
+    })),
+  };
+}
+
 interface QabzaMapProps {
   basemap?: Basemap;
   /** Draw the player's position. Needs foreground location permission. */
@@ -50,6 +82,12 @@ interface QabzaMapProps {
   bottomInset?: number;
   /** A route to draw as a line (e.g. the activity being recorded), oldest point first. Needs 2+ points to show. */
   trail?: LatLng[];
+  /** Territory shapes, drawn under the trail. */
+  territories?: MapTerritory[];
+  /** A territory was tapped (its key). */
+  onTerritoryPress?: (key: string) => void;
+  /** The camera stopped moving for a moment (mapConfig.viewportSettleMs): what the map now shows. */
+  onViewportChange?: (viewport: MapViewport) => void;
 }
 
 export function QabzaMap({
@@ -60,11 +98,22 @@ export function QabzaMap({
   topInset = 0,
   bottomInset = 0,
   trail,
+  territories,
+  onTerritoryPress,
+  onViewportChange,
 }: QabzaMapProps) {
   const viewportRef = useRef<ComponentRef<typeof Viewport>>(null);
   // Viewport commands sent before the native map has loaded are dropped, so wait for it.
   const [mapLoaded, setMapLoaded] = useState(false);
   const follow = mapLoaded && showUserLocation && following;
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (settleTimerRef.current !== null) clearTimeout(settleTimerRef.current);
+    },
+    [],
+  );
+  const territoryShape = useMemo(() => territoryCollection(territories ?? []), [territories]);
 
   useEffect(() => {
     if (!follow) return;
@@ -94,6 +143,17 @@ export function QabzaMap({
       onDidFinishLoadingMap={() => {
         setMapLoaded(true);
       }}
+      // Not onMapIdle: the pulsing location puck keeps the map rendering, so it never goes idle.
+      onCameraChanged={({ properties: { bounds, zoom } }) => {
+        if (!onViewportChange) return;
+        if (settleTimerRef.current !== null) clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = setTimeout(() => {
+          settleTimerRef.current = null;
+          const [east = 0, north = 0] = bounds.ne;
+          const [west = 0, south = 0] = bounds.sw;
+          onViewportChange({ west, south, east, north, zoom });
+        }, mapConfig.viewportSettleMs);
+      }}
     >
       <Camera
         defaultSettings={{
@@ -109,6 +169,18 @@ export function QabzaMap({
           }
         }}
       />
+      <ShapeSource
+        id="qabza-territory"
+        shape={territoryShape}
+        onPress={(event) => {
+          const key: unknown = event.features[0]?.properties?.key;
+          if (typeof key === 'string') onTerritoryPress?.(key);
+        }}
+      >
+        <FillLayer id="qabza-territory-fill" style={territoryFillStyle} />
+        <LineLayer id="qabza-territory-others" filter={['!', isMine]} style={othersOutlineStyle} />
+        <LineLayer id="qabza-territory-mine" filter={isMine} style={mineOutlineStyle} />
+      </ShapeSource>
       {trail && trail.length >= 2 && (
         <ShapeSource
           id="qabza-trail"

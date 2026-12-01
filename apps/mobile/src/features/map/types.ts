@@ -7,3 +7,22 @@ export interface LatLng {
 
 /** Basemap look. 'outdoors' (paths, parks, terrain) to start; the custom Qabza style arrives in step 15. */
 export type Basemap = 'outdoors';
+
+/** What the map shows: lng/lat bounds and the zoom level (Mapbox scale, 0 = whole world). */
+export interface MapViewport {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+  zoom: number;
+}
+
+/** GeoJSON MultiPolygon coordinates: polygons → rings → [lng, lat] positions. */
+export type MultiPolygonCoordinates = number[][][][];
+
+/** A territory shape to draw. `key` identifies it in press callbacks. */
+export interface MapTerritory {
+  key: string;
+  isMine: boolean;
+  coordinates: MultiPolygonCoordinates;
+}

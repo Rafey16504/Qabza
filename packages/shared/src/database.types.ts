@@ -177,6 +177,15 @@ export type Database = {
     };
     Functions: {
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      territories_in_view: {
+        Args: { east: number; north: number; south: number; west: number; zoom: number };
+        Returns: {
+          display_name: string;
+          geojson: Json;
+          is_mine: boolean;
+          total_area_m2: number;
+        }[];
+      };
       upload_activity: {
         Args: {
           activity_type: Database['public']['Enums']['activity_type'];

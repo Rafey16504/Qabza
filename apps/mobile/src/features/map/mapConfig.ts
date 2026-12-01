@@ -8,4 +8,6 @@ export const mapConfig = {
   /** Neighbourhood zoom while following the player: streets and parks around them, roughly 2 km across. */
   followZoom: 14,
   recenterAnimationMs: 600,
+  /** The camera must hold still this long before the map reports a new viewport. */
+  viewportSettleMs: 250,
 } as const;
