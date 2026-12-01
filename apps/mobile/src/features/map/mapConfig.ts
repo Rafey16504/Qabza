@@ -10,4 +10,6 @@ export const mapConfig = {
   recenterAnimationMs: 600,
   /** The camera must hold still this long before the map reports a new viewport. */
   viewportSettleMs: 250,
+  /** Space (pt) kept between a fitted route and the map's edges. */
+  fitPaddingPt: 40,
 } as const;

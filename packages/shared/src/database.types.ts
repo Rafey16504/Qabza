@@ -177,6 +177,46 @@ export type Database = {
     };
     Functions: {
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      my_activities: {
+        Args: { before_id?: string; before_started_at?: string; page_size?: number };
+        Returns: {
+          distance_m: number;
+          ended_at: string;
+          id: string;
+          moving_s: number;
+          new_m2: number;
+          started_at: string;
+          status: Database['public']['Enums']['activity_status'];
+          taken_m2: number;
+          type: Database['public']['Enums']['activity_type'];
+        }[];
+      };
+      my_activity: {
+        Args: { activity_id: string };
+        Returns: {
+          covered_m2: number;
+          distance_m: number;
+          ended_at: string;
+          id: string;
+          loop_area_m2: number;
+          moving_s: number;
+          new_m2: number;
+          started_at: string;
+          status: Database['public']['Enums']['activity_status'];
+          taken_m2: number;
+          too_late_m2: number;
+          trail: Json;
+          type: Database['public']['Enums']['activity_type'];
+        }[];
+      };
+      my_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          activity_count: number;
+          area_held_m2: number;
+          distance_m: number;
+        }[];
+      };
       territories_in_view: {
         Args: { east: number; north: number; south: number; west: number; zoom: number };
         Returns: {

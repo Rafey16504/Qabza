@@ -32,6 +32,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **Search before building.** Check `src/components/ui/`, `src/features/*`, `src/lib/` and `packages/shared/` first.
 - **Extract on the second use.** No speculative abstractions before that.
 - Generic, style-only building blocks go in `src/components/ui/`, free of feature details.
+- Navigate from a styled `Pressable` with `router.push`, not `<Link asChild>`: the Link slot drops a function `style`
+  (card background, 44pt min size).
 - Shape reusable components with props and composition (`children`, slots), not piles of boolean flags.
 - Define each type and Zod schema once and import it everywhere.
 
@@ -89,6 +91,11 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `public.territories_in_view` (shapes, name, total area; bounded viewport and owner count).
 - **Map viewport changes come from `onCameraChanged` + a settle timer**, not `onMapIdle` (the pulsing puck keeps the map
   from ever going idle). Mine vs others differ by outline pattern, never colour alone.
+- **The player's own history reads through invoker RPCs** (`public.my_activities` keyset-paged, `my_activity`,
+  `my_stats`): RLS decides the rows, the trail goes out as GeoJSON without fix times, area held = own cells × cell area.
+  Times shown are moving time (each segment's first to last fix), never wall-clock including pauses.
+- Each Realtime watcher gets its own channel topic (supabase-js reuses a subscribed channel for the same topic and
+  throws on new callbacks).
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
   two players on opposite sides of a building).
 

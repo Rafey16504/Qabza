@@ -385,6 +385,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   margin). `public.territories_in_view(west,south,east,north,zoom)` (definer behind invoker) → shapes/name/total area, ≤300
   owners, ≤25 km view. App: `features/territory` + QabzaMap layer; viewport via `onCameraChanged` (onMapIdle never fires: the
   pulsing puck). Seeded 200-player city: z15 ~90 ms, z13 ~340 ms, z12 ~1 s. `seed_territories.py --clear` before tests.
+- Step 13 (history + profile, 2026-12-01): migration 9: invoker RPCs `my_activities` (keyset pages ≤100), `my_activity` (trail
+  GeoJSON, no fix times) and `my_stats` (own cells × 100 m²); time shown = moving time (segment first→last fix). Profile tab is
+  a Stack (index, activity/[id], account; sign out/delete moved behind the "Account" header button). QabzaMap gained segmented
+  `trail` + `fitBounds`. Realtime topics are unique per watcher (two maps crashed). `seed_history.py` = worst-case data;
+  checked on the emulator (empty, 1,284 rows, 40-char name). Not done: summary sheet doesn't link to the new detail.
 
 ---
 

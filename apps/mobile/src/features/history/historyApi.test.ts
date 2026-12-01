@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+
+import { parseActivityDetail, parseActivityRows } from './historyApi';
+
+const row = {
+  id: 'a1',
+  type: 'run',
+  status: 'done',
+  started_at: '2026-11-03T08:00:00+00:00',
+  ended_at: '2026-11-03T08:30:00+00:00',
+  distance_m: 5012.4,
+  moving_s: 1700,
+  new_m2: 500,
+  taken_m2: 200,
+};
+
+describe('parseActivityRows', () => {
+  it('maps rows and keeps the last one as the cursor', () => {
+    const page = parseActivityRows([
+      row,
+      { ...row, id: 'a2', started_at: '2026-11-02T08:00:00+00:00' },
+    ]);
+    expect(page.activities).toHaveLength(2);
+    expect(page.activities[0]).toMatchObject({ id: 'a1', claimedM2: 700, movingS: 1700 });
+    expect(page.cursor).toEqual({ id: 'a2', startedAt: '2026-11-02T08:00:00+00:00' });
+  });
+
+  it('has no claimed area before capture', () => {
+    const page = parseActivityRows([{ ...row, status: 'pending', new_m2: null, taken_m2: null }]);
+    expect(page.activities[0]?.claimedM2).toBeNull();
+  });
+
+  it('drops malformed rows and handles a non-array', () => {
+    expect(parseActivityRows([{ ...row, type: 'drive' }, row]).activities).toHaveLength(1);
+    expect(parseActivityRows(null)).toEqual({ activities: [], cursor: null });
+  });
+});
+
+describe('parseActivityDetail', () => {
+  const detail = {
+    ...row,
+    covered_m2: 900,
+    too_late_m2: 100,
+    loop_area_m2: 0,
+    trail: {
+      type: 'MultiLineString',
+      coordinates: [
+        [
+          [74.3, 31.5],
+          [74.31, 31.51],
+        ],
+        [
+          [74.32, 31.52],
+          [74.33, 31.53],
+        ],
+      ],
+    },
+  };
+
+  it('keeps segments apart and swaps lng/lat into LatLng', () => {
+    const parsed = parseActivityDetail(detail);
+    expect(parsed?.segments).toHaveLength(2);
+    expect(parsed?.segments[0]?.[0]).toEqual({ latitude: 31.5, longitude: 74.3 });
+    expect(parsed?.capture).toEqual({
+      coveredM2: 900,
+      newM2: 500,
+      takenM2: 200,
+      tooLateM2: 100,
+      loopAreaM2: 0,
+    });
+  });
+
+  it('has no capture breakdown before capture', () => {
+    const parsed = parseActivityDetail({
+      ...detail,
+      covered_m2: null,
+      new_m2: null,
+      taken_m2: null,
+      too_late_m2: null,
+      loop_area_m2: null,
+    });
+    expect(parsed?.capture).toBeNull();
+  });
+
+  it('rejects a trail that is not a MultiLineString', () => {
+    expect(
+      parseActivityDetail({ ...detail, trail: { type: 'Point', coordinates: [1, 2] } }),
+    ).toBeNull();
+  });
+});

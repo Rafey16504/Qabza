@@ -8,12 +8,16 @@ export interface LatLng {
 /** Basemap look. 'outdoors' (paths, parks, terrain) to start; the custom Qabza style arrives in step 15. */
 export type Basemap = 'outdoors';
 
-/** What the map shows: lng/lat bounds and the zoom level (Mapbox scale, 0 = whole world). */
-export interface MapViewport {
+/** A lng/lat box. */
+export interface MapBounds {
   west: number;
   south: number;
   east: number;
   north: number;
+}
+
+/** What the map shows: lng/lat bounds and the zoom level (Mapbox scale, 0 = whole world). */
+export interface MapViewport extends MapBounds {
   zoom: number;
 }
 

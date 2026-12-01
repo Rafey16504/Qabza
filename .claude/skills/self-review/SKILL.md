@@ -105,6 +105,10 @@ Uploads: trails reach the server only via the `upload_activity` RPC (no client i
 id; the queue retries transient errors and stops on validation codes; logs carry error codes, never payloads; local
 points are deleted only after the server confirms · emulator check offline→online with
 `adb shell cmd connectivity airplane-mode enable|disable` · integration tests (`npm run test:integration`) pass.
+History/profile: own data only through the invoker `my_*` RPCs (pgTAP: another player's id returns nothing) · a screen
+mounted twice (two maps) must not share a Realtime topic · a refresh on focus must not cut a paged list back to page 1 ·
+styled `Pressable` navigates with `router.push` (`Link asChild` drops function styles) · stress the UI with
+`scripts/seed_history.py` (empty, 1,284 rows, 40-char name, huge totals), then `--clear`.
 Auth-gated UI: navigation follows `useAuth().status` guards (no manual redirects after sign-in/out) · errors shown
 via `features/auth/errors.ts`, never raw `error.message` · sign-out still works offline · consent boxes start unticked.
 
@@ -135,6 +139,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: History checks: invoker my_* RPCs, unique Realtime topics, focus refresh keeps pages, seed_history (step 13).
 - 2026-12-01: Territory checks: tile rebuild + margin locks, bounded RPC, seed cleanup, onCameraChanged (step 12).
 - 2026-12-01: Contest checks: newer-claim rule, locked reads, stable re-run outcomes (step 11).
 - 2026-12-01: Worker checks: ended_at order + defer, tests scoped against live cron commits, cascade test (step 10).

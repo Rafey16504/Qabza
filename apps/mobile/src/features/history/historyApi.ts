@@ -1,0 +1,174 @@
+import { activityTypeSchema, type ActivityType } from '@qabza/shared';
+import { z } from 'zod';
+
+import type { LatLng } from '@/features/map/types';
+import type { QabzaClient } from '@/lib/supabase';
+
+// The player's own history and totals (public.my_activities / my_activity / my_stats, owner-only on the server).
+// Plain functions that take the client, so the integration test runs them against the local stack.
+
+export type ServerActivityStatus = 'pending' | 'processing' | 'done' | 'rejected' | 'failed';
+
+export interface ActivitySummaryRow {
+  id: string;
+  type: ActivityType;
+  status: ServerActivityStatus;
+  startedAtMs: number;
+  /** Fix time inside segments: pauses don't count. */
+  movingS: number;
+  distanceM: number;
+  /** Area that became the player's (unclaimed + taken), or null until capture is done. */
+  claimedM2: number | null;
+}
+
+export interface ActivityDetail extends ActivitySummaryRow {
+  /** Null until capture is done. */
+  capture: {
+    coveredM2: number;
+    newM2: number;
+    takenM2: number;
+    tooLateM2: number;
+    loopAreaM2: number;
+  } | null;
+  /** One line per recorded segment (a pause is never bridged). */
+  segments: LatLng[][];
+}
+
+export interface ProfileStats {
+  areaHeldM2: number;
+  activityCount: number;
+  distanceM: number;
+}
+
+/** Where the next page starts: the last row seen. */
+export interface PageCursor {
+  startedAt: string;
+  id: string;
+}
+
+export const historyPageSize = 30;
+
+const statusSchema = z.enum(['pending', 'processing', 'done', 'rejected', 'failed']);
+const area = z.number().nonnegative();
+const baseRow = z.object({
+  id: z.string(),
+  type: activityTypeSchema,
+  status: statusSchema,
+  started_at: z.string(),
+  distance_m: z.number().nonnegative(),
+  moving_s: z.number().nonnegative(),
+  new_m2: area.nullable(),
+  taken_m2: area.nullable(),
+});
+
+function toSummary(row: z.infer<typeof baseRow>): ActivitySummaryRow {
+  return {
+    id: row.id,
+    type: row.type,
+    status: row.status,
+    startedAtMs: Date.parse(row.started_at),
+    movingS: row.moving_s,
+    distanceM: row.distance_m,
+    claimedM2: row.new_m2 === null || row.taken_m2 === null ? null : row.new_m2 + row.taken_m2,
+  };
+}
+
+/** Parses a page; malformed rows are dropped (and counted in the log), never shown half-formed. */
+export function parseActivityRows(rows: unknown): {
+  activities: ActivitySummaryRow[];
+  cursor: PageCursor | null;
+} {
+  if (!Array.isArray(rows)) return { activities: [], cursor: null };
+  const activities: ActivitySummaryRow[] = [];
+  let cursor: PageCursor | null = null;
+  let dropped = 0;
+  for (const row of rows) {
+    const parsed = baseRow.safeParse(row);
+    if (!parsed.success) {
+      dropped += 1;
+      continue;
+    }
+    activities.push(toSummary(parsed.data));
+    cursor = { startedAt: parsed.data.started_at, id: parsed.data.id };
+  }
+  if (dropped > 0) console.warn('Dropped malformed activity rows', dropped);
+  return { activities, cursor };
+}
+
+const positionSchema = z.tuple([z.number(), z.number()]).rest(z.number());
+const detailRow = baseRow.extend({
+  covered_m2: area.nullable(),
+  too_late_m2: area.nullable(),
+  loop_area_m2: area.nullable(),
+  trail: z.object({
+    type: z.literal('MultiLineString'),
+    coordinates: z.array(z.array(positionSchema)),
+  }),
+});
+
+export function parseActivityDetail(row: unknown): ActivityDetail | null {
+  const parsed = detailRow.safeParse(row);
+  if (!parsed.success) return null;
+  const d = parsed.data;
+  const captured =
+    d.covered_m2 !== null && d.new_m2 !== null && d.taken_m2 !== null && d.too_late_m2 !== null;
+  return {
+    ...toSummary(d),
+    capture: captured
+      ? {
+          coveredM2: d.covered_m2 ?? 0,
+          newM2: d.new_m2 ?? 0,
+          takenM2: d.taken_m2 ?? 0,
+          tooLateM2: d.too_late_m2 ?? 0,
+          loopAreaM2: d.loop_area_m2 ?? 0,
+        }
+      : null,
+    segments: d.trail.coordinates.map((line) =>
+      line.map(([longitude, latitude]) => ({ latitude, longitude })),
+    ),
+  };
+}
+
+/** A page of the player's activities, newest first; pass the previous page's cursor for the next one. */
+export async function fetchActivityPage(
+  client: QabzaClient,
+  after: PageCursor | null,
+  pageSize = historyPageSize,
+): Promise<{ activities: ActivitySummaryRow[]; cursor: PageCursor | null; done: boolean }> {
+  const { data, error } = await client.rpc('my_activities', {
+    page_size: pageSize,
+    ...(after ? { before_started_at: after.startedAt, before_id: after.id } : {}),
+  });
+  if (error) throw error;
+  const rowCount = Array.isArray(data) ? data.length : 0;
+  const page = parseActivityRows(data);
+  return { ...page, cursor: page.cursor ?? after, done: rowCount < pageSize };
+}
+
+/** One of the player's activities with its trail, or null if it isn't theirs (or doesn't exist). */
+export async function fetchActivityDetail(
+  client: QabzaClient,
+  activityId: string,
+): Promise<ActivityDetail | null> {
+  const { data, error } = await client.rpc('my_activity', { activity_id: activityId });
+  if (error) throw error;
+  const row: unknown = Array.isArray(data) ? data[0] : undefined;
+  return row === undefined ? null : parseActivityDetail(row);
+}
+
+const statsRow = z.object({
+  area_held_m2: z.number().nonnegative(),
+  activity_count: z.number().int().nonnegative(),
+  distance_m: z.number().nonnegative(),
+});
+
+export async function fetchProfileStats(client: QabzaClient): Promise<ProfileStats> {
+  const { data, error } = await client.rpc('my_stats');
+  if (error) throw error;
+  const row = statsRow.parse(Array.isArray(data) ? data[0] : undefined);
+  return {
+    areaHeldM2: row.area_held_m2,
+    activityCount: row.activity_count,
+    distanceM: row.distance_m,
+  };
+}
