@@ -83,6 +83,12 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   row by trigger; jobs run in `ended_at` order, defer (never wait) while an earlier nearby job is queued or a region lock
   is held, and own `activities.status`. Results reach the app only through `public.capture_results` (owner-read,
   Realtime). Re-run an activity with `private.requeue_capture(id)`; no cap on loop size or capture time.
+- **Territory shapes are derived, never edited**: `private.territories` (per 1 km tile + owner) is rebuilt from cells only
+  by `private.rebuild_territory_tiles`, which `capture_activity` calls for every tile within `margin_m` of a changed cell
+  (all owners there, so losers shrink too). Tiles must nest in the worker's lock regions. Clients read shapes only through
+  `public.territories_in_view` (shapes, name, total area; bounded viewport and owner count).
+- **Map viewport changes come from `onCameraChanged` + a settle timer**, not `onMapIdle` (the pulsing puck keeps the map
+  from ever going idle). Mine vs others differ by outline pattern, never colour alone.
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
   two players on opposite sides of a building).
 

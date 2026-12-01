@@ -248,6 +248,8 @@ idempotent and order-independent like capture itself.
 Skills: expo:expo-router, expo:expo-native-ui, ui-polish.
 Activity list (own only), activity detail (map of my trail, distance, time, pace, area captured), profile stats
 (total area held, activities, distance). Empty states, long names, huge numbers stress-tested.
+From step 12: total area held = own rows in `public.cells` × 100 m² (owner-read), the same number the territory card
+shows; `formatArea` now lives in `src/lib/formatArea.ts`. The activity map can reuse QabzaMap's `trail` + `territories`.
 ```
 
 ## Phase 5: Trust and safety
@@ -378,6 +380,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   `contest_cells`) called by `capture_activity` (now returns captured/kept/taken/too_late; re-runs keep recorded
   outcomes). `capture_results.challenged_m2` → `taken_m2` + new `too_late_m2`; app summary shows both (not checked on
   screen). pgTAP `contest_rules.test.sql` covers every §3 row, ties, late uploads, loops. Big loops steal: accepted.
+- Step 12 (territory layer, 2026-12-01): migration 8. `private.territories` = per 1 km tile + owner smoothed shapes, rebuilt
+  by `capture_activity` (now = `capture_cells` + rebuild of tiles within 20 m margin of changed cells; lock box grows by the
+  margin). `public.territories_in_view(west,south,east,north,zoom)` (definer behind invoker) → shapes/name/total area, ≤300
+  owners, ≤25 km view. App: `features/territory` + QabzaMap layer; viewport via `onCameraChanged` (onMapIdle never fires: the
+  pulsing puck). Seeded 200-player city: z15 ~90 ms, z13 ~340 ms, z12 ~1 s. `seed_territories.py --clear` before tests.
 
 ---
 

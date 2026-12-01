@@ -2,8 +2,9 @@ import { useTheme } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import { formatArea } from '@/lib/formatArea';
+
 import type { CaptureResult } from './captureApi';
-import { formatArea } from './format';
 import { getServerActivityId, subscribeUploads } from './uploadQueue';
 import { useCaptureResult } from './useCaptureResult';
 
