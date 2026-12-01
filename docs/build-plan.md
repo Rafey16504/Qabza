@@ -350,6 +350,9 @@ Profile becomes three segments: Progress (step 23 fills it), Activities, Inbox. 
 name / date / type (server-side, keyset paging stays), rename. Inbox: uploads still queued or failed, and activities
 that earned nothing with the reason ("too short", flags from activityFlags.ts, "inside privacy zones"), dismissable
 one by one or all (dismissal stored server-side). pgTAP for any new RPC/column.
+From step 19: `activities.name` / `note` exist (set only by `upload_activity`; clients have no update grant), so rename
+is a new owner-only RPC that reuses the 1–80 trimmed check; `my_activities` already returns `name` (search it there);
+`phone_vehicle` is a flag with a sentence in activityFlags.ts for the inbox.
 ```
 
 ### Step 21: Routes I: draw, save and follow (decision first)
@@ -425,7 +428,7 @@ welcome hero + claim-grid animation (and reduced motion), Join / Sign in heading
 pages, the tour on first map visit (once only; Skip, Back, Next, slide direction in Urdu) and from Account, the area
 chip (tap → Profile; clear of the compass in both directions), the language switch reloading into a mirrored layout
 (no reload loop), every screen in Urdu: Nastaliq not clipped (headers, tab labels, buttons, stat tiles, Alert
-dialogs), start/end mirroring, numbers + Urdu units reading right, the recording notification in Urdu. Low memory on this PC: stop the Supabase stack and Gradle daemons
+dialogs), start/end mirroring, numbers + Urdu units reading right, the recording notification in Urdu. Step 19 on-screen checks (both languages, dark + light, 2× text): pre-start panel (type pills, route slot, options sheet, countdown + reduced motion), motion rationale → Android Activity Recognition prompt (deny = records without hints), live claim estimate labelled as an estimate, "Start moving" chip while still, hold-to-finish fill (RTL start edge, early release drains, TalkBack activate), save screen (auto name in Urdu, note, Save / Resume, kill-and-relaunch on it), summary → activity detail link (cross-tab push), a real car stretch flagged phone_vehicle and dropped, screen-awake option. Low memory on this PC: stop the Supabase stack and Gradle daemons
 (`gradlew --stop`) around native builds.
 ```
 
@@ -585,6 +588,13 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   (`?mode`), placeholder legal pages (`legal/[doc]`), 6-card tour (`qabza.tourSeen`, Account → How Qabza works), map area
   chip. New plugin (expo-localization) → `prebuild --clean`. Nothing seen on screen: checks listed in 26b.
 
+
+- Step 19 (recording v2, 2026-12-02): pre-start panel (type, `RouteSlot` placeholder for step 21, options sheet, countdown),
+  live claim estimate (`claimEstimate.ts`), "Start moving" chip, hold-to-finish → save screen (auto name from strings, note) →
+  summary links to the detail. `modules/qabza-motion` (Kotlin AR receiver / Swift CoreMotion) → per-segment hints; server drops
+  vehicle segments + flags `phone_vehicle` (migration 12). New native module → `prebuild --clean`. Restored local DBs may lack
+  migration 12: `npx supabase migration up` (not reset). Nothing seen on screen: checks listed in 26b.
+
 ---
 
-**Last Updated**: 2026-12-01
+**Last Updated**: 2026-12-02

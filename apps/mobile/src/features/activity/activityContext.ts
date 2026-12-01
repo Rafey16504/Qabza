@@ -11,6 +11,8 @@ export type RecorderPhase =
   | 'active'
   /** Left unfinished by a closed or crashed app: resume or finish. */
   | 'interrupted'
+  /** Held to finish: paused on the save screen (name, note), until Save or Resume. */
+  | 'reviewing'
   /** Just finished: show the summary until dismissed. */
   | 'finished';
 
@@ -20,13 +22,19 @@ export interface ActivityState {
   points: StoredPoint[];
   distanceM: number;
   elapsedMs: number;
+  /** Local corridor estimate of what the trail could claim; the server decides. */
+  claimEstimateM2: number;
+  /** Recording but not moving: shows the "Start moving" chip. */
+  stationary: boolean;
   gpsLost: boolean;
   busy: boolean;
   error: string | null;
   start: (type: ActivityType) => Promise<void>;
   pause: () => Promise<void>;
   resume: () => Promise<void>;
-  finish: () => Promise<void>;
+  /** Hold-to-finish: pauses (if needed) and opens the save screen. */
+  review: () => Promise<void>;
+  save: (details: { name: string; note: string | null }) => Promise<void>;
   dismissSummary: () => void;
 }
 

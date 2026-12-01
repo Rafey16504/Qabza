@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { activityNameSchema, activityNoteSchema, segmentMotionSchema } from './activityDetails';
 import { activityTypeSchema, trailPointSchema } from './trailPoint';
 
 /** Six hours at one fix a second. public.upload_activity enforces the same limit. */
@@ -13,7 +14,7 @@ export const uploadPointSchema = z.strictObject({
 export type UploadPoint = z.infer<typeof uploadPointSchema>;
 
 /**
- * A finished activity sent to public.upload_activity. clientId is the phone's local activity id, so retries are
+ * A finished activity sent to public.upload_activity, with the player's name / note and per-segment motion hints. clientId is the phone's local activity id, so retries are
  * idempotent. Mirrors the server's checks: fixes strictly in time order inside the activity's span, segments never
  * go back, and at least one segment has two fixes (a single fix can't form a line). The server checks again.
  */
@@ -24,6 +25,10 @@ export const trailUploadSchema = z
     startedAtMs: z.number().int().nonnegative(),
     endedAtMs: z.number().int().nonnegative(),
     points: z.array(uploadPointSchema).min(2).max(maxUploadPoints),
+    /** At most one hint per segment present in points. */
+    motion: z.array(segmentMotionSchema).optional(),
+    name: activityNameSchema.optional(),
+    note: activityNoteSchema.optional(),
   })
   .superRefine((upload, ctx) => {
     if (upload.endedAtMs < upload.startedAtMs) {
@@ -44,6 +49,13 @@ export const trailUploadSchema = z
       }
       counts.set(point.segment, (counts.get(point.segment) ?? 0) + 1);
       previous = point;
+    }
+    const hinted = new Set<number>();
+    for (const [index, hint] of (upload.motion ?? []).entries()) {
+      if (!counts.has(hint.segment) || hinted.has(hint.segment)) {
+        ctx.addIssue({ code: 'custom', path: ['motion', index], message: 'Hint for no segment' });
+      }
+      hinted.add(hint.segment);
     }
     if (![...counts.values()].some((count) => count >= 2)) {
       ctx.addIssue({ code: 'custom', path: ['points'], message: 'No segment has two fixes' });

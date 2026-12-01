@@ -51,7 +51,13 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
   const [openedAtMs] = useState(() => Date.now());
   const { territories } = useTerritories(viewport);
   const fitBounds = useMemo(() => boundsOf(activity.segments.flat()), [activity.segments]);
-  const title = t.activityTypes.label[activity.type];
+  const title = activity.name ?? t.activityTypes.label[activity.type];
+  const noRoute =
+    activity.distanceM === 0 && activity.flags.includes('phone_vehicle')
+      ? t.detail.noRouteVehicle
+      : activity.distanceM === 0 && activity.flags.includes('mock_location')
+        ? t.detail.noRouteMocked
+        : t.detail.noRouteZones;
 
   return (
     <View style={[styles.flex, styles.screen]}>
@@ -68,11 +74,7 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
           />
         ) : (
           <View style={[styles.center, styles.noRoute]}>
-            <AppText style={styles.message}>
-              {activity.flags.includes('mock_location') && activity.distanceM === 0
-                ? t.detail.noRouteMocked
-                : t.detail.noRouteZones}
-            </AppText>
+            <AppText style={styles.message}>{noRoute}</AppText>
           </View>
         )}
       </View>
@@ -80,6 +82,12 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
         <AppText selectable variant="label">
           {formatActivityDate(activity.startedAtMs, openedAtMs, t.dates)}
         </AppText>
+        {activity.note !== null && (
+          <View accessible style={styles.note}>
+            <AppText variant="overline">{t.detail.note}</AppText>
+            <AppText selectable>{activity.note}</AppText>
+          </View>
+        )}
         <ActivityFlagNotice flags={activity.flags} />
         <ActivityDetailStats activity={activity} />
         <AppText variant="caption">{t.detail.mapNote}</AppText>
@@ -102,5 +110,6 @@ const useStyles = makeStyles(({ colors }) =>
     },
     message: { textAlign: 'center' },
     content: { gap: spacing.lg, padding: spacing.lg, paddingBottom: spacing.xxl },
+    note: { gap: spacing.xs },
   }),
 );

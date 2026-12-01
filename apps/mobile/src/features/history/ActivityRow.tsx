@@ -31,7 +31,13 @@ export function ActivityRow({ activity, nowMs }: ActivityRowProps) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={t.profile.rowLabel(typeLabel, date, distance.spoken, time, status)}
+      accessibilityLabel={t.profile.rowLabel(
+        activity.name === null ? typeLabel : `${activity.name}, ${typeLabel}`,
+        date,
+        distance.spoken,
+        time,
+        status,
+      )}
       accessibilityHint={t.profile.rowHint}
       onPress={() => {
         router.push({ pathname: '/profile/activity/[id]', params: { id: activity.id } });
@@ -39,7 +45,7 @@ export function ActivityRow({ activity, nowMs }: ActivityRowProps) {
       style={styles.row}
     >
       <View style={styles.topLine}>
-        <AppText variant="bodyStrong">{typeLabel}</AppText>
+        <AppText variant="bodyStrong">{activity.name ?? typeLabel}</AppText>
         <AppText variant="label">{date}</AppText>
       </View>
       <AppText variant="metric" style={styles.numbers}>

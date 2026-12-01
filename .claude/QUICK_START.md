@@ -41,7 +41,9 @@ Native code changes (new native package, config plugin, app.config.ts) need `npm
 need Metro. A new route needs one `npx expo start` (or `npm run dev:mobile`) in `apps/mobile` to regenerate the typed
 routes in `.expo/types/router.d.ts` before `npm run typecheck` accepts `router.push('/new-route')`. `apps/mobile/android/` is generated (gitignored) and `npm run android` does **not** re-apply new config
 plugins to an existing one: after adding a plugin run `cd apps/mobile && npx expo prebuild -p android --clean --no-install`
-first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min.
+first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min. The local native module
+`apps/mobile/modules/qabza-motion` (Kotlin + Swift, autolinked from `modules/`) also needs that `prebuild --clean` after
+it changes; a build without it records fine, just without motion hints.
 
 **Release-like APK on a real phone (field tests)**: USB debugging on, phone in `adb devices`, local stack running.
 ```bash

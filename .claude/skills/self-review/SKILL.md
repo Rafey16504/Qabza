@@ -76,6 +76,9 @@ Anti-cheat: caught fixes earn nothing *and* flag the activity (`activities.flags
 check adds an `activity_flag` value plus its sentence in `activityFlags.ts` · flags are set once at insert, drops are
 recomputed from the stored trail (idempotent) · lone GPS spikes never flag an honest player · speed checks use
 straight-line distance over a window (path length over jittery fixes inflates speed).
+Motion hints: only confident, sustained vehicle stretches split and drop; a native sensor's sample cadence matches what
+`motionSpans` assumes on both platforms (iOS reports changes only) · new `activities` columns can make `join ... using`
+queries in older pgTAP files ambiguous: run the whole `test:db`.
 
 **C. Location & privacy** — raw trails readable only by their owner (RLS + test) · privacy zones applied before
 storing/showing · tracking only during an activity, stopped when it ends · no coordinates in logs/analytics ·
@@ -163,6 +166,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-02: Motion hints: iOS CoreMotion is change-only (repeat readings like Android's polling); pgTAP joins qualify columns a new activities column can shadow; restored DBs need `migration up` (step 19).
 - 2026-12-01: i18n/RTL checks: strings modules, start/end, sourceChecks test, typed-route regen (step 18).
 - 2026-12-01: Config plugins checked via introspect modResults; __pycache__ ignored (step 17).
 - 2026-12-01: Basemap swap keeps the camera, 2× font-scale walk, magenta reserved (R2).

@@ -1,5 +1,6 @@
 import { trailUploadSchema, type TrailUpload, type UploadPoint } from '@qabza/shared';
 
+import { applyMotionHints } from './motionHints';
 import { recorderConfig } from './recorderConfig';
 import type { StoredPoint } from './types';
 import type { QueuedUpload } from './uploadStore';
@@ -14,7 +15,8 @@ export type UploadPayload =
 /**
  * Builds the upload for a finished activity. A fix older than the start by more than staleFixToleranceMs is a cached
  * location the GPS replayed at start, not part of the walk, so it's dropped. The span then covers every kept fix
- * (GPS time and the phone clock can differ by a few seconds).
+ * (GPS time and the phone clock can differ by a few seconds). Motion spans split off sustained vehicle stretches and
+ * become per-segment hints; the name and note go along when set.
  */
 export function buildTrailUpload(
   activity: QueuedUpload,
@@ -38,12 +40,17 @@ export function buildTrailUpload(
 
   const first = kept[0];
   const last = kept[kept.length - 1];
+  const hinted = applyMotionHints(kept, activity.motion);
+  const note = activity.note?.trim() ?? '';
   const parsed = trailUploadSchema.safeParse({
     clientId: activity.id,
     type: activity.type,
     startedAtMs: Math.min(activity.startedAtMs, first?.tsMs ?? activity.startedAtMs),
     endedAtMs: Math.max(activity.endedAtMs, last?.tsMs ?? activity.endedAtMs),
-    points: kept,
+    points: hinted.points,
+    ...(hinted.motion.length > 0 && { motion: hinted.motion }),
+    ...(activity.name !== null && { name: activity.name }),
+    ...(note !== '' && { note }),
   });
   return parsed.success ? { kind: 'ready', upload: parsed.data } : { kind: 'invalid' };
 }

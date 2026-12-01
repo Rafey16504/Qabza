@@ -36,6 +36,14 @@ describe('parseActivityRows', () => {
     expect(parseActivityRows(null)).toEqual({ activities: [], cursor: null });
   });
 
+  it('carries the name (null when missing, as from an older server)', () => {
+    const page = parseActivityRows([
+      { ...row, name: 'Evening run' },
+      { ...row, id: 'a2' },
+    ]);
+    expect(page.activities.map((a) => a.name)).toEqual(['Evening run', null]);
+  });
+
   it('carries the anti-cheat flags', () => {
     const page = parseActivityRows([{ ...row, flags: ['mock_location'] }]);
     expect(page.activities[0]?.flags).toEqual(['mock_location']);
@@ -62,6 +70,12 @@ describe('parseActivityDetail', () => {
       ],
     },
   };
+
+  it('carries name and note', () => {
+    const parsed = parseActivityDetail({ ...detail, name: 'Night ride', note: 'Windy' });
+    expect(parsed).toMatchObject({ name: 'Night ride', note: 'Windy' });
+    expect(parseActivityDetail(detail)?.note).toBeNull();
+  });
 
   it('keeps segments apart and swaps lng/lat into LatLng', () => {
     const parsed = parseActivityDetail(detail);

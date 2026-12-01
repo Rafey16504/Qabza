@@ -13,9 +13,11 @@ import {
   getUnfinishedActivity,
   pauseActivity,
   resumeActivity,
+  setActivityDetails,
 } from './activityStore';
 import { createExpoLocationEngine } from './engine/expoLocationEngine';
 import { interruptedAt } from './gapDetector';
+import { clearMotion, startMotion, stopMotion, takeMotionSpans } from './motionSensor';
 import type { LocalActivity } from './types';
 
 // Imported first by index.ts so the background task is defined before anything else runs. Every fix is written
@@ -46,12 +48,14 @@ export async function startActivity(type: ActivityType): Promise<LocalActivity> 
     await finishActivity(db, id, Date.now());
     throw error;
   }
+  void startMotion();
   return mustGet(id);
 }
 
 export async function pauseRecording(activity: LocalActivity): Promise<LocalActivity> {
   await pauseActivity(await getActivityDb(), activity.id, Date.now());
   await recorderEngine.stop();
+  void stopMotion();
   return mustGet(activity.id);
 }
 
@@ -64,14 +68,29 @@ export async function resumeRecording(activity: LocalActivity): Promise<LocalAct
     await pauseActivity(db, activity.id, Date.now());
     throw error;
   }
+  void startMotion();
   return mustGet(activity.id);
 }
 
-/** Finishes the activity (an interrupted one was already paused at its last fix by recoverActivity). */
-export async function finishRecording(activity: LocalActivity): Promise<LocalActivity> {
+/**
+ * Saves (finishes) a paused activity with the player's name and note, and the phone's motion spans for the upload's
+ * hints (an interrupted one was already paused at its last fix by recoverActivity). The details are written before
+ * the activity turns finished, so the upload queue never sees it without them.
+ */
+export async function saveRecording(
+  activity: LocalActivity,
+  details: { name: string; note: string | null },
+): Promise<LocalActivity> {
   const db = await getActivityDb();
   await recorderEngine.stop();
-  await finishActivity(db, activity.id, Date.now());
+  await stopMotion();
+  const endMs = Date.now();
+  const spans = await takeMotionSpans(activity.startedAtMs, endMs);
+  await setActivityDetails(db, activity.id, {
+    ...details,
+    motionJson: spans.length > 0 ? JSON.stringify(spans) : null,
+  });
+  await finishActivity(db, activity.id, endMs);
   return mustGet(activity.id);
 }
 
@@ -89,6 +108,8 @@ export async function recoverActivity(): Promise<Recovery> {
   const running = await recorderEngine.isRunning();
   if (!activity) {
     if (running) await recorderEngine.stop();
+    // Nothing is recording: make sure motion sampling isn't left on by a crash.
+    await stopMotion();
     return { kind: 'none' };
   }
   if (activity.status === 'paused') {
@@ -119,6 +140,8 @@ export async function recoverActivity(): Promise<Recovery> {
 /** Sign out / account deletion: stop recording and delete every local trail. */
 export async function discardLocalActivities(): Promise<void> {
   await recorderEngine.stop();
+  await stopMotion();
+  await clearMotion();
   await clearLocalActivities(await getActivityDb());
 }
 

@@ -30,4 +30,22 @@ export const recorderConfig = {
   uploadRetryMaxMs: 60_000,
   /** Pace / speed stay hidden until this much distance exists, so the first metres don't show 59:59 /km. */
   paceMinDistanceM: 50,
+  /** How often the phone's motion sensor is asked for a reading while recording (Android; iOS keeps its own). */
+  motionUpdateIntervalMs: 10_000,
+  /** Motion readings less sure than this (0–100) are ignored: a guess never costs the player anything. */
+  motionMinConfidence: 75,
+  /** A reading counts for at most this long when no newer one arrives. */
+  motionSampleTtlMs: 60_000,
+  /** Only a vehicle stretch at least this long is split off and dropped (a bumpy bike or a lurch isn't a bus). */
+  motionMinVehicleSpanMs: 60_000,
+  /** "Start moving" shows when the counted fixes of the last window moved less than this. */
+  stationaryWindowMs: 20_000,
+  stationaryMaxMoveM: 10,
+  /** The live claim estimate: half the corridor width the server starts with (game-design.md §2), and its grid. */
+  estimateCorridorHalfWidthM: 10,
+  estimateCellSizeM: 10,
+  /** Finish needs a hold this long (no accidental stops mid-run). */
+  holdToFinishMs: 1_200,
+  /** The optional countdown before recording starts. */
+  countdownS: 3,
 } as const;

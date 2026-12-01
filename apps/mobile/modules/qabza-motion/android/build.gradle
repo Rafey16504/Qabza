@@ -1,0 +1,24 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.qabza'
+version = '1.0.0'
+
+expoModule {
+  v2 true
+}
+
+android {
+  namespace "com.qabza.motion"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // Activity Recognition. Same artifact and version expo-location already ships, so nothing new reaches the app.
+  implementation 'com.google.android.gms:play-services-location:21.0.1'
+}

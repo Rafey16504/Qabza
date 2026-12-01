@@ -16,6 +16,8 @@ export interface LocalActivity {
   runStartedAtMs: number | null;
   /** Bumped on every resume, so a pause never joins two stretches of trail. */
   segment: number;
+  /** Set when the player saves it (null before, and for activities from older versions). */
+  name: string | null;
 }
 
 /** A stored fix: the shared TrailPoint plus its row id (read cursor) and segment. */

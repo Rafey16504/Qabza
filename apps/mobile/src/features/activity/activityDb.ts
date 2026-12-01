@@ -41,6 +41,11 @@ const migrations: string[] = [
    create index activities_upload on activities (upload_state, next_upload_at_ms);`,
   // 3: the OS's mock-location flag per fix (anti-cheat): uploaded so the server can reject mocked fixes.
   `alter table points add column mocked integer not null default 0 check (mocked in (0, 1));`,
+  // 4: recording v2. The player's name and note for the activity, and the phone's motion spans (on foot / cycling /
+  // vehicle, JSON) turned into per-segment hints at upload. motion_json is cleared once the server has the activity.
+  `alter table activities add column name text;
+   alter table activities add column note text;
+   alter table activities add column motion_json text;`,
 ];
 
 async function migrate(db: SQLiteDatabase): Promise<void> {

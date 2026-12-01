@@ -38,8 +38,37 @@ describe('trailUploadSchema', () => {
     ['a fix after the end', { endedAtMs: t0 + 2500 }],
     ['a negative segment', { points: [point(0, -1), point(1, -1)] }],
     ['an unknown key', { runtimeId: 'abc' }],
+    ['a hint for a missing segment', { motion: [{ segment: 4, kind: 'foot' }] }],
+    [
+      'two hints for one segment',
+      {
+        motion: [
+          { segment: 0, kind: 'foot' },
+          { segment: 0, kind: 'vehicle' },
+        ],
+      },
+    ],
+    ['an unknown motion kind', { motion: [{ segment: 0, kind: 'bus' }] }],
+    ['a blank name', { name: '   ' }],
+    ['a name over 80 characters', { name: 'x'.repeat(81) }],
+    ['a note over 500 characters', { note: 'x'.repeat(501) }],
   ])('rejects %s', (_label, patch) => {
     expect(trailUploadSchema.safeParse({ ...valid, ...patch }).success).toBe(false);
+  });
+
+  it('accepts motion hints, a name and a note (trimmed)', () => {
+    const parsed = trailUploadSchema.parse({
+      ...valid,
+      motion: [
+        { segment: 0, kind: 'foot' },
+        { segment: 1, kind: 'vehicle' },
+      ],
+      name: '  Evening run ',
+      note: '',
+    });
+    expect(parsed.name).toBe('Evening run');
+    expect(parsed.note).toBe('');
+    expect(parsed.motion).toHaveLength(2);
   });
 
   it('caps the point count', () => {

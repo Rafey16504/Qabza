@@ -122,6 +122,13 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   acceleration, tuned in `capture_config`) runs in `prepare_activity` (flags, from the full trail) and in `clean_trail`
   (drops). Reasons live in `activities.flags` (copied to `capture_results.flags`) and every flag has a player-facing
   sentence in `features/activity/activityFlags.ts`. A new check adds an `activity_flag` value and its sentence.
+- **Motion hints are hints** (`motionHints.ts`): the phone's motion samples (`modules/qabza-motion`) stay on the phone;
+  only a per-segment `foot | cycling | vehicle` goes with the upload. Only a confident (`motionMinConfidence`), sustained
+  (`motionMinVehicleSpanMs`) vehicle stretch becomes its own segment, which the server drops and flags `phone_vehicle`.
+  No permission or no module = no hints, never a failed recording.
+- **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save or
+  Resume; nothing uploads before Save. The live big number is the local claim estimate (`claimEstimate.ts`), always
+  labelled and spoken as an estimate.
 - Each Realtime watcher gets its own channel topic (supabase-js reuses a subscribed channel for the same topic and
   throws on new callbacks).
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
