@@ -3,10 +3,11 @@ import { StyleSheet } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
 import { flagReason, type ActivityFlag } from '@/features/activity/activityFlags';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 
 /** Why parts of a flagged activity earned nothing (anti-cheat), one sentence per reason. Nothing when unflagged. */
 export function ActivityFlagNotice({ flags }: { flags: readonly ActivityFlag[] }) {
+  const styles = useStyles();
   if (flags.length === 0) return null;
 
   return (
@@ -23,7 +24,9 @@ export function ActivityFlagNotice({ flags }: { flags: readonly ActivityFlag[] }
   );
 }
 
-const styles = StyleSheet.create({
-  // A warning edge, with the heading saying why: never colour alone.
-  box: { gap: spacing.sm, borderLeftWidth: 4, borderLeftColor: colors.warning },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    // A warning edge, with the heading saying why: never colour alone.
+    box: { gap: spacing.sm, borderLeftWidth: 4, borderLeftColor: colors.warning },
+  }),
+);

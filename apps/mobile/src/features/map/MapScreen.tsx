@@ -6,7 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { TerritoryCard } from '@/features/territory/TerritoryCard';
 import type { Territory } from '@/features/territory/territoryApi';
 import { useTerritories } from '@/features/territory/useTerritories';
-import { colors, radius, spacing } from '@/theme';
+import { makeStyles, radius, spacing, useTheme } from '@/theme';
 
 import { LocationRationale } from './LocationRationale';
 import { QabzaMap } from './QabzaMap';
@@ -22,6 +22,8 @@ const cardClearancePt = 88;
 const noticeTopPt = spacing.md;
 
 export function MapScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { access, request, openSettings } = useLocationAccess();
   const insets = useSafeAreaInsets();
   const [following, setFollowing] = useState(true);
@@ -109,24 +111,26 @@ export function MapScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.background,
-  },
-  controls: { position: 'absolute', right: buttonGapPt, width: recenterButtonSizePt },
-  card: { position: 'absolute', left: buttonGapPt, right: buttonGapPt },
-  notice: {
-    position: 'absolute',
-    alignSelf: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.full,
-    backgroundColor: colors.overlay,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    centered: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.background,
+    },
+    controls: { position: 'absolute', right: buttonGapPt, width: recenterButtonSizePt },
+    card: { position: 'absolute', left: buttonGapPt, right: buttonGapPt },
+    notice: {
+      position: 'absolute',
+      alignSelf: 'center',
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm,
+      borderRadius: radius.full,
+      backgroundColor: colors.overlay,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+    },
+  }),
+);

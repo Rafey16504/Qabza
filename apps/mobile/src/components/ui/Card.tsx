@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { makeStyles, radius, spacing, type Colors } from '@/theme';
 
 interface CardProps extends Omit<ViewProps, 'style'> {
   style?: StyleProp<ViewStyle>;
@@ -10,6 +10,7 @@ interface CardProps extends Omit<ViewProps, 'style'> {
 
 /** A raised surface for grouped content (stats, notices). Callers adjust layout through `style`, not colours. */
 export function Card({ style, children, ...props }: CardProps) {
+  const styles = useStyles();
   return (
     <View {...props} style={[styles.card, style]}>
       {children}
@@ -17,14 +18,16 @@ export function Card({ style, children, ...props }: CardProps) {
   );
 }
 
-export const cardStyle = {
-  gap: spacing.xs,
-  padding: spacing.lg,
-  borderRadius: radius.lg,
-  borderCurve: 'continuous',
-  borderWidth: StyleSheet.hairlineWidth,
-  backgroundColor: colors.surface,
-  borderColor: colors.border,
-} as const satisfies ViewStyle;
+/** The card look for a non-Card view (a pressable row): spread it into a `makeStyles` style. */
+export const cardStyle = (colors: Colors) =>
+  ({
+    gap: spacing.xs,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+  }) as const satisfies ViewStyle;
 
-const styles = StyleSheet.create({ card: cardStyle });
+const useStyles = makeStyles(({ colors }) => StyleSheet.create({ card: cardStyle(colors) }));

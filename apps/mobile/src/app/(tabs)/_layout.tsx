@@ -1,9 +1,10 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { ActivityProvider } from '@/features/activity/ActivityProvider';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
+  const { colors } = useTheme();
   // The recorder lives above the tabs so an unfinished activity is offered on launch, whichever tab opens.
   return (
     <ActivityProvider>

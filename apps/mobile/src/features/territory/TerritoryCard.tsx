@@ -2,9 +2,9 @@ import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { territoryStyle } from '@/features/map/territoryStyle';
+import { territoryStyleFor } from '@/features/map/territoryStyle';
 import { formatArea } from '@/lib/formatArea';
-import { colors, radius, spacing, touch } from '@/theme';
+import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 import type { Territory } from './territoryApi';
 
@@ -15,7 +15,11 @@ interface TerritoryCardProps {
 
 /** Who holds a tapped territory and how much they hold in all. */
 export function TerritoryCard({ territory, onClose }: TerritoryCardProps) {
-  const style = territory.isMine ? territoryStyle.mine : territoryStyle.others;
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const style = territory.isMine
+    ? territoryStyleFor(colors).mine
+    : territoryStyleFor(colors).others;
   const name = territory.isMine ? 'Your territory' : (territory.ownerName ?? 'A new player');
   const area = formatArea(territory.totalAreaM2);
   const holds = territory.isMine ? `You hold ${area} in all` : `Holds ${area} in all`;
@@ -56,35 +60,37 @@ export function TerritoryCard({ territory, onClose }: TerritoryCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.md,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.xs,
-    borderRadius: radius.lg,
-    borderCurve: 'continuous',
-    backgroundColor: colors.overlay,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
-  },
-  swatch: {
-    width: 28,
-    height: 28,
-    borderRadius: radius.sm - 2,
-    borderWidth: 3,
-    overflow: 'hidden',
-  },
-  swatchFill: { flex: 1 },
-  body: { flex: 1, gap: spacing.xxs },
-  close: {
-    width: touch.min + 4,
-    height: touch.min + 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { opacity: 0.6 },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    card: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      paddingVertical: spacing.md,
+      paddingLeft: spacing.lg,
+      paddingRight: spacing.xs,
+      borderRadius: radius.lg,
+      borderCurve: 'continuous',
+      backgroundColor: colors.overlay,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+    },
+    swatch: {
+      width: 28,
+      height: 28,
+      borderRadius: radius.sm - 2,
+      borderWidth: 3,
+      overflow: 'hidden',
+    },
+    swatchFill: { flex: 1 },
+    body: { flex: 1, gap: spacing.xxs },
+    close: {
+      width: touch.min + 4,
+      height: touch.min + 4,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pressed: { opacity: 0.6 },
+  }),
+);

@@ -1,9 +1,10 @@
 import { Stack } from 'expo-router';
 
 import { AccountHeaderButton } from '@/features/auth/AccountHeaderButton';
-import { stackScreenOptions } from '@/theme';
+import { useTheme } from '@/theme';
 
 export default function ProfileLayout() {
+  const { stackScreenOptions } = useTheme();
   return (
     <Stack screenOptions={{ ...stackScreenOptions, headerBackButtonDisplayMode: 'minimal' }}>
       <Stack.Screen

@@ -42,8 +42,10 @@ impossible-acceleration fixes dropped by capture; the activity is flagged and th
 history), and step 16 the visual identity (dark-only "Night claim" look in `docs/DESIGN.md`: theme tokens in
 `apps/mobile/src/theme/` with contrast tests, saffron = mine / sky = others, Space Grotesk numbers, our own "Qabza Night"
 Mapbox style JSON, `components/ui` primitives on every screen, brand icon from `scripts/brand_icons.py`, and the claim
-moment: stamp + Success haptic, reduced-motion aware). Next: a redesign to the owner-picked "Truck Art" palette + "Compass
-Q" logo (chats R1/R2, `docs/redesign-prompts.md`), then the full game loop modelled on a reference app's features
+moment: stamp + Success haptic, reduced-motion aware), and redesign R1 ("Truck Art": indigo / magenta = mine / turquoise =
+others / marigold, dark + light following the system via `useTheme()` + `makeStyles`, CVD-tested, `qabzaNightStyle` +
+`qabzaDayStyle`, Big Shoulders headings, "Compass Q" icon). Next: R2 applies it across the screens
+(`docs/redesign-prompts.md`), then the full game loop modelled on a reference app's features
 (steps 18–26: welcome + Urdu, recording v2, activities inbox, routes, progression, social, seasons, watch sync) before
 launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in

@@ -1,6 +1,6 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { spacing, type } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 import { Card } from './Card';
@@ -22,6 +22,7 @@ interface StatTileProps {
  * and a truncated total reads as a different number.
  */
 export function StatTile({ label, value, unit, hero = false, style, spokenValue }: StatTileProps) {
+  const styles = useStyles();
   return (
     <Card
       accessible
@@ -39,12 +40,14 @@ export function StatTile({ label, value, unit, hero = false, style, spokenValue 
   );
 }
 
-const styles = StyleSheet.create({
-  valueRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    columnGap: spacing.xs,
-  },
-  hero: { fontSize: type.metric.fontSize + 12, lineHeight: type.metric.lineHeight + 12 },
-});
+const useStyles = makeStyles(({ type }) =>
+  StyleSheet.create({
+    valueRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'baseline',
+      columnGap: spacing.xs,
+    },
+    hero: { fontSize: type.metric.fontSize + 12, lineHeight: type.metric.lineHeight + 12 },
+  }),
+);

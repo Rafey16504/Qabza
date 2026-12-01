@@ -11,9 +11,9 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AppText } from '@/components/ui/AppText';
-import { territoryStyle } from '@/features/map/territoryStyle';
+import { territoryStyleFor } from '@/features/map/territoryStyle';
 import { formatArea } from '@/lib/formatArea';
-import { colors, motion, radius, spacing } from '@/theme';
+import { makeStyles, motion, radius, spacing } from '@/theme';
 
 interface ClaimMomentProps {
   /** Area that became the player's: new ground plus ground taken from others. */
@@ -30,6 +30,7 @@ const stampMs = motion.claim * 0.55;
  * success haptic as it lands. Reduced motion keeps a short fade and the haptic, and drops the scale and rise.
  */
 export function ClaimMoment({ claimedM2, live }: ClaimMomentProps) {
+  const styles = useStyles();
   const reduced = useReducedMotion();
   const area = formatArea(claimedM2);
 
@@ -68,19 +69,21 @@ export function ClaimMoment({ claimedM2, live }: ClaimMomentProps) {
 
 const tilePt = 48;
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
-  // A piece of the player's territory as the map draws it: saffron, solid outline.
-  tile: {
-    width: tilePt,
-    height: tilePt,
-    borderRadius: radius.md,
-    borderCurve: 'continuous',
-    borderWidth: territoryStyle.mine.lineWidth + 1,
-    borderColor: colors.mine,
-    overflow: 'hidden',
-  },
-  tileFill: { flex: 1, backgroundColor: colors.mine, opacity: 0.4 },
-  text: { flexShrink: 1 },
-  area: { color: colors.mine },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
+    // A piece of the player's territory as the map draws it: the mine colour, solid outline.
+    tile: {
+      width: tilePt,
+      height: tilePt,
+      borderRadius: radius.md,
+      borderCurve: 'continuous',
+      borderWidth: territoryStyleFor(colors).mine.lineWidth + 1,
+      borderColor: colors.mine,
+      overflow: 'hidden',
+    },
+    tileFill: { flex: 1, backgroundColor: colors.mine, opacity: 0.4 },
+    text: { flexShrink: 1 },
+    area: { color: colors.mine },
+  }),
+);

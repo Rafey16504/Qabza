@@ -1,7 +1,8 @@
-// The one theme entry point: import { colors, spacing, type } from '@/theme'.
-export { colors, mapColors, mapFills, palette } from './colors';
-export type { ColorToken } from './colors';
+// The one theme entry point: `const { colors, type } = useTheme()` or `makeStyles(...)` from '@/theme'.
+export { brand, colors, mapColors, mapFills } from './colors';
+export type { ColorScheme, ColorToken, Colors, MapColors } from './colors';
 export { motion, radius, spacing, touch } from './tokens';
-export { fontAssets, type } from './typography';
-export type { TypeVariant } from './typography';
-export { navigationTheme, stackScreenOptions } from './navigationTheme';
+export { fontAssets } from './typography';
+export type { TypeScale, TypeVariant } from './typography';
+export { makeStyles, useTheme } from './useTheme';
+export type { Theme } from './useTheme';

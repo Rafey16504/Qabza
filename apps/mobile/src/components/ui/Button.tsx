@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet } from 'react-native';
 
-import { colors, radius, spacing, touch } from '@/theme';
+import { radius, spacing, touch, useTheme, type Colors } from '@/theme';
 
 import { AppText } from './AppText';
 import { PressableScale } from './PressableScale';
@@ -19,7 +19,7 @@ interface ButtonProps {
   accessibilityHint?: string;
 }
 
-const variants = {
+const variantsFor = (colors: Colors) => ({
   primary: { backgroundColor: colors.accent, borderColor: colors.accent, text: colors.onAccent },
   secondary: {
     backgroundColor: 'transparent',
@@ -31,7 +31,7 @@ const variants = {
     borderColor: colors.danger,
     text: colors.onDanger,
   },
-} as const;
+});
 
 export function Button({
   label,
@@ -42,7 +42,8 @@ export function Button({
   busy = false,
   accessibilityHint,
 }: ButtonProps) {
-  const { text, ...surface } = variants[variant];
+  const { colors } = useTheme();
+  const { text, ...surface } = variantsFor(colors)[variant];
   const inactive = disabled || busy;
 
   return (

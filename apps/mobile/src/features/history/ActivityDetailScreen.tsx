@@ -9,7 +9,7 @@ import { boundsOf } from '@/features/map/mapBounds';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import type { MapViewport } from '@/features/map/types';
 import { useTerritories } from '@/features/territory/useTerritories';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing, useTheme } from '@/theme';
 
 import { ActivityDetailStats } from './ActivityDetailStats';
 import { ActivityFlagNotice } from './ActivityFlagNotice';
@@ -19,6 +19,8 @@ import { useActivityDetail } from './useActivityDetail';
 
 /** One activity: the route over today's territory, then its numbers and what capture made of it. */
 export function ActivityDetailScreen({ activityId }: { activityId: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { state, retry } = useActivityDetail(activityId);
 
   if (state.status === 'ready') return <ActivityDetailContent activity={state.activity} />;
@@ -40,6 +42,7 @@ export function ActivityDetailScreen({ activityId }: { activityId: string }) {
 }
 
 function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
+  const styles = useStyles();
   const { height } = useWindowDimensions();
   const [viewport, setViewport] = useState<MapViewport | null>(null);
   const [openedAtMs] = useState(() => Date.now());
@@ -85,17 +88,19 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  screen: { backgroundColor: colors.background },
-  noRoute: { backgroundColor: colors.surface },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.lg,
-    padding: spacing.xl,
-  },
-  message: { textAlign: 'center' },
-  content: { gap: spacing.lg, padding: spacing.lg, paddingBottom: spacing.xxl },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    screen: { backgroundColor: colors.background },
+    noRoute: { backgroundColor: colors.surface },
+    center: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.lg,
+      padding: spacing.xl,
+    },
+    message: { textAlign: 'center' },
+    content: { gap: spacing.lg, padding: spacing.lg, paddingBottom: spacing.xxl },
+  }),
+);

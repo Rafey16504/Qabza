@@ -1,78 +1,123 @@
-// QABZA's palette (DESIGN.md). Dark only: the app sits on a night map, so every surface is ink, never pure black.
-// Contrast pairs are checked in colors.test.ts; change a value there and the test tells you what broke.
+// QABZA's "Truck Art" palette (DESIGN.md §2), in a dark and a light scheme that follow the system setting.
+// Components read the scheme's colours through `useTheme()`; only files loaded before the router (the recorder
+// engine) import `brand` statically. Every pair is checked in colors.test.ts; change a value and the test says
+// what broke.
 
-/** Raw palette. Screens use the semantic `colors` below, never these names. */
-export const palette = {
-  ink950: '#0F1217',
-  ink900: '#181C23',
-  ink800: '#212731',
-  ink700: '#2E3542',
-  ink500: '#5C6576',
-  ink300: '#A7AEBA',
-  chalk: '#F3F0E8',
-  /** Saffron: the brand colour and the player's own territory. */
-  saffron: '#FFB020',
-  saffronDeep: '#1F1503',
-  /** Sky: every other player's territory. Saffron vs sky stays apart for all common colour-vision types. */
-  sky: '#5BB8F0',
-  coral: '#FF7B6B',
-  coralDeep: '#2A0D08',
-  mint: '#4CD3A5',
-  lemon: '#FFD866',
-  lemonDeep: '#231B00',
+export type ColorScheme = 'dark' | 'light';
+
+/** The brand's original Truck Art values: icon, splash, Android notification. Screens use `colors`, never these. */
+export const brand = {
+  indigo: '#15102B',
+  magenta: '#FF2E88',
+  marigold: '#FF8A00',
+  turquoise: '#19E3C6',
+  ink: '#0B0B0B',
 } as const;
 
-export const colors = {
-  background: palette.ink950,
-  surface: palette.ink900,
-  surfaceRaised: palette.ink800,
-  border: palette.ink700,
-  /** Disabled controls and decorative strokes only; never text. */
-  borderStrong: palette.ink500,
-  text: palette.chalk,
-  textMuted: palette.ink300,
-  accent: palette.saffron,
-  onAccent: palette.saffronDeep,
-  mine: palette.saffron,
-  others: palette.sky,
-  danger: palette.coral,
-  onDanger: palette.coralDeep,
-  success: palette.mint,
-  warning: palette.lemon,
-  onWarning: palette.lemonDeep,
-  /** Translucent ink for chips and cards floating over the map. */
-  overlay: 'rgba(15, 18, 23, 0.92)',
+const dark = {
+  background: brand.indigo,
+  surface: '#201A3B',
+  surfaceRaised: '#221B42',
+  border: '#3A3263',
+  /** Disabled controls and control outlines only; never text. */
+  borderStrong: '#756C9E',
+  text: '#FBF3FF',
+  textMuted: '#B8AED6',
+  /** Magenta: primary actions. Same colour as `mine`, so it always means "yours". */
+  accent: brand.magenta,
+  onAccent: brand.ink,
+  mine: brand.magenta,
+  /** Turquoise: every other player's territory (outline/fill only, not body text). */
+  others: brand.turquoise,
+  /** Marigold: chips, club and older claims, secondary accents. */
+  secondary: brand.marigold,
+  onSecondary: brand.ink,
+  secondaryText: brand.marigold,
+  danger: '#FF6B5B',
+  onDanger: '#1F0806',
+  success: '#5BE37D',
+  warning: '#FFD23F',
+  onWarning: '#1A1300',
+  /** Translucent ground for chips and cards floating over the map. */
+  overlay: 'rgba(21, 16, 43, 0.92)',
 } as const;
 
-export type ColorToken = keyof typeof colors;
+export type Colors = { readonly [K in keyof typeof dark]: string };
 
-/** The Qabza night basemap (features/map/qabzaNightStyle.ts). Territory outlines must clear 3:1 on every fill. */
-export const mapColors = {
-  land: '#13171D',
-  water: '#0C1C28',
-  park: '#14231A',
-  building: '#1B2029',
-  roadMinor: '#262C35',
-  roadMajor: '#3A424E',
-  path: '#4F5A4C',
-  boundary: '#3A424E',
-  label: '#9AA3B1',
-  labelHalo: '#13171D',
-  waterLabel: '#7896AC',
-  /** The player's live or past route: chalk on an ink casing, readable over both territory colours. */
-  trail: palette.chalk,
-  trailCasing: palette.ink950,
+// Light is derived: magenta and turquoise are darkened until text clears 4.5:1, outlines 3:1 on the day map, and
+// mine vs others stay apart under deuteranopia (the spec's #FF2E88 / #119986 have equal luminance and collapse).
+const light: Colors = {
+  background: '#F4F3FA',
+  surface: '#FFFFFF',
+  surfaceRaised: '#ECEAF5',
+  border: '#DCD8EA',
+  borderStrong: '#8A84A6',
+  text: '#120F1F',
+  textMuted: '#57516E',
+  accent: '#94004A',
+  onAccent: '#FFFFFF',
+  mine: '#94004A',
+  others: '#0B8E7A',
+  secondary: brand.marigold,
+  onSecondary: brand.ink,
+  secondaryText: '#A35400',
+  danger: '#C62828',
+  onDanger: '#FFFFFF',
+  success: '#17703A',
+  warning: '#8A5A00',
+  onWarning: '#FFFFFF',
+  overlay: 'rgba(255, 255, 255, 0.94)',
+};
+
+export const colors: Readonly<Record<ColorScheme, Colors>> = { dark, light };
+
+export type ColorToken = keyof Colors;
+
+const nightMap = {
+  land: '#110D24',
+  water: '#0B1838',
+  park: '#0F2126',
+  building: '#1C1636',
+  roadMinor: '#272043',
+  roadMajor: '#352D5A',
+  path: '#30294F',
+  boundary: '#352D5A',
+  label: '#ABA3CC',
+  labelHalo: '#110D24',
+  waterLabel: '#8597CF',
+  /** The player's live or past route: light core on a dark casing, readable over both territory colours. */
+  trail: dark.text,
+  trailCasing: brand.indigo,
   /** Privacy zones: neutral, so they never read as anyone's territory. */
-  zone: '#C9CED6',
+  zone: '#C9C3DE',
 } as const;
 
-/** Every basemap fill a territory outline can sit on. */
-export const mapFills = [
-  mapColors.land,
-  mapColors.water,
-  mapColors.park,
-  mapColors.building,
-  mapColors.roadMinor,
-  mapColors.roadMajor,
-  mapColors.path,
-] as const;
+export type MapColors = { readonly [K in keyof typeof nightMap]: string };
+
+const dayMap: MapColors = {
+  land: '#EDEBF4',
+  water: '#CDE2F5',
+  park: '#D3EBD4',
+  building: '#E0DCEA',
+  roadMinor: '#FFFFFF',
+  roadMajor: '#FFF1D6',
+  path: '#FFFFFF',
+  boundary: '#9D97B5',
+  label: '#4A4560',
+  labelHalo: '#EDEBF4',
+  waterLabel: '#3D5F87',
+  trail: light.text,
+  trailCasing: '#FFFFFF',
+  zone: '#57516E',
+};
+
+/** Basemap colours per scheme (features/map/qabzaMapStyle.ts). Territory outlines clear 3:1 on every fill. */
+export const mapColors: Readonly<Record<ColorScheme, MapColors>> = {
+  dark: nightMap,
+  light: dayMap,
+};
+
+/** Every basemap fill a territory, trail or zone outline can sit on. */
+export function mapFills(map: MapColors): string[] {
+  return [map.land, map.water, map.park, map.building, map.roadMinor, map.roadMajor, map.path];
+}

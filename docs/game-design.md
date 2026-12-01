@@ -156,7 +156,7 @@ A GPS trail reveals where someone lives, works and runs every day.
     earn full territory.
 14. Monetisation (step 30): whether there is a Pro tier at launch; safety and privacy features are never paid.
 15. Visual identity: **decided 2026-12-01**, "Truck Art" palette (indigo, magenta, marigold, turquoise) and the
-    "Compass Q" mark (`docs/redesign-prompts.md`); dark only or dark + light is asked in redesign chat R1.
+    "Compass Q" mark (`docs/redesign-prompts.md`); the owner chose dark + light following the system setting (R1).
 
 ---
 

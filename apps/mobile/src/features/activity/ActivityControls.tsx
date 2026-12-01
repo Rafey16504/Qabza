@@ -5,7 +5,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 
 import { useActivity } from './activityContext';
 import { ActivitySummary } from './ActivitySummary';
@@ -21,6 +21,7 @@ const typeNames: Record<ActivityType, string> = { walk: 'walk', run: 'run', cycl
 
 /** The bottom panel of the Record tab, per recorder phase. Big targets: these get tapped mid-run. */
 export function ActivityControls({ onStart }: ActivityControlsProps) {
+  const styles = useStyles();
   const recorder = useActivity();
   const [type, setType] = useState<ActivityType>('walk');
   const { phase, activity, busy } = recorder;
@@ -108,17 +109,19 @@ export function ActivityControls({ onStart }: ActivityControlsProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  panel: { gap: spacing.lg },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-  },
-  // The glanceable "recording" cue; the words beside it carry the meaning.
-  liveDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
-  status: { textAlign: 'center', flexShrink: 1 },
-  row: { flexDirection: 'row', gap: spacing.md },
-  flex: { flex: 1 },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    panel: { gap: spacing.lg },
+    statusRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+    },
+    // The glanceable "recording" cue; the words beside it carry the meaning.
+    liveDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
+    status: { textAlign: 'center', flexShrink: 1 },
+    row: { flexDirection: 'row', gap: spacing.md },
+    flex: { flex: 1 },
+  }),
+);

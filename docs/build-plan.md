@@ -535,6 +535,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
 - Planning (2026-12-01): owner picked palette "Truck Art" + logo "Compass Q" (values and R1/R2 prompts in
   docs/redesign-prompts.md; they supersede step 16's saffron/sky). Old steps 18–21 are now 27, 29, 24, 31; new steps
   18–26, 28 and 30 add the reference app's features (screenshots in gitignored `example/`). Most are decision-first.
+- R1 (Truck Art tokens, 2026-12-01): owner chose dark + light (system). `useTheme()` / `makeStyles()` in `src/theme`
+  (every component converted; nothing reads colours at module scope), `colors.dark/light`, CVD + contrast tests for both.
+  Light magenta/turquoise deepened (#94004A / #0B8E7A; spec pair collapses for deutan). `qabzaMapStyle.ts` = Night + Day.
+  Big Shoulders 800/900 for display + metricLarge; Space Grotesk kept for row numbers. Compass Q icons rendered.
+  Not checked on the emulator yet (no build in this chat): R2 walks every screen in both schemes.
 
 ---
 

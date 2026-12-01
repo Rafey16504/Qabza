@@ -12,7 +12,7 @@ import type { MapViewport, MapZone } from '@/features/map/types';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
-import { colors, mapColors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 
 import { addZone, privacyErrorMessage } from './privacyApi';
 import { RadiusPicker } from './RadiusPicker';
@@ -22,6 +22,7 @@ const defaultRadiusM = 200;
 
 /** Place a new zone: the circle sits at the middle of the map; move the map under it, pick a size, save. */
 export function AddZoneScreen() {
+  const styles = useStyles();
   const { access } = useLocationAccess();
   const located = access === 'granted';
   const [following, setFollowing] = useState(true);
@@ -113,23 +114,25 @@ export function AddZoneScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  screen: { backgroundColor: colors.background },
-  map: { flex: 1, minHeight: 240 },
-  crosshair: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // The zone's centre: chalk ring on ink, visible on every basemap fill.
-  dot: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 3,
-    borderColor: mapColors.trail,
-    backgroundColor: mapColors.trailCasing,
-  },
-  panel: { gap: spacing.lg, padding: spacing.lg, paddingBottom: spacing.xxl },
-});
+const useStyles = makeStyles(({ colors, mapColors }) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    screen: { backgroundColor: colors.background },
+    map: { flex: 1, minHeight: 240 },
+    crosshair: {
+      ...StyleSheet.absoluteFill,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    // The zone's centre: trail-coloured ring on its casing, visible on every basemap fill.
+    dot: {
+      width: 14,
+      height: 14,
+      borderRadius: 7,
+      borderWidth: 3,
+      borderColor: mapColors.trail,
+      backgroundColor: mapColors.trailCasing,
+    },
+    panel: { gap: spacing.lg, padding: spacing.lg, paddingBottom: spacing.xxl },
+  }),
+);

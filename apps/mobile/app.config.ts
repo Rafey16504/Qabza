@@ -2,6 +2,7 @@ import 'tsx/cjs'; // lets Expo's config loader require the TS env module below
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import { parsePublicEnv } from './src/lib/publicEnv';
+import { brand, colors } from './src/theme/colors';
 
 // Fails the build early (names only, no values) if apps/mobile/.env has a missing or malformed EXPO_PUBLIC_* var.
 parsePublicEnv(process.env);
@@ -16,7 +17,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
-  userInterfaceStyle: 'dark',
+  // Dark + light, following the system setting (DESIGN.md §1).
+  userInterfaceStyle: 'automatic',
   ios: {
     bundleIdentifier: BUNDLE_ID,
     icon: './assets/expo.icon',
@@ -25,7 +27,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: BUNDLE_ID,
     adaptiveIcon: {
-      backgroundColor: '#0F1217',
+      backgroundColor: brand.indigo,
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -54,9 +56,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#0F1217',
+        backgroundColor: colors.light.background,
         image: './assets/images/splash-icon.png',
         imageWidth: 120,
+        dark: { backgroundColor: brand.indigo, image: './assets/images/splash-icon.png' },
       },
     ],
   ],

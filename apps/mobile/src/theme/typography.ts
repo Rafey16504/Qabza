@@ -1,3 +1,4 @@
+import { BigShoulders_800ExtraBold, BigShoulders_900Black } from '@expo-google-fonts/big-shoulders';
 import {
   SpaceGrotesk_500Medium,
   SpaceGrotesk_600SemiBold,
@@ -5,53 +6,63 @@ import {
 } from '@expo-google-fonts/space-grotesk';
 import type { TextStyle } from 'react-native';
 
-import { colors } from './colors';
+import type { Colors } from './colors';
 
-// Space Grotesk (SIL OFL) for headings and numbers: the "scoreboard" voice. Body copy stays in the system font,
-// which reads best at small sizes and covers Urdu script. Families are loaded by name in the root layout; a
-// custom family sets the weight, so these styles never set fontWeight.
+// Three voices (DESIGN.md §4), all SIL OFL:
+// - Big Shoulders 800/900: condensed sign-painter display for headings and the one big number on a screen.
+// - Space Grotesk with tabular figures: numbers in rows, buttons, units (lines up like a mono, already loaded).
+// - System font: body and labels; best at small sizes, follows the user's font, covers Urdu.
+// Families are loaded by name in the root layout; a custom family sets the weight, so those styles never set
+// fontWeight.
 export const fontAssets = {
-  'Display-Medium': SpaceGrotesk_500Medium,
-  'Display-SemiBold': SpaceGrotesk_600SemiBold,
-  'Display-Bold': SpaceGrotesk_700Bold,
+  'Display-ExtraBold': BigShoulders_800ExtraBold,
+  'Display-Black': BigShoulders_900Black,
+  'Numeric-Medium': SpaceGrotesk_500Medium,
+  'Numeric-SemiBold': SpaceGrotesk_600SemiBold,
+  'Numeric-Bold': SpaceGrotesk_700Bold,
 } as const;
 
-const display = {
-  medium: 'Display-Medium',
-  semibold: 'Display-SemiBold',
-  bold: 'Display-Bold',
-} as const satisfies Record<string, keyof typeof fontAssets>;
-
+type FontFamily = keyof typeof fontAssets;
+const font = (family: FontFamily) => family;
 const numbers: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/** Named text styles. Line heights are set so big numbers never clip (Android) and large text wraps cleanly. */
-export const type = {
-  display: { fontFamily: display.bold, fontSize: 34, lineHeight: 40, color: colors.text },
-  title: { fontFamily: display.bold, fontSize: 24, lineHeight: 30, color: colors.text },
-  heading: { fontFamily: display.semibold, fontSize: 20, lineHeight: 26, color: colors.text },
-  body: { fontSize: 17, lineHeight: 24, color: colors.text },
-  bodyStrong: { fontSize: 17, lineHeight: 24, fontWeight: '600', color: colors.text },
-  label: { fontSize: 15, lineHeight: 21, color: colors.textMuted },
-  labelStrong: { fontSize: 15, lineHeight: 21, fontWeight: '600', color: colors.text },
-  caption: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  button: { fontFamily: display.semibold, fontSize: 17, lineHeight: 22, color: colors.text },
-  buttonLarge: { fontFamily: display.bold, fontSize: 22, lineHeight: 28, color: colors.text },
-  metric: {
-    fontFamily: display.semibold,
-    fontSize: 26,
-    lineHeight: 34,
-    color: colors.text,
-    ...numbers,
-  },
-  metricLarge: {
-    fontFamily: display.bold,
-    fontSize: 72,
-    lineHeight: 84,
-    color: colors.text,
-    ...numbers,
-  },
-  /** The unit after a metric ("km", "/km"): same baseline, quieter. */
-  metricUnit: { fontFamily: display.medium, fontSize: 15, lineHeight: 34, color: colors.textMuted },
-} as const satisfies Record<string, TextStyle>;
+/** Named text styles in one scheme's colours. Line heights are set so big numbers never clip (Android). */
+export function typeFor(c: Colors) {
+  return {
+    display: { fontFamily: font('Display-Black'), fontSize: 40, lineHeight: 48, color: c.text },
+    title: { fontFamily: font('Display-ExtraBold'), fontSize: 30, lineHeight: 36, color: c.text },
+    heading: { fontFamily: font('Display-ExtraBold'), fontSize: 23, lineHeight: 28, color: c.text },
+    body: { fontSize: 17, lineHeight: 24, color: c.text },
+    bodyStrong: { fontSize: 17, lineHeight: 24, fontWeight: '600', color: c.text },
+    label: { fontSize: 15, lineHeight: 21, color: c.textMuted },
+    labelStrong: { fontSize: 15, lineHeight: 21, fontWeight: '600', color: c.text },
+    caption: { fontSize: 13, lineHeight: 18, color: c.textMuted },
+    button: { fontFamily: font('Numeric-SemiBold'), fontSize: 17, lineHeight: 22, color: c.text },
+    buttonLarge: { fontFamily: font('Numeric-Bold'), fontSize: 22, lineHeight: 28, color: c.text },
+    metric: {
+      fontFamily: font('Numeric-SemiBold'),
+      fontSize: 26,
+      lineHeight: 34,
+      color: c.text,
+      ...numbers,
+    },
+    /** The biggest number on a screen (live distance, claimed area): display face, tabular figures. */
+    metricLarge: {
+      fontFamily: font('Display-Black'),
+      fontSize: 84,
+      lineHeight: 96,
+      color: c.text,
+      ...numbers,
+    },
+    /** The unit after a metric ("km", "/km"): same baseline, quieter. */
+    metricUnit: {
+      fontFamily: font('Numeric-Medium'),
+      fontSize: 15,
+      lineHeight: 34,
+      color: c.textMuted,
+    },
+  } as const satisfies Record<string, TextStyle>;
+}
 
-export type TypeVariant = keyof typeof type;
+export type TypeScale = ReturnType<typeof typeFor>;
+export type TypeVariant = keyof TypeScale;

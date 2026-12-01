@@ -2,7 +2,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { Stack } from 'expo-router/stack';
 import { useEffect } from 'react';
 
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { useAuth } from './authContext';
 
@@ -10,6 +10,7 @@ void SplashScreen.preventAutoHideAsync();
 
 // Exactly one route group is reachable per auth status; Expo Router redirects when the status changes.
 export function SessionGate() {
+  const { colors } = useTheme();
   const { status, session } = useAuth();
   const restoring = status === 'loading' && !session;
 

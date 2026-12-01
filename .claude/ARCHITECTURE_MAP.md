@@ -62,9 +62,9 @@ Qabza/
 │           │                #   ProfileScreen (stats + paged list), ProfileStats, ActivityRow, ActivityDetailScreen
 │           │                #   (route map over today's territory), ActivityDetailStats, ActivityFlagNotice (anti-cheat reasons)
 │           │   └── map/     #   QabzaMap.tsx (the ONLY @rnmapbox/maps import; ESLint enforces it; trail + territory layers),
-│           │                #   qabzaNightStyle.ts (our basemap: Mapbox style spec over Streets v8),
+│           │                #   qabzaMapStyle.ts (qabzaNightStyle + qabzaDayStyle: Mapbox style spec over Streets v8),
 │           │                #   types.ts (LatLng, Basemap, MapBounds, MapViewport, MapTerritory), mapConfig.ts,
-│           │                #   mapBounds.ts (boundsOf, + test), circle.ts (circleRing, centerOf, + test), territoryStyle.ts (mine/others),
+│           │                #   mapBounds.ts (boundsOf, + test), circle.ts (circleRing, centerOf, + test), territoryStyle.ts (territoryStyleFor: mine/others),
 │           │                #   MapScreen (Map tab), LocationRationale, RecenterButton,
 │           │                #   useLocationAccess + locationAccess.ts (foreground permission state, + test); zones layer
 │           │   └── privacy/ #   privacyApi.ts (privacy_zones + add_privacy_zone / export_my_data, + test + .integration.test.ts),
@@ -72,9 +72,10 @@ Qabza/
 │           │                #   PrivacyScreen (zones, export), AddZoneScreen (place on map), RadiusPicker, ZoneRow, ExportDataButton
 │           │   └── territory/ # territoryApi.ts (territories_in_view RPC + own-capture Realtime, + test + .integration.test.ts),
 │           │                #   territoryViewport.ts (needsRefetch, + test), territoryConfig.ts, useTerritories, TerritoryCard
-│           ├── theme/       #   design tokens (docs/DESIGN.md): colors.ts (palette, mapColors, + contrast test), typography.ts
-│           │                #   (Space Grotesk + system, AppText variants), tokens.ts (spacing, radius, touch, motion),
-│           │                #   navigationTheme.ts (nav theme + stackScreenOptions), contrast.ts; index.ts = the one entry
+│           ├── theme/       #   design tokens (docs/DESIGN.md): colors.ts (brand, colors.dark/light, mapColors, + contrast/CVD test),
+│           │                #   typography.ts (typeFor: Big Shoulders + Space Grotesk + system), tokens.ts (spacing, radius,
+│           │                #   touch, motion), navigationTheme.ts (per scheme), contrast.ts (WCAG + CVD distance),
+│           │                #   useTheme.ts (useTheme, makeStyles: follows the system scheme); index.ts = the one entry
 │           ├── components/ui/ # generic UI: AppText, Button, PressableScale, Card, StatTile, TextField, Checkbox, FormError
 │           │                #   (announced), FormScreen, BulletList, Wordmark
 │           └── lib/         #   formatArea.ts + formatNumber.ts (+ tests), logCode.ts, env.ts (reads EXPO_PUBLIC_*) + publicEnv.ts (Zod schema, + .test.ts), supabase.ts
