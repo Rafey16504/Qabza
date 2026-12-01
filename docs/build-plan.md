@@ -260,6 +260,10 @@ Read: game-design.md §5, §7 q8 (confirm the defaults with me first).
 Privacy zones (user-marked radius, e.g. home) applied server-side before anything is stored as territory or
 shown; trail simplification after capture; retention job for raw trails; settings screen to manage zones and
 export / delete my data. pgTAP for zone filtering.
+From step 13: history reads trails through `public.my_activity` (route GeoJSON) and `my_activities`/`my_stats`, and
+moving time comes from the trail's M values (`private.moving_seconds`). Before simplifying or deleting trails, store
+moving time (and anything else the history shows) on `activities`, and decide what the detail map shows once a trail
+is gone (e.g. the simplified line, or "route no longer stored"); privacy zones must also hide the route there.
 ```
 
 ### Step 15: Anti-cheat basics
