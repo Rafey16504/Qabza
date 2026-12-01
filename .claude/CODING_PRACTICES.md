@@ -38,6 +38,10 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `const useStyles = makeStyles(({ colors }) => StyleSheet.create(...))`, never at module scope. A new colour pair or
   map colour gets a row in `theme/colors.test.ts` (both schemes). Files that load before the router (recorder
   engine, app.config.ts) import `brand` from `@/theme/colors`, not the barrel.
+- Headings (`display`/`title`/`heading`) render in capitals; a heading-sized unit sets `textTransform: 'none'`. Labels
+  over numbers and sections are `overline`. Icons go through `components/ui/Icon`, never `SymbolView` directly (its
+  Android glyph grows with the font scale and clipped). Selected chips are marigold (`secondary`, edge
+  `secondaryText`); magenta stays for primary actions and "yours". Tile rows use `useScaledBasis` so large text stacks.
 - Navigate from a styled `Pressable` with `router.push`, not `<Link asChild>`: the Link slot drops a function `style`
   (card background, 44pt min size).
 - Shape reusable components with props and composition (`children`, slots), not piles of boolean flags.

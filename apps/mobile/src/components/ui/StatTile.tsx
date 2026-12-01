@@ -29,7 +29,7 @@ export function StatTile({ label, value, unit, hero = false, style, spokenValue 
       accessibilityLabel={`${label}: ${spokenValue ?? [value, unit].filter(Boolean).join(' ')}`}
       style={style}
     >
-      <AppText variant="label">{label}</AppText>
+      <AppText variant="overline">{label}</AppText>
       <View style={styles.valueRow}>
         <AppText selectable variant="metric" style={hero && styles.hero}>
           {value}

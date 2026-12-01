@@ -1,7 +1,7 @@
-import { SymbolView } from 'expo-symbols';
 import { StyleSheet } from 'react-native';
 
 import { PressableScale } from '@/components/ui/PressableScale';
+import { Icon } from '@/components/ui/Icon';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 interface RecenterButtonProps {
@@ -24,7 +24,7 @@ export function RecenterButton({ active, onPress }: RecenterButtonProps) {
       onPress={onPress}
       style={styles.button}
     >
-      <SymbolView
+      <Icon
         name={{
           ios: active ? 'location.fill' : 'location',
           android: active ? 'my_location' : 'location_searching',
@@ -47,7 +47,7 @@ const useStyles = makeStyles(({ colors }) =>
       backgroundColor: colors.overlay,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.border,
-      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
+      boxShadow: colors.shadow,
     },
   }),
 );

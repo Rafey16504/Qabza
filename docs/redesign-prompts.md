@@ -9,6 +9,9 @@ These prompts carry the decided values, so a chat doesn't need the screenshots o
 (magenta `#94004A`, turquoise `#0B8E7A`, marigold text `#A35400`) because the table's light pair collapses for
 deuteranopia; `docs/DESIGN.md` §2 is now the source of truth for colours.
 
+**R2 done (2026-12-01):** every screen walked in both schemes and at 2× text; the treatments are recorded in
+`docs/DESIGN.md` §4–§6. This file is now history.
+
 ## Decided values
 
 | Role | Dark (original) | Light (derived, outlines nudged to ≥3:1) |

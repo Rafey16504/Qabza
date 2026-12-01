@@ -73,14 +73,14 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     minHeight: touch.regular,
-    borderRadius: radius.md,
-    borderCurve: 'continuous',
+    // Pills: the round end is part of the Truck Art look (DESIGN.md §5).
+    borderRadius: radius.full,
     borderWidth: 1.5,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  large: { minHeight: touch.moving, borderRadius: radius.xl },
+  large: { minHeight: touch.moving },
   label: { textAlign: 'center' },
 });

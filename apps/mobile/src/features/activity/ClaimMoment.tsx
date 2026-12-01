@@ -12,7 +12,7 @@ import Animated, {
 
 import { AppText } from '@/components/ui/AppText';
 import { territoryStyleFor } from '@/features/map/territoryStyle';
-import { formatArea } from '@/lib/formatArea';
+import { formatArea, formatAreaParts } from '@/lib/formatArea';
 import { makeStyles, motion, radius, spacing } from '@/theme';
 
 interface ClaimMomentProps {
@@ -32,7 +32,7 @@ const stampMs = motion.claim * 0.55;
 export function ClaimMoment({ claimedM2, live }: ClaimMomentProps) {
   const styles = useStyles();
   const reduced = useReducedMotion();
-  const area = formatArea(claimedM2);
+  const area = formatAreaParts(claimedM2);
 
   useEffect(() => {
     if (live) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -53,14 +53,29 @@ export function ClaimMoment({ claimedM2, live }: ClaimMomentProps) {
     <View
       accessible
       accessibilityRole="summary"
-      accessibilityLabel={`Claimed ${area}. It's yours now.`}
-      style={styles.row}
+      accessibilityLabel={`Claimed ${formatArea(claimedM2)}. It's yours now.`}
+      style={styles.column}
     >
       <Animated.View entering={live ? stamp : undefined} style={styles.tile}>
         <View style={styles.tileFill} />
       </Animated.View>
       <Animated.View entering={live ? rise : undefined} style={styles.text}>
-        <AppText variant="metric" style={styles.area}>{`+${area}`}</AppText>
+        <AppText variant="overline">Claimed</AppText>
+        <View style={styles.areaRow}>
+          {/* The biggest number on the summary; one line, like the live distance (DESIGN.md §4). */}
+          <AppText
+            variant="metricLarge"
+            style={styles.area}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={areaMaxScale}
+          >
+            {`+${area.value}`}
+          </AppText>
+          <AppText variant="heading" style={styles.unit} maxFontSizeMultiplier={areaMaxScale}>
+            {area.unit}
+          </AppText>
+        </View>
         <AppText variant="label">is yours now</AppText>
       </Animated.View>
     </View>
@@ -68,22 +83,32 @@ export function ClaimMoment({ claimedM2, live }: ClaimMomentProps) {
 }
 
 const tilePt = 48;
+// Past 1.4x large-text scaling the number would push Done off small screens.
+const areaMaxScale = 1.4;
 
-const useStyles = makeStyles(({ colors }) =>
-  StyleSheet.create({
-    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
-    // A piece of the player's territory as the map draws it: the mine colour, solid outline.
+const useStyles = makeStyles(({ colors }) => {
+  const mine = territoryStyleFor(colors).mine;
+  return StyleSheet.create({
+    column: { alignItems: 'center', gap: spacing.sm },
+    // A piece of the player's territory as the map draws it: the mine colour, solid outline, the map's fill.
     tile: {
       width: tilePt,
       height: tilePt,
       borderRadius: radius.md,
       borderCurve: 'continuous',
-      borderWidth: territoryStyleFor(colors).mine.lineWidth + 1,
+      borderWidth: mine.lineWidth + 1,
       borderColor: colors.mine,
       overflow: 'hidden',
     },
-    tileFill: { flex: 1, backgroundColor: colors.mine, opacity: 0.4 },
-    text: { flexShrink: 1 },
-    area: { color: colors.mine },
-  }),
-);
+    tileFill: { flex: 1, backgroundColor: colors.mine, opacity: mine.fillOpacity },
+    text: { alignItems: 'center', alignSelf: 'stretch' },
+    areaRow: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      justifyContent: 'center',
+      gap: spacing.sm,
+    },
+    area: { color: colors.mine, flexShrink: 1 },
+    unit: { color: colors.mine, textTransform: 'none' },
+  });
+});

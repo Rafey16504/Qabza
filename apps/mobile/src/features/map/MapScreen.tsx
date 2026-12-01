@@ -20,6 +20,8 @@ const attributionRowPt = 40;
 // Room for the territory card under the recenter button.
 const cardClearancePt = 88;
 const noticeTopPt = spacing.md;
+// The map compass sits 8 pt from the top-right corner and is about 40 pt wide.
+const compassClearPt = 56;
 
 export function MapScreen() {
   const { colors } = useTheme();
@@ -71,16 +73,14 @@ export function MapScreen() {
         onViewportChange={setViewport}
       />
       {(zoomedOut || failed) && (
-        <View
-          accessibilityLiveRegion="polite"
-          pointerEvents="none"
-          style={[styles.notice, { top: insets.top + noticeTopPt }]}
-        >
-          <AppText variant="labelStrong">
-            {zoomedOut
-              ? 'Zoom in to see territory'
-              : "Couldn't load territory. Move the map to retry."}
-          </AppText>
+        <View pointerEvents="none" style={[styles.noticeLane, { top: insets.top + noticeTopPt }]}>
+          <View accessibilityLiveRegion="polite" style={styles.notice}>
+            <AppText variant="labelStrong" style={styles.noticeText}>
+              {zoomedOut
+                ? 'Zoom in to see territory'
+                : "Couldn't load territory. Move the map to retry."}
+            </AppText>
+          </View>
         </View>
       )}
       {selected && (
@@ -122,9 +122,15 @@ const useStyles = makeStyles(({ colors }) =>
     },
     controls: { position: 'absolute', right: buttonGapPt, width: recenterButtonSizePt },
     card: { position: 'absolute', left: buttonGapPt, right: buttonGapPt },
-    notice: {
+    // Clear of the compass on both sides, so large text wraps instead of running under it.
+    noticeLane: {
       position: 'absolute',
-      alignSelf: 'center',
+      left: compassClearPt,
+      right: compassClearPt,
+      alignItems: 'center',
+    },
+    noticeText: { textAlign: 'center' },
+    notice: {
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm,
       borderRadius: radius.full,

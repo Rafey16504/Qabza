@@ -10,7 +10,10 @@ import { findGaps } from './gapDetector';
 import { LiveStats } from './LiveStats';
 import { UploadStatusLine } from './UploadStatusLine';
 
-/** After Finish: the totals, an honest note about signal gaps, the upload's progress, what it captured, and Done. */
+/**
+ * After Finish: what it claimed (the biggest number), the totals, an honest note about signal gaps, the upload's
+ * progress, and Done.
+ */
 export function ActivitySummary() {
   const { activity, points, distanceM, elapsedMs, dismissSummary } = useActivity();
   if (!activity) return null;
@@ -27,14 +30,14 @@ export function ActivitySummary() {
       <AppText variant="title" accessibilityRole="header" style={styles.center}>
         Activity finished
       </AppText>
-      <LiveStats type={activity.type} distanceM={distanceM} elapsedMs={elapsedMs} />
+      {points.length > 0 && <CaptureResultLine activityId={activity.id} />}
+      <LiveStats type={activity.type} distanceM={distanceM} elapsedMs={elapsedMs} compact />
       {note !== null && (
         <AppText variant="label" style={styles.center}>
           {note}
         </AppText>
       )}
       {points.length > 0 && <UploadStatusLine activityId={activity.id} />}
-      {points.length > 0 && <CaptureResultLine activityId={activity.id} />}
       <Button label="Done" size="large" onPress={dismissSummary} />
     </View>
   );

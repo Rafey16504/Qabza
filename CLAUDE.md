@@ -44,8 +44,9 @@ history), and step 16 the visual identity (dark-only "Night claim" look in `docs
 Mapbox style JSON, `components/ui` primitives on every screen, brand icon from `scripts/brand_icons.py`, and the claim
 moment: stamp + Success haptic, reduced-motion aware), and redesign R1 ("Truck Art": indigo / magenta = mine / turquoise =
 others / marigold, dark + light following the system via `useTheme()` + `makeStyles`, CVD-tested, `qabzaNightStyle` +
-`qabzaDayStyle`, Big Shoulders headings, "Compass Q" icon). Next: R2 applies it across the screens
-(`docs/redesign-prompts.md`), then the full game loop modelled on a reference app's features
+`qabzaDayStyle`, Big Shoulders headings, "Compass Q" icon), and R2 applied it on every screen (uppercase display
+headings, `overline` labels, pill buttons, marigold chips, the claimed area as the summary's big number; the camera
+survives a light/dark basemap swap; large-text fixes). Next: the full game loop modelled on a reference app's features
 (steps 18–26: welcome + Urdu, recording v2, activities inbox, routes, progression, social, seasons, watch sync) before
 launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in

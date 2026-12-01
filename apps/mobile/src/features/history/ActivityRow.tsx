@@ -40,7 +40,7 @@ export function ActivityRow({ activity, nowMs }: ActivityRowProps) {
         <AppText variant="bodyStrong">{typeLabel}</AppText>
         <AppText variant="label">{date}</AppText>
       </View>
-      <AppText variant="heading" style={styles.numbers}>
+      <AppText variant="metric" style={styles.numbers}>
         {`${distance.value} ${distance.unit} · ${time}`}
       </AppText>
       <AppText variant="label">{status}</AppText>

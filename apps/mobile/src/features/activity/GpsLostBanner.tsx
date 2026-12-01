@@ -1,7 +1,7 @@
-import { SymbolView } from 'expo-symbols';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { Icon } from '@/components/ui/Icon';
 import { makeStyles, radius, spacing, useTheme } from '@/theme';
 
 /**
@@ -13,7 +13,7 @@ export function GpsLostBanner() {
   const styles = useStyles();
   return (
     <View accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.banner}>
-      <SymbolView
+      <Icon
         name={{ ios: 'location.slash.fill', android: 'location_disabled' }}
         size={24}
         tintColor={colors.onWarning}
@@ -40,7 +40,7 @@ const useStyles = makeStyles(({ colors }) =>
       borderRadius: radius.lg,
       borderCurve: 'continuous',
       backgroundColor: colors.warning,
-      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+      boxShadow: colors.shadow,
     },
     text: { flex: 1, gap: spacing.xxs },
     ink: { color: colors.onWarning },
