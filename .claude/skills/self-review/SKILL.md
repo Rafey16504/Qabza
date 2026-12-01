@@ -76,6 +76,10 @@ makes it slow and wrong); clear `scripts/seed_territories.py` data before `test:
 **C. Location & privacy** — raw trails readable only by their owner (RLS + test) · privacy zones applied before
 storing/showing · tracking only during an activity, stopped when it ends · no coordinates in logs/analytics ·
 permission denied/"while using" paths work · purpose strings explain why.
+Zones: anything new derived from a trail (per-fix arrays, routes, cells) goes through `private.strip_zones` /
+`without_zones` and the retroactive `apply_privacy_zone` · nothing reads the raw `trail` for display or stats (it's
+nulled after 30 days; use `route`, `moving_s`) · new cron jobs are excluded in the contest "no decay" test only if they
+never change ownership · clipped routes end on the zone edge, so pgTAP distance checks need a small tolerance.
 
 **D. Supabase** — new migration (merged ones untouched) · RLS on with `(select auth.uid())` checks, `using` +
 `with check` on update · column grants keep ids/owners/timestamps out of client control · `anon` gets nothing ·
@@ -139,6 +143,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Privacy checks: zone stripping for new trail data, raw-trail retention, edge tolerance (step 14).
 - 2026-12-01: History checks: invoker my_* RPCs, unique Realtime topics, focus refresh keeps pages, seed_history (step 13).
 - 2026-12-01: Territory checks: tile rebuild + margin locks, bounded RPC, seed cleanup, onCameraChanged (step 12).
 - 2026-12-01: Contest checks: newer-claim rule, locked reads, stable re-run outcomes (step 11).

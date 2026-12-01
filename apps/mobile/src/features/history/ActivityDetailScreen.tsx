@@ -68,7 +68,13 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
             territories={territories}
             onViewportChange={setViewport}
           />
-        ) : null}
+        ) : (
+          <View style={[styles.center, { backgroundColor: colors.card }]}>
+            <Text style={[styles.message, text]}>
+              No route is stored for this activity: it was all inside your privacy zones.
+            </Text>
+          </View>
+        )}
       </View>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <Text selectable style={[styles.date, text]}>

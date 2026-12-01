@@ -92,8 +92,9 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **Map viewport changes come from `onCameraChanged` + a settle timer**, not `onMapIdle` (the pulsing puck keeps the map
   from ever going idle). Mine vs others differ by outline pattern, never colour alone.
 - **The player's own history reads through invoker RPCs** (`public.my_activities` keyset-paged, `my_activity`,
-  `my_stats`): RLS decides the rows, the trail goes out as GeoJSON without fix times, area held = own cells × cell area.
-  Times shown are moving time (each segment's first to last fix), never wall-clock including pauses.
+  `my_stats`): RLS decides the rows, the stored simplified `route` goes out as GeoJSON (no fix times; null when zones hid
+  it all), area held = own cells × cell area. Times shown are the stored `moving_s` (each segment's first to last fix),
+  never wall-clock including pauses. History never reads the raw `trail` (it is deleted after 30 days).
 - Each Realtime watcher gets its own channel topic (supabase-js reuses a subscribed channel for the same topic and
   throws on new callbacks).
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
@@ -114,7 +115,11 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   sign-in/out themselves. Show Supabase errors through a code→message map (`features/auth/errors.ts`), never raw
   `error.message`.
 - **Location is sensitive.** Raw trails and their timestamps are readable only by their owner. Other players see
-  territory shapes only. Respect privacy zones before anything is stored or shown.
+  territory shapes only. Privacy zones are applied server-side: fixes inside them are stripped by the
+  `prepare_activity` insert trigger (`private.strip_zones`), capture subtracts them (`private.without_zones`), and a new
+  zone cleans up stored data (`private.apply_privacy_zone`). Anything new derived from a trail must respect them too.
+- **Raw trails are temporary**: `activities.trail`/`accuracies_m` are nulled by `private.expire_raw_trails` (cron) 30
+  days after the activity (`private.privacy_config`). Store anything that must outlive them on `activities`.
 - Record location only while an activity is running, with a visible indicator; stop background tracking when it ends.
 - Never log raw coordinates or trail payloads in server logs or analytics.
 - **Collect only what a feature needs.** Every new column or field needs a reason; keep a retention limit on trails.

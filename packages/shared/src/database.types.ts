@@ -5,15 +5,17 @@ export type Database = {
     Tables: {
       activities: {
         Row: {
-          accuracies_m: number[];
+          accuracies_m: number[] | null;
           client_id: string;
           created_at: string;
           distance_m: number;
           ended_at: string;
           id: string;
           loop_area_m2: number | null;
+          moving_s: number;
           owner_id: string;
           point_count: number;
+          route: unknown;
           started_at: string;
           status: Database['public']['Enums']['activity_status'];
           trail: unknown;
@@ -21,30 +23,34 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          accuracies_m: number[];
+          accuracies_m?: number[] | null;
           client_id: string;
           created_at?: string;
           distance_m: number;
           ended_at: string;
           id?: string;
           loop_area_m2?: number | null;
+          moving_s: number;
           owner_id: string;
           point_count: number;
+          route?: unknown;
           started_at: string;
           status?: Database['public']['Enums']['activity_status'];
-          trail: unknown;
+          trail?: unknown;
           type: Database['public']['Enums']['activity_type'];
         };
         Update: {
-          accuracies_m?: number[];
+          accuracies_m?: number[] | null;
           client_id?: string;
           created_at?: string;
           distance_m?: number;
           ended_at?: string;
           id?: string;
           loop_area_m2?: number | null;
+          moving_s?: number;
           owner_id?: string;
           point_count?: number;
+          route?: unknown;
           started_at?: string;
           status?: Database['public']['Enums']['activity_status'];
           trail?: unknown;
@@ -152,6 +158,48 @@ export type Database = {
           },
         ];
       };
+      privacy_zones: {
+        Row: {
+          center: unknown;
+          created_at: string;
+          id: string;
+          label: string | null;
+          lat: number;
+          lng: number;
+          owner_id: string;
+          radius_m: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          center?: never;
+          created_at?: string;
+          id?: string;
+          label?: string | null;
+          lat: number;
+          lng: number;
+          owner_id: string;
+          radius_m: number;
+        };
+        Update: {
+          center?: never;
+          created_at?: string;
+          id?: string;
+          label?: string | null;
+          lat?: number;
+          lng?: number;
+          owner_id?: string;
+          radius_m?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'privacy_zones_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -176,7 +224,12 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_privacy_zone: {
+        Args: { label?: string; lat: number; lng: number; radius_m: number };
+        Returns: string;
+      };
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       my_activities: {
         Args: { before_id?: string; before_started_at?: string; page_size?: number };
         Returns: {
