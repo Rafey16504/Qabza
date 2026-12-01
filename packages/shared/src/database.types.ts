@@ -14,6 +14,8 @@ export type Database = {
           id: string;
           loop_area_m2: number | null;
           moving_s: number;
+          name: string | null;
+          note: string | null;
           owner_id: string;
           point_count: number;
           route: unknown;
@@ -33,6 +35,8 @@ export type Database = {
           id?: string;
           loop_area_m2?: number | null;
           moving_s: number;
+          name?: string | null;
+          note?: string | null;
           owner_id: string;
           point_count: number;
           route?: unknown;
@@ -51,6 +55,8 @@ export type Database = {
           id?: string;
           loop_area_m2?: number | null;
           moving_s?: number;
+          name?: string | null;
+          note?: string | null;
           owner_id?: string;
           point_count?: number;
           route?: unknown;
@@ -244,6 +250,7 @@ export type Database = {
           flags: Database['public']['Enums']['activity_flag'][];
           id: string;
           moving_s: number;
+          name: string;
           new_m2: number;
           started_at: string;
           status: Database['public']['Enums']['activity_status'];
@@ -261,7 +268,9 @@ export type Database = {
           id: string;
           loop_area_m2: number;
           moving_s: number;
+          name: string;
           new_m2: number;
+          note: string;
           started_at: string;
           status: Database['public']['Enums']['activity_status'];
           taken_m2: number;
@@ -292,6 +301,9 @@ export type Database = {
           activity_type: Database['public']['Enums']['activity_type'];
           client_id: string;
           ended_at_ms: number;
+          motion?: Json;
+          name?: string;
+          note?: string;
           points: Json;
           started_at_ms: number;
         };
@@ -303,7 +315,8 @@ export type Database = {
       };
     };
     Enums: {
-      activity_flag: 'mock_location' | 'vehicle_speed' | 'impossible_acceleration';
+      activity_flag:
+        'mock_location' | 'vehicle_speed' | 'impossible_acceleration' | 'phone_vehicle';
       activity_status: 'pending' | 'processing' | 'done' | 'rejected' | 'failed';
       activity_type: 'walk' | 'run' | 'cycle';
     };
@@ -417,7 +430,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      activity_flag: ['mock_location', 'vehicle_speed', 'impossible_acceleration'],
+      activity_flag: ['mock_location', 'vehicle_speed', 'impossible_acceleration', 'phone_vehicle'],
       activity_status: ['pending', 'processing', 'done', 'rejected', 'failed'],
       activity_type: ['walk', 'run', 'cycle'],
     },

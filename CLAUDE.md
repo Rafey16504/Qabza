@@ -14,7 +14,7 @@ claims the area a closed loop encloses. Ownership is kept internally on a fine g
 captures become contests instead of whole-polygon steals; players see smooth territory on the map. Launches in
 Pakistan first.
 
-**Status**: Steps 1–17 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
+**Status**: Steps 1–19 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
 CI), `packages/shared`, and `apps/mobile` (Expo SDK 58 dev build, Expo Router with Map / Record / Profile placeholder
 tabs, running on the Android emulator), and a local Supabase stack (`supabase/`: PostGIS, pgTAP,
 `public.profiles` with RLS + signup trigger; types generated into `packages/shared`), and step 4 auth (email OTP via
@@ -48,9 +48,12 @@ others / marigold, dark + light following the system via `useTheme()` + `makeSty
 headings, `overline` labels, pill buttons, marigold chips, the claimed area as the summary's big number; the camera
 survives a light/dark basemap swap; large-text fixes), and step 17 the field-test tooling (Android Alert dialogs themed by a config plugin, battery-saver guide screen, `scripts/field_report.py`, release-APK setup; the real-phone field test itself is step 26b, once the app is built), and step 18
 welcome + Urdu (welcome hero with Join / Sign in, placeholder legal pages, a 6-card game tour shown once, a map area chip;
-English / Urdu via `src/i18n` typed strings, Noto Nastaliq Urdu, RTL layout with an app reload on switch, Western digits).
+English / Urdu via `src/i18n` typed strings, Noto Nastaliq Urdu, RTL layout with an app reload on switch, Western digits),
+and step 19 recording v2 (pre-start panel with route slot + options sheet + countdown, live claim estimate as the big number,
+"Start moving" chip, hold-to-finish → save screen with an auto name + private note, summary links to the detail; motion
+hints from `modules/qabza-motion` drop vehicle segments at upload with the `phone_vehicle` flag).
 Next: the rest of the game loop modelled on a reference app's features
-(steps 19–26: recording v2, activities inbox, routes, progression, social, seasons, watch sync) before
+(steps 20–26: activities inbox, routes, progression, social, seasons, watch sync) before
 launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`

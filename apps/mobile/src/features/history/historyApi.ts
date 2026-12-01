@@ -22,9 +22,13 @@ export interface ActivitySummaryRow {
   claimedM2: number | null;
   /** Anti-cheat reasons parts of the activity earned nothing. */
   flags: ActivityFlag[];
+  /** The player's name for it (null for activities saved before names existed). */
+  name: string | null;
 }
 
 export interface ActivityDetail extends ActivitySummaryRow {
+  /** The private note written when saving it. */
+  note: string | null;
   /** Null until capture is done. */
   capture: {
     coveredM2: number;
@@ -66,6 +70,7 @@ const baseRow = z.object({
   new_m2: area.nullable(),
   taken_m2: area.nullable(),
   flags: activityFlagsSchema,
+  name: z.string().nullish(),
 });
 
 function toSummary(row: z.infer<typeof baseRow>): ActivitySummaryRow {
@@ -78,6 +83,7 @@ function toSummary(row: z.infer<typeof baseRow>): ActivitySummaryRow {
     distanceM: row.distance_m,
     claimedM2: row.new_m2 === null || row.taken_m2 === null ? null : row.new_m2 + row.taken_m2,
     flags: row.flags,
+    name: row.name ?? null,
   };
 }
 
@@ -108,6 +114,7 @@ const detailRow = baseRow.extend({
   covered_m2: area.nullable(),
   too_late_m2: area.nullable(),
   loop_area_m2: area.nullable(),
+  note: z.string().nullish(),
   trail: z
     .object({
       type: z.literal('MultiLineString'),
@@ -124,6 +131,7 @@ export function parseActivityDetail(row: unknown): ActivityDetail | null {
     d.covered_m2 !== null && d.new_m2 !== null && d.taken_m2 !== null && d.too_late_m2 !== null;
   return {
     ...toSummary(d),
+    note: d.note ?? null,
     capture: captured
       ? {
           coveredM2: d.covered_m2 ?? 0,

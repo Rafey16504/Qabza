@@ -55,6 +55,10 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   30 s halves of a minute above walk 6 / run 7 / cycle 13 m/s (plus the 30 s around it); impossible acceleration =
   speed over the 10 s before vs after a fix differing by > 2 m/s². Lone GPS spikes are not flagged. Thresholds are
   generous until the field test (step 17); slow traffic can slip under them.
+- **Phone motion hint (step 19)**: with the player's permission (own rationale first; saying no changes nothing), the
+  phone's motion sensor marks stretches as on foot / cycling / in a vehicle. A confident vehicle stretch of at least a
+  minute is dropped at upload and the activity is flagged `phone_vehicle` with the reason shown; foot / cycling are
+  hints only. Raw motion readings never leave the phone.
 
 ## 3. Ownership and contests (decided, step 11)
 

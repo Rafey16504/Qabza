@@ -13,6 +13,9 @@ const activity: QueuedUpload = {
   startedAtMs: t0,
   endedAtMs: t0 + 60_000,
   attempts: 0,
+  name: null,
+  note: null,
+  motion: [],
 };
 let nextId = 1;
 const fix = (offsetMs: number, segment = 0): StoredPoint => ({
@@ -35,6 +38,32 @@ describe('buildTrailUpload', () => {
     expect(result.upload.points).toHaveLength(3);
     expect(result.upload.points[0]).not.toHaveProperty('id');
     expect(result.upload.points[2]?.segment).toBe(1);
+  });
+
+  it('sends the name, a non-blank note and motion hints (a vehicle stretch split off)', () => {
+    const points = Array.from({ length: 100 }, (_, i) => fix(1000 * (i + 1)));
+    const result = buildTrailUpload(
+      {
+        ...activity,
+        name: 'Evening walk',
+        note: '  ',
+        motion: [
+          { fromMs: t0, toMs: t0 + 10_000, kind: 'foot' },
+          { fromMs: t0 + 10_500, toMs: t0 + 80_500, kind: 'vehicle' },
+          { fromMs: t0 + 80_600, toMs: t0 + 100_000, kind: 'foot' },
+        ],
+      },
+      points,
+    );
+    expect(result.kind).toBe('ready');
+    if (result.kind !== 'ready') return;
+    expect(result.upload.name).toBe('Evening walk');
+    expect(result.upload).not.toHaveProperty('note');
+    expect(result.upload.motion).toEqual([
+      { segment: 0, kind: 'foot' },
+      { segment: 1, kind: 'vehicle' },
+      { segment: 2, kind: 'foot' },
+    ]);
   });
 
   it('is empty with no fixes, one fix, or only single-fix segments', () => {

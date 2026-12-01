@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The ACTIVITY_RECOGNITION permissions come from expo-location's plugin (isAndroidMotionActivityEnabled). -->
+    <application>
+        <!-- Declared here (not registered at runtime) so samples keep arriving while the app is in the background. -->
+        <receiver android:name="com.qabza.motion.MotionReceiver" android:exported="false" />
+    </application>
+</manifest>

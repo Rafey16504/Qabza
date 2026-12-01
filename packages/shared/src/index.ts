@@ -1,3 +1,4 @@
+export * from './activityDetails';
 export * from './privacyZone';
 export * from './profile';
 export * from './trailPoint';

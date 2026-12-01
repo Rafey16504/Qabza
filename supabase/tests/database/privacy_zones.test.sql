@@ -220,8 +220,8 @@ delete from private.capture_jobs where activity_id in (select id from ids where 
 select private.expire_raw_trails();
 
 select results_eq(
-  $$select name, a.trail is null, a.accuracies_m is null, a.route is null
-      from public.activities a join ids using (id) where name in ('A1', 'A3', 'A4') order by name$$,
+  $$select i.name, a.trail is null, a.accuracies_m is null, a.route is null
+      from public.activities a join ids i using (id) where i.name in ('A1', 'A3', 'A4') order by i.name$$,
   $$values ('A1', true, true, false), ('A3', false, false, false), ('A4', false, false, false)$$,
   'only old, fully captured raw trails are deleted; every route stays'
 );

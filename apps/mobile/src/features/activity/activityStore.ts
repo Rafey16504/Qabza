@@ -19,6 +19,7 @@ interface ActivityRow {
   active_ms: number;
   run_started_at_ms: number | null;
   segment: number;
+  name: string | null;
 }
 
 interface PointRow {
@@ -41,6 +42,7 @@ const toActivity = (row: ActivityRow): LocalActivity => ({
   activeMs: row.active_ms,
   runStartedAtMs: row.run_started_at_ms,
   segment: row.segment,
+  name: row.name,
 });
 
 const toPoint = (row: PointRow): StoredPoint => ({
@@ -110,6 +112,21 @@ export async function resumeActivity(db: SQLiteDatabase, id: string, nowMs: numb
         set status = 'recording', run_started_at_ms = ?, segment = segment + 1
       where id = ? and status = 'paused'`,
     nowMs,
+    id,
+  );
+}
+
+/** What the player wrote on the save screen and the phone's motion spans (JSON), stored before finishing. */
+export async function setActivityDetails(
+  db: SQLiteDatabase,
+  id: string,
+  details: { name: string; note: string | null; motionJson: string | null },
+): Promise<void> {
+  await db.runAsync(
+    'update activities set name = ?, note = ?, motion_json = ? where id = ?',
+    details.name,
+    details.note,
+    details.motionJson,
     id,
   );
 }

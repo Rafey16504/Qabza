@@ -1,6 +1,7 @@
 import { activityTypeSchema, type ActivityType } from '@qabza/shared';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { motionSpansSchema, type MotionSpan } from './motionHints';
 import type { StoredPoint } from './types';
 
 // The upload queue's side of the local database (migration 2 in activityDb.ts). Single statements only: exclusive
@@ -12,6 +13,9 @@ export interface QueuedUpload {
   startedAtMs: number;
   endedAtMs: number;
   attempts: number;
+  name: string | null;
+  note: string | null;
+  motion: MotionSpan[];
 }
 
 interface QueuedRow {
@@ -20,12 +24,26 @@ interface QueuedRow {
   started_at_ms: number;
   ended_at_ms: number;
   upload_attempts: number;
+  name: string | null;
+  note: string | null;
+  motion_json: string | null;
+}
+
+/** Stored spans, or none when missing or unreadable (a hint is never worth failing an upload over). */
+function parseMotion(json: string | null): MotionSpan[] {
+  if (json === null) return [];
+  try {
+    const parsed = motionSpansSchema.safeParse(JSON.parse(json));
+    return parsed.success ? parsed.data : [];
+  } catch {
+    return [];
+  }
 }
 
 /** Finished activities waiting to upload whose retry time has come, oldest first. */
 export async function getDueUploads(db: SQLiteDatabase, nowMs: number): Promise<QueuedUpload[]> {
   const rows = await db.getAllAsync<QueuedRow>(
-    `select id, type, started_at_ms, ended_at_ms, upload_attempts from activities
+    `select id, type, started_at_ms, ended_at_ms, upload_attempts, name, note, motion_json from activities
       where upload_state = 'queued' and status = 'finished' and ended_at_ms is not null
         and coalesce(next_upload_at_ms, 0) <= ?
       order by ended_at_ms`,
@@ -37,6 +55,9 @@ export async function getDueUploads(db: SQLiteDatabase, nowMs: number): Promise<
     startedAtMs: row.started_at_ms,
     endedAtMs: row.ended_at_ms,
     attempts: row.upload_attempts,
+    name: row.name,
+    note: row.note,
+    motion: parseMotion(row.motion_json),
   }));
 }
 
@@ -87,7 +108,8 @@ export async function markUploaded(
   serverId: string,
 ): Promise<void> {
   await db.runAsync(
-    `update activities set upload_state = 'uploaded', server_id = ?, next_upload_at_ms = null where id = ?`,
+    `update activities set upload_state = 'uploaded', server_id = ?, next_upload_at_ms = null, motion_json = null
+      where id = ?`,
     serverId,
     id,
   );

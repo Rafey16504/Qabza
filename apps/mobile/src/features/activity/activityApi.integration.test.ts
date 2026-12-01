@@ -90,6 +90,32 @@ describe('uploadTrail (local stack)', () => {
     expect(count).toBe(1);
   });
 
+  it('stores the name and note, and drops a segment the phone says was in a vehicle', async () => {
+    const base = trail();
+    const upload: TrailUpload = {
+      ...base,
+      points: [
+        ...base.points,
+        ...base.points.map((p, i) => ({ ...p, tsMs: t0 + 10_000 + i * 1000, segment: 1 })),
+      ],
+      motion: [
+        { segment: 0, kind: 'foot' },
+        { segment: 1, kind: 'vehicle' },
+      ],
+      name: 'Evening run',
+      note: 'Hot out',
+    };
+    const uploaded = await uploadTrail(alice, upload);
+    const { data, error } = await alice
+      .from('activities')
+      .select('name, note, flags, point_count')
+      .eq('id', uploaded.id)
+      .single();
+    expect(error).toBeNull();
+    expect(data).toMatchObject({ name: 'Evening run', note: 'Hot out', point_count: 3 });
+    expect(data?.flags).toContain('phone_vehicle');
+  });
+
   it("never shows one player's trail to another", async () => {
     await uploadTrail(alice, trail());
     const { data, error } = await bob.from('activities').select('id, trail');

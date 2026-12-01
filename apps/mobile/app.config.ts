@@ -56,6 +56,11 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
         isIosBackgroundLocationEnabled: true,
         isAndroidBackgroundLocationEnabled: true,
         isAndroidForegroundServiceEnabled: true,
+        // Motion hints (step 19): on foot / cycling / in vehicle per stretch, asked behind our own rationale screen.
+        // The samples are read by modules/qabza-motion; only a per-segment hint goes with the upload.
+        isAndroidMotionActivityEnabled: true,
+        motionUsagePermission:
+          'Qabza checks whether you were on foot, cycling or in a vehicle while recording, so vehicle trips don’t claim territory.',
       },
     ],
     [

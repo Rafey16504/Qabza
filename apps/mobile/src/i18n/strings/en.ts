@@ -201,12 +201,28 @@ export const en = {
     pause: 'Pause',
     resume: 'Resume',
     finish: 'Finish',
-    keepGoing: 'Keep going',
     paused: 'Paused',
     recording: (noun: string) => `Recording ${noun}`,
     unfinished: (noun: string) => `Unfinished ${noun}: Qabza closed while recording.`,
-    finishTitle: 'Finish activity?',
-    finishBody: (noun: string) => `This stops recording and saves your ${noun}.`,
+    holdToFinish: 'Hold to finish',
+    holdHint: 'Press and hold to finish, then save or resume.',
+    claimEstimate: 'Claim estimate',
+    estimateNote: 'An estimate. The server decides what you claim.',
+    estimateSpoken: (area: string) => `Claim estimate ${area}. The server decides what you claim.`,
+    startMoving: 'Start moving',
+    options: 'Options',
+    optionsHint: 'Countdown, screen and motion check',
+    routeTitle: 'Route',
+    routeNone: 'Free route',
+    routeNoneBody: 'Go wherever you like. Planned routes arrive in a later update.',
+    countdownSpoken: (seconds: string) => `Starting in ${seconds}`,
+    motionTitle: "Check how you're moving?",
+    motionPoints: [
+      'While you record, Qabza asks your phone whether you are on foot, cycling or in a vehicle.',
+      'Stretches your phone says were in a vehicle earn no territory, so a bus ride never counts by mistake. You are told when that happens.',
+      'Only a short "on foot / cycling / vehicle" note per stretch goes with your activity. The readings stay on your phone.',
+      'You can say no: recording works the same, and the speed checks still apply.',
+    ],
     recoverTitle: 'Unfinished activity',
     recoverBody: (noun: string) =>
       `Your ${noun} was still open when Qabza closed. Resume recording or finish it now?`,
@@ -239,6 +255,34 @@ export const en = {
     notificationTitle: 'Qabza is recording',
     notificationBody: 'Your route is being recorded. Open Qabza to pause or finish.',
   },
+  recordOptions: {
+    title: 'Recording options',
+    countdown: 'Countdown before start',
+    countdownBody: (seconds: string) => `A ${seconds}-second countdown before recording begins.`,
+    keepAwake: 'Keep the screen on',
+    keepAwakeBody: 'While Qabza is open and recording. Uses more battery.',
+    motion: 'Motion check',
+    motionOn: 'On. Stretches in a vehicle are left out automatically.',
+    motionOff: 'Off. Turn it on so a vehicle trip never claims territory by mistake.',
+    motionBlocked:
+      'Off. Allow "Physical activity" (Motion & Fitness on iPhone) for Qabza in Settings.',
+    motionUnavailable: 'This phone has no motion sensor, so the speed checks alone apply.',
+    turnOn: 'Turn on',
+    openSettings: 'Open settings',
+  },
+  save: {
+    title: 'Save activity',
+    name: 'Name',
+    note: 'Note (optional)',
+    noteHint: 'Only you can see it.',
+    save: 'Save',
+    autoName: {
+      morning: { walk: 'Morning walk', run: 'Morning run', cycle: 'Morning ride' },
+      afternoon: { walk: 'Afternoon walk', run: 'Afternoon run', cycle: 'Afternoon ride' },
+      evening: { walk: 'Evening walk', run: 'Evening run', cycle: 'Evening ride' },
+      night: { walk: 'Night walk', run: 'Night run', cycle: 'Night ride' },
+    },
+  },
   summary: {
     title: 'Activity finished',
     nothingRecorded: 'No location was recorded, so there is nothing to claim from this one.',
@@ -266,12 +310,14 @@ export const en = {
     claimed: 'Claimed',
     yoursNow: 'is yours now',
     claimedSpoken: (area: string) => `Claimed ${area}. It's yours now.`,
+    viewActivity: 'View activity',
   },
   flags: {
     mock_location: "Locations from a mock-location app don't count, so those parts earned nothing.",
     vehicle_speed: 'Part of this trip was at vehicle speed, so that part earned nothing.',
     impossible_acceleration:
       'Part of the trail sped up faster than anyone can (often a GPS glitch), so that part earned nothing.',
+    phone_vehicle: 'Your phone sensed part of this trip in a vehicle, so that part earned nothing.',
     noticeTitle: 'Not all of it counted',
   },
   battery: {
@@ -343,6 +389,8 @@ export const en = {
     noRouteMocked:
       'No route is stored for this activity: every location came from a mock-location app.',
     noRouteZones: 'No route is stored for this activity: it was all inside your privacy zones.',
+    noRouteVehicle:
+      'No route is stored for this activity: your phone sensed all of it in a vehicle.',
     mapNote:
       'The map shows territory as it is now; the numbers are what this activity did when it was captured.',
     captured: 'Captured',
@@ -351,6 +399,7 @@ export const en = {
     tooLate: 'Kept by players there more recently',
     loops: 'Enclosed by loops',
     covered: 'Covered in total',
+    note: 'Your note',
   },
   privacy: {
     screenTitle: 'Privacy and data',

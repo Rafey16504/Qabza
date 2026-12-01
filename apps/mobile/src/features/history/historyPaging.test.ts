@@ -16,6 +16,7 @@ const row = (
   distanceM: 100,
   claimedM2,
   flags: [],
+  name: null,
 });
 
 describe('mergeFirstPage', () => {

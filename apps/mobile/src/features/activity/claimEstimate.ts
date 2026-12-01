@@ -1,0 +1,83 @@
+import type { ActivityType } from '@qabza/shared';
+
+import { recorderConfig } from './recorderConfig';
+import type { StatPoint } from './stats';
+
+// The live "claim estimate": roughly what the corridor alone would cover, counted on the same kind of grid the server
+// uses (10 m cells in EPSG:6933, a cell counts when its centre is inside the corridor). It is only an estimate, shown
+// as one: the server decides (loops, privacy zones, anti-cheat, contests and its own cleaning are not in it).
+
+const earthRadiusM = 6_371_007.2;
+const cos30 = Math.cos(Math.PI / 6);
+const toRad = (deg: number) => (deg * Math.PI) / 180;
+
+/** Lambert cylindrical equal-area, standard parallel 30° (EPSG:6933), in metres. */
+function project(point: Pick<StatPoint, 'lat' | 'lng'>): { x: number; y: number } {
+  return {
+    x: earthRadiusM * toRad(point.lng) * cos30,
+    y: (earthRadiusM * Math.sin(toRad(point.lat))) / cos30,
+  };
+}
+
+function distanceToSegment(
+  px: number,
+  py: number,
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSq = dx * dx + dy * dy;
+  const t =
+    lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / lengthSq));
+  return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy));
+}
+
+export interface ClaimEstimator {
+  /** Feeds fixes in recorded order (only new ones each time). */
+  add: (points: readonly StatPoint[]) => void;
+  areaM2: () => number;
+}
+
+/**
+ * Counts grid cells whose centre lies within the corridor half-width of the trail. Like the live distance, it skips
+ * inaccurate fixes, never bridges a pause (segment change) and draws no line across an impossible jump.
+ */
+export function createClaimEstimator(type: ActivityType): ClaimEstimator {
+  const cells = new Set<string>();
+  const cell = recorderConfig.estimateCellSizeM;
+  const half = recorderConfig.estimateCorridorHalfWidthM;
+  const maxSpeedMps = recorderConfig.maxPlausibleSpeedMps[type];
+  let anchor: (StatPoint & { x: number; y: number }) | null = null;
+
+  const cover = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    const minCx = Math.floor((Math.min(a.x, b.x) - half) / cell);
+    const maxCx = Math.floor((Math.max(a.x, b.x) + half) / cell);
+    const minCy = Math.floor((Math.min(a.y, b.y) - half) / cell);
+    const maxCy = Math.floor((Math.max(a.y, b.y) + half) / cell);
+    for (let cx = minCx; cx <= maxCx; cx++) {
+      for (let cy = minCy; cy <= maxCy; cy++) {
+        if (distanceToSegment((cx + 0.5) * cell, (cy + 0.5) * cell, a, b) <= half) {
+          cells.add(`${String(cx)},${String(cy)}`);
+        }
+      }
+    }
+  };
+
+  return {
+    add: (points) => {
+      for (const point of points) {
+        if (point.accuracyM === null || point.accuracyM > recorderConfig.displayAccuracyCutoffM)
+          continue;
+        const projected = { ...point, ...project(point) };
+        if (anchor?.segment === point.segment) {
+          const dtS = (point.tsMs - anchor.tsMs) / 1000;
+          const stepM = Math.hypot(projected.x - anchor.x, projected.y - anchor.y);
+          if (dtS > 0 && stepM / dtS <= maxSpeedMps) cover(anchor, projected);
+        }
+        anchor = projected;
+      }
+    },
+    areaM2: () => cells.size * cell * cell,
+  };
+}

@@ -7,12 +7,13 @@ import { useStrings } from '@/i18n';
 import { ActivityContext, type ActivityState, type RecorderPhase } from './activityContext';
 import { isGpsLost } from './gapDetector';
 import {
-  finishRecording,
   pauseRecording,
   recoverActivity,
   resumeRecording,
+  saveRecording,
   startActivity,
 } from './recorder';
+import { isStationary } from './stationary';
 import { activeElapsedMs, trailDistanceM } from './stats';
 import type { LocalActivity } from './types';
 import { kickUploads, startUploadQueue } from './uploadQueue';
@@ -51,10 +52,12 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     run('resume', async () => {
       enter(await resumeRecording(target));
     });
-  const finishThis = (target: LocalActivity) =>
+  // Finish always goes through the save screen (name, note): pause first if it's still recording.
+  const reviewThis = (target: LocalActivity) =>
     run('finish', async () => {
-      enter(await finishRecording(target));
-      kickUploads();
+      const paused = target.status === 'recording' ? await pauseRecording(target) : target;
+      setActivity(paused);
+      setPhase('reviewing');
     });
 
   const offerRecovery = useEffectEvent((open: LocalActivity) => {
@@ -62,7 +65,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
       t.record.recoverTitle,
       t.record.recoverBody(t.activityTypes.noun[open.type]),
       [
-        { text: t.record.finish, onPress: () => void finishThis(open) },
+        { text: t.record.finish, onPress: () => void reviewThis(open) },
         { text: t.record.resume, onPress: () => void resumeThis(open) },
       ],
       { cancelable: false },
@@ -119,6 +122,16 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     points: trail.points,
     distanceM: activity ? trailDistanceM(trail.points, activity.type) : 0,
     elapsedMs: activity ? activeElapsedMs(activity, trail.nowMs) : 0,
+    claimEstimateM2: trail.claimEstimateM2,
+    stationary:
+      phase === 'active' &&
+      !gpsLost &&
+      activity !== null &&
+      isStationary(
+        trail.points,
+        { recording, segment: activity.segment, runStartedAtMs: activity.runStartedAtMs },
+        trail.nowMs,
+      ),
     gpsLost,
     busy,
     error: failed === null ? null : t.record.failed[failed],
@@ -133,9 +146,15 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     resume: async () => {
       if (activity) await resumeThis(activity);
     },
-    finish: async () => {
-      if (activity) await finishThis(activity);
+    review: async () => {
+      if (activity) await reviewThis(activity);
     },
+    save: (details) =>
+      run('finish', async () => {
+        if (!activity) return;
+        enter(await saveRecording(activity, details));
+        kickUploads();
+      }),
     dismissSummary: () => {
       setActivity(null);
       setPhase('idle');
