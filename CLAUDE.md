@@ -111,6 +111,7 @@ Do the updates in the same turn the work is completed, without waiting to be ask
   step from the latest `main`, a `docs/graphify` refresh (when the owner runs one) as its own commit, and only files the
   step changed (never the user's unrelated files).
 - Never force-push, rewrite pushed history, or skip hooks.
+- Do merge commits instead of squash merging.
 
 ### 4. Knowledge graph
 
