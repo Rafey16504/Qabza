@@ -287,7 +287,7 @@ colour-blind players and over the map (contrast ≥ 3:1), dark map style. Write 
 all screens, custom Mapbox style. Capture "claim" moment with motion + haptics, reduced-motion respected.
 ```
 
-### Step 17: Field test on a real Android phone
+### Step 17: Field-test tooling (the field test itself is step 26b)
 ```
 Build a release-like APK, install on my phone (I'll connect it via USB debugging). Battery-optimisation guide
 screen for Xiaomi / Infinix / Tecno / Oppo / Vivo (link dontkillmyapp). I run 3 real activities; you analyse the
@@ -403,6 +403,20 @@ apps) without partner deals; direct Garmin / Strava / COROS APIs need approval. 
 Imported activities go through the same upload_activity path and anti-cheat; they have no per-fix mocked flag, so
 decide with me whether they earn full territory. Sync screen: connected sources, last sync; imports that can't be
 added (with reasons) land in the step 20 inbox. Never import without the user turning a source on.
+```
+
+### Step 26b: Field test on a real Android phone (once steps 18–26 are built)
+```
+The step-17 tooling exists: release-like APK command (QUICK_START), `withLocalCleartext`, the battery guide
+(Account → "Keep recording with the screen off") and `scripts/field_report.py`. Build the release APK, install on my
+phone (USB debugging), check the battery guide and the themed Finish / Discard dialogs in dark + light on the device.
+I run 3 real activities; you analyse them with `field_report.py` (gaps, accuracy, speeds, flags, captures), tune
+config, and decide with me whether expo-location is reliable enough or we switch the RecorderEngine to a paid engine.
+Anti-cheat: check `private.capture_config` (vehicle_speed_mps 6/7/13, vehicle_window_s 60, max_accel_mps2 2 over
+accel_window_s 10) against the real activities: no honest activity may be flagged (`activities.flags`); tighten
+vehicle speed only if real car or rickshaw stretches slip under it. Also re-check anything steps 18–26 added to
+recording (recording v2, watch sync) on the device. Low memory on this PC: stop the Supabase stack and Gradle daemons
+(`gradlew --stop`) around native builds.
 ```
 
 ## Phase 8: Launch prep
@@ -549,6 +563,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   to the player after a light/dark swap (QabzaMap restores it on style load), Android icons clipped at large text (`Icon`),
   stat labels broke mid-word (`useScaledBasis`), map notice under the compass, `seed_history.py` (moving_s/route).
   Left: the native Android Alert dialog keeps the system's teal buttons (needs a theme config plugin, step 17).
+- Step 17 (field-test tooling, 2026-12-01): owner chose to skip all device testing (phone and emulator) until the app is
+  built: the field test, config tuning, anti-cheat check and expo-location vs paid engine decision moved to step 26b.
+  Built: `plugins/withAndroidDialogTheme` (Alert `colorAccent` + surface per scheme; checked via `expo config --type
+  introspect` only), `plugins/withLocalCleartext`, battery guide screen (Account, Android only, own maker first,
+  dontkillmyapp links), `scripts/field_report.py`. Not seen on screen yet; existing `android/` needs `prebuild --clean`.
 
 ---
 

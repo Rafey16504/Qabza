@@ -14,7 +14,7 @@ claims the area a closed loop encloses. Ownership is kept internally on a fine g
 captures become contests instead of whole-polygon steals; players see smooth territory on the map. Launches in
 Pakistan first.
 
-**Status**: Steps 1–16 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
+**Status**: Steps 1–17 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
 CI), `packages/shared`, and `apps/mobile` (Expo SDK 58 dev build, Expo Router with Map / Record / Profile placeholder
 tabs, running on the Android emulator), and a local Supabase stack (`supabase/`: PostGIS, pgTAP,
 `public.profiles` with RLS + signup trigger; types generated into `packages/shared`), and step 4 auth (email OTP via
@@ -46,7 +46,7 @@ moment: stamp + Success haptic, reduced-motion aware), and redesign R1 ("Truck A
 others / marigold, dark + light following the system via `useTheme()` + `makeStyles`, CVD-tested, `qabzaNightStyle` +
 `qabzaDayStyle`, Big Shoulders headings, "Compass Q" icon), and R2 applied it on every screen (uppercase display
 headings, `overline` labels, pill buttons, marigold chips, the claimed area as the summary's big number; the camera
-survives a light/dark basemap swap; large-text fixes). Next: the full game loop modelled on a reference app's features
+survives a light/dark basemap swap; large-text fixes), and step 17 the field-test tooling (Android Alert dialogs themed by a config plugin, battery-saver guide screen, `scripts/field_report.py`, release-APK setup; the real-phone field test itself is step 26b, once the app is built). Next: the full game loop modelled on a reference app's features
 (steps 18–26: welcome + Urdu, recording v2, activities inbox, routes, progression, social, seasons, watch sync) before
 launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in

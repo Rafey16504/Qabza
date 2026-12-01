@@ -30,6 +30,8 @@ Qabza/
 │   └── mobile/              # @qabza/mobile: Expo SDK 58 dev build (Expo Router, NativeTabs), com.qabza.app
 │       ├── index.ts         #   entry: loads features/activity/recorder (defines the background task) before expo-router/entry
 │       ├── app.config.ts    #   app config; validates EXPO_PUBLIC_* env via src/lib/env.ts (tsx/cjs loader)
+│       ├── plugins/         #   our config plugins (applied by wrapping in app.config.ts): withAndroidDialogTheme (Alert accent +
+│       │                    #   surface per scheme), withLocalCleartext (http only when the Supabase URL is http: field-test APKs)
 │       ├── .env.example     #   app env names (Supabase URL + key, Mapbox public token); copy to apps/mobile/.env
 │       ├── assets/          #   icon, adaptive icon layers, splash, expo.icon (iOS): rendered by scripts/brand_icons.py
 │       ├── vitest.config.ts #   unit tests for plain TS (src/**/*.test.ts), no RN runtime
@@ -39,7 +41,7 @@ Qabza/
 │           ├── app/         #   routes only. _layout.tsx: AuthProvider + SessionGate (Stack.Protected per auth
 │           │                #   status) → (auth)/ sign-in, verify · loading · account-error · onboarding · (tabs)/
 │           │                #   index (Map), record, profile/ (Stack: index, activity/[id], account, privacy,
-│           │                #   privacy-zone)
+│           │                #   privacy-zone, battery)
 │           ├── features/
 │           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
 │           │                #   Android foreground service); recorder.ts (engine singleton, lifecycle, launch recovery);
@@ -52,6 +54,7 @@ Qabza/
 │           │                #   useUploadStatus, UploadStatusLine; capture result: captureApi.ts (fetch + Realtime watch,
 │           │                #   + test + .integration.test.ts), useCaptureResult, CaptureResultLine (summary sheet);
 │           │                #   activityFlags.ts (anti-cheat flags + player-facing reasons, + test);
+│           │                #   batteryGuide.ts (OEM battery-saver steps + dontkillmyapp links, + test), BatteryGuideScreen;
 │           │                #   ClaimMoment (the claim: stamp + rise + Success haptic, reduced-motion aware)
 │           │   └── auth/    #   api.ts (Supabase calls, client as param), AuthProvider.tsx + authContext.ts (useAuth,
 │           │                #   status), schemas.ts / errors.ts (+ tests), EmailSignInForm, VerifyCodeForm,
@@ -110,7 +113,8 @@ Qabza/
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py
 ├── scripts/                 # Python (stdlib) scripts for repeated chores (CLAUDE.md rule 5): emu_ui.py, gpx_fixtures.py, gpx_playback.py,
 │                            #   seed_territories.py (local fake city), seed_history.py (Profile worst-case data),
-│                            #   brand_icons.py (app icon, adaptive layers, splash, iOS icon from one geometry)
+│                            #   brand_icons.py (app icon, adaptive layers, splash, iOS icon from one geometry),
+│                            #   field_report.py (field-test recording quality + capture per activity, no coordinates)
 ├── package.json             # npm workspaces (apps/*, packages/*), root scripts, Node 26 pin (volta + engines)
 ├── tsconfig.base.json       # strict compiler options every workspace extends
 ├── tsconfig.json            # typechecks the root config files only

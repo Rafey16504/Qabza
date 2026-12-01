@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+
+import { batteryGuides, batteryVendorFor, guidesFor } from './batteryGuide';
+
+describe('batteryVendorFor', () => {
+  it.each([
+    ['Xiaomi', 'xiaomi'],
+    ['POCO', 'xiaomi'],
+    ['INFINIX MOBILITY LIMITED', 'transsion'],
+    ['TECNO', 'transsion'],
+    ['OPPO', 'oppo'],
+    ['realme', 'oppo'],
+    ['vivo', 'vivo'],
+    ['samsung', 'other'],
+  ] as const)('%s → %s', (maker, vendor) => {
+    expect(batteryVendorFor(maker)).toBe(vendor);
+  });
+
+  it('falls back to the brand, then to general steps', () => {
+    expect(batteryVendorFor(undefined, 'Redmi')).toBe('xiaomi');
+    expect(batteryVendorFor(undefined, undefined)).toBe('other');
+  });
+});
+
+describe('guidesFor', () => {
+  it("puts the player's phone first and keeps every guide", () => {
+    const guides = guidesFor('vivo');
+    expect(guides[0]?.vendor).toBe('vivo');
+    expect(guides).toHaveLength(batteryGuides.length);
+  });
+
+  it('links every guide to dontkillmyapp over https', () => {
+    for (const guide of batteryGuides) expect(guide.url).toMatch(/^https:\/\/dontkillmyapp\.com\//);
+  });
+});

@@ -103,8 +103,9 @@ public env names added to `src/lib/env.ts` by literal name · generated files (`
 `expo-env.d.ts` moved aside (CI never has it; `src/expo-types.d.ts` stands in) since a lint pass can differ.
 Maps: only `features/map/QabzaMap.tsx` imports the map SDK (ESLint `no-restricted-imports`); wrapper props stay plain
 (`LatLng`, no SDK types) · map commands wait for the map to load · viewport from `onCameraChanged` + settle timer
-(`onMapIdle` never fires while the puck pulses) · an effect cleanup must not abort a fetch for an equivalent view · new config plugin → emulator test after
-`expo prebuild -p android --clean` (a stale `android/` silently lacks it) · location prompts foreground-only until step 6.
+(`onMapIdle` never fires while the puck pulses) · an effect cleanup must not abort a fetch for an equivalent view · new config plugin → check its output in `npx expo config --type introspect --json` (`_internal.modResults.android`:
+colors + colorsNight, styles, manifest), then an emulator test after `expo prebuild -p android --clean` (a stale
+`android/` silently lacks it); a plugin that loosens security (cleartext) applies only under its stated condition · location prompts foreground-only until step 6.
 Recorder: only `engine/expoLocationEngine.ts` touches expo-location's task; each fix hits SQLite before anything
 reads it · every lifecycle path (start/pause/resume/finish, and an *interrupted* activity: expo restarts the task
 at launch in a separate headless runtime, so `isRunning()` is not proof it survived) banks time and bumps the segment correctly · emulator check with
@@ -157,6 +158,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Config plugins checked via introspect modResults; __pycache__ ignored (step 17).
 - 2026-12-01: Basemap swap keeps the camera, 2× font-scale walk, magenta reserved (R2).
 - 2026-12-01: Dark + light checks: tokens via makeStyles/useTheme, both schemes tested and screenshotted (R1).
 - 2026-12-01: Design-system checks: tokens only, contrast test rows, reduced motion, no shrink-to-fit (step 16).
