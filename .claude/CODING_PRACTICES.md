@@ -41,6 +41,13 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `const useStyles = makeStyles(({ colors }) => StyleSheet.create(...))`, never at module scope. A new colour pair or
   map colour gets a row in `theme/colors.test.ts` (both schemes). Files that load before the router (recorder
   engine, app.config.ts) import `brand` from `@/theme/colors`, not the barrel.
+- **Every user-facing string lives in `src/i18n/strings/en.ts`** (Urdu in `ur.ts`, typed against it, so a missing key
+  fails the typecheck). Components read `const t = useStrings()`; plain helpers take `t` (or `t.units`) as a parameter;
+  modules that load before the router use `currentStrings()` from `@/i18n/language`. Sentences with values are
+  functions; numbers arrive formatted (Western digits in both languages). Zod schemas carry no messages: forms turn an
+  issue into words with `issueMessage(field, issue, t)`. Errors keep a key, not a sentence, in state.
+  `i18n/sourceChecks.test.ts` fails on hard-coded UI text, physical left/right styles, raw `Text`/`TextInput` and
+  directional icons. Layout is RTL-safe: `start`/`end` only (QabzaMap's ornaments are the one exception).
 - Headings (`display`/`title`/`heading`) render in capitals; a heading-sized unit sets `textTransform: 'none'`. Labels
   over numbers and sections are `overline`. Icons go through `components/ui/Icon`, never `SymbolView` directly (its
   Android glyph grows with the font scale and clipped). Selected chips are marigold (`secondary`, edge
@@ -149,7 +156,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   map provider's required attribution visible.
 - Secrets only in `.env` (gitignored). Never hardcode or print them. App env lives in `apps/mobile/.env` and is read
   only through `@/lib/env` (Zod-validated; add each new `EXPO_PUBLIC_*` name there by its literal name).
-- Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults.
+- Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults, through
+  `lib/preferences.ts` (`readPreference` / `writePreference`): `qabza.language`, `qabza.tourSeen`.
 
 ## Accessibility (WCAG 2.1 AA)
 

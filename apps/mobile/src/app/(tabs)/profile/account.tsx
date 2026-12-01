@@ -4,18 +4,29 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { AccountActions } from '@/features/auth/AccountActions';
+import { LanguagePicker } from '@/features/language/LanguagePicker';
+import { useStrings } from '@/i18n';
 import { makeStyles, spacing } from '@/theme';
 
 export default function AccountRoute() {
   const styles = useStyles();
+  const t = useStrings();
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
       contentContainerStyle={styles.content}
     >
+      <LanguagePicker />
       <Button
-        label="Privacy zones and your data"
+        label={t.account.tourButton}
+        variant="secondary"
+        onPress={() => {
+          router.push('/tour');
+        }}
+      />
+      <Button
+        label={t.account.privacyButton}
         variant="secondary"
         onPress={() => {
           router.push('/profile/privacy');
@@ -23,16 +34,14 @@ export default function AccountRoute() {
       />
       {process.env.EXPO_OS === 'android' && (
         <Button
-          label="Keep recording with the screen off"
+          label={t.account.batteryButton}
           variant="secondary"
           onPress={() => {
             router.push('/profile/battery');
           }}
         />
       )}
-      <AppText style={styles.intro}>
-        Deleting your account removes your activities, trails and territory for good.
-      </AppText>
+      <AppText style={styles.intro}>{t.account.deleteNote}</AppText>
       <AccountActions />
     </ScrollView>
   );

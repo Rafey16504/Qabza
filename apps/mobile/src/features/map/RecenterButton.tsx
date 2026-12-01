@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Icon } from '@/components/ui/Icon';
+import { useStrings } from '@/i18n';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 interface RecenterButtonProps {
@@ -15,10 +16,11 @@ export const recenterButtonSizePt = 56;
 export function RecenterButton({ active, onPress }: RecenterButtonProps) {
   const { colors } = useTheme();
   const styles = useStyles();
+  const t = useStrings();
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel="Centre map on my location"
+      accessibilityLabel={t.map.recenter}
       accessibilityState={{ selected: active }}
       hitSlop={spacing.sm}
       onPress={onPress}

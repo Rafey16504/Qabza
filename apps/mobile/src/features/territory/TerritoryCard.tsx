@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Icon } from '@/components/ui/Icon';
 import { territoryStyleFor } from '@/features/map/territoryStyle';
+import { useStrings } from '@/i18n';
 import { formatArea } from '@/lib/formatArea';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
@@ -17,14 +18,15 @@ interface TerritoryCardProps {
 export function TerritoryCard({ territory, onClose }: TerritoryCardProps) {
   const { colors } = useTheme();
   const styles = useStyles();
+  const t = useStrings();
   const style = territory.isMine
     ? territoryStyleFor(colors).mine
     : territoryStyleFor(colors).others;
-  const area = formatArea(territory.totalAreaM2);
+  const area = formatArea(territory.totalAreaM2, t.units);
   // Overline says whose it is; the heading is the owner (theirs) or the total (yours).
-  const kicker = territory.isMine ? 'Your territory' : 'Held by';
-  const name = territory.isMine ? area : (territory.ownerName ?? 'A new player');
-  const holds = territory.isMine ? 'held in all' : `Holds ${area} in all`;
+  const kicker = territory.isMine ? t.territory.yours : t.territory.heldBy;
+  const name = territory.isMine ? area : (territory.ownerName ?? t.territory.newPlayer);
+  const holds = territory.isMine ? t.territory.heldInAll : t.territory.holds(area);
   return (
     <View accessibilityLiveRegion="polite" style={styles.card}>
       {/* The map's look for this owner: same colour and outline pattern (solid = yours, dashed = others). */}
@@ -48,7 +50,7 @@ export function TerritoryCard({ territory, onClose }: TerritoryCardProps) {
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Close territory details"
+        accessibilityLabel={t.territory.close}
         hitSlop={spacing.sm}
         onPress={onClose}
         style={({ pressed }) => [styles.close, pressed && styles.pressed]}
@@ -66,8 +68,8 @@ const useStyles = makeStyles(({ colors }) =>
       alignItems: 'center',
       gap: spacing.md,
       paddingVertical: spacing.md,
-      paddingLeft: spacing.lg,
-      paddingRight: spacing.xs,
+      paddingStart: spacing.lg,
+      paddingEnd: spacing.xs,
       borderRadius: radius.lg,
       borderCurve: 'continuous',
       backgroundColor: colors.overlay,

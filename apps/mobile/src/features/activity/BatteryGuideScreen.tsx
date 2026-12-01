@@ -4,6 +4,7 @@ import { AppText } from '@/components/ui/AppText';
 import { BulletList } from '@/components/ui/BulletList';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
 import { makeStyles, spacing } from '@/theme';
 
@@ -23,19 +24,16 @@ const open = (url: string) => {
 /** How to stop the phone's battery saver from ending an activity with the screen off (Android makers differ). */
 export function BatteryGuideScreen() {
   const styles = useStyles();
+  const t = useStrings();
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
       contentContainerStyle={styles.content}
     >
-      <AppText style={styles.muted}>
-        Many phones stop apps in the background to save battery, which ends your recording early.
-        These settings let Qabza keep recording while an activity is running. It never records at
-        other times.
-      </AppText>
+      <AppText style={styles.muted}>{t.battery.intro}</AppText>
       <Button
-        label="Open Qabza's app settings"
+        label={t.battery.openSettings}
         onPress={() => {
           Linking.openSettings().catch((caught: unknown) => {
             logCode('Open app settings failed', caught);
@@ -51,17 +49,18 @@ export function BatteryGuideScreen() {
 
 function GuideCard({ guide, yours }: { guide: BatteryGuide; yours: boolean }) {
   const styles = useStyles();
+  const t = useStrings();
   return (
     <Card style={styles.card}>
-      {yours && <AppText variant="overline">Your phone</AppText>}
+      {yours && <AppText variant="overline">{t.battery.yourPhone}</AppText>}
       <AppText variant="heading" accessibilityRole="header">
-        {guide.name}
+        {guide.brands ?? t.battery.otherPhones}
       </AppText>
-      <BulletList items={guide.steps} />
+      <BulletList items={t.battery.steps[guide.vendor]} />
       <Button
-        label="Pictures and more phones"
+        label={t.battery.more}
         variant="secondary"
-        accessibilityHint="Opens dontkillmyapp.com in your browser"
+        accessibilityHint={t.battery.moreHint}
         onPress={() => {
           open(guide.url);
         }}

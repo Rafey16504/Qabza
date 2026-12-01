@@ -38,6 +38,8 @@ const useStyles = makeStyles(({ colors, type }) =>
     field: { gap: spacing.sm },
     input: {
       ...type.body,
+      // Start edge (right in Urdu), like AppText.
+      textAlign: 'left',
       minHeight: touch.regular,
       borderWidth: 1.5,
       borderRadius: radius.md,

@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Icon } from '@/components/ui/Icon';
+import { useStrings } from '@/i18n';
 import { makeStyles, radius, spacing, useTheme } from '@/theme';
 
 /**
@@ -11,6 +12,7 @@ import { makeStyles, radius, spacing, useTheme } from '@/theme';
 export function GpsLostBanner() {
   const { colors } = useTheme();
   const styles = useStyles();
+  const t = useStrings();
   return (
     <View accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.banner}>
       <Icon
@@ -20,10 +22,10 @@ export function GpsLostBanner() {
       />
       <View style={styles.text}>
         <AppText variant="heading" style={styles.ink}>
-          GPS lost
+          {t.record.gpsLostTitle}
         </AppText>
         <AppText variant="label" style={styles.ink}>
-          No location for a while. This stretch won&apos;t count until the signal comes back.
+          {t.record.gpsLostBody}
         </AppText>
       </View>
     </View>

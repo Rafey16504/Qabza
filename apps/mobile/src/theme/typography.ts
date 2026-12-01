@@ -4,14 +4,20 @@ import {
   SpaceGrotesk_600SemiBold,
   SpaceGrotesk_700Bold,
 } from '@expo-google-fonts/space-grotesk';
+import {
+  NotoNastaliqUrdu_400Regular,
+  NotoNastaliqUrdu_700Bold,
+} from '@expo-google-fonts/noto-nastaliq-urdu';
 import type { TextStyle } from 'react-native';
 
 import type { Colors } from './colors';
 
-// Three voices (DESIGN.md §4), all SIL OFL:
+// Three voices (DESIGN.md §4), all SIL OFL, plus Urdu:
 // - Big Shoulders 800/900: condensed sign-painter display for headings and the one big number on a screen.
 // - Space Grotesk with tabular figures: numbers in rows, buttons, units (lines up like a mono, already loaded).
-// - System font: body and labels; best at small sizes, follows the user's font, covers Urdu.
+// - System font: body and labels; best at small sizes, follows the user's font.
+// - Noto Nastaliq Urdu 400/700: every word in Urdu (headings, body, buttons). Its stacked letters need about twice the
+//   font size in line height, so the Urdu scale sets taller lines. Numbers stay in the numeric faces (Western digits).
 // Families are loaded by name in the root layout; a custom family sets the weight, so those styles never set
 // fontWeight.
 export const fontAssets = {
@@ -20,7 +26,12 @@ export const fontAssets = {
   'Numeric-Medium': SpaceGrotesk_500Medium,
   'Numeric-SemiBold': SpaceGrotesk_600SemiBold,
   'Numeric-Bold': SpaceGrotesk_700Bold,
+  'Urdu-Regular': NotoNastaliqUrdu_400Regular,
+  'Urdu-Bold': NotoNastaliqUrdu_700Bold,
 } as const;
+
+/** Which letters the words are in: Latin (English) or Nastaliq (Urdu). */
+export type Script = 'latin' | 'urdu';
 
 type FontFamily = keyof typeof fontAssets;
 const font = (family: FontFamily) => family;
@@ -29,7 +40,12 @@ const numbers: TextStyle = { fontVariant: ['tabular-nums'] };
 const caps: TextStyle = { textTransform: 'uppercase' };
 
 /** Named text styles in one scheme's colours. Line heights are set so big numbers never clip (Android). */
-export function typeFor(c: Colors) {
+export function typeFor(c: Colors, script: Script = 'latin'): TypeScale {
+  const latin = latinTypeFor(c);
+  return script === 'urdu' ? { ...latin, ...urduWordsFor(c) } : latin;
+}
+
+function latinTypeFor(c: Colors) {
   return {
     display: {
       fontFamily: font('Display-Black'),
@@ -90,8 +106,39 @@ export function typeFor(c: Colors) {
       lineHeight: 34,
       color: c.textMuted,
     },
-  } as const satisfies Record<string, TextStyle>;
+  } as const satisfies Record<string, TypeStyle>;
 }
 
-export type TypeScale = ReturnType<typeof typeFor>;
+/**
+ * Urdu replaces every style that sets words; the number styles (metric, metricLarge) keep their faces since digits
+ * stay Western. Nastaliq has no capitals, and its bold carries headings; line height ≈ 2.2× size so the tall
+ * letters and deep descenders don't clip on Android.
+ */
+function urduWordsFor(c: Colors) {
+  const urdu = (bold: boolean, fontSize: number, color: string): TypeStyle => ({
+    fontFamily: font(bold ? 'Urdu-Bold' : 'Urdu-Regular'),
+    fontSize,
+    lineHeight: Math.round(fontSize * 2.2),
+    color,
+  });
+  return {
+    display: urdu(true, 30, c.text),
+    title: urdu(true, 26, c.text),
+    heading: urdu(true, 21, c.text),
+    body: urdu(false, 16, c.text),
+    bodyStrong: urdu(true, 16, c.text),
+    label: urdu(false, 14, c.textMuted),
+    labelStrong: urdu(true, 14, c.text),
+    caption: urdu(false, 12, c.textMuted),
+    overline: urdu(false, 13, c.textMuted),
+    button: urdu(true, 16, c.text),
+    buttonLarge: urdu(true, 19, c.text),
+    // Same 34pt line as `metric`, so the unit still sits on the number's baseline.
+    metricUnit: { ...urdu(false, 14, c.textMuted), lineHeight: 34 },
+  } as const satisfies Partial<TypeScale>;
+}
+
+/** Every named style has a size and line height (layouts compute with them). */
+export type TypeStyle = TextStyle & { fontSize: number; lineHeight: number };
+export type TypeScale = Record<keyof ReturnType<typeof latinTypeFor>, TypeStyle>;
 export type TypeVariant = keyof TypeScale;

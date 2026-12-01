@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { useStrings } from '@/i18n';
 import { spacing } from '@/theme';
 
 import { formatZoneRadius } from './zoneFormat';
@@ -16,18 +17,19 @@ interface ZoneRowProps {
 }
 
 export function ZoneRow({ name, radiusM, busy, disabled, onRemove }: ZoneRowProps) {
+  const t = useStrings();
   return (
     <Card style={styles.row}>
       <View style={styles.text}>
         <AppText variant="bodyStrong" numberOfLines={2}>
           {name}
         </AppText>
-        <AppText variant="label">{formatZoneRadius(radiusM)} radius</AppText>
+        <AppText variant="label">{t.privacy.radius(formatZoneRadius(radiusM, t.units))}</AppText>
       </View>
       <Button
-        label="Remove"
+        label={t.common.remove}
         variant="secondary"
-        accessibilityHint={`Removes the privacy zone ${name} after you confirm.`}
+        accessibilityHint={t.privacy.removeHint(name)}
         busy={busy}
         disabled={disabled}
         onPress={onRemove}

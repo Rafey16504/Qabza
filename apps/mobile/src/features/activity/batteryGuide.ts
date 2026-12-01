@@ -5,65 +5,21 @@ export type BatteryVendor = 'xiaomi' | 'transsion' | 'oppo' | 'vivo' | 'other';
 
 export interface BatteryGuide {
   vendor: BatteryVendor;
-  /** Brand names as players know them. */
-  name: string;
-  steps: readonly string[];
+  /** Brand names as players know them; null for the catch-all, which takes its name from the strings. */
+  brands: string | null;
   /** The dontkillmyapp.com page with screenshots and per-version detail. */
   url: string;
 }
 
 const site = 'https://dontkillmyapp.com';
 
+// The steps themselves are in the strings (`battery.steps[vendor]`), in the player's language.
 export const batteryGuides: readonly BatteryGuide[] = [
-  {
-    vendor: 'xiaomi',
-    name: 'Xiaomi, Redmi, POCO',
-    steps: [
-      'Settings › Apps › Qabza › turn on Autostart.',
-      'Settings › Apps › Qabza › Battery saver › No restrictions.',
-      'Open Recents, then long-press Qabza (or drag it down) and tap the padlock to lock it.',
-    ],
-    url: `${site}/xiaomi`,
-  },
-  {
-    vendor: 'transsion',
-    name: 'Infinix, Tecno, itel',
-    steps: [
-      'Settings › Battery › Battery saving settings: turn off power saving for Qabza.',
-      'Phone Master › Toolbox › Auto-start management: allow Qabza.',
-      'Open Recents and tap the lock on Qabza.',
-    ],
-    url: `${site}/tecno`,
-  },
-  {
-    vendor: 'oppo',
-    name: 'Oppo, Realme',
-    steps: [
-      'Settings › Apps › Qabza › turn on Allow auto launch.',
-      'Settings › Apps › Qabza › Battery usage: allow background activity.',
-      'Open Recents, tap the menu on Qabza and lock it.',
-    ],
-    url: `${site}/oppo`,
-  },
-  {
-    vendor: 'vivo',
-    name: 'Vivo',
-    steps: [
-      'Settings › Apps › Autostart: turn on Qabza.',
-      'Settings › Battery › Background power consumption: allow Qabza.',
-      'Open Recents, tap the menu on Qabza and choose Lock.',
-    ],
-    url: `${site}/vivo`,
-  },
-  {
-    vendor: 'other',
-    name: 'Other phones',
-    steps: [
-      'Settings › Apps › Qabza › Battery: choose Unrestricted (or turn off battery optimisation).',
-      'If your phone has an app lock in Recents, lock Qabza there.',
-    ],
-    url: `${site}/general`,
-  },
+  { vendor: 'xiaomi', brands: 'Xiaomi, Redmi, POCO', url: `${site}/xiaomi` },
+  { vendor: 'transsion', brands: 'Infinix, Tecno, itel', url: `${site}/tecno` },
+  { vendor: 'oppo', brands: 'Oppo, Realme', url: `${site}/oppo` },
+  { vendor: 'vivo', brands: 'Vivo', url: `${site}/vivo` },
+  { vendor: 'other', brands: null, url: `${site}/general` },
 ];
 
 const vendorByMaker: readonly [RegExp, BatteryVendor][] = [

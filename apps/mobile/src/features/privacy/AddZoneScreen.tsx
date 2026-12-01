@@ -10,6 +10,7 @@ import { centerOf } from '@/features/map/circle';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import type { MapViewport, MapZone } from '@/features/map/types';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
+import { issueMessage, useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 import { makeStyles, spacing } from '@/theme';
@@ -23,6 +24,7 @@ const defaultRadiusM = 200;
 /** Place a new zone: the circle sits at the middle of the map; move the map under it, pick a size, save. */
 export function AddZoneScreen() {
   const styles = useStyles();
+  const t = useStrings();
   const { access } = useLocationAccess();
   const located = access === 'granted';
   const [following, setFollowing] = useState(true);
@@ -53,7 +55,7 @@ export function AddZoneScreen() {
       router.back();
     } catch (caught) {
       logCode('Privacy zone add failed', caught);
-      setError(privacyErrorMessage(caught));
+      setError(privacyErrorMessage(caught, t));
       setSaving(false);
     }
   };
@@ -61,16 +63,12 @@ export function AddZoneScreen() {
   const confirmSave = () => {
     setError(null);
     const parsed = privacyZoneInputSchema.shape.label.safeParse(label);
-    setLabelError(parsed.success ? null : (parsed.error.issues[0]?.message ?? 'Check the name.'));
+    setLabelError(parsed.success ? null : issueMessage('zoneLabel', parsed.error.issues[0], t));
     if (!parsed.success || !center) return;
-    Alert.alert(
-      'Add this privacy zone?',
-      'Your stored routes inside the circle are removed and the territory you hold there is released. This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Add zone', onPress: () => void save() },
-      ],
-    );
+    Alert.alert(t.privacy.addTitle, t.privacy.addBody, [
+      { text: t.common.cancel, style: 'cancel' },
+      { text: t.privacy.addConfirm, onPress: () => void save() },
+    ]);
   };
 
   return (
@@ -93,8 +91,8 @@ export function AddZoneScreen() {
       <ScrollView contentContainerStyle={styles.panel} keyboardShouldPersistTaps="handled">
         <RadiusPicker value={radiusM} onChange={setRadiusM} />
         <TextField
-          label="Name (optional)"
-          hint="Only you see it, e.g. Home."
+          label={t.privacy.nameLabel}
+          hint={t.privacy.nameHint}
           value={label}
           onChangeText={setLabel}
           error={labelError}
@@ -103,8 +101,8 @@ export function AddZoneScreen() {
         />
         <FormError message={error} />
         <Button
-          label="Add zone here"
-          accessibilityHint="Asks you to confirm, then adds a privacy zone at the middle of the map."
+          label={t.privacy.addHere}
+          accessibilityHint={t.privacy.addHereHint}
           busy={saving}
           disabled={saving || !center}
           onPress={confirmSave}

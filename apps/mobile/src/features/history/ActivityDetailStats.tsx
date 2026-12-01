@@ -9,6 +9,7 @@ import {
   formatSpeed,
 } from '@/features/activity/format';
 import { paceSPerKm, speedKmh } from '@/features/activity/stats';
+import { useStrings } from '@/i18n';
 import { formatArea } from '@/lib/formatArea';
 import { useScaledBasis } from '@/lib/useScaledBasis';
 import { makeStyles, spacing } from '@/theme';
@@ -19,42 +20,38 @@ import { activityStatusText } from './activityStatusText';
 /** Distance, moving time, pace (speed for rides), then the capture breakdown or where capture stands. */
 export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) {
   const styles = useStyles();
+  const t = useStrings();
   const tileBasis = useScaledBasis(100);
   const movingMs = activity.movingS * 1000;
-  const distance = formatDistance(activity.distanceM);
+  const distance = formatDistance(activity.distanceM, t.units);
   const tiles = [
-    { label: 'Distance', value: distance.value, unit: distance.unit },
-    { label: 'Moving time', value: formatDuration(movingMs), unit: undefined },
+    { label: t.record.stats.distance, value: distance.value, unit: distance.unit },
+    { label: t.record.stats.movingTime, value: formatDuration(movingMs), unit: undefined },
     activity.type === 'cycle'
       ? {
-          label: 'Avg speed',
+          label: t.record.stats.avgSpeed,
           value: formatSpeed(speedKmh(activity.distanceM, movingMs)),
-          unit: 'km/h',
+          unit: t.units.kmh,
         }
       : {
-          label: 'Avg pace',
+          label: t.record.stats.avgPace,
           value: formatPace(paceSPerKm(activity.distanceM, movingMs)),
-          unit: '/km',
+          unit: t.units.perKm,
         },
   ];
+  const area = (m2: number) => formatArea(m2, t.units);
   const capture = activity.capture;
   const lines = capture
     ? [
-        { label: 'New territory', value: formatArea(capture.newM2), mine: true },
-        { label: 'Taken from other players', value: formatArea(capture.takenM2), mine: true },
+        { label: t.detail.newTerritory, value: area(capture.newM2), mine: true },
+        { label: t.detail.taken, value: area(capture.takenM2), mine: true },
         ...(capture.tooLateM2 > 0
-          ? [
-              {
-                label: 'Kept by players there more recently',
-                value: formatArea(capture.tooLateM2),
-                mine: false,
-              },
-            ]
+          ? [{ label: t.detail.tooLate, value: area(capture.tooLateM2), mine: false }]
           : []),
         ...(capture.loopAreaM2 > 0
-          ? [{ label: 'Enclosed by loops', value: formatArea(capture.loopAreaM2), mine: false }]
+          ? [{ label: t.detail.loops, value: area(capture.loopAreaM2), mine: false }]
           : []),
-        { label: 'Covered in total', value: formatArea(capture.coveredM2), mine: false },
+        { label: t.detail.covered, value: area(capture.coveredM2), mine: false },
       ]
     : [];
 
@@ -72,7 +69,7 @@ export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) 
         ))}
       </View>
       <AppText variant="heading" accessibilityRole="header" style={styles.section}>
-        Captured
+        {t.detail.captured}
       </AppText>
       {capture ? (
         lines.map(({ label, value, mine }) => (
@@ -93,7 +90,7 @@ export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) 
           </View>
         ))
       ) : (
-        <AppText>{activityStatusText(activity)}</AppText>
+        <AppText>{activityStatusText(activity, t)}</AppText>
       )}
     </View>
   );

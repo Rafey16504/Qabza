@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { StatTile } from '@/components/ui/StatTile';
+import { useStrings } from '@/i18n';
 import { formatArea } from '@/lib/formatArea';
 import { groupThousands } from '@/lib/formatNumber';
 import { useScaledBasis } from '@/lib/useScaledBasis';
@@ -16,26 +17,38 @@ interface ProfileStatsProps {
 
 /** Area held (the headline, same number as the territory card), then activities and lifetime distance. */
 export function ProfileStats({ stats }: ProfileStatsProps) {
+  const t = useStrings();
   const tileBasis = useScaledBasis(tileBasisPt);
   const tiles = [
-    { label: 'Area held', value: stats ? formatArea(stats.areaHeldM2) : '–', hero: true },
     {
-      label: stats?.activityCount === 1 ? 'Activity' : 'Activities',
+      key: 'area',
+      label: t.profile.areaHeld,
+      value: stats ? formatArea(stats.areaHeldM2, t.units) : '–',
+      hero: true,
+    },
+    {
+      key: 'activities',
+      label: stats?.activityCount === 1 ? t.profile.activity : t.profile.activities,
       value: stats ? groupThousands(stats.activityCount) : '–',
       hero: false,
     },
-    { label: 'Distance', value: stats ? formatTotalDistance(stats.distanceM) : '–', hero: false },
+    {
+      key: 'distance',
+      label: t.profile.distance,
+      value: stats ? formatTotalDistance(stats.distanceM, t.units) : '–',
+      hero: false,
+    },
   ];
 
   return (
     <View style={styles.grid}>
-      {tiles.map(({ label, value, hero }) => (
+      {tiles.map(({ key, label, value, hero }) => (
         <StatTile
-          key={label}
+          key={key}
           label={label}
           value={value}
           hero={hero}
-          spokenValue={value === '–' ? 'loading' : undefined}
+          spokenValue={value === '–' ? t.common.loadingValue : undefined}
           style={[styles.tile, tileBasis, hero && styles.heroTile]}
         />
       ))}

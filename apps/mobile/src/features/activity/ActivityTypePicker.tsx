@@ -6,9 +6,9 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Icon } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { useStrings } from '@/i18n';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
-const labels: Record<ActivityType, string> = { walk: 'Walk', run: 'Run', cycle: 'Cycle' };
 const icons: Record<ActivityType, SymbolViewProps['name']> = {
   walk: { ios: 'figure.walk', android: 'directions_walk' },
   run: { ios: 'figure.run', android: 'directions_run' },
@@ -24,8 +24,14 @@ interface ActivityTypePickerProps {
 export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps) {
   const { colors } = useTheme();
   const styles = useStyles();
+  const t = useStrings();
+  const labels = t.activityTypes.label;
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Activity type" style={styles.row}>
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={t.activityTypes.pickerLabel}
+      style={styles.row}
+    >
       {activityTypeSchema.options.map((type) => {
         const selected = type === value;
         const tint = selected ? colors.onSecondary : colors.text;

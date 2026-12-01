@@ -9,32 +9,34 @@ import { boundsOf } from '@/features/map/mapBounds';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import type { MapViewport } from '@/features/map/types';
 import { useTerritories } from '@/features/territory/useTerritories';
+import { useStrings } from '@/i18n';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 import { ActivityDetailStats } from './ActivityDetailStats';
 import { ActivityFlagNotice } from './ActivityFlagNotice';
 import type { ActivityDetail } from './historyApi';
-import { activityTypeLabel, formatActivityDate } from './historyFormat';
+import { formatActivityDate } from './historyFormat';
 import { useActivityDetail } from './useActivityDetail';
 
 /** One activity: the route over today's territory, then its numbers and what capture made of it. */
 export function ActivityDetailScreen({ activityId }: { activityId: string }) {
   const { colors } = useTheme();
   const styles = useStyles();
+  const t = useStrings();
   const { state, retry } = useActivityDetail(activityId);
 
   if (state.status === 'ready') return <ActivityDetailContent activity={state.activity} />;
   return (
     <View style={[styles.center, styles.screen]}>
-      <Stack.Screen options={{ title: 'Activity' }} />
+      <Stack.Screen options={{ title: t.profile.activityTitle }} />
       {state.status === 'loading' ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel="Loading the activity" />
+        <ActivityIndicator color={colors.accent} accessibilityLabel={t.detail.loading} />
       ) : state.status === 'missing' ? (
-        <AppText style={styles.message}>This activity isn&apos;t available.</AppText>
+        <AppText style={styles.message}>{t.detail.missing}</AppText>
       ) : (
         <>
-          <FormError message="Couldn't load this activity." />
-          <Button label="Try again" variant="secondary" onPress={retry} />
+          <FormError message={t.detail.loadFailed} />
+          <Button label={t.common.tryAgain} variant="secondary" onPress={retry} />
         </>
       )}
     </View>
@@ -43,12 +45,13 @@ export function ActivityDetailScreen({ activityId }: { activityId: string }) {
 
 function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
   const styles = useStyles();
+  const t = useStrings();
   const { height } = useWindowDimensions();
   const [viewport, setViewport] = useState<MapViewport | null>(null);
   const [openedAtMs] = useState(() => Date.now());
   const { territories } = useTerritories(viewport);
   const fitBounds = useMemo(() => boundsOf(activity.segments.flat()), [activity.segments]);
-  const title = activityTypeLabel(activity.type);
+  const title = t.activityTypes.label[activity.type];
 
   return (
     <View style={[styles.flex, styles.screen]}>
@@ -67,22 +70,19 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
           <View style={[styles.center, styles.noRoute]}>
             <AppText style={styles.message}>
               {activity.flags.includes('mock_location') && activity.distanceM === 0
-                ? 'No route is stored for this activity: every location came from a mock-location app.'
-                : 'No route is stored for this activity: it was all inside your privacy zones.'}
+                ? t.detail.noRouteMocked
+                : t.detail.noRouteZones}
             </AppText>
           </View>
         )}
       </View>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <AppText selectable variant="label">
-          {formatActivityDate(activity.startedAtMs, openedAtMs)}
+          {formatActivityDate(activity.startedAtMs, openedAtMs, t.dates)}
         </AppText>
         <ActivityFlagNotice flags={activity.flags} />
         <ActivityDetailStats activity={activity} />
-        <AppText variant="caption">
-          The map shows territory as it is now; the numbers are what this activity did when it was
-          captured.
-        </AppText>
+        <AppText variant="caption">{t.detail.mapNote}</AppText>
       </ScrollView>
     </View>
   );

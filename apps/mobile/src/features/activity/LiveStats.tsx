@@ -2,6 +2,7 @@ import type { ActivityType } from '@qabza/shared';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { useStrings } from '@/i18n';
 import { makeStyles, spacing } from '@/theme';
 
 import { formatDistance, formatDuration, formatPace, formatSpeed } from './format';
@@ -23,22 +24,33 @@ export function LiveStats({
   compact = false,
 }: LiveStatsProps) {
   const styles = useStyles();
-  const distance = formatDistance(distanceM);
+  const t = useStrings();
+  const distance = formatDistance(distanceM, t.units);
   const time = formatDuration(elapsedMs);
   const third =
     activityType === 'cycle'
-      ? { label: 'Avg speed', value: formatSpeed(speedKmh(distanceM, elapsedMs)), unit: 'km/h' }
-      : { label: 'Avg pace', value: formatPace(paceSPerKm(distanceM, elapsedMs)), unit: '/km' };
+      ? {
+          label: t.record.stats.avgSpeed,
+          value: formatSpeed(speedKmh(distanceM, elapsedMs)),
+          unit: t.units.kmh,
+        }
+      : {
+          label: t.record.stats.avgPace,
+          value: formatPace(paceSPerKm(distanceM, elapsedMs)),
+          unit: t.units.perKm,
+        };
 
-  const row = [{ label: 'Time', value: time, unit: '' }, third];
-  if (compact) row.unshift({ label: 'Distance', value: distance.value, unit: distance.unit });
+  const row = [{ label: t.record.stats.time, value: time, unit: '' }, third];
+  if (compact) {
+    row.unshift({ label: t.record.stats.distance, value: distance.value, unit: distance.unit });
+  }
 
   return (
     <View style={styles.container}>
       {!compact && (
         <View
           accessible
-          accessibilityLabel={`Distance ${distance.value} ${distance.unit === 'km' ? 'kilometres' : 'metres'}`}
+          accessibilityLabel={`${t.record.stats.distance} ${distance.spoken}`}
           style={styles.hero}
         >
           <AppText

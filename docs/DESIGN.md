@@ -82,9 +82,19 @@ English (falls back to the local name) with a land-coloured halo (4.5:1 or more)
   +1.5 letter-spacing (R2).
 - **Headings are capitals**: `display`, `title` and `heading` set `textTransform: 'uppercase'` (screen readers keep the
   sentence-case string). A heading-sized **unit** ("km", "m²", "ha") overrides it back to `none`: "M" is not metres.
-- **System font** for body copy and labels: best at small sizes, follows the user's font, covers Urdu (the
-  wordmark's قبضہ is system-drawn).
-- Families are registered as `Display-*` and `Numeric-*` (`fontAssets`, loaded by `useFonts` in the root layout).
+- **System font** for English body copy and labels: best at small sizes, follows the user's font.
+- **Urdu** (step 18): every word-setting variant switches to **Noto Nastaliq Urdu** 400/700 (OFL,
+  `@expo-google-fonts/noto-nastaliq-urdu`) when the app is in Urdu (`typeFor(colors, 'urdu')`, picked by `useTheme()`
+  from the language). Nastaliq has no capitals, bold carries headings, and line height is ≈ 2.2× size (the font's
+  extents are 2.5 em; tighter lines clip its stacked letters on Android). Sizes: display 30, title 26, heading 21,
+  body 16, label 14, caption 12, button 16, buttonLarge 19. Numbers stay **Western digits** in the numeric faces in
+  both languages (owner's call); units are Urdu words (کلومیٹر, مربع میٹر, ہیکٹر). Text that keeps its own script in
+  either language (language names in the picker, the wordmark) reads `typeByScript.latin/urdu`.
+- **RTL**: in Urdu the layout mirrors (I18nManager). Use `start`/`end` (`marginStart`, `borderStartWidth`,
+  `start:`), never left/right; `AppText` aligns text to the start edge. The map itself doesn't mirror: its compass is
+  placed in the top end corner by hand. Checked by `i18n/sourceChecks.test.ts`.
+- Families are registered as `Display-*`, `Numeric-*` and `Urdu-*` (`fontAssets`, loaded by `useFonts` in the root
+  layout).
 - Variants: `display 40`, `title 30`, `heading 23`, `body 17`, `bodyStrong`, `label 15`, `labelStrong`,
   `caption 13`, `overline 13`, `button 17`, `buttonLarge 22`, `metric 26`, `metricLarge 84`, `metricUnit 15`. Screens use
   `<AppText variant>`, never raw `fontSize`.
@@ -135,7 +145,7 @@ to 0.56 so the needle tip stays inside the 66 dp safe circle, indigo background,
 (an indigo rounded square, so it reads the same on the light and the dark splash ground) and the iOS Icon Composer
 layer (`assets/expo.icon`). Change the geometry there, never by editing PNGs; `--check` fails if assets are stale.
 The wordmark is **QABZA** in Big Shoulders Black (`display`), tracked +2 in the accent colour, with قبضہ beside it in
-the system font.
+Noto Nastaliq Urdu Bold, the same in both languages.
 
 ## 9. Don'ts
 

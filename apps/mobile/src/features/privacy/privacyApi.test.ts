@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { en } from '@/i18n/strings/en';
+import { ur } from '@/i18n/strings/ur';
+
 import { parseZoneRows, privacyErrorMessage } from './privacyApi';
 
 describe('parseZoneRows', () => {
@@ -19,15 +22,19 @@ describe('parseZoneRows', () => {
 
 describe('privacyErrorMessage', () => {
   it('explains the zone limit', () => {
-    expect(privacyErrorMessage({ code: '23514', message: 'at most 5 privacy zones' })).toMatch(
+    expect(privacyErrorMessage({ code: '23514', message: 'at most 5 privacy zones' }, en)).toMatch(
       /most privacy zones/,
     );
   });
 
   it('never shows server text for unknown errors', () => {
-    expect(privacyErrorMessage({ code: 'XX000', message: 'internal detail' })).not.toMatch(
+    expect(privacyErrorMessage({ code: 'XX000', message: 'internal detail' }, en)).not.toMatch(
       /internal/,
     );
-    expect(privacyErrorMessage(new Error('network'))).toMatch(/connection/);
+    expect(privacyErrorMessage(new Error('network'), en)).toMatch(/connection/);
+  });
+
+  it('answers in Urdu from the same codes', () => {
+    expect(privacyErrorMessage({ code: '23514' }, ur)).toBe(ur.privacy.errors.tooMany);
   });
 });

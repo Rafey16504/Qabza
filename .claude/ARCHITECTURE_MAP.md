@@ -38,10 +38,11 @@ Qabza/
 │       ├── vitest.integration.config.mts # *.integration.test.ts against the local stack (keys from `supabase status`)
 │       └── src/
 │           ├── expo-types.d.ts # committed twin of the generated expo-env.d.ts (CI has no `expo start`)
-│           ├── app/         #   routes only. _layout.tsx: AuthProvider + SessionGate (Stack.Protected per auth
-│           │                #   status) → (auth)/ sign-in, verify · loading · account-error · onboarding · (tabs)/
-│           │                #   index (Map), record, profile/ (Stack: index, activity/[id], account, privacy,
-│           │                #   privacy-zone, battery)
+│           ├── app/         #   routes only. _layout.tsx: fonts → I18nProvider → theme → AuthProvider + SessionGate
+│           │                #   (Stack.Protected per auth status) → (auth)/ welcome (initial), sign-in (?mode=join|signIn),
+│           │                #   verify · loading · account-error · onboarding · (tabs)/ index (Map), record, profile/
+│           │                #   (Stack: index, activity/[id], account, privacy, privacy-zone, battery) · tour (signed in,
+│           │                #   full-screen modal) · legal/[doc] (terms | privacy, any status, modal)
 │           ├── features/
 │           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
 │           │                #   Android foreground service); recorder.ts (engine singleton, lifecycle, launch recovery);
@@ -59,6 +60,10 @@ Qabza/
 │           │   └── auth/    #   api.ts (Supabase calls, client as param), AuthProvider.tsx + authContext.ts (useAuth,
 │           │                #   status), schemas.ts / errors.ts (+ tests), EmailSignInForm, VerifyCodeForm,
 │           │                #   OnboardingForm, AccountActions (sign out + delete), AccountHeaderButton, SessionGate
+│           │   └── language/ #  LanguagePicker (English / اردو radio pills; Welcome + Account)
+│           │   └── legal/   #   legalDocs.ts (terms | privacy), LegalLinks (sign-up + onboarding), LegalScreen (placeholder pages)
+│           │   └── tour/    #   tourCards.ts (6 cards, qabza.tourSeen, nextStep, + test), TourScreen (Back/Next/Skip, RTL-aware slide)
+│           │   └── welcome/ #   WelcomeScreen (hero, Join / Sign in, language), ClaimGrid (animated claimed-cells motif)
 │           │   └── history/ #   historyApi.ts (my_activities / my_activity / my_stats RPCs, + test + .integration.test.ts),
 │           │                #   historyPaging.ts (merge a reloaded first page, + test), historyFormat.ts +
 │           │                #   activityStatusText.ts (+ tests), useActivityHistory / useActivityDetail / useProfileStats,
@@ -68,20 +73,25 @@ Qabza/
 │           │                #   qabzaMapStyle.ts (qabzaNightStyle + qabzaDayStyle: Mapbox style spec over Streets v8),
 │           │                #   types.ts (LatLng, Basemap, MapBounds, MapViewport, MapTerritory), mapConfig.ts,
 │           │                #   mapBounds.ts (boundsOf, + test), circle.ts (circleRing, centerOf, + test), territoryStyle.ts (territoryStyleFor: mine/others),
-│           │                #   MapScreen (Map tab), LocationRationale, RecenterButton,
+│           │                #   MapScreen (Map tab: area chip, first-visit tour), AreaChip, LocationRationale, RecenterButton,
 │           │                #   useLocationAccess + locationAccess.ts (foreground permission state, + test); zones layer
 │           │   └── privacy/ #   privacyApi.ts (privacy_zones + add_privacy_zone / export_my_data, + test + .integration.test.ts),
 │           │                #   usePrivacyZones, zoneFormat.ts (+ test), shareExport.ts (expo-file-system cache file → expo-sharing),
 │           │                #   PrivacyScreen (zones, export), AddZoneScreen (place on map), RadiusPicker, ZoneRow, ExportDataButton
 │           │   └── territory/ # territoryApi.ts (territories_in_view RPC + own-capture Realtime, + test + .integration.test.ts),
 │           │                #   territoryViewport.ts (needsRefetch, + test), territoryConfig.ts, useTerritories, TerritoryCard
+│           ├── i18n/        #   strings/en.ts (every user-facing string, `Strings` type) + strings/ur.ts (typed against it);
+│           │                #   language.ts (en|ur, device default, RTL reload guard, currentStrings for plain modules, + test),
+│           │                #   I18nProvider (qabza.language, forceRTL + reloadAppAsync) + i18nContext (useStrings, useLanguage),
+│           │                #   validation.ts (issueMessage); strings.test.ts (parity, Urdu script), sourceChecks.test.ts
+│           │                #   (no hard-coded UI text, start/end only, no raw Text, no directional icons); index.ts barrel
 │           ├── theme/       #   design tokens (docs/DESIGN.md): colors.ts (brand, colors.dark/light, mapColors, + contrast/CVD test),
-│           │                #   typography.ts (typeFor: Big Shoulders + Space Grotesk + system), tokens.ts (spacing, radius,
+│           │                #   typography.ts (typeFor(colors, script): Big Shoulders + Space Grotesk + system; Noto Nastaliq Urdu), tokens.ts (spacing, radius,
 │           │                #   touch, motion), navigationTheme.ts (per scheme), contrast.ts (WCAG + CVD distance),
-│           │                #   useTheme.ts (useTheme, makeStyles: follows the system scheme); index.ts = the one entry
+│           │                #   useTheme.ts (useTheme, makeStyles: system scheme × language script); index.ts = the one entry
 │           ├── components/ui/ # generic UI: AppText, Button (pill), PressableScale, Card, StatTile, TextField, Checkbox,
 │           │                #   FormError (announced), FormScreen, BulletList, Wordmark, Icon (expo-symbols, fixed size at any font scale)
-│           └── lib/         #   formatArea.ts (+ formatAreaParts) + formatNumber.ts (+ tests), useScaledBasis.ts (tile flexBasis × font scale), logCode.ts, env.ts (reads EXPO_PUBLIC_*) + publicEnv.ts (Zod schema, + .test.ts), supabase.ts
+│           └── lib/         #   preferences.ts (qabza.* AsyncStorage prefs via Zod), formatArea.ts (+ formatAreaParts) + formatNumber.ts (+ tests), useScaledBasis.ts (tile flexBasis × font scale), logCode.ts, env.ts (reads EXPO_PUBLIC_*) + publicEnv.ts (Zod schema, + .test.ts), supabase.ts
 │                            #   (typed client, AppState auto-refresh), largeSecureStore.ts (encrypted session storage)
 │                            #   android/ ios/ are generated by `expo run:*` (CNG) and gitignored
 ├── docs/

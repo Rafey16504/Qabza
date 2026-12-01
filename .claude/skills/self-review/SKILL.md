@@ -121,6 +121,11 @@ styled `Pressable` navigates with `router.push` (`Link asChild` drops function s
 Auth-gated UI: navigation follows `useAuth().status` guards (no manual redirects after sign-in/out) · errors shown
 via `features/auth/errors.ts`, never raw `error.message` · sign-out still works offline · consent boxes start unticked.
 
+i18n + RTL (step 18): every player-facing word comes from `src/i18n/strings/en.ts` with its Urdu twin in `ur.ts`
+(Western digits, Urdu units) · helpers take `t`, state keeps keys not sentences, Zod issues go through `issueMessage` ·
+start/end only, text through `AppText`, no directional icons (`i18n/sourceChecks.test.ts`) · a new route needs one
+`expo start` to regenerate typed routes · Urdu screens walked on a device (Nastaliq clipping, mirrored layout).
+
 **Design system** — no hex, `fontSize` or spacing literals outside `src/theme/` (grep the diff) · new colour pairs or
 map colours added to `theme/colors.test.ts` · tappables use `PressableScale`/`Button` · motion has a reduced-motion
 path and haptics fire once per player action · no `adjustsFontSizeToFit` on card values · screenshots of every
@@ -158,6 +163,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: i18n/RTL checks: strings modules, start/end, sourceChecks test, typed-route regen (step 18).
 - 2026-12-01: Config plugins checked via introspect modResults; __pycache__ ignored (step 17).
 - 2026-12-01: Basemap swap keeps the camera, 2× font-scale walk, magenta reserved (R2).
 - 2026-12-01: Dark + light checks: tokens via makeStyles/useTheme, both schemes tested and screenshotted (R1).

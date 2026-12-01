@@ -1,5 +1,7 @@
-// Turns Supabase Auth / PostgREST errors into short messages a player can act on. Only the error code is read,
-// never the email or code the player typed.
+import type { Strings } from '@/i18n/strings/en';
+
+// Turns Supabase Auth / PostgREST errors into short messages a player can act on, in their language. Only the error
+// code is read, never the email or code the player typed.
 interface ErrorLike {
   code?: string | undefined;
   status?: number | undefined;
@@ -7,28 +9,32 @@ interface ErrorLike {
   message?: string | undefined;
 }
 
-const byCode: Record<string, string> = {
-  otp_expired: 'That code is wrong or has expired. Check it, or send a new one.',
-  over_email_send_rate_limit: 'Too many codes sent. Wait a minute, then try again.',
-  over_request_rate_limit: 'Too many attempts. Wait a minute, then try again.',
-  email_address_invalid: 'Enter a valid email address.',
-  signup_disabled: 'New sign-ups are paused right now.',
-  user_banned: 'This account is suspended.',
+type AuthMessage = keyof Strings['auth']['errors'];
+
+const byCode: Record<string, AuthMessage> = {
+  otp_expired: 'otpExpired',
+  over_email_send_rate_limit: 'emailRateLimit',
+  over_request_rate_limit: 'requestRateLimit',
+  email_address_invalid: 'emailInvalid',
+  signup_disabled: 'signupDisabled',
+  user_banned: 'userBanned',
 };
 
-const NETWORK_MESSAGE = "Can't reach Qabza. Check your connection and try again.";
-const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';
+export function authErrorMessage(error: unknown, t: Strings): string {
+  return t.auth.errors[authErrorKey(error)];
+}
 
-export function authErrorMessage(error: unknown): string {
-  if (typeof error !== 'object' || error === null) return FALLBACK_MESSAGE;
+function authErrorKey(error: unknown): AuthMessage {
+  if (typeof error !== 'object' || error === null) return 'fallback';
   const { code, status, name, message } = error as ErrorLike;
-  if (code !== undefined && code in byCode) return byCode[code] ?? FALLBACK_MESSAGE;
-  if (status === 429) return byCode.over_request_rate_limit ?? FALLBACK_MESSAGE;
+  const known = code === undefined ? undefined : byCode[code];
+  if (known) return known;
+  if (status === 429) return 'requestRateLimit';
   if (
     name === 'AuthRetryableFetchError' ||
     (message?.includes('Network request failed') ?? false)
   ) {
-    return NETWORK_MESSAGE;
+    return 'network';
   }
-  return FALLBACK_MESSAGE;
+  return 'fallback';
 }

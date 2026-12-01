@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-na
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
+import { useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 import { makeStyles, spacing, useTheme } from '@/theme';
@@ -20,6 +21,7 @@ import { ZoneRow } from './ZoneRow';
 export function PrivacyScreen() {
   const { colors } = useTheme();
   const styles = useStyles();
+  const t = useStrings();
   const { state, reload } = usePrivacyZones();
   const [removing, setRemoving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -32,21 +34,17 @@ export function PrivacyScreen() {
       reload();
     } catch (caught) {
       logCode('Privacy zone delete failed', caught);
-      setError(privacyErrorMessage(caught));
+      setError(privacyErrorMessage(caught, t));
     } finally {
       setRemoving(null);
     }
   };
 
   const confirmRemove = (zone: PrivacyZone, name: string) => {
-    Alert.alert(
-      `Remove ${name}?`,
-      'New activities will be stored and earn territory there again. What the zone already removed stays removed.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: () => void remove(zone) },
-      ],
-    );
+    Alert.alert(t.privacy.removeTitle(name), t.privacy.removeBody, [
+      { text: t.common.cancel, style: 'cancel' },
+      { text: t.common.remove, style: 'destructive', onPress: () => void remove(zone) },
+    ]);
   };
 
   const zones = state.status === 'ready' ? state.zones : [];
@@ -59,27 +57,23 @@ export function PrivacyScreen() {
       contentContainerStyle={styles.content}
     >
       <AppText variant="title" accessibilityRole="header">
-        Privacy zones
+        {t.privacy.zonesTitle}
       </AppText>
-      <AppText style={styles.body}>
-        Mark places like your home. Inside a zone nothing you record is stored and you earn no
-        territory, so your map never points to it. Adding a zone also removes the routes and the
-        territory you already have inside it.
-      </AppText>
+      <AppText style={styles.body}>{t.privacy.zonesBody}</AppText>
       {state.status === 'loading' ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel="Loading your privacy zones" />
+        <ActivityIndicator color={colors.accent} accessibilityLabel={t.privacy.loading} />
       ) : state.status === 'error' ? (
         <>
-          <FormError message="Couldn't load your privacy zones." />
-          <Button label="Try again" variant="secondary" onPress={reload} />
+          <FormError message={t.privacy.loadFailed} />
+          <Button label={t.common.tryAgain} variant="secondary" onPress={reload} />
         </>
       ) : (
         <View style={styles.list}>
           {zones.length === 0 ? (
-            <AppText style={styles.body}>You have no privacy zones yet.</AppText>
+            <AppText style={styles.body}>{t.privacy.none}</AppText>
           ) : (
             zones.map((zone, index) => {
-              const name = zoneName(zone.label, index);
+              const name = zoneName(zone.label, index, t);
               return (
                 <ZoneRow
                   key={zone.id}
@@ -96,32 +90,24 @@ export function PrivacyScreen() {
           )}
           <FormError message={error} />
           <Button
-            label="Add a privacy zone"
+            label={t.privacy.add}
             disabled={full}
             onPress={() => {
               router.push('/profile/privacy-zone');
             }}
           />
           {full ? (
-            <AppText variant="label">
-              You can have up to {privacyZoneLimits.maxZones} zones. Remove one to add another.
-            </AppText>
+            <AppText variant="label">{t.privacy.full(privacyZoneLimits.maxZones)}</AppText>
           ) : null}
         </View>
       )}
 
       <AppText variant="title" accessibilityRole="header" style={styles.section}>
-        Your data
+        {t.privacy.dataTitle}
       </AppText>
-      <AppText style={styles.body}>
-        Each activity keeps a simplified route for your history. The full GPS detail (every location
-        with its time) is deleted {rawTrailRetentionDays} days after the activity. Only you can see
-        either.
-      </AppText>
+      <AppText style={styles.body}>{t.privacy.dataBody(rawTrailRetentionDays)}</AppText>
       <ExportDataButton />
-      <AppText variant="label">
-        To delete everything, use Delete account on the Account screen.
-      </AppText>
+      <AppText variant="label">{t.privacy.deleteNote}</AppText>
     </ScrollView>
   );
 }

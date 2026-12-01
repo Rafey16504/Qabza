@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import { uploadTrail } from '@/features/activity/activityApi';
 import { fetchActivityDetail } from '@/features/history/historyApi';
+import { en } from '@/i18n/strings/en';
 import type { QabzaClient } from '@/lib/supabase';
 
 import { addZone, deleteZone, exportMyData, fetchZones, privacyErrorMessage } from './privacyApi';
@@ -81,7 +82,7 @@ describe('privacy zones and export (local stack)', () => {
 
     const sixth = addZone(player, { lat: 30.6, lng: 71.47, radiusM: 100, label: '' });
     await expect(sixth).rejects.toMatchObject({ code: '23514' });
-    expect(privacyErrorMessage(await sixth.catch((e: unknown) => e))).toMatch(/most/);
+    expect(privacyErrorMessage(await sixth.catch((e: unknown) => e), en)).toMatch(/most/);
 
     await deleteZone(other, first);
     expect(await fetchZones(player)).toHaveLength(5);

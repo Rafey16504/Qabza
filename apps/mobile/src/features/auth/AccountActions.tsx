@@ -4,6 +4,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { discardLocalActivities } from '@/features/activity/recorder';
+import { useStrings } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { spacing } from '@/theme';
 
@@ -12,6 +13,7 @@ import { authErrorMessage } from './errors';
 
 /** Sign out and delete account. Deleting takes one tap plus one confirmation, as easy as signing up. */
 export function AccountActions() {
+  const t = useStrings();
   const [busy, setBusy] = useState<'signOut' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,36 +28,32 @@ export function AccountActions() {
         console.warn('Clearing local activities failed', cause);
       });
     } catch (caught) {
-      setError(authErrorMessage(caught));
+      setError(authErrorMessage(caught, t));
       setBusy(null);
     }
   };
 
   const confirmDelete = () => {
-    Alert.alert(
-      'Delete your account?',
-      'This permanently deletes your profile and all your Qabza data. It cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => void run('delete') },
-      ],
-    );
+    Alert.alert(t.auth.deleteConfirmTitle, t.auth.deleteConfirmBody, [
+      { text: t.common.cancel, style: 'cancel' },
+      { text: t.auth.deleteConfirm, style: 'destructive', onPress: () => void run('delete') },
+    ]);
   };
 
   return (
     <View style={styles.actions}>
       <FormError message={error} />
       <Button
-        label="Sign out"
+        label={t.auth.signOut}
         variant="secondary"
         busy={busy === 'signOut'}
         disabled={busy !== null}
         onPress={() => void run('signOut')}
       />
       <Button
-        label="Delete account"
+        label={t.auth.deleteAccount}
         variant="destructive"
-        accessibilityHint="Permanently deletes your account and data after you confirm."
+        accessibilityHint={t.auth.deleteHint}
         busy={busy === 'delete'}
         disabled={busy !== null}
         onPress={confirmDelete}

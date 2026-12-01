@@ -9,8 +9,9 @@ import Mapbox, {
   Viewport,
 } from '@rnmapbox/maps';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { StyleSheet } from 'react-native';
+import { I18nManager, StyleSheet } from 'react-native';
 
+import { useStrings } from '@/i18n';
 import { env } from '@/lib/env';
 import { makeStyles, useTheme, type ColorScheme } from '@/theme';
 
@@ -153,6 +154,7 @@ export function QabzaMap({
   onViewportChange,
 }: QabzaMapProps) {
   const { scheme } = useTheme();
+  const t = useStrings();
   const layers = useLayerStyles();
   const viewportRef = useRef<ComponentRef<typeof Viewport>>(null);
   // Viewport commands sent before the native map has loaded are dropped, so wait for it.
@@ -202,13 +204,16 @@ export function QabzaMap({
       style={StyleSheet.absoluteFill}
       styleJSON={styleJson}
       compassEnabled
-      compassPosition={{ top: 8 + topInset, right: 8 }}
+      // The compass sits in the top end corner, opposite the area chip, in either layout direction.
+      compassPosition={
+        I18nManager.isRTL ? { top: 8 + topInset, left: 8 } : { top: 8 + topInset, right: 8 }
+      }
       scaleBarEnabled={false}
       logoEnabled
       logoPosition={{ ...ornament, left: 8 }}
       attributionEnabled
       attributionPosition={{ ...ornament, left: 96 }}
-      accessibilityLabel="Map"
+      accessibilityLabel={t.tabs.map}
       onDidFinishLoadingMap={() => {
         setMapLoaded(true);
       }}
