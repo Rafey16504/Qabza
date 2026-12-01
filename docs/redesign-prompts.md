@@ -5,6 +5,10 @@ This replaces step 16's "Night claim" look (saffron/sky). Two chats, R1 then R2,
 `main`. Paste the **Session rules** block from `docs/build-plan.md` (with `<N>` = `R1` / `R2`) and then the prompt.
 These prompts carry the decided values, so a chat doesn't need the screenshots or the exploration page.
 
+**R1 done (2026-12-01):** owner chose dark + light (system). The shipped light values differ from the table below
+(magenta `#94004A`, turquoise `#0B8E7A`, marigold text `#A35400`) because the table's light pair collapses for
+deuteranopia; `docs/DESIGN.md` §2 is now the source of truth for colours.
+
 ## Decided values
 
 | Role | Dark (original) | Light (derived, outlines nudged to ≥3:1) |
@@ -50,11 +54,15 @@ what the token swap does on its own; R2 does the screens.
 
 ```
 Skills: ui-polish, animation, expo:expo-native-ui.
-Read: docs/redesign-prompts.md, docs/DESIGN.md (as R1 left it), the "Progress" R1 line, components/ui/.
+Read: docs/redesign-prompts.md, docs/DESIGN.md (as R1 left it), the "Progress" R1 line, components/ui/,
+apps/mobile/src/theme/useTheme.ts.
 Walk every screen on the emulator (scripts/emu_ui.py screenshot) in each supported mode and fix what the token swap
 broke: hard-coded opacity tints, map overlays (chips, cards over the map), ClaimMoment colours, status bar style,
 Stack header and tab bar colours, splash → first screen flash. Treatment cues from the reference app, done our way:
 condensed uppercase display headlines, uppercase mono labels with letter-spacing, pill buttons, the claimed area as
-the biggest number on the summary. Stress-test with seed_history.py worst-case data and large text. Light mode (if
-chosen): map style switches with the theme without remounting the camera.
+the biggest number on the summary. Stress-test with seed_history.py worst-case data and large text. Light mode (chosen
+in R1): check every screen in both schemes (`adb shell cmd uimode night yes|no`); the map style switches with the
+theme without remounting the camera (QabzaMap picks `qabzaDayStyle` by scheme; verify the camera and layers survive);
+the light splash → first screen. New tokens available: `secondary`/`onSecondary`/`secondaryText` (marigold chips),
+`brand` (static). Wordmark in Big Shoulders. The tab bar, headers and status bar already follow the scheme.
 ```

@@ -6,7 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { useAuth } from '@/features/auth/authContext';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing, useTheme } from '@/theme';
 
 import { ActivityRow } from './ActivityRow';
 import { ProfileStats } from './ProfileStats';
@@ -15,6 +15,8 @@ import { useProfileStats } from './useProfileStats';
 
 /** Profile tab: name, totals, and the player's activities newest first (paged, pull to refresh). */
 export function ProfileScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { profile } = useAuth();
   const history = useActivityHistory();
@@ -110,12 +112,14 @@ export function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.background },
-  content: { gap: spacing.md, padding: spacing.lg, paddingBottom: spacing.xxl },
-  header: { gap: spacing.lg },
-  section: { paddingTop: spacing.sm },
-  spinner: { paddingVertical: spacing.xl },
-  empty: { gap: spacing.lg, paddingVertical: spacing.sm },
-  emptyText: { color: colors.textMuted },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    screen: { backgroundColor: colors.background },
+    content: { gap: spacing.md, padding: spacing.lg, paddingBottom: spacing.xxl },
+    header: { gap: spacing.lg },
+    section: { paddingTop: spacing.sm },
+    spinner: { paddingVertical: spacing.xl },
+    empty: { gap: spacing.lg, paddingVertical: spacing.sm },
+    emptyText: { color: colors.textMuted },
+  }),
+);

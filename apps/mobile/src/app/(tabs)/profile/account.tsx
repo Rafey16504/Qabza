@@ -4,9 +4,10 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { AccountActions } from '@/features/auth/AccountActions';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 
 export default function AccountRoute() {
+  const styles = useStyles();
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
@@ -28,8 +29,10 @@ export default function AccountRoute() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.background },
-  content: { gap: spacing.xl, padding: spacing.xl },
-  intro: { color: colors.textMuted },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    screen: { backgroundColor: colors.background },
+    content: { gap: spacing.xl, padding: spacing.xl },
+    intro: { color: colors.textMuted },
+  }),
+);

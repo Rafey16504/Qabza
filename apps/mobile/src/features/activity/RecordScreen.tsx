@@ -7,7 +7,7 @@ import { LocationRationale } from '@/features/map/LocationRationale';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import { RecenterButton } from '@/features/map/RecenterButton';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
-import { colors, radius, spacing } from '@/theme';
+import { makeStyles, radius, spacing } from '@/theme';
 
 import { ActivityControls } from './ActivityControls';
 import { useActivity } from './activityContext';
@@ -21,6 +21,7 @@ const panelOverlapPt = 24;
 
 /** Record tab: live map with the trail on top, glanceable stats and big controls below. */
 export function RecordScreen() {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const recorder = useActivity();
   const { access, request, openSettings } = useLocationAccess();
@@ -120,20 +121,22 @@ export function RecordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  banner: { position: 'absolute', left: edgePt, right: edgePt },
-  // Above the attribution row (~32pt tall) and the panel's overlap.
-  recenter: { position: 'absolute', right: edgePt, bottom: 40 + panelOverlapPt },
-  panel: {
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xl,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopLeftRadius: radius.xl + spacing.xs,
-    borderTopRightRadius: radius.xl + spacing.xs,
-    borderCurve: 'continuous',
-    marginTop: -panelOverlapPt,
-  },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    banner: { position: 'absolute', left: edgePt, right: edgePt },
+    // Above the attribution row (~32pt tall) and the panel's overlap.
+    recenter: { position: 'absolute', right: edgePt, bottom: 40 + panelOverlapPt },
+    panel: {
+      paddingHorizontal: spacing.xl,
+      paddingVertical: spacing.xl,
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopLeftRadius: radius.xl + spacing.xs,
+      borderTopRightRadius: radius.xl + spacing.xs,
+      borderCurve: 'continuous',
+      marginTop: -panelOverlapPt,
+    },
+  }),
+);

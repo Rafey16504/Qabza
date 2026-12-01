@@ -10,13 +10,14 @@ import {
 } from '@/features/activity/format';
 import { paceSPerKm, speedKmh } from '@/features/activity/stats';
 import { formatArea } from '@/lib/formatArea';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 
 import type { ActivityDetail } from './historyApi';
 import { activityStatusText } from './activityStatusText';
 
 /** Distance, moving time, pace (speed for rides), then the capture breakdown or where capture stands. */
 export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) {
+  const styles = useStyles();
   const movingMs = activity.movingS * 1000;
   const distance = formatDistance(activity.distanceM);
   const tiles = [
@@ -90,19 +91,21 @@ export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) 
   );
 }
 
-const styles = StyleSheet.create({
-  container: { gap: spacing.md },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  tile: { flexGrow: 1, flexBasis: 100 },
-  section: { paddingTop: spacing.sm },
-  line: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    columnGap: spacing.md,
-  },
-  lineLabel: { flexShrink: 1, color: colors.textMuted },
-  lineValue: { fontVariant: ['tabular-nums'] },
-  // Area that became the player's: in their territory colour (the words say it too).
-  mine: { color: colors.mine },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    container: { gap: spacing.md },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+    tile: { flexGrow: 1, flexBasis: 100 },
+    section: { paddingTop: spacing.sm },
+    line: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      columnGap: spacing.md,
+    },
+    lineLabel: { flexShrink: 1, color: colors.textMuted },
+    lineValue: { fontVariant: ['tabular-nums'] },
+    // Area that became the player's: in their territory colour (the words say it too).
+    mine: { color: colors.mine },
+  }),
+);

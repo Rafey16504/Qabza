@@ -2,7 +2,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { colors, spacing } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 import { retryUploadsNow, type UploadStatus } from './uploadQueue';
 import { useUploadStatus } from './useUploadStatus';
@@ -18,6 +18,7 @@ const messages: Record<UploadStatus, string> = {
 
 /** Where the finished activity's upload stands, in words (announced politely as it changes). */
 export function UploadStatusLine({ activityId }: { activityId: string }) {
+  const { colors } = useTheme();
   const status = useUploadStatus(activityId);
 
   return (

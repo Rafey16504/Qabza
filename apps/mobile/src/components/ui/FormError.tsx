@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
-import { colors } from '@/theme';
+import { makeStyles } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -11,6 +11,7 @@ interface FormErrorProps {
 
 /** Error text that screen readers announce when it appears (live region on Android, announcement on iOS). */
 export function FormError({ message }: FormErrorProps) {
+  const styles = useStyles();
   useEffect(() => {
     if (message) AccessibilityInfo.announceForAccessibility(message);
   }, [message]);
@@ -28,6 +29,8 @@ export function FormError({ message }: FormErrorProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  text: { color: colors.danger, fontWeight: '500' },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    text: { color: colors.danger, fontWeight: '500' },
+  }),
+);

@@ -11,12 +11,12 @@ import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { env } from '@/lib/env';
-import { mapColors } from '@/theme';
+import { makeStyles, useTheme, type ColorScheme } from '@/theme';
 
 import { circleRing } from './circle';
 import { mapConfig } from './mapConfig';
-import { firstLabelLayerId, qabzaNightStyle } from './qabzaNightStyle';
-import { territoryStyle } from './territoryStyle';
+import { firstLabelLayerId, qabzaDayStyle, qabzaNightStyle } from './qabzaMapStyle';
+import { territoryStyleFor } from './territoryStyle';
 import type { Basemap, LatLng, MapBounds, MapTerritory, MapViewport, MapZone } from './types';
 
 // The only file that imports the map SDK. Props and callbacks use plain types (types.ts), so a switch to
@@ -25,41 +25,54 @@ void Mapbox.setAccessToken(env.EXPO_PUBLIC_MAPBOX_TOKEN);
 
 const basemapJson: Record<Basemap, string> = {
   night: JSON.stringify(qabzaNightStyle),
+  day: JSON.stringify(qabzaDayStyle),
 };
+const schemeBasemap: Record<ColorScheme, Basemap> = { dark: 'night', light: 'day' };
 
 const toPosition = ({ longitude, latitude }: LatLng): [number, number] => [longitude, latitude];
 
-// Chalk core on an ink casing: stands out on the night map and over both territory colours.
-const trailCasingStyle = {
-  lineColor: mapColors.trailCasing,
-  lineWidth: 9,
-  lineCap: 'round',
-  lineJoin: 'round',
-} as const;
-const trailLineStyle = {
-  lineColor: mapColors.trail,
-  lineWidth: 5,
-  lineCap: 'round',
-  lineJoin: 'round',
-} as const;
-
-// Territory: translucent fill (colour by owner group), outlines that differ in pattern too (solid thick = mine,
-// dashed = others), so the two never rely on colour alone.
 const isMine = ['==', ['get', 'mine'], true] as const;
-const territoryFillStyle = {
-  fillColor: ['case', isMine, territoryStyle.mine.color, territoryStyle.others.color],
-  fillOpacity: ['case', isMine, territoryStyle.mine.fillOpacity, territoryStyle.others.fillOpacity],
-} as const;
-const mineOutlineStyle = {
-  lineColor: territoryStyle.mine.color,
-  lineWidth: territoryStyle.mine.lineWidth,
-  lineJoin: 'round',
-} as const;
-const othersOutlineStyle = {
-  lineColor: territoryStyle.others.color,
-  lineWidth: territoryStyle.others.lineWidth,
-  lineDasharray: [2, 1.5] as number[],
-};
+const isDraft = ['==', ['get', 'draft'], true] as const;
+
+// Map layer styles in the current scheme's colours, built once per scheme.
+const useLayerStyles = makeStyles(({ colors, mapColors }) => {
+  const territory = territoryStyleFor(colors);
+  return {
+    // Light core on a dark casing (night) or dark on light (day): stands out on the basemap and over both
+    // territory colours.
+    trailCasing: {
+      lineColor: mapColors.trailCasing,
+      lineWidth: 9,
+      lineCap: 'round',
+      lineJoin: 'round',
+    },
+    trailLine: { lineColor: mapColors.trail, lineWidth: 5, lineCap: 'round', lineJoin: 'round' },
+    // Territory: translucent fill (colour by owner group), outlines that differ in pattern too (solid thick =
+    // mine, dashed = others), so the two never rely on colour alone.
+    territoryFill: {
+      fillColor: ['case', isMine, territory.mine.color, territory.others.color],
+      fillOpacity: ['case', isMine, territory.mine.fillOpacity, territory.others.fillOpacity],
+    },
+    mineOutline: {
+      lineColor: territory.mine.color,
+      lineWidth: territory.mine.lineWidth,
+      lineJoin: 'round',
+    },
+    othersOutline: {
+      lineColor: territory.others.color,
+      lineWidth: territory.others.lineWidth,
+      lineDasharray: [2, 1.5] as number[],
+    },
+    // Privacy zones: translucent neutral fill with a dashed outline; the zone being placed gets a thicker one.
+    zoneFill: { fillColor: mapColors.zone, fillOpacity: 0.1 },
+    zoneOutline: {
+      lineColor: mapColors.zone,
+      lineWidth: ['case', isDraft, 3, 2],
+      lineDasharray: [2, 1] as number[],
+    },
+    puck: mapColors.trail,
+  } as const;
+});
 
 function territoryCollection(territories: MapTerritory[]): GeoJSON.FeatureCollection {
   return {
@@ -72,15 +85,6 @@ function territoryCollection(territories: MapTerritory[]): GeoJSON.FeatureCollec
     })),
   };
 }
-
-// Privacy zones: translucent neutral fill with a dashed outline; the zone being placed gets a thicker one.
-const isDraft = ['==', ['get', 'draft'], true] as const;
-const zoneFillStyle = { fillColor: mapColors.zone, fillOpacity: 0.1 } as const;
-const zoneOutlineStyle = {
-  lineColor: mapColors.zone,
-  lineWidth: ['case', isDraft, 3, 2],
-  lineDasharray: [2, 1] as number[],
-} as const;
 
 function zoneCollection(zones: MapZone[]): GeoJSON.FeatureCollection {
   return {
@@ -134,7 +138,7 @@ interface QabzaMapProps {
 }
 
 export function QabzaMap({
-  basemap = 'night',
+  basemap,
   showUserLocation,
   following,
   onFollowingChange,
@@ -147,6 +151,8 @@ export function QabzaMap({
   onTerritoryPress,
   onViewportChange,
 }: QabzaMapProps) {
+  const { scheme } = useTheme();
+  const layers = useLayerStyles();
   const viewportRef = useRef<ComponentRef<typeof Viewport>>(null);
   // Viewport commands sent before the native map has loaded are dropped, so wait for it.
   const [mapLoaded, setMapLoaded] = useState(false);
@@ -178,7 +184,7 @@ export function QabzaMap({
   return (
     <MapView
       style={StyleSheet.absoluteFill}
-      styleJSON={basemapJson[basemap]}
+      styleJSON={basemapJson[basemap ?? schemeBasemap[scheme]]}
       compassEnabled
       compassPosition={{ top: 8 + topInset, right: 8 }}
       scaleBarEnabled={false}
@@ -243,35 +249,35 @@ export function QabzaMap({
         <FillLayer
           id="qabza-territory-fill"
           belowLayerID={firstLabelLayerId}
-          style={territoryFillStyle}
+          style={layers.territoryFill}
         />
         <LineLayer
           id="qabza-territory-others"
           belowLayerID={firstLabelLayerId}
           filter={['!', isMine]}
-          style={othersOutlineStyle}
+          style={layers.othersOutline}
         />
         <LineLayer
           id="qabza-territory-mine"
           belowLayerID={firstLabelLayerId}
           filter={isMine}
-          style={mineOutlineStyle}
+          style={layers.mineOutline}
         />
       </ShapeSource>
       {zoneShape && (
         <ShapeSource id="qabza-zones" shape={zoneShape}>
-          <FillLayer id="qabza-zones-fill" style={zoneFillStyle} />
-          <LineLayer id="qabza-zones-outline" style={zoneOutlineStyle} />
+          <FillLayer id="qabza-zones-fill" style={layers.zoneFill} />
+          <LineLayer id="qabza-zones-outline" style={layers.zoneOutline} />
         </ShapeSource>
       )}
       {trailShape && (
         <ShapeSource id="qabza-trail" shape={trailShape}>
-          <LineLayer id="qabza-trail-casing" style={trailCasingStyle} />
-          <LineLayer id="qabza-trail-line" style={trailLineStyle} />
+          <LineLayer id="qabza-trail-casing" style={layers.trailCasing} />
+          <LineLayer id="qabza-trail-line" style={layers.trailLine} />
         </ShapeSource>
       )}
       {showUserLocation && (
-        <LocationPuck pulsing={{ isEnabled: true, color: mapColors.trail, radius: 'accuracy' }} />
+        <LocationPuck pulsing={{ isEnabled: true, color: layers.puck, radius: 'accuracy' }} />
       )}
     </MapView>
   );

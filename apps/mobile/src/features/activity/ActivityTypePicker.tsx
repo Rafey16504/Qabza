@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { colors, radius, spacing, touch } from '@/theme';
+import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 const labels: Record<ActivityType, string> = { walk: 'Walk', run: 'Run', cycle: 'Cycle' };
 const icons: Record<ActivityType, SymbolViewProps['name']> = {
@@ -21,6 +21,8 @@ interface ActivityTypePickerProps {
 
 /** Three large radio buttons: icon plus label, selection shown by fill and border, not colour alone. */
 export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="Activity type" style={styles.row}>
       {activityTypeSchema.options.map((type) => {
@@ -50,19 +52,21 @@ export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps)
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.sm },
-  flex: { flex: 1 },
-  option: {
-    minHeight: touch.moving,
-    borderRadius: radius.lg,
-    borderCurve: 'continuous',
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
-  },
-  selected: { backgroundColor: colors.accent, borderColor: colors.accent },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', gap: spacing.sm },
+    flex: { flex: 1 },
+    option: {
+      minHeight: touch.moving,
+      borderRadius: radius.lg,
+      borderCurve: 'continuous',
+      borderWidth: 2,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.xs,
+      paddingVertical: spacing.sm,
+    },
+    selected: { backgroundColor: colors.accent, borderColor: colors.accent },
+  }),
+);

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -16,6 +16,7 @@ interface FormScreenProps {
 
 /** Scrollable, keyboard-aware screen with a heading, for short forms. */
 export function FormScreen({ title, intro, header, children }: FormScreenProps) {
+  const styles = useStyles();
   return (
     <SafeAreaView style={styles.flex}>
       <KeyboardAvoidingView
@@ -35,8 +36,10 @@ export function FormScreen({ title, intro, header, children }: FormScreenProps) 
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1, justifyContent: 'center', gap: spacing.xl, padding: spacing.xl },
-  intro: { color: colors.textMuted },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    content: { flexGrow: 1, justifyContent: 'center', gap: spacing.xl, padding: spacing.xl },
+    intro: { color: colors.textMuted },
+  }),
+);

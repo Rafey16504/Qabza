@@ -5,8 +5,8 @@ export interface LatLng {
   longitude: number;
 }
 
-/** Basemap look: 'night' is QABZA's own style (qabzaNightStyle.ts). */
-export type Basemap = 'night';
+/** Basemap look, QABZA's own styles (qabzaMapStyle.ts). QabzaMap follows the colour scheme unless one is given. */
+export type Basemap = 'night' | 'day';
 
 /** A lng/lat box. */
 export interface MapBounds {

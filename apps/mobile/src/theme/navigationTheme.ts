@@ -1,27 +1,32 @@
-import { DarkTheme, type Theme } from 'expo-router';
+import { DarkTheme, DefaultTheme, type Theme } from 'expo-router';
 
-import { colors } from './colors';
-import { type } from './typography';
+import type { ColorScheme, Colors } from './colors';
+import type { TypeScale } from './typography';
 
-/** Headers, tab bar and screen backgrounds drawn by the navigator, in QABZA's palette. */
-export const navigationTheme: Theme = {
-  ...DarkTheme,
-  dark: true,
-  colors: {
-    primary: colors.accent,
-    background: colors.background,
-    card: colors.surface,
-    text: colors.text,
-    border: colors.border,
-    notification: colors.danger,
-  },
-};
+/** Headers, tab bar and screen backgrounds drawn by the navigator, in one scheme's palette. */
+export function navigationThemeFor(scheme: ColorScheme, c: Colors): Theme {
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  return {
+    ...base,
+    dark: scheme === 'dark',
+    colors: {
+      primary: c.accent,
+      background: c.background,
+      card: c.surface,
+      text: c.text,
+      border: c.border,
+      notification: c.danger,
+    },
+  };
+}
 
-/** Stack header look, spread into every Stack's screenOptions: ink header, display-font title, no hairline. */
-export const stackScreenOptions = {
-  headerStyle: { backgroundColor: colors.background },
-  headerTintColor: colors.text,
-  headerTitleStyle: { fontFamily: type.heading.fontFamily },
-  headerShadowVisible: false,
-  contentStyle: { backgroundColor: colors.background },
-} as const;
+/** Stack header look, spread into every Stack's screenOptions: flat header, display-font title, no hairline. */
+export function stackScreenOptionsFor(c: Colors, type: TypeScale) {
+  return {
+    headerStyle: { backgroundColor: c.background },
+    headerTintColor: c.text,
+    headerTitleStyle: { fontFamily: type.heading.fontFamily },
+    headerShadowVisible: false,
+    contentStyle: { backgroundColor: c.background },
+  } as const;
+}

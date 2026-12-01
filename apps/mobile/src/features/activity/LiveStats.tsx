@@ -2,7 +2,7 @@ import type { ActivityType } from '@qabza/shared';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, spacing, type } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 
 import { formatDistance, formatDuration, formatPace, formatSpeed } from './format';
 import { paceSPerKm, speedKmh } from './stats';
@@ -15,6 +15,7 @@ interface LiveStatsProps {
 
 /** Glanceable numbers: distance huge, time and pace (speed for cycling) below. Tabular digits so they don't jiggle. */
 export function LiveStats({ type: activityType, distanceM, elapsedMs }: LiveStatsProps) {
+  const styles = useStyles();
   const distance = formatDistance(distanceM);
   const time = formatDuration(elapsedMs);
   const third =
@@ -78,13 +79,20 @@ export function LiveStats({ type: activityType, distanceM, elapsedMs }: LiveStat
 // The numbers start huge; past 1.4x large-text scaling they'd push the controls off small screens.
 const heroMaxScale = 1.4;
 
-const styles = StyleSheet.create({
-  container: { gap: spacing.sm },
-  hero: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: spacing.sm },
-  heroValue: { flexShrink: 1 },
-  unit: { color: colors.textMuted },
-  row: { flexDirection: 'row', gap: spacing.md },
-  stat: { flex: 1, alignItems: 'center' },
-  valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
-  statValue: { fontSize: type.metric.fontSize + 6, lineHeight: type.metric.lineHeight + 6 },
-});
+const useStyles = makeStyles(({ colors, type }) =>
+  StyleSheet.create({
+    container: { gap: spacing.sm },
+    hero: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      justifyContent: 'center',
+      gap: spacing.sm,
+    },
+    heroValue: { flexShrink: 1 },
+    unit: { color: colors.textMuted },
+    row: { flexDirection: 'row', gap: spacing.md },
+    stat: { flex: 1, alignItems: 'center' },
+    valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
+    statValue: { fontSize: type.metric.fontSize + 6, lineHeight: type.metric.lineHeight + 6 },
+  }),
+);

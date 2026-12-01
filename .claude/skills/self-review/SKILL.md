@@ -124,6 +124,8 @@ via `features/auth/errors.ts`, never raw `error.message` · sign-out still works
 map colours added to `theme/colors.test.ts` · tappables use `PressableScale`/`Button` · motion has a reduced-motion
 path and haptics fire once per player action · no `adjustsFontSizeToFit` on card values · screenshots of every
 changed screen on the emulator.
+Two schemes: no colour/type token read at module scope (only `makeStyles`/`useTheme`; `brand` for pre-router files) ·
+colors.test.ts covers dark *and* light, incl. the mine/others CVD distance · screenshots in both (`cmd uimode night yes|no`).
 
 **F. Docs & git** — CLAUDE.md rule 1 table followed (map, quick start, overview, practices, game design, work log)
 with Last Updated dates · commit only the step's files · attribution lines.
@@ -152,6 +154,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Dark + light checks: tokens via makeStyles/useTheme, both schemes tested and screenshotted (R1).
 - 2026-12-01: Design-system checks: tokens only, contrast test rows, reduced motion, no shrink-to-fit (step 16).
 - 2026-12-01: Anti-cheat checks: flag + drop together, flags at insert, no flag for lone spikes (step 15).
 - 2026-12-01: Privacy checks: zone stripping for new trail data, raw-trail retention, edge tolerance (step 14).

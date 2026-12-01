@@ -2,7 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import { StyleSheet } from 'react-native';
 
 import { PressableScale } from '@/components/ui/PressableScale';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing, useTheme } from '@/theme';
 
 interface RecenterButtonProps {
   /** Already following the player: shown filled, and announced as selected. */
@@ -13,6 +13,8 @@ interface RecenterButtonProps {
 export const recenterButtonSizePt = 56;
 
 export function RecenterButton({ active, onPress }: RecenterButtonProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <PressableScale
       accessibilityRole="button"
@@ -34,16 +36,18 @@ export function RecenterButton({ active, onPress }: RecenterButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    width: recenterButtonSizePt,
-    height: recenterButtonSizePt,
-    borderRadius: recenterButtonSizePt / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.overlay,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
-  },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    button: {
+      width: recenterButtonSizePt,
+      height: recenterButtonSizePt,
+      borderRadius: recenterButtonSizePt / 2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.overlay,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
+    },
+  }),
+);

@@ -1,6 +1,6 @@
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, radius, spacing, touch, type } from '@/theme';
+import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 import { FormError } from './FormError';
@@ -13,6 +13,8 @@ interface TextFieldProps extends Omit<TextInputProps, 'style' | 'accessibilityLa
 
 /** Text input with a visible label, an optional hint and an announced error. */
 export function TextField({ label, error = null, hint, ...inputProps }: TextFieldProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.field}>
       <AppText variant="labelStrong">{label}</AppText>
@@ -31,15 +33,17 @@ export function TextField({ label, error = null, hint, ...inputProps }: TextFiel
   );
 }
 
-const styles = StyleSheet.create({
-  field: { gap: spacing.sm },
-  input: {
-    ...type.body,
-    minHeight: touch.regular,
-    borderWidth: 1.5,
-    borderRadius: radius.md,
-    borderCurve: 'continuous',
-    paddingHorizontal: spacing.lg,
-    backgroundColor: colors.surface,
-  },
-});
+const useStyles = makeStyles(({ colors, type }) =>
+  StyleSheet.create({
+    field: { gap: spacing.sm },
+    input: {
+      ...type.body,
+      minHeight: touch.regular,
+      borderWidth: 1.5,
+      borderRadius: radius.md,
+      borderCurve: 'continuous',
+      paddingHorizontal: spacing.lg,
+      backgroundColor: colors.surface,
+    },
+  }),
+);

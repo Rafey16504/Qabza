@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { formatArea } from '@/lib/formatArea';
-import { colors, spacing } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 import { flagReason } from './activityFlags';
 import type { CaptureResult } from './captureApi';
@@ -40,6 +40,7 @@ function describe(result: CaptureResult): string[] {
 
 /** After upload: "working it out" until the server's capture result arrives, then what this activity claimed. */
 export function CaptureResultLine({ activityId }: { activityId: string }) {
+  const { colors } = useTheme();
   const serverId = useSyncExternalStore(
     subscribeUploads,
     () => getServerActivityId(activityId) ?? null,

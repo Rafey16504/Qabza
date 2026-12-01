@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
-import { colors, spacing } from '@/theme';
+import { makeStyles, spacing, useTheme } from '@/theme';
 
 import { ExportDataButton } from './ExportDataButton';
 import { deleteZone, privacyErrorMessage, type PrivacyZone } from './privacyApi';
@@ -18,6 +18,8 @@ import { ZoneRow } from './ZoneRow';
 
 /** Privacy zones and the player's data: what is kept, export, and where deleting lives. */
 export function PrivacyScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { state, reload } = usePrivacyZones();
   const [removing, setRemoving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -124,10 +126,12 @@ export function PrivacyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.background },
-  content: { gap: spacing.lg, padding: spacing.xl, paddingBottom: spacing.xxxl },
-  section: { marginTop: spacing.lg },
-  body: { color: colors.textMuted },
-  list: { gap: spacing.md },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    screen: { backgroundColor: colors.background },
+    content: { gap: spacing.lg, padding: spacing.xl, paddingBottom: spacing.xxxl },
+    section: { marginTop: spacing.lg },
+    body: { color: colors.textMuted },
+    list: { gap: spacing.md },
+  }),
+);

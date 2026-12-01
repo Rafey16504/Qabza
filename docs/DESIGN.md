@@ -2,68 +2,88 @@
 
 The visual identity of QABZA (قبضہ, "Claim your city"). Code is the source of truth for values:
 `apps/mobile/src/theme/` (tokens), `apps/mobile/src/components/ui/` (primitives),
-`apps/mobile/src/features/map/qabzaNightStyle.ts` (basemap). This file says **why** and the rules for using them.
+`apps/mobile/src/features/map/qabzaMapStyle.ts` (basemaps). This file says **why** and the rules for using them.
 
 ---
 
-## 1. Direction: "Night claim"
+## 1. Direction: "Truck Art"
 
-A city at night, seen from above, where the ground you've claimed glows. The map is quiet ink; your territory is the
-brightest thing on screen; numbers read like a scoreboard. Not a fitness tracker (no orange-and-white feed, no
-pace-chart chrome) and not a neon game (no gradients, no glow).
+Pakistani truck art, on a map: deep indigo ground, saturated magenta, marigold and turquoise, condensed sign-painter
+headings. Loud where it's yours, quiet everywhere else. Not a fitness tracker (no orange-and-white feed, no pace-chart
+chrome) and not a neon game (no gradients, no glow).
 
-- **Dark only.** The app is played over a dark map; light screens next to it would flash. `userInterfaceStyle: 'dark'`.
-- **One brand colour, saffron, and it means "yours".** Buttons, your territory, your claimed area, the app icon.
-  Everything else stays neutral so saffron keeps its meaning.
+- **Dark + light, following the system setting** (`userInterfaceStyle: 'automatic'`). Dark is the original palette;
+  light is derived from it. Components read tokens through `useTheme()` / `makeStyles()`; nothing caches one scheme's
+  colours at module scope (files loaded before the router import `brand` statically).
+- **Magenta means "yours".** Primary actions, your territory, the icon's ring. Turquoise means other players.
+  Marigold is the secondary accent (chips, club/older claims). 60-30-10: indigo/neutral ground 60 %, magenta +
+  marigold 30 %, turquoise 10 %.
 - **Density: balanced. Motion: restrained,** with one designed beat (the claim).
 
 ## 2. Colour (`theme/colors.ts`)
 
-| Token | Hex | Role |
-|---|---|---|
-| `background` | `#0F1217` ink 950 | Screens. Never pure black. |
-| `surface` | `#181C23` | Cards, panels, tab bar, inputs |
-| `surfaceRaised` | `#212731` | Pull-to-refresh, raised bits |
-| `border` | `#2E3542` | Hairlines, unselected outlines |
-| `borderStrong` | `#5C6576` | Secondary button and input outlines (3:1 on ink) |
-| `text` | `#F3F0E8` chalk | Body and headings (warm, not blue-white) |
-| `textMuted` | `#A7AEBA` | Labels, notes, units |
-| `accent` = `mine` | `#FFB020` saffron | Primary actions and **the player's own territory** |
-| `onAccent` | `#1F1503` | Text on saffron |
-| `others` | `#5BB8F0` sky | Every other player's territory |
-| `danger` / `onDanger` | `#FF7B6B` / `#2A0D08` | Delete, errors, recording dot |
-| `warning` / `onWarning` | `#FFD866` / `#231B00` | GPS lost banner, anti-cheat notice edge |
-| `success` | `#4CD3A5` | Reserved |
-| `overlay` | ink 92% | Chips and cards floating over the map |
+| Token | Dark | Light | Role |
+|---|---|---|---|
+| `background` | `#15102B` indigo | `#F4F3FA` | Screens |
+| `surface` | `#201A3B` | `#FFFFFF` | Cards, panels, tab bar, inputs |
+| `surfaceRaised` | `#221B42` | `#ECEAF5` | Pull-to-refresh, raised bits |
+| `border` | `#3A3263` | `#DCD8EA` | Hairlines, unselected outlines |
+| `borderStrong` | `#756C9E` | `#8A84A6` | Secondary button and input outlines (3:1) |
+| `text` | `#FBF3FF` | `#120F1F` | Body and headings |
+| `textMuted` | `#B8AED6` | `#57516E` | Labels, notes, units |
+| `accent` = `mine` | `#FF2E88` magenta | `#94004A` | Primary actions and **the player's own territory** |
+| `onAccent` | `#0B0B0B` | `#FFFFFF` | Text on accent |
+| `others` | `#19E3C6` turquoise | `#0B8E7A` | Every other player's territory (outline/fill, not body text) |
+| `secondary` / `onSecondary` | `#FF8A00` / `#0B0B0B` | same | Marigold fills: chips, club/older claims |
+| `secondaryText` | `#FF8A00` | `#A35400` | Marigold as text |
+| `danger` / `onDanger` | `#FF6B5B` / `#1F0806` | `#C62828` / `#FFFFFF` | Delete, errors, recording dot |
+| `warning` / `onWarning` | `#FFD23F` / `#1A1300` | `#8A5A00` / `#FFFFFF` | GPS lost banner, anti-cheat notice edge |
+| `success` | `#5BE37D` | `#17703A` | Reserved |
+| `overlay` | indigo 92 % | white 94 % | Chips and cards floating over the map |
 
-Every text pair clears **4.5:1** on all three surfaces, and every territory/trail/zone outline clears **3:1** on every
-basemap fill. `theme/colors.test.ts` checks all of it: change a value and the test says what broke.
+`brand` holds the original Truck Art values (icon, splash, Android notification). **The light column departs from
+the redesign spec on purpose:** the spec's light magenta `#FF2E88` and turquoise `#119986` have the same luminance and
+collapse into one colour for deuteranopia, and `#FF2E88` can't be text on white. Light magenta is deepened to
+`#94004A` (4.5:1 as text, white text on it) and turquoise to `#0B8E7A`.
+
+Checked in `theme/colors.test.ts` for **both schemes**: every text token clears **4.5:1** on all three surfaces,
+every on-colour clears 4.5:1 on its fill, `borderStrong` 3:1, every territory/trail/zone outline **3:1 on every
+basemap fill**, map labels 4.5:1 on their halo, and **mine vs others at least 0.12 apart in OKLab** for normal,
+protan, deutan and tritan vision (Machado 2009 simulation in `contrast.ts`). Change a value and the test says what
+broke.
 
 ### Territory palette (colour-blind safe)
 
-- **Mine: saffron, solid 3 pt outline, 28% fill. Others: sky, dashed 2 pt outline, 18% fill.** Orange vs sky blue
-  is the Okabe–Ito pair that stays distinct for protanopia, deuteranopia and tritanopia, and the outline pattern
-  differs too, so colour is never the only cue.
-- Privacy zones are neutral grey (`mapColors.zone`), dashed, so they never read as anyone's territory.
-- The trail is chalk on an ink casing: readable over land, water, parks and both territory colours.
-- A new owner group (teams, step 20) needs a new **pattern** as well as a colour, and a row in `colors.test.ts`.
+- **Mine: magenta, solid 3 pt outline, 28 % fill. Others: turquoise, dashed 2 pt outline, 18 % fill.** The outline
+  pattern differs too, so colour is never the only cue. If a colour pair fails the CVD test, adjust lightness; never
+  drop the pattern rule.
+- Privacy zones are neutral (`mapColors.zone`), dashed, so they never read as anyone's territory.
+- The trail is the text colour on a casing of the background colour: readable over every fill and both territories.
+- A new owner group (clubs, games) needs a new **pattern** as well as a colour, and rows in `colors.test.ts`.
 
-## 3. The map: "Qabza Night" (`features/map/qabzaNightStyle.ts`)
+## 3. The map: "Qabza Night" and "Qabza Day" (`features/map/qabzaMapStyle.ts`)
 
-Our own Mapbox style spec over Mapbox Streets v8 tiles, kept in the repo (no Studio account needed; reviewable in
-PRs). Ink land, deep-navy water, dark-green parks, roads in two greys, **footpaths dashed and kept visible** (that's
-where players go). Labels in English (falls back to the local name), grey with an ink halo (≥4.5:1). Territory is
-drawn **under** the labels (`belowLayerID` = `road-label`) so street names stay readable. Mapbox logo and
-attribution stay on. Colours live in `mapColors`.
+One Mapbox style spec over Mapbox Streets v8 tiles, kept in the repo (no Studio account; reviewable in PRs), built
+twice from `mapColors.dark` / `mapColors.light`. `QabzaMap` uses the current scheme's style unless a `basemap` is
+passed. **Night**: indigo land, deep-blue water, dark teal parks, roads in two indigo greys. **Day**: pale lavender
+land, white roads with cream majors, pale blue water and green parks; every day fill stays light enough for the
+turquoise outline to clear 3:1. Both: **footpaths dashed and kept visible** (that's where players go), labels in
+English (falls back to the local name) with a land-coloured halo (4.5:1 or more), territory drawn **under** the labels
+(`belowLayerID` = `road-label`). Mapbox logo and attribution stay on.
 
 ## 4. Type (`theme/typography.ts`)
 
-- **Space Grotesk** (SIL OFL, `@expo-google-fonts/space-grotesk`, loaded by `useFonts` in the root layout) for
-  display, titles, headings, buttons and **all numbers** (tabular figures). Geometric, a little technical, map-like.
-- **System font** for body copy and labels: best at small sizes, follows the user's font, covers Urdu (the wordmark's
-  قبضہ is system-drawn).
-- Variants: `display 34`, `title 24`, `heading 20`, `body 17`, `bodyStrong`, `label 15`, `labelStrong`,
-  `caption 13`, `button 17`, `buttonLarge 22`, `metric 26`, `metricLarge 72`, `metricUnit 15`. Screens use
+- **Big Shoulders** 800/900 (SIL OFL, `@expo-google-fonts/big-shoulders`, the current Google family of Big Shoulders
+  Display) for `display`, `title`, `heading` and `metricLarge` (the one big number on a screen: live distance,
+  claimed area). Condensed sign-painter letters, the truck-art voice.
+- **Space Grotesk** (OFL) with tabular figures for **numbers in rows** (`metric`, `metricUnit`) and buttons. Chosen in
+  R1 over JetBrains Mono: its tabular figures line up like a mono, it was already loaded, and a third family costs
+  bundle size for little. R2's "mono labels" cue = Space Grotesk Medium, uppercase, letter-spaced.
+- **System font** for body copy and labels: best at small sizes, follows the user's font, covers Urdu (the
+  wordmark's قبضہ is system-drawn).
+- Families are registered as `Display-*` and `Numeric-*` (`fontAssets`, loaded by `useFonts` in the root layout).
+- Variants: `display 40`, `title 30`, `heading 23`, `body 17`, `bodyStrong`, `label 15`, `labelStrong`,
+  `caption 13`, `button 17`, `buttonLarge 22`, `metric 26`, `metricLarge 84`, `metricUnit 15`. Screens use
   `<AppText variant>`, never raw `fontSize`.
 - Every variant has an explicit `lineHeight`. Numbers never use `adjustsFontSizeToFit` in cards (it clipped the top
   of the value on Android, step 13's pace bug); values wrap, with the unit split off in `metricUnit`. The one
@@ -80,7 +100,7 @@ attribution stay on. Colours live in `mapColors`.
 
 ## 6. Components (`components/ui/`)
 
-`AppText` · `Button` (primary saffron / secondary outline / destructive coral; regular / large) · `PressableScale`
+`AppText` · `Button` (primary magenta / secondary outline / destructive red; regular / large) · `PressableScale`
 (press-in sink to 0.97 in 120 ms; dims when disabled) · `Card` + `cardStyle` · `StatTile` (label, value, unit;
 wraps, never shrinks) · `TextField` · `Checkbox` · `FormError` (announced) · `FormScreen` (optional `header`) ·
 `BulletList` · `Wordmark`. Extract on the second use; screens never set colours on these, they pick a variant.
@@ -90,7 +110,7 @@ wraps, never shrinks) · `TextField` · `Checkbox` · `FormError` (announced) ·
 - Press feedback on press-in (`PressableScale`), not on release. UI motion ≤ 300 ms, ease-out, never ease-in.
 - Selection haptic on the activity type and zone radius pickers; Warning haptic when GPS is lost (existing).
 - **The claim** (`features/activity/ClaimMoment.tsx`): when the capture result arrives while the summary is open and
-  the activity claimed ground, a saffron territory tile stamps in (spring, damping 0.6, ~500 ms), "+area is yours
+  the activity claimed ground, a territory tile in the mine colour stamps in (spring, damping 0.6, ~500 ms), "+area is yours
   now" rises in after it, and one **Success** haptic fires as it lands. A result that was already there shows
   without motion or haptic.
 - **Reduced motion**: no scale, rise or overshoot; a 250 ms fade stays (it explains the change) and the haptic stays
@@ -99,16 +119,19 @@ wraps, never shrinks) · `TextField` · `Checkbox` · `FormError` (announced) ·
 
 ## 8. Brand marks (`scripts/brand_icons.py`)
 
-The mark is a **rounded-square loop, filled, with a trail crossing its corner**: a claimed block, a closed loop,
-and a Q. Saffron on ink. One script renders the app icon, Android adaptive layers (foreground in the 66% safe zone,
-ink background, monochrome), the splash mark and the iOS Icon Composer layer (`assets/expo.icon`). Change the
-geometry there, never by editing PNGs. The wordmark is **QABZA** in Space Grotesk Bold, tracked +2, saffron, with
-قبضہ beside it.
+The mark is **L15 "Compass Q"** on a 100×100 grid: a magenta ring `circle(50,50,r28)` stroke 7, marigold N/S/E/W
+ticks (`M50 16V24 M50 76V84 M16 50H24 M76 50H84`, stroke 3), a turquoise needle `50,50 60,44 88,88 44,60` that
+crosses the ring like the tail of a Q, and a magenta centre dot r6, on indigo. Inverted variant (for later use):
+magenta ground, indigo ring and dot. One script renders the app icon, the Android adaptive layers (foreground scaled
+to 0.56 so the needle tip stays inside the 66 dp safe circle, indigo background, white monochrome), the splash tile
+(an indigo rounded square, so it reads the same on the light and the dark splash ground) and the iOS Icon Composer
+layer (`assets/expo.icon`). Change the geometry there, never by editing PNGs; `--check` fails if assets are stale.
+The wordmark is **QABZA** tracked +2 in the accent colour, with قبضہ beside it (R2 restyles it).
 
 ## 9. Don'ts
 
 - No hex colours, font sizes or spacing literals outside `theme/` (a one-off optical nudge gets a comment).
-- No saffron for anything that isn't the player's or the primary action. No sky for anything but other players.
+- No magenta for anything that isn't the player's or the primary action. No turquoise for anything but other players.
 - No gradients, glows, glassmorphism, emoji as icons, or celebratory motion the player didn't cause.
 - No colour-only meaning: every state has words, an icon or a pattern too.
 

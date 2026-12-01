@@ -34,8 +34,10 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - Generic, style-only building blocks go in `src/components/ui/`, free of feature details.
 - **Style from the theme** (`@/theme`, docs/DESIGN.md): colours, spacing, radius, type and motion are tokens; text is
   `<AppText variant>`; tappables are `PressableScale` (or `Button`). No hex, `fontSize` or spacing literals outside
-  `src/theme/`. The app is dark only. A new colour pair or map colour gets a row in `theme/colors.test.ts`.
-  Files that load before the router (recorder engine) import `@/theme/colors`, not the barrel.
+  `src/theme/`. The app is dark + light (system setting): read colours and type through `useTheme()` or
+  `const useStyles = makeStyles(({ colors }) => StyleSheet.create(...))`, never at module scope. A new colour pair or
+  map colour gets a row in `theme/colors.test.ts` (both schemes). Files that load before the router (recorder
+  engine, app.config.ts) import `brand` from `@/theme/colors`, not the barrel.
 - Navigate from a styled `Pressable` with `router.push`, not `<Link asChild>`: the Link slot drops a function `style`
   (card background, 44pt min size).
 - Shape reusable components with props and composition (`children`, slots), not piles of boolean flags.
@@ -94,8 +96,9 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   (all owners there, so losers shrink too). Tiles must nest in the worker's lock regions. Clients read shapes only through
   `public.territories_in_view` (shapes, name, total area; bounded viewport and owner count).
 - **Map viewport changes come from `onCameraChanged` + a settle timer**, not `onMapIdle` (the pulsing puck keeps the map
-  from ever going idle). Mine (saffron, solid) vs others (sky, dashed) differ by outline pattern too, never colour alone.
-  The basemap is our `qabzaNightStyle` (style JSON in the repo); app layers go under `firstLabelLayerId`.
+  from ever going idle). Mine (magenta, solid) vs others (turquoise, dashed) differ by outline pattern too, never colour alone.
+  The basemap is our `qabzaNightStyle` / `qabzaDayStyle` (`qabzaMapStyle.ts`, style JSON in the repo, picked by
+  scheme); app layers go under `firstLabelLayerId`.
 - **The player's own history reads through invoker RPCs** (`public.my_activities` keyset-paged, `my_activity`,
   `my_stats`): RLS decides the rows, the stored simplified `route` goes out as GeoJSON (no fix times; null when zones hid
   it all), area held = own cells × cell area. Times shown are the stored `moving_s` (each segment's first to last fix),

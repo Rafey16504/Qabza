@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { colors, radius, spacing, touch } from '@/theme';
+import { makeStyles, radius, spacing, touch } from '@/theme';
 
 import { formatZoneRadius } from './zoneFormat';
 
@@ -15,6 +15,7 @@ interface RadiusPickerProps {
 
 /** The zone sizes the app offers, as a radio group. */
 export function RadiusPicker({ value, onChange }: RadiusPickerProps) {
+  const styles = useStyles();
   return (
     <View style={styles.group}>
       <AppText variant="labelStrong">Size (radius)</AppText>
@@ -43,21 +44,23 @@ export function RadiusPicker({ value, onChange }: RadiusPickerProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  group: { gap: spacing.sm },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  option: {
-    minHeight: touch.min,
-    minWidth: 64,
-    paddingHorizontal: spacing.md,
-    borderWidth: 1.5,
-    borderRadius: radius.md,
-    borderCurve: 'continuous',
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  selected: { borderColor: colors.accent, backgroundColor: colors.accent },
-  selectedText: { color: colors.onAccent },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    group: { gap: spacing.sm },
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    option: {
+      minHeight: touch.min,
+      minWidth: 64,
+      paddingHorizontal: spacing.md,
+      borderWidth: 1.5,
+      borderRadius: radius.md,
+      borderCurve: 'continuous',
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    selected: { borderColor: colors.accent, backgroundColor: colors.accent },
+    selectedText: { color: colors.onAccent },
+  }),
+);

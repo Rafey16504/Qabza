@@ -5,7 +5,7 @@ import { AppText } from '@/components/ui/AppText';
 import { cardStyle } from '@/components/ui/Card';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { formatDistance, formatDuration } from '@/features/activity/format';
-import { spacing, touch } from '@/theme';
+import { makeStyles, spacing, touch } from '@/theme';
 
 import type { ActivitySummaryRow } from './historyApi';
 import { activityTypeLabel, formatActivityDate } from './historyFormat';
@@ -18,6 +18,7 @@ interface ActivityRowProps {
 
 /** One history row: type and date, distance and moving time, what capture made of it. Opens the detail. */
 export function ActivityRow({ activity, nowMs }: ActivityRowProps) {
+  const styles = useStyles();
   const router = useRouter();
   const typeLabel = activityTypeLabel(activity.type);
   const date = formatActivityDate(activity.startedAtMs, nowMs);
@@ -47,13 +48,15 @@ export function ActivityRow({ activity, nowMs }: ActivityRowProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: { ...cardStyle, minHeight: touch.min, paddingVertical: spacing.md + 2 },
-  topLine: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    columnGap: spacing.sm,
-  },
-  numbers: { fontVariant: ['tabular-nums'] },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    row: { ...cardStyle(colors), minHeight: touch.min, paddingVertical: spacing.md + 2 },
+    topLine: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'baseline',
+      columnGap: spacing.sm,
+    },
+    numbers: { fontVariant: ['tabular-nums'] },
+  }),
+);
