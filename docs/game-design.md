@@ -146,6 +146,17 @@ A GPS trail reveals where someone lives, works and runs every day.
 7. Social layer: friends, clans/teams, leaderboards (city, neighbourhood).
 8. ~~Privacy defaults~~ **Decided (step 14)**: strict zones applied retroactively, 100–1000 m, max 5; raw trails
    30 days, simplified route kept until account deletion (§5).
+9. Planned routes (steps 21–22): snap-to-roads / routing source (Mapbox APIs vs self-hosted OSRM/Valhalla), what
+   "shared routes" means, and how a shared route's start is hidden.
+10. Progression (step 23): XP formula and level curve; flagged activities earn none.
+11. Game modes (step 24): Private games among friends need their own ownership layer; clubs share a team colour.
+12. Competitions (step 25): cash prizes may count as a lottery/gambling in Pakistan and under store rules; non-cash
+    rewards are the default until legal advice says otherwise.
+13. Watch imports (step 26): Health Connect / HealthKit first; whether imported activities (no per-fix mocked flag)
+    earn full territory.
+14. Monetisation (step 30): whether there is a Pro tier at launch; safety and privacy features are never paid.
+15. Visual identity: **decided 2026-12-01**, "Truck Art" palette (indigo, magenta, marigold, turquoise) and the
+    "Compass Q" mark (`docs/redesign-prompts.md`); dark only or dark + light is asked in redesign chat R1.
 
 ---
 

@@ -298,34 +298,150 @@ vehicle_speed_mps 6/7/13, vehicle_window_s 60, max_accel_mps2 2 over accel_windo
 flagged (`activities.flags`); tighten vehicle speed only if real car or rickshaw stretches slip under it.
 ```
 
-## Phase 7: Launch prep
+## Phase 6b: Redesign (Truck Art)
 
-### Step 18: Cloud + production plumbing
+Owner picked palette #04 Truck Art + logo L15 Compass Q (2026-12-01). Two chats, **R1** (tokens, brand, map style) and
+**R2** (apply across screens); their prompts and the decided values are in `docs/redesign-prompts.md`. Do them before
+step 18 so new screens are built in the new look.
+
+## Phase 7: The full game loop (from the reference app's features)
+
+The owner's reference app (screenshots in the gitignored `example/` folder; never copy its name, art or text) shows the
+features below. Each step builds what the feature *does*, in Qabza's own design. "Decision first" steps stop and ask.
+
+### Step 18: Welcome, feature tour and Urdu
+```
+Skills: expo:expo-router, ui-design, ui-polish, animation.
+First launch: a hero screen ("Claim your city", Join / Sign in), then auth as today (Google/Apple buttons appear in
+step 27; leave the slot). Terms + privacy links on the sign-up screen (pages can be placeholders, flagged).
+First map open: a skippable 5–7 card tour (claim by trail, close loops, most recent claim wins, privacy zones, the
+area chip), shown once (AsyncStorage `qabza.*`), reachable again from Account.
+Language picker (English / اردو) on the welcome screen and in Account: add i18n (expo-localization + one strings
+module per language, keys typed), move every user-facing string, Urdu in Noto Nastaliq Urdu with RTL layout checked
+on each screen. Ask me whether Urdu shows Western or Urdu digits.
+```
+
+### Step 19: Recording flow v2
+```
+Skills: expo:expo-native-ui, animation, ui-polish.
+Read: game-design.md §2, the activity feature folder (ranges).
+Pre-start screen: activity type (Run / Walk / Ride), options sheet, chosen route slot (filled in step 21), Start.
+During: claimed-area estimate as the big number (local corridor estimate, labelled as an estimate; the server
+decides), "Start moving" chip while stationary, distance / time / pace row, Pause, Resume and hold-to-finish (no
+accidental stops). Motion permission (Android Activity Recognition, iOS Motion & Fitness) with our own rationale
+screen first: send a per-segment "on foot / cycling / in vehicle" hint with the upload and add an anti-cheat flag
+when the phone says vehicle (new activity_flag value + sentence; drop, never punish, per CODING_PRACTICES).
+End screen: auto name ("Evening run", in the chosen language), editable name + optional note (stored, owner-only),
+Save or Resume. Link the summary to the activity detail (left undone in step 13).
+```
+
+### Step 20: Activities tab, search and the "needs attention" inbox
+```
+Skills: expo:expo-router, ui-polish, supabase:supabase-postgres-best-practices.
+Profile becomes three segments: Progress (step 23 fills it), Activities, Inbox. Activities: search own activities by
+name / date / type (server-side, keyset paging stays), rename. Inbox: uploads still queued or failed, and activities
+that earned nothing with the reason ("too short", flags from activityFlags.ts, "inside privacy zones"), dismissable
+one by one or all (dismissal stored server-side). pgTAP for any new RPC/column.
+```
+
+### Step 21: Routes I: draw, save and follow (decision first)
+```
+Skills: supabase:supabase-postgres-best-practices, expo:expo-native-ui.
+Ask me first: snap-to-roads source (Mapbox Map Matching / Directions API: free tier then paid, sends route points to
+Mapbox; or self-hosted OSRM/Valhalla on OSM Pakistan later). Recommend one with costs.
+Then: Routes screen from the map (My routes; toggles for my routes / territories), manual drawing with tap-to-add
+points, snap to roads on/off, undo / redo / clear, live distance and a **projected capture** (server RPC running the
+corridor + loop maths on the planned line against current ownership: new / taken / already mine, no writes), "Loop
+closed" badge. `public.routes` (owner-only, RLS, cascade on account deletion, privacy zones stripped like trails).
+Follow a saved route while recording: route under the live trail, no turn-by-turn.
+```
+
+### Step 22: Routes II: auto-build loops and shared routes (decision first)
+```
+Ask me first: what "shared" means (public to everyone / friends / clubs) and how a route's start is protected (a
+shared route must never reveal where someone lives: trim it inside privacy zones, and ask whether to also trim the
+first/last 200 m).
+Auto-build: target distance with less / more, "start near me", "prefer new land" (scores candidate loops by
+projected unclaimed + rivals' area), "new loop" to reroll, save. Uses the step 21 routing source.
+```
+
+### Step 23: Progress: levels, challenges, rivals, personal bests (decision first)
+```
+Ask me first: the XP formula (area claimed, area taken back, distance, streaks?) and level curve, with a recommended
+default; XP must never reward risky behaviour or vehicle trips (flagged activities earn none).
+Server computes XP/levels (never the client). Progress segment: level + XP bar, area held and best, rivals (players
+you took cells from / who took yours most, from private.activity_captures; names only, no locations or times),
+challenges (one-off onboarding tasks: first loop, set a privacy zone, add a profile picture, plan a route), personal
+bests (largest single claim, longest loop, most area held). Profile picture via Supabase Storage (owner-write bucket,
+size + type limits, removed on account deletion).
+```
+
+### Step 24: Social: friends, clubs, private games, leaderboards (decision first)
+```
+Read: game-design.md §7 q7. Propose the scope with me before building.
+Map header modes: Solo (today's map), Private (a private game among invited friends with its own ownership layer)
+and Club (members' territory shown as one team colour). Friends by invite code/link, clubs with join/leave,
+leaderboards (city / neighbourhood by area held, weekly). Every new owner group gets a pattern plus a colour
+(DESIGN.md rule). Private games need their own cells table or a game_id on cells: design and EXPLAIN it first.
+```
+
+### Step 25: Seasons, collectables and competitions (decision first)
+```
+Ask me first, and flag the legal side: cash-prize competitions with "entries" can count as a lottery or gambling in
+Pakistan and under store rules; recommend non-cash rewards (badges, territory skins, sponsor vouchers) unless I get
+legal advice. Then build: seasons with start/end, collectable badges for milestones, cosmetic territory skins
+(pattern/fill only, never hiding the mine/others outline difference), a competitions list with time left.
+```
+
+### Step 26: Device sync: import from watches (decision first)
+```
+Ask me first: Health Connect (Android) + HealthKit (iOS) cover most watches (Garmin, Samsung, Fitbit, Polar via their
+apps) without partner deals; direct Garmin / Strava / COROS APIs need approval. Recommend the first slice.
+Imported activities go through the same upload_activity path and anti-cheat; they have no per-fix mocked flag, so
+decide with me whether they earn full territory. Sync screen: connected sources, last sync; imports that can't be
+added (with reasons) land in the step 20 inbox. Never import without the user turning a source on.
+```
+
+## Phase 8: Launch prep
+
+### Step 27: Cloud + production plumbing
 ```
 Skills: supabase:supabase, expo:eas-app-stores, expo:eas-update, expo:expo-dev-client.
 Needs from me: Supabase cloud project (Free plan, Mumbai region), Expo account, Google Cloud OAuth client,
-(Apple dev account when ready). Link + push migrations, Google + Apple sign-in, Sentry (review what data it sends
-and scrub coordinates), EAS build profiles (development / preview / production), EAS Update channels, env per
-profile. Note: the Free plan pauses after a week of inactivity; plan the upgrade before public launch.
+(Apple dev account when ready). Link + push migrations, Google + Apple sign-in (buttons in the step 18 slot), Sentry
+(review what data it sends and scrub coordinates), EAS build profiles (development / preview / production), EAS
+Update channels, env per profile. Note: the Free plan pauses after a week of inactivity; plan the upgrade before
+public launch.
 ```
 
-### Step 19: iOS parity
+### Step 28: Notifications
 ```
-Run /ios-sync: background location modes, permission strings, Apple sign-in, map attribution, App Store rules.
-Then /ios-install for the iPhone build.
-```
-
-### Step 20: Social layer (decision first)
-```
-Read: game-design.md §7 q7. Propose leaderboard (city / neighbourhood by area held), friends, and clubs scope with
-me before building. Then implement the chosen slice.
+Skills: expo:expo-native-ui.
+Push (expo-notifications, FCM/APNs from step 27): "your territory was taken" (batched, at most a few a day, quiet
+hours), capture ready, challenge done. Bell + in-app list on the map header. Per-type opt-outs in Account; ask before
+turning any on (consent is explicit). No location in payloads.
 ```
 
-### Step 21: Store release
+### Step 29: iOS parity
+```
+Run /ios-sync: background location modes, motion permission string, permission strings, Apple sign-in, map
+attribution, HealthKit entitlement (if step 26 used it), App Store rules. Then /ios-install for the iPhone build.
+```
+
+### Step 30: Pro tier (decision first, optional)
+```
+Ask me first whether to monetise at launch. If yes: which features are Pro (e.g. unlimited auto-built routes; safety
+and privacy features are never Pro), price in PKR, store subscriptions (RevenueCat or expo-iap; review its data),
+restore purchases, no dark patterns: free features never degrade, cancelling is easy, counters like "10 free uses
+left" are honest and server-enforced.
+```
+
+### Step 31: Store release
 ```
 Skills: expo:eas-app-stores.
-Store listings (Qabza: Claim Your City), privacy labels / data safety form matching what we actually collect,
-screenshots, account deletion link, trademark check reminder (game-design.md §6), internal testing tracks.
+Store listings (Qabza: Claim Your City, English + Urdu), privacy labels / data safety form matching what we actually
+collect (now including motion data, health imports, profile pictures), screenshots, account deletion link,
+trademark check reminder (game-design.md §6), internal testing tracks.
 ```
 
 ---
@@ -416,6 +532,9 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   `useFonts`. Basemap = `qabzaNightStyle.ts` (style JSON, territory under `road-label`). Icons come from `scripts/brand_icons.py`.
   `ClaimMoment` stamps + Success haptic. Pace clip fixed (no shrink-to-fit). Emulator: the map freezes after a
   background → `am force-stop` + relaunch. Pre-existing: `seed_history.py` fails a step-14/15 constraint; fix it in 17.
+- Planning (2026-12-01): owner picked palette "Truck Art" + logo "Compass Q" (values and R1/R2 prompts in
+  docs/redesign-prompts.md; they supersede step 16's saffron/sky). Old steps 18–21 are now 27, 29, 24, 31; new steps
+  18–26, 28 and 30 add the reference app's features (screenshots in gitignored `example/`). Most are decision-first.
 
 ---
 
