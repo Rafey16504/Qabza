@@ -7,6 +7,8 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-01: Step 17 tooling: themed Android Alert dialogs, battery-saver guide screen, field-report script and release-APK setup (device field test deferred to step 26b).
+
 - 2026-12-01: R2: Truck Art applied to every screen (caps headings, overline labels, pill buttons, marigold chips, claimed area as the summary's big number), checked in dark, light and large text; map camera survives a theme switch.
 
 - 2026-12-01: Redesign R1: "Truck Art" palette in dark and light (following the phone's setting), colour-blind and contrast tests for both, indigo night and lavender day maps, Big Shoulders headings and the new "Compass Q" app icon.

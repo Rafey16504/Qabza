@@ -1,15 +1,17 @@
 import 'tsx/cjs'; // lets Expo's config loader require the TS env module below
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+import { withAndroidDialogTheme } from './plugins/withAndroidDialogTheme';
+import { withLocalCleartext } from './plugins/withLocalCleartext';
 import { parsePublicEnv } from './src/lib/publicEnv';
 import { brand, colors } from './src/theme/colors';
 
 // Fails the build early (names only, no values) if apps/mobile/.env has a missing or malformed EXPO_PUBLIC_* var.
-parsePublicEnv(process.env);
+const env = parsePublicEnv(process.env);
 
 const BUNDLE_ID = 'com.qabza.app';
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
+const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Qabza',
   slug: 'qabza',
@@ -68,3 +70,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     reactCompiler: true,
   },
 });
+
+// Our own plugins are functions, which the `plugins` list type doesn't take: apply them by wrapping.
+export default (context: ConfigContext): ExpoConfig =>
+  withLocalCleartext(
+    withAndroidDialogTheme(baseConfig(context), {
+      light: { accent: colors.light.accent, surface: colors.light.surface },
+      dark: { accent: colors.dark.accent, surface: colors.dark.surface },
+    }),
+    { supabaseUrl: env.EXPO_PUBLIC_SUPABASE_URL },
+  );

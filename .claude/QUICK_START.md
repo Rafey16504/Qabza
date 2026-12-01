@@ -42,6 +42,16 @@ need Metro. `apps/mobile/android/` is generated (gitignored) and `npm run androi
 plugins to an existing one: after adding a plugin run `cd apps/mobile && npx expo prebuild -p android --clean --no-install`
 first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min.
 
+**Release-like APK on a real phone (field tests)**: USB debugging on, phone in `adb devices`, local stack running.
+```bash
+cd apps/mobile && EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 npx expo run:android --variant release --device <id>
+adb -s <id> reverse tcp:54321 tcp:54321   # phone's 127.0.0.1:54321 → PC (redo after each replug)
+```
+The release APK bundles the JS (no Metro) and is signed with the debug key. Plain http is allowed only because the
+Supabase URL is http (`plugins/withLocalCleartext.ts`). Recordings made away from the PC stay queued in SQLite and upload
+once the phone is plugged in again with `adb reverse` set. Low memory: `npm run db:stop` and `gradlew --stop` around the build.
+Analyse what came back with `python scripts/field_report.py --email <phone account>`.
+
 **Windows "Filename longer than 260 characters" (ninja)**: enable long paths (`LongPathsEnabled=1`) *and* replace
 `%LOCALAPPDATA%\Android\Sdk\cmake\3.22.1\bin\ninja.exe` with ninja ≥ 1.12 (github.com/ninja-build/ninja releases;
 the bundled 1.10.2 ignores long paths). Done on this PC (old one kept as `ninja.exe.bak`).
@@ -59,6 +69,7 @@ python scripts/seed_territories.py --clear          # remove seeded players (do 
 python scripts/seed_history.py --email EMAIL [--long-name --cells N]  # LOCAL only: worst-case Profile data (1,284 activities)
 python scripts/seed_history.py --email EMAIL --clear [--name NAME]     # remove it (and restore the display name)
 python scripts/brand_icons.py [--check]              # render app icon / adaptive layers / splash / iOS icon (docs/DESIGN.md §8)
+python scripts/field_report.py --email EMAIL [--last N]   # LOCAL only: gaps, accuracy, speeds vs anti-cheat, flags, capture per activity
 ```
 Git Bash rewrites `/sdcard/...` paths for adb; set `MSYS_NO_PATHCONV=1` when calling adb directly.
 

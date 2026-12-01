@@ -21,6 +21,15 @@ export default function AccountRoute() {
           router.push('/profile/privacy');
         }}
       />
+      {process.env.EXPO_OS === 'android' && (
+        <Button
+          label="Keep recording with the screen off"
+          variant="secondary"
+          onPress={() => {
+            router.push('/profile/battery');
+          }}
+        />
+      )}
       <AppText style={styles.intro}>
         Deleting your account removes your activities, trails and territory for good.
       </AppText>

@@ -21,6 +21,9 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - Absolute imports through the `@/` alias (`@/*` → `apps/mobile/src/*`). Avoid `../../../` chains.
 - **Maps go through `QabzaMap`** (`features/map/QabzaMap.tsx`), the only file allowed to import the map SDK (ESLint
   `no-restricted-imports`). Its props use plain types (`LatLng`, `Basemap`); add new map features as wrapper props.
+- Native config we own is a typed config plugin in `apps/mobile/plugins/` (one per file), applied by wrapping the
+  config in `app.config.ts`; never hand-edit the generated `android/`. Check its output with
+  `npx expo config --type introspect`.
 - Install Expo packages with `npx expo install`. Native modules Expo Go lacks (maps, background location) mean the
   app runs as a dev build; keep that the documented default.
 

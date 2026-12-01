@@ -27,3 +27,6 @@ Thumbs.db
 .idea/
 
 example/
+
+# Python bytecode from scripts/
+__pycache__/
