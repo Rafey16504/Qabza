@@ -12,6 +12,7 @@ import Animated, {
 
 import { AppText } from '@/components/ui/AppText';
 import { territoryStyleFor } from '@/features/map/territoryStyle';
+import { useStrings } from '@/i18n';
 import { formatArea, formatAreaParts } from '@/lib/formatArea';
 import { makeStyles, motion, radius, spacing } from '@/theme';
 
@@ -32,7 +33,8 @@ const stampMs = motion.claim * 0.55;
 export function ClaimMoment({ claimedM2, live }: ClaimMomentProps) {
   const styles = useStyles();
   const reduced = useReducedMotion();
-  const area = formatAreaParts(claimedM2);
+  const t = useStrings();
+  const area = formatAreaParts(claimedM2, t.units);
 
   useEffect(() => {
     if (live) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -53,14 +55,14 @@ export function ClaimMoment({ claimedM2, live }: ClaimMomentProps) {
     <View
       accessible
       accessibilityRole="summary"
-      accessibilityLabel={`Claimed ${formatArea(claimedM2)}. It's yours now.`}
+      accessibilityLabel={t.summary.claimedSpoken(formatArea(claimedM2, t.units))}
       style={styles.column}
     >
       <Animated.View entering={live ? stamp : undefined} style={styles.tile}>
         <View style={styles.tileFill} />
       </Animated.View>
       <Animated.View entering={live ? rise : undefined} style={styles.text}>
-        <AppText variant="overline">Claimed</AppText>
+        <AppText variant="overline">{t.summary.claimed}</AppText>
         <View style={styles.areaRow}>
           {/* The biggest number on the summary; one line, like the live distance (DESIGN.md §4). */}
           <AppText
@@ -76,7 +78,7 @@ export function ClaimMoment({ claimedM2, live }: ClaimMomentProps) {
             {area.unit}
           </AppText>
         </View>
-        <AppText variant="label">is yours now</AppText>
+        <AppText variant="label">{t.summary.yoursNow}</AppText>
       </Animated.View>
     </View>
   );

@@ -38,7 +38,8 @@ npm run android                  # prebuild + compile + install the dev build on
 npm run dev:mobile               # Metro for the installed dev build (after the first `npm run android`)
 ```
 Native code changes (new native package, config plugin, app.config.ts) need `npm run android` again; JS changes only
-need Metro. `apps/mobile/android/` is generated (gitignored) and `npm run android` does **not** re-apply new config
+need Metro. A new route needs one `npx expo start` (or `npm run dev:mobile`) in `apps/mobile` to regenerate the typed
+routes in `.expo/types/router.d.ts` before `npm run typecheck` accepts `router.push('/new-route')`. `apps/mobile/android/` is generated (gitignored) and `npm run android` does **not** re-apply new config
 plugins to an existing one: after adding a plugin run `cd apps/mobile && npx expo prebuild -p android --clean --no-install`
 first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min.
 

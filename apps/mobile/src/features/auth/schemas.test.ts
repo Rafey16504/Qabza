@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { emailSchema, firstIssue, onboardingSchema, otpCodeSchema } from './schemas';
+import { en } from '@/i18n/strings/en';
+import { issueMessage } from '@/i18n/validation';
+
+import { emailSchema, onboardingSchema, otpCodeSchema } from './schemas';
 
 describe('emailSchema', () => {
   it('trims and lower-cases', () => {
@@ -10,7 +13,8 @@ describe('emailSchema', () => {
   it.each(['', 'player', 'player@', '@example.com', 'a b@example.com'])('rejects %j', (value) => {
     const result = emailSchema.safeParse(value);
     expect(result.success).toBe(false);
-    if (!result.success) expect(firstIssue(result.error)).toBe('Enter a valid email address.');
+    if (!result.success)
+      expect(issueMessage('email', result.error.issues[0], en)).toBe(en.validation.emailInvalid);
   });
 });
 
@@ -22,7 +26,8 @@ describe('otpCodeSchema', () => {
   it.each(['12345', '1234567', '12a456', ''])('rejects %j', (value) => {
     const result = otpCodeSchema.safeParse(value);
     expect(result.success).toBe(false);
-    if (!result.success) expect(firstIssue(result.error)).toBe('Enter the 6-digit code.');
+    if (!result.success)
+      expect(issueMessage('otp', result.error.issues[0], en)).toBe(en.validation.otpFormat);
   });
 });
 
@@ -37,7 +42,8 @@ describe('onboardingSchema', () => {
   it('rejects when terms are not accepted', () => {
     const result = onboardingSchema.safeParse({ displayName: 'Ali', acceptedTerms: false });
     expect(result.success).toBe(false);
-    if (!result.success) expect(firstIssue(result.error)).toBe('Accept the terms to continue.');
+    if (!result.success)
+      expect(issueMessage('terms', result.error.issues[0], en)).toBe(en.validation.acceptTerms);
   });
 
   it('rejects an empty name', () => {

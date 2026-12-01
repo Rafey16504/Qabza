@@ -7,6 +7,8 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-01: Step 18: welcome hero (Join / Sign in), placeholder terms + privacy pages, 6-card game tour, map area chip, and English / Urdu (typed strings, Noto Nastaliq, RTL with reload, Western digits).
+
 - 2026-12-01: Step 17 tooling: themed Android Alert dialogs, battery-saver guide screen, field-report script and release-APK setup (device field test deferred to step 26b).
 
 - 2026-12-01: R2: Truck Art applied to every screen (caps headings, overline labels, pill buttons, marigold chips, claimed area as the summary's big number), checked in dark, light and large text; map camera survives a theme switch.

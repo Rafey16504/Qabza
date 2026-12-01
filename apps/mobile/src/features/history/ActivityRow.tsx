@@ -5,10 +5,11 @@ import { AppText } from '@/components/ui/AppText';
 import { cardStyle } from '@/components/ui/Card';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { formatDistance, formatDuration } from '@/features/activity/format';
+import { useStrings } from '@/i18n';
 import { makeStyles, spacing, touch } from '@/theme';
 
 import type { ActivitySummaryRow } from './historyApi';
-import { activityTypeLabel, formatActivityDate } from './historyFormat';
+import { formatActivityDate } from './historyFormat';
 import { activityStatusText } from './activityStatusText';
 
 interface ActivityRowProps {
@@ -20,17 +21,18 @@ interface ActivityRowProps {
 export function ActivityRow({ activity, nowMs }: ActivityRowProps) {
   const styles = useStyles();
   const router = useRouter();
-  const typeLabel = activityTypeLabel(activity.type);
-  const date = formatActivityDate(activity.startedAtMs, nowMs);
-  const distance = formatDistance(activity.distanceM);
+  const t = useStrings();
+  const typeLabel = t.activityTypes.label[activity.type];
+  const date = formatActivityDate(activity.startedAtMs, nowMs, t.dates);
+  const distance = formatDistance(activity.distanceM, t.units);
   const time = formatDuration(activity.movingS * 1000);
-  const status = activityStatusText(activity);
+  const status = activityStatusText(activity, t);
 
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={`${typeLabel}, ${date}. ${distance.value} ${distance.unit}, ${time}. ${status}`}
-      accessibilityHint="Opens the activity"
+      accessibilityLabel={t.profile.rowLabel(typeLabel, date, distance.spoken, time, status)}
+      accessibilityHint={t.profile.rowHint}
       onPress={() => {
         router.push({ pathname: '/profile/activity/[id]', params: { id: activity.id } });
       }}

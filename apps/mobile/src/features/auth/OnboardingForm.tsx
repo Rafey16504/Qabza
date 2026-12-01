@@ -5,12 +5,15 @@ import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { FormError } from '@/components/ui/FormError';
 import { TextField } from '@/components/ui/TextField';
+import { LegalLinks } from '@/features/legal/LegalLinks';
+import { issueMessage, useStrings } from '@/i18n';
 
 import { useAuth } from './authContext';
 import { authErrorMessage } from './errors';
 import { onboardingSchema } from './schemas';
 
 export function OnboardingForm() {
+  const t = useStrings();
   const { saveDisplayName } = useAuth();
   const [displayName, setDisplayName] = useState('');
   // Consent starts unticked and only the player can tick it.
@@ -24,8 +27,8 @@ export function OnboardingForm() {
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       const isNameIssue = issue?.path[0] === 'displayName';
-      setNameError(isNameIssue ? issue.message : null);
-      setFormError(isNameIssue ? null : (issue?.message ?? null));
+      setNameError(isNameIssue ? issueMessage('displayName', issue, t) : null);
+      setFormError(isNameIssue ? null : issueMessage('terms', issue, t));
       return;
     }
     setNameError(null);
@@ -35,7 +38,7 @@ export function OnboardingForm() {
       // Moves the player on to the tabs via the root layout's guards.
       await saveDisplayName(parsed.data.displayName);
     } catch (caught) {
-      setFormError(authErrorMessage(caught));
+      setFormError(authErrorMessage(caught, t));
       setBusy(false);
     }
   };
@@ -43,8 +46,8 @@ export function OnboardingForm() {
   return (
     <>
       <TextField
-        label="Display name"
-        hint="Other players see this next to your territory."
+        label={t.auth.displayNameLabel}
+        hint={t.auth.displayNameHint}
         value={displayName}
         onChangeText={setDisplayName}
         error={nameError}
@@ -53,14 +56,11 @@ export function OnboardingForm() {
         maxLength={DISPLAY_NAME_MAX_LENGTH}
         returnKeyType="done"
       />
-      {/* Terms and privacy policy pages are written before store release (step 21). */}
-      <Checkbox
-        label="I accept the Qabza terms and privacy policy."
-        checked={acceptedTerms}
-        onChange={setAcceptedTerms}
-      />
+      {/* The terms and privacy pages are placeholders until store release (step 31). */}
+      <Checkbox label={t.auth.acceptTerms} checked={acceptedTerms} onChange={setAcceptedTerms} />
+      <LegalLinks />
       <FormError message={formError} />
-      <Button label="Start playing" busy={busy} onPress={() => void submit()} />
+      <Button label={t.auth.startPlaying} busy={busy} onPress={() => void submit()} />
     </>
   );
 }

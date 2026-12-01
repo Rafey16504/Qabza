@@ -6,6 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { useAuth } from '@/features/auth/authContext';
+import { useStrings } from '@/i18n';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 import { ActivityRow } from './ActivityRow';
@@ -17,6 +18,7 @@ import { useProfileStats } from './useProfileStats';
 export function ProfileScreen() {
   const { colors } = useTheme();
   const styles = useStyles();
+  const t = useStrings();
   const router = useRouter();
   const { profile } = useAuth();
   const history = useActivityHistory();
@@ -37,8 +39,7 @@ export function ProfileScreen() {
     }, [refresh]),
   );
 
-  const failedMessage =
-    history.failed || statsFailed ? "Couldn't load everything. Pull down to try again." : null;
+  const failedMessage = history.failed || statsFailed ? t.profile.loadFailed : null;
 
   return (
     <FlatList
@@ -71,7 +72,7 @@ export function ProfileScreen() {
           <ProfileStats stats={stats} />
           <FormError message={failedMessage} />
           <AppText variant="heading" accessibilityRole="header" style={styles.section}>
-            Activities
+            {t.profile.activities}
           </AppText>
         </View>
       }
@@ -79,16 +80,14 @@ export function ProfileScreen() {
         history.loading ? (
           <ActivityIndicator
             color={colors.accent}
-            accessibilityLabel="Loading activities"
+            accessibilityLabel={t.profile.loadingActivities}
             style={styles.spinner}
           />
         ) : history.failed ? undefined : (
           <View style={styles.empty}>
-            <AppText style={styles.emptyText}>
-              No activities yet. Record a walk, run or ride and the ground you cover becomes yours.
-            </AppText>
+            <AppText style={styles.emptyText}>{t.profile.empty}</AppText>
             <Button
-              label="Record an activity"
+              label={t.profile.recordCta}
               variant="secondary"
               onPress={() => {
                 router.navigate('/record');
@@ -101,11 +100,11 @@ export function ProfileScreen() {
         history.loadingMore ? (
           <ActivityIndicator
             color={colors.accent}
-            accessibilityLabel="Loading more activities"
+            accessibilityLabel={t.profile.loadingMore}
             style={styles.spinner}
           />
         ) : history.failed && history.activities.length > 0 && !history.done ? (
-          <Button label="Load more" variant="secondary" onPress={history.loadMore} />
+          <Button label={t.profile.loadMore} variant="secondary" onPress={history.loadMore} />
         ) : undefined
       }
     />

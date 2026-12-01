@@ -2,11 +2,12 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
+import { issueMessage, useStrings } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 import { sendEmailCode, verifyEmailCode } from './api';
 import { authErrorMessage } from './errors';
-import { firstIssue, OTP_LENGTH, otpCodeSchema } from './schemas';
+import { OTP_LENGTH, otpCodeSchema } from './schemas';
 
 interface VerifyCodeFormProps {
   email: string;
@@ -14,6 +15,7 @@ interface VerifyCodeFormProps {
 
 /** On success the session changes and the root layout's guards move the player on; nothing to navigate here. */
 export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
+  const t = useStrings();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -22,7 +24,7 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
   const verify = async () => {
     const parsed = otpCodeSchema.safeParse(code);
     if (!parsed.success) {
-      setError(firstIssue(parsed.error));
+      setError(issueMessage('otp', parsed.error.issues[0], t));
       return;
     }
     setError(null);
@@ -30,7 +32,7 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
     try {
       await verifyEmailCode(supabase, email, parsed.data);
     } catch (caught) {
-      setError(authErrorMessage(caught));
+      setError(authErrorMessage(caught, t));
       setBusy(null);
     }
   };
@@ -42,9 +44,9 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
     try {
       await sendEmailCode(supabase, email);
       setCode('');
-      setNotice('New code sent.');
+      setNotice(t.auth.codeSent);
     } catch (caught) {
-      setError(authErrorMessage(caught));
+      setError(authErrorMessage(caught, t));
     } finally {
       setBusy(null);
     }
@@ -53,7 +55,7 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
   return (
     <>
       <TextField
-        label="6-digit code"
+        label={t.auth.codeLabel}
         hint={notice ?? undefined}
         value={code}
         onChangeText={setCode}
@@ -67,13 +69,13 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
         onSubmitEditing={() => void verify()}
       />
       <Button
-        label="Sign in"
+        label={t.auth.signIn}
         busy={busy === 'verify'}
         disabled={busy !== null}
         onPress={() => void verify()}
       />
       <Button
-        label="Send a new code"
+        label={t.auth.resend}
         variant="secondary"
         busy={busy === 'resend'}
         disabled={busy !== null}

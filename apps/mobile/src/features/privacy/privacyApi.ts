@@ -2,6 +2,7 @@ import { privacyZoneInputSchema, type PrivacyZoneInput } from '@qabza/shared';
 import { z } from 'zod';
 
 import type { LatLng } from '@/features/map/types';
+import type { Strings } from '@/i18n/strings/en';
 import type { QabzaClient } from '@/lib/supabase';
 
 // Privacy zones (public.privacy_zones, owner-only) and the data export (public.export_my_data). Plain functions that
@@ -75,17 +76,14 @@ export async function exportMyData(client: QabzaClient): Promise<string> {
   return JSON.stringify(data, null, 2);
 }
 
-const messages: Record<string, string> = {
-  '23514': 'You already have the most privacy zones allowed. Remove one first.',
-  '22023': "That zone isn't valid. Pick a size from the list and try again.",
+const messages: Record<string, keyof Strings['privacy']['errors']> = {
+  '23514': 'tooMany',
+  '22023': 'invalid',
 };
 
-/** A message for a failed zone or export request (never the raw server text). */
-export function privacyErrorMessage(error: unknown): string {
+/** A message for a failed zone or export request, in the player's language (never the raw server text). */
+export function privacyErrorMessage(error: unknown, t: Strings): string {
   const code =
     typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
-  return (
-    (typeof code === 'string' ? messages[code] : undefined) ??
-    'Something went wrong. Check your connection and try again.'
-  );
+  return t.privacy.errors[(typeof code === 'string' ? messages[code] : undefined) ?? 'fallback'];
 }

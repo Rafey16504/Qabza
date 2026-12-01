@@ -5,6 +5,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
+import { useStrings } from '@/i18n';
 import { makeStyles, spacing } from '@/theme';
 
 import { useActivity } from './activityContext';
@@ -17,25 +18,20 @@ interface ActivityControlsProps {
   onStart: (type: ActivityType) => void;
 }
 
-const typeNames: Record<ActivityType, string> = { walk: 'walk', run: 'run', cycle: 'ride' };
-
 /** The bottom panel of the Record tab, per recorder phase. Big targets: these get tapped mid-run. */
 export function ActivityControls({ onStart }: ActivityControlsProps) {
   const styles = useStyles();
+  const t = useStrings();
   const recorder = useActivity();
   const [type, setType] = useState<ActivityType>('walk');
   const { phase, activity, busy } = recorder;
 
   const confirmFinish = () => {
     if (!activity) return;
-    Alert.alert(
-      'Finish activity?',
-      `This stops recording and saves your ${typeNames[activity.type]}.`,
-      [
-        { text: 'Keep going', style: 'cancel' },
-        { text: 'Finish', onPress: () => void recorder.finish() },
-      ],
-    );
+    Alert.alert(t.record.finishTitle, t.record.finishBody(t.activityTypes.noun[activity.type]), [
+      { text: t.record.keepGoing, style: 'cancel' },
+      { text: t.record.finish, onPress: () => void recorder.finish() },
+    ]);
   };
 
   if (phase === 'finished' && activity) {
@@ -48,7 +44,7 @@ export function ActivityControls({ onStart }: ActivityControlsProps) {
         <ActivityTypePicker value={type} onChange={setType} />
         <FormError message={recorder.error} />
         <Button
-          label="Start"
+          label={t.record.start}
           size="large"
           busy={busy}
           disabled={phase === 'loading'}
@@ -61,12 +57,13 @@ export function ActivityControls({ onStart }: ActivityControlsProps) {
   }
 
   const paused = activity.status === 'paused';
+  const noun = t.activityTypes.noun[activity.type];
   const status =
     phase === 'interrupted'
-      ? `Unfinished ${typeNames[activity.type]}: Qabza closed while recording.`
+      ? t.record.unfinished(noun)
       : paused
-        ? 'Paused'
-        : `Recording ${typeNames[activity.type]}`;
+        ? t.record.paused
+        : t.record.recording(noun);
 
   return (
     <View style={styles.panel}>
@@ -83,12 +80,17 @@ export function ActivityControls({ onStart }: ActivityControlsProps) {
       />
       <FormError message={recorder.error} />
       {phase === 'active' && !paused ? (
-        <Button label="Pause" size="large" busy={busy} onPress={() => void recorder.pause()} />
+        <Button
+          label={t.record.pause}
+          size="large"
+          busy={busy}
+          onPress={() => void recorder.pause()}
+        />
       ) : (
         <View style={styles.row}>
           <View style={styles.flex}>
             <Button
-              label="Finish"
+              label={t.record.finish}
               size="large"
               variant="secondary"
               disabled={busy}
@@ -97,7 +99,7 @@ export function ActivityControls({ onStart }: ActivityControlsProps) {
           </View>
           <View style={styles.flex}>
             <Button
-              label="Resume"
+              label={t.record.resume}
               size="large"
               busy={busy}
               onPress={() => void recorder.resume()}

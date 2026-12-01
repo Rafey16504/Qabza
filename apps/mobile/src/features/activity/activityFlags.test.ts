@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { en } from '@/i18n/strings/en';
+import { ur } from '@/i18n/strings/ur';
+
 import { activityFlags, activityFlagsSchema, flagReason } from './activityFlags';
 
 describe('activityFlagsSchema', () => {
@@ -24,8 +27,14 @@ describe('activityFlagsSchema', () => {
 
 describe('flagReason', () => {
   it('gives every flag its own sentence that says what earned nothing', () => {
-    const reasons = activityFlags.map(flagReason);
+    const reasons = activityFlags.map((flag) => flagReason(flag, en));
     expect(new Set(reasons).size).toBe(activityFlags.length);
     for (const reason of reasons) expect(reason).toMatch(/earned nothing\.$/);
+  });
+
+  it('has a distinct Urdu sentence for every flag', () => {
+    const reasons = activityFlags.map((flag) => flagReason(flag, ur));
+    expect(new Set(reasons).size).toBe(activityFlags.length);
+    for (const reason of reasons) expect(reason).toMatch(/[\u0600-\u06FF]/);
   });
 });

@@ -1,9 +1,19 @@
-// Display strings for the live screen. Kept plain (no Intl) so Vitest and Hermes format the same way.
+// Display strings for the live screen. Kept plain (no Intl) so Vitest and Hermes format the same way; digits are
+// Western in every language.
+
+import type { Units } from '@/i18n/strings/en';
 
 /** "0 m" under 1 km, then "1.23 km". Kilometres keep two decimals so the number visibly moves while walking. */
-export function formatDistance(distanceM: number): { value: string; unit: string } {
-  if (distanceM < 1000) return { value: String(Math.floor(distanceM)), unit: 'm' };
-  return { value: (Math.floor(distanceM / 10) / 100).toFixed(2), unit: 'km' };
+export function formatDistance(
+  distanceM: number,
+  units: Units,
+): { value: string; unit: string; spoken: string } {
+  if (distanceM < 1000) {
+    const value = String(Math.floor(distanceM));
+    return { value, unit: units.m, spoken: `${value} ${units.spokenM}` };
+  }
+  const value = (Math.floor(distanceM / 10) / 100).toFixed(2);
+  return { value, unit: units.km, spoken: `${value} ${units.spokenKm}` };
 }
 
 /** "4:05" under an hour, "1:02:09" after. */

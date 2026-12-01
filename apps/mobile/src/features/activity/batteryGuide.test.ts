@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { en } from '@/i18n/strings/en';
+import { ur } from '@/i18n/strings/ur';
+
 import { batteryGuides, batteryVendorFor, guidesFor } from './batteryGuide';
 
 describe('batteryVendorFor', () => {
@@ -31,5 +34,14 @@ describe('guidesFor', () => {
 
   it('links every guide to dontkillmyapp over https', () => {
     for (const guide of batteryGuides) expect(guide.url).toMatch(/^https:\/\/dontkillmyapp\.com\//);
+  });
+});
+
+describe('battery steps', () => {
+  it('has steps for every guide in both languages', () => {
+    for (const guide of batteryGuides) {
+      expect(en.battery.steps[guide.vendor].length).toBeGreaterThan(0);
+      expect(ur.battery.steps[guide.vendor]).toHaveLength(en.battery.steps[guide.vendor].length);
+    }
   });
 });

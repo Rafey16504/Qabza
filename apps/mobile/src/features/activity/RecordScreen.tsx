@@ -124,17 +124,17 @@ export function RecordScreen() {
 const useStyles = makeStyles(({ colors }) =>
   StyleSheet.create({
     flex: { flex: 1 },
-    banner: { position: 'absolute', left: edgePt, right: edgePt },
-    // Above the attribution row (~32pt tall) and the panel's overlap.
-    recenter: { position: 'absolute', right: edgePt, bottom: 40 + panelOverlapPt },
+    banner: { position: 'absolute', start: edgePt, end: edgePt },
+    // Above the attribution row (~32pt tall) and the panel's overlap; the end edge (left in Urdu).
+    recenter: { position: 'absolute', end: edgePt, bottom: 40 + panelOverlapPt },
     panel: {
       paddingHorizontal: spacing.xl,
       paddingVertical: spacing.xl,
       backgroundColor: colors.surface,
       borderColor: colors.border,
       borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopLeftRadius: radius.xl + spacing.xs,
-      borderTopRightRadius: radius.xl + spacing.xs,
+      borderTopStartRadius: radius.xl + spacing.xs,
+      borderTopEndRadius: radius.xl + spacing.xs,
       borderCurve: 'continuous',
       marginTop: -panelOverlapPt,
     },

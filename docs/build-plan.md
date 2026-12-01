@@ -320,9 +320,12 @@ step 27; leave the slot). Terms + privacy links on the sign-up screen (pages can
 First map open: a skippable 5–7 card tour (claim by trail, close loops, most recent claim wins, privacy zones, the
 area chip), shown once (AsyncStorage `qabza.*`), reachable again from Account.
 Language picker (English / اردو) on the welcome screen and in Account: add i18n (expo-localization + one strings
-module per language, keys typed), move every user-facing string, Urdu in Noto Nastaliq Urdu with RTL layout checked
-on each screen. Ask me whether Urdu shows Western or Urdu digits.
+module per language, keys typed), move every user-facing string, Urdu in Noto Nastaliq Urdu with RTL layout handled
+on each screen (checked by tests and code review now; on-screen RTL walk in step 26b). Ask me whether Urdu shows
+Western or Urdu digits.
 ```
+Decided (owner, step 18): Western digits in Urdu; switching language reloads the app (`reloadAppAsync`) so the RTL
+layout flips at once.
 
 ### Step 19: Recording flow v2
 ```
@@ -336,6 +339,8 @@ screen first: send a per-segment "on foot / cycling / in vehicle" hint with the 
 when the phone says vehicle (new activity_flag value + sentence; drop, never punish, per CODING_PRACTICES).
 End screen: auto name ("Evening run", in the chosen language), editable name + optional note (stored, owner-only),
 Save or Resume. Link the summary to the activity detail (left undone in step 13).
+Every new string goes in `src/i18n/strings/en.ts` + `ur.ts` (Urdu, Western digits); layouts use start/end
+(`i18n/sourceChecks.test.ts` enforces both). The auto name comes from the strings, not hard-coded English.
 ```
 
 ### Step 20: Activities tab, search and the "needs attention" inbox
@@ -415,7 +420,12 @@ config, and decide with me whether expo-location is reliable enough or we switch
 Anti-cheat: check `private.capture_config` (vehicle_speed_mps 6/7/13, vehicle_window_s 60, max_accel_mps2 2 over
 accel_window_s 10) against the real activities: no honest activity may be flagged (`activities.flags`); tighten
 vehicle speed only if real car or rickshaw stretches slip under it. Also re-check anything steps 18–26 added to
-recording (recording v2, watch sync) on the device. Low memory on this PC: stop the Supabase stack and Gradle daemons
+recording (recording v2, watch sync) on the device. Step 18 on-screen checks (both languages, dark + light, 2× text):
+welcome hero + claim-grid animation (and reduced motion), Join / Sign in headings, terms + privacy links and modal
+pages, the tour on first map visit (once only; Skip, Back, Next, slide direction in Urdu) and from Account, the area
+chip (tap → Profile; clear of the compass in both directions), the language switch reloading into a mirrored layout
+(no reload loop), every screen in Urdu: Nastaliq not clipped (headers, tab labels, buttons, stat tiles, Alert
+dialogs), start/end mirroring, numbers + Urdu units reading right, the recording notification in Urdu. Low memory on this PC: stop the Supabase stack and Gradle daemons
 (`gradlew --stop`) around native builds.
 ```
 
@@ -425,7 +435,8 @@ recording (recording v2, watch sync) on the device. Low memory on this PC: stop 
 ```
 Skills: supabase:supabase, expo:eas-app-stores, expo:eas-update, expo:expo-dev-client.
 Needs from me: Supabase cloud project (Free plan, Mumbai region), Expo account, Google Cloud OAuth client,
-(Apple dev account when ready). Link + push migrations, Google + Apple sign-in (buttons in the step 18 slot), Sentry
+(Apple dev account when ready). Link + push migrations, Google + Apple sign-in (buttons in the step 18 slot: the
+comment above the email form in `app/(auth)/sign-in.tsx`; labels in both strings modules), Sentry
 (review what data it sends and scrub coordinates), EAS build profiles (development / preview / production), EAS
 Update channels, env per profile. Note: the Free plan pauses after a week of inactivity; plan the upgrade before
 public launch.
@@ -568,6 +579,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   Built: `plugins/withAndroidDialogTheme` (Alert `colorAccent` + surface per scheme; checked via `expo config --type
   introspect` only), `plugins/withLocalCleartext`, battery guide screen (Account, Android only, own maker first,
   dontkillmyapp links), `scripts/field_report.py`. Not seen on screen yet; existing `android/` needs `prebuild --clean`.
+- Step 18 (welcome, tour, Urdu, 2026-12-01): owner chose Western digits in Urdu and an automatic reload on language switch.
+  `src/i18n` (en/ur strings typed, `useStrings`, `qabza.language`, forceRTL + `reloadAppAsync` with a 15 s loop guard),
+  every string moved; Noto Nastaliq type scale; start/end layout; `sourceChecks.test.ts`. Welcome hero → sign-in
+  (`?mode`), placeholder legal pages (`legal/[doc]`), 6-card tour (`qabza.tourSeen`, Account → How Qabza works), map area
+  chip. New plugin (expo-localization) → `prebuild --clean`. Nothing seen on screen: checks listed in 26b.
 
 ---
 

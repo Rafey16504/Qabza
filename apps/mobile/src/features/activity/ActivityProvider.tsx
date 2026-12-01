@@ -1,7 +1,8 @@
-import type { ActivityType } from '@qabza/shared';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Alert } from 'react-native';
+
+import { useStrings } from '@/i18n';
 
 import { ActivityContext, type ActivityState, type RecorderPhase } from './activityContext';
 import { isGpsLost } from './gapDetector';
@@ -17,32 +18,24 @@ import type { LocalActivity } from './types';
 import { kickUploads, startUploadQueue } from './uploadQueue';
 import { useLiveTrail } from './useLiveTrail';
 
-const typeNames: Record<ActivityType, string> = { walk: 'walk', run: 'run', cycle: 'ride' };
-
-const failureMessages = {
-  start: "Couldn't start recording. Check that location is turned on, then try again.",
-  pause: "Couldn't pause. Try again.",
-  resume: "Couldn't resume recording. Check that location is turned on, then try again.",
-  finish: "Couldn't finish the activity. Try again.",
-  recover: "Couldn't check for an unfinished activity. Restart Qabza to try again.",
-} as const;
-
 /** Recorder state for the tabs: recovers an unfinished activity at launch and runs the live screen's data. */
 export function ActivityProvider({ children }: { children: ReactNode }) {
+  const t = useStrings();
   const [phase, setPhase] = useState<RecorderPhase>('loading');
   const [activity, setActivity] = useState<LocalActivity | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // The failed action, not its sentence: the message is looked up in the current language when shown.
+  const [failed, setFailed] = useState<keyof typeof t.record.failed | null>(null);
   const trail = useLiveTrail(activity);
 
-  const run = async (action: keyof typeof failureMessages, task: () => Promise<void>) => {
+  const run = async (action: keyof typeof t.record.failed, task: () => Promise<void>) => {
     setBusy(true);
-    setError(null);
+    setFailed(null);
     try {
       await task();
     } catch (cause) {
       console.warn(`Activity ${action} failed`, cause);
-      setError(failureMessages[action]);
+      setFailed(action);
     } finally {
       setBusy(false);
     }
@@ -66,11 +59,11 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
 
   const offerRecovery = useEffectEvent((open: LocalActivity) => {
     Alert.alert(
-      'Unfinished activity',
-      `Your ${typeNames[open.type]} was still open when Qabza closed. Resume recording or finish it now?`,
+      t.record.recoverTitle,
+      t.record.recoverBody(t.activityTypes.noun[open.type]),
       [
-        { text: 'Finish', onPress: () => void finishThis(open) },
-        { text: 'Resume', onPress: () => void resumeThis(open) },
+        { text: t.record.finish, onPress: () => void finishThis(open) },
+        { text: t.record.resume, onPress: () => void resumeThis(open) },
       ],
       { cancelable: false },
     );
@@ -93,7 +86,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
       })
       .catch((cause: unknown) => {
         console.warn('Activity recovery failed', cause);
-        setError(failureMessages.recover);
+        setFailed('recover');
         setPhase('idle');
       });
   }, []);
@@ -110,12 +103,13 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
       trail.nowMs,
     );
 
+  const announceGpsLost = useEffectEvent(() => {
+    AccessibilityInfo.announceForAccessibility(t.record.gpsLostAnnounce);
+  });
   useEffect(() => {
     if (gpsLost) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      AccessibilityInfo.announceForAccessibility(
-        'GPS signal lost. Recording continues when it returns.',
-      );
+      announceGpsLost();
     }
   }, [gpsLost]);
 
@@ -127,7 +121,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     elapsedMs: activity ? activeElapsedMs(activity, trail.nowMs) : 0,
     gpsLost,
     busy,
-    error,
+    error: failed === null ? null : t.record.failed[failed],
     start: (type) =>
       run('start', async () => {
         enter(await startActivity(type));

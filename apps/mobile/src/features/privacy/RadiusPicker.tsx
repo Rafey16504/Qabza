@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { useStrings } from '@/i18n';
 import { makeStyles, radius, spacing, touch } from '@/theme';
 
 import { formatZoneRadius } from './zoneFormat';
@@ -16,10 +17,15 @@ interface RadiusPickerProps {
 /** The zone sizes the app offers, as a radio group. */
 export function RadiusPicker({ value, onChange }: RadiusPickerProps) {
   const styles = useStyles();
+  const t = useStrings();
   return (
     <View style={styles.group}>
-      <AppText variant="labelStrong">Size (radius)</AppText>
-      <View accessibilityRole="radiogroup" style={styles.row}>
+      <AppText variant="labelStrong">{t.privacy.sizeLabel}</AppText>
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t.privacy.sizeLabel}
+        style={styles.row}
+      >
         {privacyZoneRadiiM.map((radiusM) => {
           const selected = radiusM === value;
           return (
@@ -34,7 +40,7 @@ export function RadiusPicker({ value, onChange }: RadiusPickerProps) {
               style={[styles.option, selected && styles.selected]}
             >
               <AppText variant="button" style={selected && styles.selectedText}>
-                {formatZoneRadius(radiusM)}
+                {formatZoneRadius(radiusM, t.units)}
               </AppText>
             </PressableScale>
           );

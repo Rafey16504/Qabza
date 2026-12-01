@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { useStrings } from '@/i18n';
 import { spacing } from '@/theme';
 
 import { useActivity } from './activityContext';
@@ -15,20 +16,17 @@ import { UploadStatusLine } from './UploadStatusLine';
  * progress, and Done.
  */
 export function ActivitySummary() {
+  const t = useStrings();
   const { activity, points, distanceM, elapsedMs, dismissSummary } = useActivity();
   if (!activity) return null;
   const gaps = findGaps(points).length;
   const note =
-    points.length === 0
-      ? 'No location was recorded, so there is nothing to claim from this one.'
-      : gaps === 0
-        ? null
-        : `GPS dropped out ${gaps === 1 ? 'once' : `${String(gaps)} times`}; those stretches won't count.`;
+    points.length === 0 ? t.summary.nothingRecorded : gaps === 0 ? null : t.summary.gaps(gaps);
 
   return (
     <View style={styles.panel}>
       <AppText variant="title" accessibilityRole="header" style={styles.center}>
-        Activity finished
+        {t.summary.title}
       </AppText>
       {points.length > 0 && <CaptureResultLine activityId={activity.id} />}
       <LiveStats type={activity.type} distanceM={distanceM} elapsedMs={elapsedMs} compact />
@@ -38,7 +36,7 @@ export function ActivitySummary() {
         </AppText>
       )}
       {points.length > 0 && <UploadStatusLine activityId={activity.id} />}
-      <Button label="Done" size="large" onPress={dismissSummary} />
+      <Button label={t.common.done} size="large" onPress={dismissSummary} />
     </View>
   );
 }

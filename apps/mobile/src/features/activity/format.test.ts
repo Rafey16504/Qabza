@@ -1,14 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
+import { en } from '@/i18n/strings/en';
+import { ur } from '@/i18n/strings/ur';
+
 import { formatDistance, formatDuration, formatPace, formatSpeed } from './format';
 
 describe('formatDistance', () => {
   it('shows whole metres under 1 km and truncated km after', () => {
-    expect(formatDistance(0)).toEqual({ value: '0', unit: 'm' });
-    expect(formatDistance(999.9)).toEqual({ value: '999', unit: 'm' });
-    expect(formatDistance(1000)).toEqual({ value: '1.00', unit: 'km' });
-    expect(formatDistance(12_349)).toEqual({ value: '12.34', unit: 'km' });
-    expect(formatDistance(123_456)).toEqual({ value: '123.45', unit: 'km' });
+    expect(formatDistance(0, en.units)).toEqual({ value: '0', unit: 'm', spoken: '0 metres' });
+    expect(formatDistance(999.9, en.units)).toMatchObject({ value: '999', unit: 'm' });
+    expect(formatDistance(1000, en.units)).toMatchObject({ value: '1.00', unit: 'km' });
+    expect(formatDistance(12_349, en.units)).toEqual({
+      value: '12.34',
+      unit: 'km',
+      spoken: '12.34 kilometres',
+    });
+    expect(formatDistance(123_456, en.units)).toMatchObject({ value: '123.45', unit: 'km' });
+  });
+
+  it('keeps Western digits and uses Urdu units in Urdu', () => {
+    expect(formatDistance(12_349, ur.units)).toMatchObject({ value: '12.34', unit: 'کلومیٹر' });
   });
 });
 

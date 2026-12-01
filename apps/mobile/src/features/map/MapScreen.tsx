@@ -1,13 +1,19 @@
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
+import { useProfileStats } from '@/features/history/useProfileStats';
 import { TerritoryCard } from '@/features/territory/TerritoryCard';
 import type { Territory } from '@/features/territory/territoryApi';
 import { useTerritories } from '@/features/territory/useTerritories';
-import { makeStyles, radius, spacing, useTheme } from '@/theme';
+import { tourSeenKey, tourSeenSchema } from '@/features/tour/tourCards';
+import { useStrings } from '@/i18n';
+import { readPreference } from '@/lib/preferences';
+import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
+import { AreaChip } from './AreaChip';
 import { LocationRationale } from './LocationRationale';
 import { QabzaMap } from './QabzaMap';
 import { RecenterButton, recenterButtonSizePt } from './RecenterButton';
@@ -19,13 +25,16 @@ const buttonGapPt = spacing.lg;
 const attributionRowPt = 40;
 // Room for the territory card under the recenter button.
 const cardClearancePt = 88;
-const noticeTopPt = spacing.md;
-// The map compass sits 8 pt from the top-right corner and is about 40 pt wide.
+const topGapPt = spacing.md;
+// The area chip's row; the territory notice sits under it.
+const chipRowPt = touch.min + spacing.sm;
+// The map compass sits 8 pt from the top end corner and is about 40 pt wide.
 const compassClearPt = 56;
 
 export function MapScreen() {
   const { colors } = useTheme();
   const styles = useStyles();
+  const t = useStrings();
   const { access, request, openSettings } = useLocationAccess();
   const insets = useSafeAreaInsets();
   const [following, setFollowing] = useState(true);
@@ -35,11 +44,26 @@ export function MapScreen() {
   const { territories, zoomedOut, failed } = useTerritories(viewport);
   // A copy, so the card keeps showing what was tapped while shapes refetch.
   const [selected, setSelected] = useState<Territory | null>(null);
+  const { stats, refresh: refreshStats } = useProfileStats();
+
+  // The area held changes with every capture: refresh it whenever the map comes back into view.
+  useFocusEffect(
+    useCallback(() => {
+      refreshStats();
+    }, [refreshStats]),
+  );
+
+  // First map visit on this phone: the game tour, once (Account → How Qabza works brings it back).
+  useEffect(() => {
+    void readPreference(tourSeenKey, tourSeenSchema, false).then((seen) => {
+      if (!seen) router.push('/tour');
+    });
+  }, []);
 
   if (access === 'checking') {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator color={colors.accent} accessibilityLabel="Loading map" />
+        <ActivityIndicator color={colors.accent} accessibilityLabel={t.map.loading} />
       </View>
     );
   }
@@ -72,13 +96,22 @@ export function MapScreen() {
         }}
         onViewportChange={setViewport}
       />
+      <View style={[styles.chip, { top: insets.top + topGapPt }]}>
+        <AreaChip
+          areaHeldM2={stats?.areaHeldM2 ?? null}
+          onPress={() => {
+            router.navigate('/profile');
+          }}
+        />
+      </View>
       {(zoomedOut || failed) && (
-        <View pointerEvents="none" style={[styles.noticeLane, { top: insets.top + noticeTopPt }]}>
+        <View
+          pointerEvents="none"
+          style={[styles.noticeLane, { top: insets.top + topGapPt + chipRowPt }]}
+        >
           <View accessibilityLiveRegion="polite" style={styles.notice}>
             <AppText variant="labelStrong" style={styles.noticeText}>
-              {zoomedOut
-                ? 'Zoom in to see territory'
-                : "Couldn't load territory. Move the map to retry."}
+              {zoomedOut ? t.map.zoomIn : t.map.loadFailed}
             </AppText>
           </View>
         </View>
@@ -120,13 +153,21 @@ const useStyles = makeStyles(({ colors }) =>
       justifyContent: 'center',
       backgroundColor: colors.background,
     },
-    controls: { position: 'absolute', right: buttonGapPt, width: recenterButtonSizePt },
-    card: { position: 'absolute', left: buttonGapPt, right: buttonGapPt },
+    // Start/end, not left/right: the layout mirrors in Urdu (the map itself doesn't).
+    controls: { position: 'absolute', end: buttonGapPt, width: recenterButtonSizePt },
+    card: { position: 'absolute', start: buttonGapPt, end: buttonGapPt },
+    // Top start corner; the compass is in the top end corner (QabzaMap mirrors it).
+    chip: {
+      position: 'absolute',
+      start: buttonGapPt,
+      end: compassClearPt,
+      alignItems: 'flex-start',
+    },
     // Clear of the compass on both sides, so large text wraps instead of running under it.
     noticeLane: {
       position: 'absolute',
-      left: compassClearPt,
-      right: compassClearPt,
+      start: compassClearPt,
+      end: compassClearPt,
       alignItems: 'center',
     },
     noticeText: { textAlign: 'center' },

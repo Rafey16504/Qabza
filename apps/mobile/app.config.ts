@@ -41,6 +41,9 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
     'expo-secure-store',
     'expo-sqlite',
     '@rnmapbox/maps',
+    // English + Urdu (step 18). RTL stays supported; the app sets the direction itself from the chosen language
+    // (I18nManager.forceRTL + reload), and supportedLocales lets iOS treat Urdu as a language the app has.
+    ['expo-localization', { supportsRTL: true, supportedLocales: ['en', 'ur'] }],
     [
       'expo-location',
       {

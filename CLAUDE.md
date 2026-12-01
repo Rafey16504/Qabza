@@ -46,8 +46,11 @@ moment: stamp + Success haptic, reduced-motion aware), and redesign R1 ("Truck A
 others / marigold, dark + light following the system via `useTheme()` + `makeStyles`, CVD-tested, `qabzaNightStyle` +
 `qabzaDayStyle`, Big Shoulders headings, "Compass Q" icon), and R2 applied it on every screen (uppercase display
 headings, `overline` labels, pill buttons, marigold chips, the claimed area as the summary's big number; the camera
-survives a light/dark basemap swap; large-text fixes), and step 17 the field-test tooling (Android Alert dialogs themed by a config plugin, battery-saver guide screen, `scripts/field_report.py`, release-APK setup; the real-phone field test itself is step 26b, once the app is built). Next: the full game loop modelled on a reference app's features
-(steps 18–26: welcome + Urdu, recording v2, activities inbox, routes, progression, social, seasons, watch sync) before
+survives a light/dark basemap swap; large-text fixes), and step 17 the field-test tooling (Android Alert dialogs themed by a config plugin, battery-saver guide screen, `scripts/field_report.py`, release-APK setup; the real-phone field test itself is step 26b, once the app is built), and step 18
+welcome + Urdu (welcome hero with Join / Sign in, placeholder legal pages, a 6-card game tour shown once, a map area chip;
+English / Urdu via `src/i18n` typed strings, Noto Nastaliq Urdu, RTL layout with an app reload on switch, Western digits).
+Next: the rest of the game loop modelled on a reference app's features
+(steps 19–26: recording v2, activities inbox, routes, progression, social, seasons, watch sync) before
 launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
