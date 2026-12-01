@@ -1,6 +1,5 @@
-import { useTheme } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
-
+import { AppText } from '@/components/ui/AppText';
+import { BulletList } from '@/components/ui/BulletList';
 import { Button } from '@/components/ui/Button';
 import { FormScreen } from '@/components/ui/FormScreen';
 
@@ -24,22 +23,15 @@ export function LocationRationale({
   onOpenSettings,
   onNotNow,
 }: LocationRationaleProps) {
-  const { colors } = useTheme();
   return (
     <FormScreen title="Show your location on the map?">
-      <View style={styles.points}>
-        {points.map((point) => (
-          <Text key={point} style={[styles.point, { color: colors.text }]}>
-            {`•  ${point}`}
-          </Text>
-        ))}
-      </View>
+      <BulletList items={points} />
       {blocked ? (
         <>
-          <Text style={[styles.point, { color: colors.text }]}>
+          <AppText>
             Location is turned off for Qabza. Open Settings, choose Location, and pick &quot;While
             using the app&quot;.
-          </Text>
+          </AppText>
           <Button label="Open settings" onPress={onOpenSettings} />
         </>
       ) : (
@@ -49,8 +41,3 @@ export function LocationRationale({
     </FormScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  points: { gap: 12 },
-  point: { fontSize: 17, lineHeight: 24 },
-});

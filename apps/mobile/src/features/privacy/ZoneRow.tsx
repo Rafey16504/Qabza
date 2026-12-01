@@ -1,7 +1,9 @@
-import { useTheme } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { spacing } from '@/theme';
 
 import { formatZoneRadius } from './zoneFormat';
 
@@ -14,16 +16,13 @@ interface ZoneRowProps {
 }
 
 export function ZoneRow({ name, radiusM, busy, disabled, onRemove }: ZoneRowProps) {
-  const { colors } = useTheme();
   return (
-    <View style={[styles.row, { backgroundColor: colors.card, borderColor: colors.border }]}>
+    <Card style={styles.row}>
       <View style={styles.text}>
-        <Text style={[styles.name, { color: colors.text }]} numberOfLines={2}>
+        <AppText variant="bodyStrong" numberOfLines={2}>
           {name}
-        </Text>
-        <Text style={[styles.detail, { color: colors.text }]}>
-          {formatZoneRadius(radiusM)} radius
-        </Text>
+        </AppText>
+        <AppText variant="label">{formatZoneRadius(radiusM)} radius</AppText>
       </View>
       <Button
         label="Remove"
@@ -33,20 +32,11 @@ export function ZoneRow({ name, radiusM, busy, disabled, onRemove }: ZoneRowProp
         disabled={disabled}
         onPress={onRemove}
       />
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderRadius: 12,
-  },
-  text: { flex: 1, gap: 2 },
-  name: { fontSize: 17, fontWeight: '600' },
-  detail: { fontSize: 15, opacity: 0.75 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+  text: { flex: 1, gap: spacing.xxs },
 });

@@ -1,7 +1,9 @@
-import { useTheme } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 
-import { errorColor } from './FormError';
+import { colors, radius, spacing, touch } from '@/theme';
+
+import { AppText } from './AppText';
+import { PressableScale } from './PressableScale';
 
 type ButtonVariant = 'primary' | 'secondary' | 'destructive';
 /** 'large' is for controls used while moving (recording): taller target, bigger label. */
@@ -17,6 +19,20 @@ interface ButtonProps {
   accessibilityHint?: string;
 }
 
+const variants = {
+  primary: { backgroundColor: colors.accent, borderColor: colors.accent, text: colors.onAccent },
+  secondary: {
+    backgroundColor: 'transparent',
+    borderColor: colors.borderStrong,
+    text: colors.text,
+  },
+  destructive: {
+    backgroundColor: colors.danger,
+    borderColor: colors.danger,
+    text: colors.onDanger,
+  },
+} as const;
+
 export function Button({
   label,
   onPress,
@@ -26,50 +42,44 @@ export function Button({
   busy = false,
   accessibilityHint,
 }: ButtonProps) {
-  const { colors, dark } = useTheme();
-  const filled = variant !== 'secondary';
-  // Light mode darkens the default blue so white label text clears 4.5:1; the real palette comes in step 16.
-  const primary = dark ? colors.primary : '#0A5FC2';
-  const tint = variant === 'destructive' ? errorColor(dark) : primary;
-  const textColor = filled ? (dark ? '#000000' : '#FFFFFF') : tint;
+  const { text, ...surface } = variants[variant];
   const inactive = disabled || busy;
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy }}
       disabled={inactive}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.base,
-        size === 'large' && styles.large,
-        filled ? { backgroundColor: tint } : { borderColor: tint, borderWidth: 1.5 },
-        (pressed || inactive) && styles.dimmed,
-      ]}
+      style={[styles.base, size === 'large' && styles.large, surface]}
     >
       {busy ? (
-        <ActivityIndicator color={textColor} />
+        <ActivityIndicator color={text} />
       ) : (
-        <Text style={[styles.label, size === 'large' && styles.largeLabel, { color: textColor }]}>
+        <AppText
+          variant={size === 'large' ? 'buttonLarge' : 'button'}
+          style={[styles.label, { color: text }]}
+        >
           {label}
-        </Text>
+        </AppText>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
-    borderRadius: 14,
-    paddingHorizontal: 20,
+    minHeight: touch.regular,
+    borderRadius: radius.md,
+    borderCurve: 'continuous',
+    borderWidth: 1.5,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  large: { minHeight: 72, borderRadius: 20 },
-  dimmed: { opacity: 0.6 },
-  label: { fontSize: 17, fontWeight: '600' },
-  largeLabel: { fontSize: 22, fontWeight: '700' },
+  large: { minHeight: touch.moving, borderRadius: radius.xl },
+  label: { textAlign: 'center' },
 });

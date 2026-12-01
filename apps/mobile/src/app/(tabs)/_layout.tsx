@@ -1,12 +1,18 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { ActivityProvider } from '@/features/activity/ActivityProvider';
+import { colors } from '@/theme';
 
 export default function TabsLayout() {
   // The recorder lives above the tabs so an unfinished activity is offered on launch, whichever tab opens.
   return (
     <ActivityProvider>
-      <NativeTabs>
+      <NativeTabs
+        backgroundColor={colors.surface}
+        tintColor={colors.accent}
+        iconColor={{ default: colors.textMuted, selected: colors.accent }}
+        labelStyle={{ default: { color: colors.textMuted }, selected: { color: colors.accent } }}
+      >
         <NativeTabs.Trigger name="index">
           <NativeTabs.Trigger.Label>Map</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="map" md="map" />

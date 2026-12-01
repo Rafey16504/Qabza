@@ -1,10 +1,12 @@
-import { useFocusEffect, useRouter, useTheme } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { useAuth } from '@/features/auth/authContext';
+import { colors, spacing } from '@/theme';
 
 import { ActivityRow } from './ActivityRow';
 import { ProfileStats } from './ProfileStats';
@@ -13,7 +15,6 @@ import { useProfileStats } from './useProfileStats';
 
 /** Profile tab: name, totals, and the player's activities newest first (paged, pull to refresh). */
 export function ProfileScreen() {
-  const { colors } = useTheme();
   const router = useRouter();
   const { profile } = useAuth();
   const history = useActivityHistory();
@@ -34,14 +35,13 @@ export function ProfileScreen() {
     }, [refresh]),
   );
 
-  const text = { color: colors.text };
   const failedMessage =
     history.failed || statsFailed ? "Couldn't load everything. Pull down to try again." : null;
 
   return (
     <FlatList
       contentInsetAdjustmentBehavior="automatic"
-      style={{ backgroundColor: colors.background }}
+      style={styles.screen}
       contentContainerStyle={styles.content}
       data={history.activities}
       keyExtractor={(item) => item.id}
@@ -50,6 +50,9 @@ export function ProfileScreen() {
       onEndReachedThreshold={0.5}
       refreshControl={
         <RefreshControl
+          tintColor={colors.accent}
+          colors={[colors.accent]}
+          progressBackgroundColor={colors.surfaceRaised}
           refreshing={history.refreshing}
           onRefresh={() => {
             refresh(true);
@@ -59,25 +62,29 @@ export function ProfileScreen() {
       ListHeaderComponent={
         <View style={styles.header}>
           {profile?.displayName ? (
-            <Text selectable accessibilityRole="header" style={[styles.name, text]}>
+            <AppText selectable variant="display" accessibilityRole="header">
               {profile.displayName}
-            </Text>
+            </AppText>
           ) : null}
           <ProfileStats stats={stats} />
           <FormError message={failedMessage} />
-          <Text accessibilityRole="header" style={[styles.section, text]}>
+          <AppText variant="heading" accessibilityRole="header" style={styles.section}>
             Activities
-          </Text>
+          </AppText>
         </View>
       }
       ListEmptyComponent={
         history.loading ? (
-          <ActivityIndicator accessibilityLabel="Loading activities" style={styles.spinner} />
+          <ActivityIndicator
+            color={colors.accent}
+            accessibilityLabel="Loading activities"
+            style={styles.spinner}
+          />
         ) : history.failed ? undefined : (
           <View style={styles.empty}>
-            <Text style={[styles.emptyText, text]}>
+            <AppText style={styles.emptyText}>
               No activities yet. Record a walk, run or ride and the ground you cover becomes yours.
-            </Text>
+            </AppText>
             <Button
               label="Record an activity"
               variant="secondary"
@@ -90,7 +97,11 @@ export function ProfileScreen() {
       }
       ListFooterComponent={
         history.loadingMore ? (
-          <ActivityIndicator accessibilityLabel="Loading more activities" style={styles.spinner} />
+          <ActivityIndicator
+            color={colors.accent}
+            accessibilityLabel="Loading more activities"
+            style={styles.spinner}
+          />
         ) : history.failed && history.activities.length > 0 && !history.done ? (
           <Button label="Load more" variant="secondary" onPress={history.loadMore} />
         ) : undefined
@@ -100,11 +111,11 @@ export function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, padding: 16, paddingBottom: 32 },
-  header: { gap: 16 },
-  name: { fontSize: 28, fontWeight: '700' },
-  section: { fontSize: 20, fontWeight: '700', paddingTop: 8 },
-  spinner: { paddingVertical: 24 },
-  empty: { gap: 16, paddingVertical: 8 },
-  emptyText: { fontSize: 17, lineHeight: 24 },
+  screen: { backgroundColor: colors.background },
+  content: { gap: spacing.md, padding: spacing.lg, paddingBottom: spacing.xxl },
+  header: { gap: spacing.lg },
+  section: { paddingTop: spacing.sm },
+  spinner: { paddingVertical: spacing.xl },
+  empty: { gap: spacing.lg, paddingVertical: spacing.sm },
+  emptyText: { color: colors.textMuted },
 });

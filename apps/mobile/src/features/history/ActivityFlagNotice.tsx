@@ -1,36 +1,29 @@
-import { useTheme } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
+import { Card } from '@/components/ui/Card';
 import { flagReason, type ActivityFlag } from '@/features/activity/activityFlags';
+import { colors, spacing } from '@/theme';
 
 /** Why parts of a flagged activity earned nothing (anti-cheat), one sentence per reason. Nothing when unflagged. */
 export function ActivityFlagNotice({ flags }: { flags: readonly ActivityFlag[] }) {
-  const { colors } = useTheme();
   if (flags.length === 0) return null;
-  const text = { color: colors.text };
 
   return (
-    <View style={[styles.box, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <Text accessibilityRole="header" style={[styles.title, text]}>
+    <Card style={styles.box}>
+      <AppText variant="bodyStrong" accessibilityRole="header">
         Not all of it counted
-      </Text>
+      </AppText>
       {flags.map((flag) => (
-        <Text key={flag} style={[styles.reason, text]}>
+        <AppText key={flag} variant="label">
           {flagReason(flag)}
-        </Text>
+        </AppText>
       ))}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  box: {
-    gap: 6,
-    padding: 16,
-    borderRadius: 16,
-    borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  title: { fontSize: 17, fontWeight: '600' },
-  reason: { fontSize: 15, lineHeight: 21 },
+  // A warning edge, with the heading saying why: never colour alone.
+  box: { gap: spacing.sm, borderLeftWidth: 4, borderLeftColor: colors.warning },
 });

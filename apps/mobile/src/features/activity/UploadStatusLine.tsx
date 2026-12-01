@@ -1,7 +1,8 @@
-import { useTheme } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { colors, spacing } from '@/theme';
 
 import { retryUploadsNow, type UploadStatus } from './uploadQueue';
 import { useUploadStatus } from './useUploadStatus';
@@ -17,14 +18,15 @@ const messages: Record<UploadStatus, string> = {
 
 /** Where the finished activity's upload stands, in words (announced politely as it changes). */
 export function UploadStatusLine({ activityId }: { activityId: string }) {
-  const { colors } = useTheme();
   const status = useUploadStatus(activityId);
 
   return (
     <View style={styles.wrap}>
       <View accessibilityLiveRegion="polite" style={styles.row}>
-        {status === 'uploading' && <ActivityIndicator color={colors.text} />}
-        <Text style={[styles.text, { color: colors.text }]}>{messages[status]}</Text>
+        {status === 'uploading' && <ActivityIndicator color={colors.accent} />}
+        <AppText variant="label" style={styles.text}>
+          {messages[status]}
+        </AppText>
       </View>
       {status === 'waiting' && (
         <Button label="Try now" variant="secondary" onPress={() => void retryUploadsNow()} />
@@ -34,7 +36,7 @@ export function UploadStatusLine({ activityId }: { activityId: string }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  text: { flexShrink: 1, fontSize: 15, lineHeight: 21, textAlign: 'center' },
+  wrap: { gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  text: { flexShrink: 1, textAlign: 'center' },
 });

@@ -1,15 +1,16 @@
-import { router, useTheme } from 'expo-router';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { router } from 'expo-router';
+import { ScrollView, StyleSheet } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { AccountActions } from '@/features/auth/AccountActions';
+import { colors, spacing } from '@/theme';
 
 export default function AccountRoute() {
-  const { colors } = useTheme();
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
-      style={{ backgroundColor: colors.background }}
+      style={styles.screen}
       contentContainerStyle={styles.content}
     >
       <Button
@@ -19,15 +20,16 @@ export default function AccountRoute() {
           router.push('/profile/privacy');
         }}
       />
-      <Text style={[styles.intro, { color: colors.text }]}>
+      <AppText style={styles.intro}>
         Deleting your account removes your activities, trails and territory for good.
-      </Text>
+      </AppText>
       <AccountActions />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 20, padding: 24 },
-  intro: { fontSize: 17, lineHeight: 24 },
+  screen: { backgroundColor: colors.background },
+  content: { gap: spacing.xl, padding: spacing.xl },
+  intro: { color: colors.textMuted },
 });

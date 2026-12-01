@@ -32,6 +32,10 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **Search before building.** Check `src/components/ui/`, `src/features/*`, `src/lib/` and `packages/shared/` first.
 - **Extract on the second use.** No speculative abstractions before that.
 - Generic, style-only building blocks go in `src/components/ui/`, free of feature details.
+- **Style from the theme** (`@/theme`, docs/DESIGN.md): colours, spacing, radius, type and motion are tokens; text is
+  `<AppText variant>`; tappables are `PressableScale` (or `Button`). No hex, `fontSize` or spacing literals outside
+  `src/theme/`. The app is dark only. A new colour pair or map colour gets a row in `theme/colors.test.ts`.
+  Files that load before the router (recorder engine) import `@/theme/colors`, not the barrel.
 - Navigate from a styled `Pressable` with `router.push`, not `<Link asChild>`: the Link slot drops a function `style`
   (card background, 44pt min size).
 - Shape reusable components with props and composition (`children`, slots), not piles of boolean flags.
@@ -90,7 +94,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   (all owners there, so losers shrink too). Tiles must nest in the worker's lock regions. Clients read shapes only through
   `public.territories_in_view` (shapes, name, total area; bounded viewport and owner count).
 - **Map viewport changes come from `onCameraChanged` + a settle timer**, not `onMapIdle` (the pulsing puck keeps the map
-  from ever going idle). Mine vs others differ by outline pattern, never colour alone.
+  from ever going idle). Mine (saffron, solid) vs others (sky, dashed) differ by outline pattern too, never colour alone.
+  The basemap is our `qabzaNightStyle` (style JSON in the repo); app layers go under `firstLabelLayerId`.
 - **The player's own history reads through invoker RPCs** (`public.my_activities` keyset-paged, `my_activity`,
   `my_stats`): RLS decides the rows, the stored simplified `route` goes out as GeoJSON (no fix times; null when zones hid
   it all), area held = own cells × cell area. Times shown are the stored `moving_s` (each segment's first to last fix),
@@ -143,6 +148,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   colour-only. Territory colours must not be the only way to tell owners apart.
 - Touch targets ≥ 44×44pt (bigger for controls used while moving). Support large text without clipping.
 - Contrast ≥ 4.5:1 (3:1 for large text and controls), including over the map.
+- Motion respects reduced motion (`useReducedMotion`): drop scale/translate, keep short fades. Haptics: one per
+  player action, always with a visual. No `adjustsFontSizeToFit` on card values (it clips them on Android).
 
 ## Safe & Honest Play
 

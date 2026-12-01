@@ -1,14 +1,19 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { useFonts } from 'expo-font';
+import { ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { SessionGate } from '@/features/auth/SessionGate';
+import { fontAssets, navigationTheme } from '@/theme';
 
-// Root: theme + auth; SessionGate shows the signed-out stack, onboarding or the tabs.
+// Root: fonts + theme + auth; SessionGate shows the signed-out stack, onboarding or the tabs. The splash stays up
+// (SessionGate holds it) until the display font is in; if it fails to load, text falls back to the system font.
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
+  if (!fontsLoaded && !fontError) return null;
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style="light" />
       <AuthProvider>
         <SessionGate />
       </AuthProvider>

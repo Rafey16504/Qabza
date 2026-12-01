@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { discardLocalActivities } from '@/features/activity/recorder';
 import { supabase } from '@/lib/supabase';
+import { spacing } from '@/theme';
 
 import { deleteAccount, signOut } from './api';
 import { authErrorMessage } from './errors';
@@ -64,5 +65,5 @@ export function AccountActions() {
 }
 
 const styles = StyleSheet.create({
-  actions: { gap: 12, alignSelf: 'stretch' },
+  actions: { gap: spacing.md, alignSelf: 'stretch' },
 });

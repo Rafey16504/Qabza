@@ -1,7 +1,9 @@
-import { useTheme } from 'expo-router';
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { errorColor, FormError } from './FormError';
+import { colors, radius, spacing, touch, type } from '@/theme';
+
+import { AppText } from './AppText';
+import { FormError } from './FormError';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style' | 'accessibilityLabel'> {
   label: string;
@@ -11,23 +13,17 @@ interface TextFieldProps extends Omit<TextInputProps, 'style' | 'accessibilityLa
 
 /** Text input with a visible label, an optional hint and an announced error. */
 export function TextField({ label, error = null, hint, ...inputProps }: TextFieldProps) {
-  const { colors, dark } = useTheme();
   return (
     <View style={styles.field}>
-      <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
-      {hint ? <Text style={[styles.hint, { color: colors.text }]}>{hint}</Text> : null}
+      <AppText variant="labelStrong">{label}</AppText>
+      {hint ? <AppText variant="label">{hint}</AppText> : null}
       <TextInput
         accessibilityLabel={label}
         accessibilityHint={hint}
-        placeholderTextColor={dark ? '#9A9A9A' : '#6B6B6B'}
-        style={[
-          styles.input,
-          {
-            color: colors.text,
-            backgroundColor: colors.card,
-            borderColor: error ? errorColor(dark) : colors.border,
-          },
-        ]}
+        placeholderTextColor={colors.textMuted}
+        selectionColor={colors.accent}
+        cursorColor={colors.accent}
+        style={[styles.input, { borderColor: error ? colors.danger : colors.borderStrong }]}
         {...inputProps}
       />
       <FormError message={error} />
@@ -36,8 +32,14 @@ export function TextField({ label, error = null, hint, ...inputProps }: TextFiel
 }
 
 const styles = StyleSheet.create({
-  field: { gap: 6 },
-  label: { fontSize: 15, fontWeight: '600' },
-  hint: { fontSize: 14, opacity: 0.75 },
-  input: { minHeight: 52, borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, fontSize: 17 },
+  field: { gap: spacing.sm },
+  input: {
+    ...type.body,
+    minHeight: touch.regular,
+    borderWidth: 1.5,
+    borderRadius: radius.md,
+    borderCurve: 'continuous',
+    paddingHorizontal: spacing.lg,
+    backgroundColor: colors.surface,
+  },
 });

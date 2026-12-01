@@ -5,8 +5,8 @@ export interface LatLng {
   longitude: number;
 }
 
-/** Basemap look. 'outdoors' (paths, parks, terrain) to start; the custom Qabza style arrives in step 15. */
-export type Basemap = 'outdoors';
+/** Basemap look: 'night' is QABZA's own style (qabzaNightStyle.ts). */
+export type Basemap = 'night';
 
 /** A lng/lat box. */
 export interface MapBounds {

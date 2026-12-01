@@ -1,5 +1,5 @@
 import { privacyZoneInputSchema } from '@qabza/shared';
-import { router, useTheme } from 'expo-router';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -12,6 +12,7 @@ import type { MapViewport, MapZone } from '@/features/map/types';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
+import { colors, mapColors, spacing } from '@/theme';
 
 import { addZone, privacyErrorMessage } from './privacyApi';
 import { RadiusPicker } from './RadiusPicker';
@@ -21,7 +22,6 @@ const defaultRadiusM = 200;
 
 /** Place a new zone: the circle sits at the middle of the map; move the map under it, pick a size, save. */
 export function AddZoneScreen() {
-  const { colors } = useTheme();
   const { access } = useLocationAccess();
   const located = access === 'granted';
   const [following, setFollowing] = useState(true);
@@ -74,7 +74,7 @@ export function AddZoneScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.flex, { backgroundColor: colors.background }]}
+      style={[styles.flex, styles.screen]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.map}>
@@ -86,7 +86,7 @@ export function AddZoneScreen() {
           onViewportChange={setViewport}
         />
         <View pointerEvents="none" style={styles.crosshair}>
-          <View style={[styles.dot, { borderColor: '#FFFFFF' }]} />
+          <View style={styles.dot} />
         </View>
       </View>
       <ScrollView contentContainerStyle={styles.panel} keyboardShouldPersistTaps="handled">
@@ -115,12 +115,21 @@ export function AddZoneScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  screen: { backgroundColor: colors.background },
   map: { flex: 1, minHeight: 240 },
   crosshair: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 3, backgroundColor: '#3A4048' },
-  panel: { gap: 16, padding: 16, paddingBottom: 32 },
+  // The zone's centre: chalk ring on ink, visible on every basemap fill.
+  dot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 3,
+    borderColor: mapColors.trail,
+    backgroundColor: mapColors.trailCasing,
+  },
+  panel: { gap: spacing.lg, padding: spacing.lg, paddingBottom: spacing.xxl },
 });

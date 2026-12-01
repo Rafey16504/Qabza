@@ -1,10 +1,11 @@
 import type { ActivityType } from '@qabza/shared';
-import { useTheme } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
+import { colors, spacing } from '@/theme';
 
 import { useActivity } from './activityContext';
 import { ActivitySummary } from './ActivitySummary';
@@ -20,7 +21,6 @@ const typeNames: Record<ActivityType, string> = { walk: 'walk', run: 'run', cycl
 
 /** The bottom panel of the Record tab, per recorder phase. Big targets: these get tapped mid-run. */
 export function ActivityControls({ onStart }: ActivityControlsProps) {
-  const { colors } = useTheme();
   const recorder = useActivity();
   const [type, setType] = useState<ActivityType>('walk');
   const { phase, activity, busy } = recorder;
@@ -69,9 +69,12 @@ export function ActivityControls({ onStart }: ActivityControlsProps) {
 
   return (
     <View style={styles.panel}>
-      <Text accessibilityRole="header" style={[styles.status, { color: colors.text }]}>
-        {status}
-      </Text>
+      <View style={styles.statusRow}>
+        {phase === 'active' && !paused && <View accessible={false} style={styles.liveDot} />}
+        <AppText variant="bodyStrong" accessibilityRole="header" style={styles.status}>
+          {status}
+        </AppText>
+      </View>
       <LiveStats
         type={activity.type}
         distanceM={recorder.distanceM}
@@ -106,8 +109,16 @@ export function ActivityControls({ onStart }: ActivityControlsProps) {
 }
 
 const styles = StyleSheet.create({
-  panel: { gap: 14 },
-  status: { fontSize: 17, fontWeight: '600', textAlign: 'center' },
-  row: { flexDirection: 'row', gap: 12 },
+  panel: { gap: spacing.lg },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+  },
+  // The glanceable "recording" cue; the words beside it carry the meaning.
+  liveDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
+  status: { textAlign: 'center', flexShrink: 1 },
+  row: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1 },
 });

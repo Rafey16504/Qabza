@@ -1,24 +1,25 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppText } from '@/components/ui/AppText';
 import { TerritoryCard } from '@/features/territory/TerritoryCard';
 import type { Territory } from '@/features/territory/territoryApi';
 import { useTerritories } from '@/features/territory/useTerritories';
+import { colors, radius, spacing } from '@/theme';
 
 import { LocationRationale } from './LocationRationale';
 import { QabzaMap } from './QabzaMap';
-import { RecenterButton } from './RecenterButton';
+import { RecenterButton, recenterButtonSizePt } from './RecenterButton';
 import type { MapViewport } from './types';
 import { useLocationAccess } from './useLocationAccess';
 
-const buttonGapPt = 16;
+const buttonGapPt = spacing.lg;
 // Leaves the attribution row (bottom left, ~32pt tall) clear under the button.
 const attributionRowPt = 40;
-const buttonSizePt = 56;
 // Room for the territory card under the recenter button.
 const cardClearancePt = 88;
-const noticeTopPt = 12;
+const noticeTopPt = spacing.md;
 
 export function MapScreen() {
   const { access, request, openSettings } = useLocationAccess();
@@ -34,7 +35,7 @@ export function MapScreen() {
   if (access === 'checking') {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator accessibilityLabel="Loading map" />
+        <ActivityIndicator color={colors.accent} accessibilityLabel="Loading map" />
       </View>
     );
   }
@@ -73,11 +74,11 @@ export function MapScreen() {
           pointerEvents="none"
           style={[styles.notice, { top: insets.top + noticeTopPt }]}
         >
-          <Text style={styles.noticeText}>
+          <AppText variant="labelStrong">
             {zoomedOut
               ? 'Zoom in to see territory'
               : "Couldn't load territory. Move the map to retry."}
-          </Text>
+          </AppText>
         </View>
       )}
       {selected && (
@@ -110,16 +111,22 @@ export function MapScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  controls: { position: 'absolute', right: buttonGapPt, width: buttonSizePt },
+  centered: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+  },
+  controls: { position: 'absolute', right: buttonGapPt, width: recenterButtonSizePt },
   card: { position: 'absolute', left: buttonGapPt, right: buttonGapPt },
   notice: {
     position: 'absolute',
     alignSelf: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 18,
-    backgroundColor: 'rgba(27, 27, 31, 0.85)',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.full,
+    backgroundColor: colors.overlay,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
   },
-  noticeText: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
 });

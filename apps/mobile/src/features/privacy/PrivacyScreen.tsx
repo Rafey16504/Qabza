@@ -1,12 +1,14 @@
 import { privacyZoneLimits, rawTrailRetentionDays } from '@qabza/shared';
-import { router, useTheme } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
+import { colors, spacing } from '@/theme';
 
 import { ExportDataButton } from './ExportDataButton';
 import { deleteZone, privacyErrorMessage, type PrivacyZone } from './privacyApi';
@@ -16,11 +18,9 @@ import { ZoneRow } from './ZoneRow';
 
 /** Privacy zones and the player's data: what is kept, export, and where deleting lives. */
 export function PrivacyScreen() {
-  const { colors } = useTheme();
   const { state, reload } = usePrivacyZones();
   const [removing, setRemoving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const text = { color: colors.text };
 
   const remove = async (zone: PrivacyZone) => {
     setError(null);
@@ -53,19 +53,19 @@ export function PrivacyScreen() {
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
-      style={{ backgroundColor: colors.background }}
+      style={styles.screen}
       contentContainerStyle={styles.content}
     >
-      <Text accessibilityRole="header" style={[styles.heading, text]}>
+      <AppText variant="title" accessibilityRole="header">
         Privacy zones
-      </Text>
-      <Text style={[styles.body, text]}>
+      </AppText>
+      <AppText style={styles.body}>
         Mark places like your home. Inside a zone nothing you record is stored and you earn no
         territory, so your map never points to it. Adding a zone also removes the routes and the
         territory you already have inside it.
-      </Text>
+      </AppText>
       {state.status === 'loading' ? (
-        <ActivityIndicator accessibilityLabel="Loading your privacy zones" />
+        <ActivityIndicator color={colors.accent} accessibilityLabel="Loading your privacy zones" />
       ) : state.status === 'error' ? (
         <>
           <FormError message="Couldn't load your privacy zones." />
@@ -74,7 +74,7 @@ export function PrivacyScreen() {
       ) : (
         <View style={styles.list}>
           {zones.length === 0 ? (
-            <Text style={[styles.body, text]}>You have no privacy zones yet.</Text>
+            <AppText style={styles.body}>You have no privacy zones yet.</AppText>
           ) : (
             zones.map((zone, index) => {
               const name = zoneName(zone.label, index);
@@ -101,34 +101,33 @@ export function PrivacyScreen() {
             }}
           />
           {full ? (
-            <Text style={[styles.note, text]}>
+            <AppText variant="label">
               You can have up to {privacyZoneLimits.maxZones} zones. Remove one to add another.
-            </Text>
+            </AppText>
           ) : null}
         </View>
       )}
 
-      <Text accessibilityRole="header" style={[styles.heading, styles.section, text]}>
+      <AppText variant="title" accessibilityRole="header" style={styles.section}>
         Your data
-      </Text>
-      <Text style={[styles.body, text]}>
+      </AppText>
+      <AppText style={styles.body}>
         Each activity keeps a simplified route for your history. The full GPS detail (every location
         with its time) is deleted {rawTrailRetentionDays} days after the activity. Only you can see
         either.
-      </Text>
+      </AppText>
       <ExportDataButton />
-      <Text style={[styles.note, text]}>
+      <AppText variant="label">
         To delete everything, use Delete account on the Account screen.
-      </Text>
+      </AppText>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 16, padding: 24, paddingBottom: 40 },
-  heading: { fontSize: 22, fontWeight: '700' },
-  section: { marginTop: 16 },
-  body: { fontSize: 17, lineHeight: 24 },
-  note: { fontSize: 15, lineHeight: 21, opacity: 0.75 },
-  list: { gap: 12 },
+  screen: { backgroundColor: colors.background },
+  content: { gap: spacing.lg, padding: spacing.xl, paddingBottom: spacing.xxxl },
+  section: { marginTop: spacing.lg },
+  body: { color: colors.textMuted },
+  list: { gap: spacing.md },
 });

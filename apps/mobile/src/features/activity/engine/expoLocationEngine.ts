@@ -2,6 +2,9 @@ import type { TrailPoint } from '@qabza/shared';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 
+// The colours module only, not '@/theme': this file loads before the router, in the headless task runtime too.
+import { palette } from '@/theme/colors';
+
 import { recorderConfig } from '../recorderConfig';
 
 import type { BackgroundAccess, PointSink, RecorderEngine } from './RecorderEngine';
@@ -57,7 +60,7 @@ export function createExpoLocationEngine(sink: PointSink): RecorderEngine {
         foregroundService: {
           notificationTitle: 'Qabza is recording',
           notificationBody: 'Your route is being recorded. Open Qabza to pause or finish.',
-          notificationColor: '#0A5FC2',
+          notificationColor: palette.saffron,
           // Keep recording if the app is swiped away; the next launch offers resume or finish.
           killServiceOnDestroy: false,
         },
