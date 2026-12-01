@@ -365,6 +365,9 @@ points, snap to roads on/off, undo / redo / clear, live distance and a **project
 corridor + loop maths on the planned line against current ownership: new / taken / already mine, no writes), "Loop
 closed" badge. `public.routes` (owner-only, RLS, cascade on account deletion, privacy zones stripped like trails).
 Follow a saved route while recording: route under the live trail, no turn-by-turn.
+From steps 19–20: the picked route goes in `RouteSlot` (PrestartPanel); use `components/ui/ChipGroup` /
+`SegmentedControl` for the toggles; `public.routes` joins the `account_deletion` cascade pgTAP test; renames and other
+player edits go through owner-only RPCs (no client update grant), like `rename_activity`.
 ```
 
 ### Step 22: Routes II: auto-build loops and shared routes (decision first)
