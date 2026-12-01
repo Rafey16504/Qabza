@@ -2,6 +2,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { Stack } from 'expo-router/stack';
 import { useEffect } from 'react';
 
+import { colors } from '@/theme';
+
 import { useAuth } from './authContext';
 
 void SplashScreen.preventAutoHideAsync();
@@ -16,7 +18,9 @@ export function SessionGate() {
   }, [restoring]);
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack
+      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+    >
       <Stack.Protected guard={status === 'signedOut' || restoring}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>

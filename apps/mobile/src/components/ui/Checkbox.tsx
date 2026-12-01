@@ -1,5 +1,8 @@
-import { useTheme } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { colors, radius, spacing, touch } from '@/theme';
+
+import { AppText } from './AppText';
 
 interface CheckboxProps {
   label: string;
@@ -9,7 +12,6 @@ interface CheckboxProps {
 
 /** Controlled checkbox; the whole row is the touch target. Callers start it unchecked for consent. */
 export function Checkbox({ label, checked, onChange }: CheckboxProps) {
-  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -23,27 +25,32 @@ export function Checkbox({ label, checked, onChange }: CheckboxProps) {
       <View
         style={[
           styles.box,
-          { borderColor: checked ? colors.primary : colors.text },
-          checked && { backgroundColor: colors.primary },
+          checked
+            ? { borderColor: colors.accent, backgroundColor: colors.accent }
+            : { borderColor: colors.textMuted },
         ]}
       >
-        {checked ? <Text style={styles.tick}>✓</Text> : null}
+        {checked ? (
+          <AppText variant="bodyStrong" style={styles.tick}>
+            ✓
+          </AppText>
+        ) : null}
       </View>
-      <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+      <AppText style={styles.label}>{label}</AppText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: touch.min + 4 },
   box: {
     width: 26,
     height: 26,
-    borderRadius: 6,
+    borderRadius: radius.sm - 2,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tick: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
-  label: { flex: 1, fontSize: 16 },
+  tick: { color: colors.onAccent, lineHeight: 22 },
+  label: { flex: 1 },
 });

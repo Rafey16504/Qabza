@@ -1,5 +1,4 @@
 import type { ActivityType } from '@qabza/shared';
-import { useTheme } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +7,7 @@ import { LocationRationale } from '@/features/map/LocationRationale';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import { RecenterButton } from '@/features/map/RecenterButton';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
+import { colors, radius, spacing } from '@/theme';
 
 import { ActivityControls } from './ActivityControls';
 import { useActivity } from './activityContext';
@@ -15,13 +15,12 @@ import { BackgroundRationale } from './BackgroundRationale';
 import { GpsLostBanner } from './GpsLostBanner';
 import { recorderEngine } from './recorder';
 
-const edgePt = 16;
+const edgePt = spacing.lg;
 /** The panel's rounded top overlaps the map by this much; the map's logo and attribution sit above it. */
 const panelOverlapPt = 24;
 
 /** Record tab: live map with the trail on top, glanceable stats and big controls below. */
 export function RecordScreen() {
-  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const recorder = useActivity();
   const { access, request, openSettings } = useLocationAccess();
@@ -114,7 +113,7 @@ export function RecordScreen() {
           />
         </View>
       </View>
-      <View style={[styles.panel, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <View style={styles.panel}>
         <ActivityControls onStart={onStart} />
       </View>
     </View>
@@ -127,12 +126,13 @@ const styles = StyleSheet.create({
   // Above the attribution row (~32pt tall) and the panel's overlap.
   recenter: { position: 'absolute', right: edgePt, bottom: 40 + panelOverlapPt },
   panel: {
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 18,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xl,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radius.xl + spacing.xs,
+    borderTopRightRadius: radius.xl + spacing.xs,
     borderCurve: 'continuous',
     marginTop: -panelOverlapPt,
   },

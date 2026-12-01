@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
+import { spacing } from '@/theme';
 
 import { exportMyData, privacyErrorMessage } from './privacyApi';
 import { shareExport } from './shareExport';
@@ -43,5 +44,5 @@ export function ExportDataButton() {
 }
 
 const styles = StyleSheet.create({
-  group: { gap: 8 },
+  group: { gap: spacing.sm },
 });

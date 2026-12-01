@@ -411,6 +411,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   (missing = false; all mocked → stored with no trail), `private.trail_motion` (vehicle: both 30 s halves fast, dilated;
   accel over 10 s windows; lone spikes skipped) sets flags in `prepare_activity` and drops fixes in `clean_trail`. App:
   SQLite migration 3 `points.mocked`; reasons in summary, history row and detail (checked on the emulator).
+- Step 16 (visual identity, 2026-12-01): dark-only "Night claim" look, written up in docs/DESIGN.md. Tokens in `src/theme/`
+  (contrast-tested), `components/ui` primitives (AppText, PressableScale, Card, StatTile…) on every screen, Space Grotesk via
+  `useFonts`. Basemap = `qabzaNightStyle.ts` (style JSON, territory under `road-label`). Icons come from `scripts/brand_icons.py`.
+  `ClaimMoment` stamps + Success haptic. Pace clip fixed (no shrink-to-fit). Emulator: the map freezes after a
+  background → `am force-stop` + relaunch. Pre-existing: `seed_history.py` fails a step-14/15 constraint; fix it in 17.
 
 ---
 

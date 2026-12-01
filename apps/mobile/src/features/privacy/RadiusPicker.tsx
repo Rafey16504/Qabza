@@ -1,6 +1,10 @@
 import { privacyZoneRadiiM } from '@qabza/shared';
-import { useTheme } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/ui/AppText';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { colors, radius, spacing, touch } from '@/theme';
 
 import { formatZoneRadius } from './zoneFormat';
 
@@ -11,40 +15,27 @@ interface RadiusPickerProps {
 
 /** The zone sizes the app offers, as a radio group. */
 export function RadiusPicker({ value, onChange }: RadiusPickerProps) {
-  const { colors, dark } = useTheme();
-  const selectedBg = dark ? colors.primary : '#0A5FC2';
   return (
     <View style={styles.group}>
-      <Text style={[styles.label, { color: colors.text }]}>Size (radius)</Text>
+      <AppText variant="labelStrong">Size (radius)</AppText>
       <View accessibilityRole="radiogroup" style={styles.row}>
         {privacyZoneRadiiM.map((radiusM) => {
           const selected = radiusM === value;
           return (
-            <Pressable
+            <PressableScale
               key={radiusM}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               onPress={() => {
+                if (!selected) void Haptics.selectionAsync();
                 onChange(radiusM);
               }}
-              style={({ pressed }) => [
-                styles.option,
-                {
-                  borderColor: selected ? selectedBg : colors.border,
-                  backgroundColor: selected ? selectedBg : colors.card,
-                  opacity: pressed ? 0.7 : 1,
-                },
-              ]}
+              style={[styles.option, selected && styles.selected]}
             >
-              <Text
-                style={[
-                  styles.optionText,
-                  { color: selected ? (dark ? '#000000' : '#FFFFFF') : colors.text },
-                ]}
-              >
+              <AppText variant="button" style={selected && styles.selectedText}>
                 {formatZoneRadius(radiusM)}
-              </Text>
-            </Pressable>
+              </AppText>
+            </PressableScale>
           );
         })}
       </View>
@@ -53,17 +44,20 @@ export function RadiusPicker({ value, onChange }: RadiusPickerProps) {
 }
 
 const styles = StyleSheet.create({
-  group: { gap: 6 },
-  label: { fontSize: 15, fontWeight: '600' },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  group: { gap: spacing.sm },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   option: {
-    minHeight: 44,
+    minHeight: touch.min,
     minWidth: 64,
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.md,
     borderWidth: 1.5,
-    borderRadius: 12,
+    borderRadius: radius.md,
+    borderCurve: 'continuous',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  optionText: { fontSize: 16, fontWeight: '600' },
+  selected: { borderColor: colors.accent, backgroundColor: colors.accent },
+  selectedText: { color: colors.onAccent },
 });

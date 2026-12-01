@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-01: Step 16: QABZA's visual identity (docs/DESIGN.md), theme tokens on every screen, our own night Mapbox style, a colour-blind-safe territory palette, new app icon, and the claim moment with motion and haptics.
 - 2026-12-01: Step 15: anti-cheat basics: mock-location fixes rejected at upload, vehicle-speed and impossible-acceleration stretches dropped by capture, and flagged activities show the reason in the summary and history.
 
 - 2026-12-01: Step 14: privacy zones (fixes and territory inside them removed, also retroactively), simplified routes kept for history, raw trails deleted after 30 days, and a Privacy and data screen with zone management and data export.

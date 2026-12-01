@@ -1,6 +1,7 @@
-import { useTheme } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
+import { StatTile } from '@/components/ui/StatTile';
 import {
   formatDistance,
   formatDuration,
@@ -9,101 +10,99 @@ import {
 } from '@/features/activity/format';
 import { paceSPerKm, speedKmh } from '@/features/activity/stats';
 import { formatArea } from '@/lib/formatArea';
+import { colors, spacing } from '@/theme';
 
 import type { ActivityDetail } from './historyApi';
 import { activityStatusText } from './activityStatusText';
 
 /** Distance, moving time, pace (speed for rides), then the capture breakdown or where capture stands. */
 export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) {
-  const { colors } = useTheme();
-  const text = { color: colors.text };
   const movingMs = activity.movingS * 1000;
   const distance = formatDistance(activity.distanceM);
   const tiles = [
-    { label: 'Distance', value: `${distance.value} ${distance.unit}` },
-    { label: 'Moving time', value: formatDuration(movingMs) },
+    { label: 'Distance', value: distance.value, unit: distance.unit },
+    { label: 'Moving time', value: formatDuration(movingMs), unit: undefined },
     activity.type === 'cycle'
-      ? { label: 'Avg speed', value: `${formatSpeed(speedKmh(activity.distanceM, movingMs))} km/h` }
-      : { label: 'Avg pace', value: `${formatPace(paceSPerKm(activity.distanceM, movingMs))} /km` },
+      ? {
+          label: 'Avg speed',
+          value: formatSpeed(speedKmh(activity.distanceM, movingMs)),
+          unit: 'km/h',
+        }
+      : {
+          label: 'Avg pace',
+          value: formatPace(paceSPerKm(activity.distanceM, movingMs)),
+          unit: '/km',
+        },
   ];
   const capture = activity.capture;
   const lines = capture
     ? [
-        { label: 'New territory', value: formatArea(capture.newM2) },
-        { label: 'Taken from other players', value: formatArea(capture.takenM2) },
+        { label: 'New territory', value: formatArea(capture.newM2), mine: true },
+        { label: 'Taken from other players', value: formatArea(capture.takenM2), mine: true },
         ...(capture.tooLateM2 > 0
-          ? [{ label: 'Kept by players there more recently', value: formatArea(capture.tooLateM2) }]
+          ? [
+              {
+                label: 'Kept by players there more recently',
+                value: formatArea(capture.tooLateM2),
+                mine: false,
+              },
+            ]
           : []),
         ...(capture.loopAreaM2 > 0
-          ? [{ label: 'Enclosed by loops', value: formatArea(capture.loopAreaM2) }]
+          ? [{ label: 'Enclosed by loops', value: formatArea(capture.loopAreaM2), mine: false }]
           : []),
-        { label: 'Covered in total', value: formatArea(capture.coveredM2) },
+        { label: 'Covered in total', value: formatArea(capture.coveredM2), mine: false },
       ]
     : [];
 
   return (
     <View style={styles.container}>
       <View style={styles.grid}>
-        {tiles.map(({ label, value }) => (
-          <View
-            key={label}
-            accessible
-            accessibilityLabel={`${label}: ${value}`}
-            style={[styles.tile, { backgroundColor: colors.card, borderColor: colors.border }]}
-          >
-            <Text style={[styles.label, text]}>{label}</Text>
-            <Text
-              selectable
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.5}
-              style={[styles.value, text]}
-            >
-              {value}
-            </Text>
-          </View>
+        {tiles.map(({ label, value, unit }) => (
+          <StatTile key={label} label={label} value={value} unit={unit} style={styles.tile} />
         ))}
       </View>
-      <Text accessibilityRole="header" style={[styles.section, text]}>
+      <AppText variant="heading" accessibilityRole="header" style={styles.section}>
         Captured
-      </Text>
+      </AppText>
       {capture ? (
-        lines.map(({ label, value }) => (
+        lines.map(({ label, value, mine }) => (
           <View
             key={label}
             accessible
             accessibilityLabel={`${label}: ${value}`}
             style={styles.line}
           >
-            <Text style={[styles.lineLabel, text]}>{label}</Text>
-            <Text selectable style={[styles.lineValue, text]}>
+            <AppText style={styles.lineLabel}>{label}</AppText>
+            <AppText
+              selectable
+              variant="bodyStrong"
+              style={[styles.lineValue, mine && styles.mine]}
+            >
               {value}
-            </Text>
+            </AppText>
           </View>
         ))
       ) : (
-        <Text style={[styles.lineLabel, text]}>{activityStatusText(activity)}</Text>
+        <AppText>{activityStatusText(activity)}</AppText>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: {
-    flexGrow: 1,
-    flexBasis: 100,
-    gap: 4,
-    padding: 14,
-    borderRadius: 16,
-    borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
+  container: { gap: spacing.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  tile: { flexGrow: 1, flexBasis: 100 },
+  section: { paddingTop: spacing.sm },
+  line: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: spacing.md,
   },
-  label: { fontSize: 15, opacity: 0.75 },
-  value: { fontSize: 22, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  section: { fontSize: 20, fontWeight: '700', paddingTop: 8 },
-  line: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12 },
-  lineLabel: { fontSize: 17, flexShrink: 1 },
-  lineValue: { fontSize: 17, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  lineLabel: { flexShrink: 1, color: colors.textMuted },
+  lineValue: { fontVariant: ['tabular-nums'] },
+  // Area that became the player's: in their territory colour (the words say it too).
+  mine: { color: colors.mine },
 });

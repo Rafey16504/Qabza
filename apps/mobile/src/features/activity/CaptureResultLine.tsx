@@ -1,13 +1,20 @@
-import { useTheme } from 'expo-router';
-import { useSyncExternalStore } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { useState, useSyncExternalStore } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
 import { formatArea } from '@/lib/formatArea';
+import { colors, spacing } from '@/theme';
 
 import { flagReason } from './activityFlags';
 import type { CaptureResult } from './captureApi';
+import { ClaimMoment } from './ClaimMoment';
 import { getServerActivityId, subscribeUploads } from './uploadQueue';
 import { useCaptureResult } from './useCaptureResult';
+
+/** Area that became the player's (new + taken), or 0 when the activity claimed nothing. */
+export function claimedArea(result: CaptureResult): number {
+  return result.status === 'failed' ? 0 : result.newM2 + result.takenM2;
+}
 
 function describe(result: CaptureResult): string[] {
   if (result.status === 'failed') {
@@ -33,39 +40,43 @@ function describe(result: CaptureResult): string[] {
 
 /** After upload: "working it out" until the server's capture result arrives, then what this activity claimed. */
 export function CaptureResultLine({ activityId }: { activityId: string }) {
-  const { colors } = useTheme();
   const serverId = useSyncExternalStore(
     subscribeUploads,
     () => getServerActivityId(activityId) ?? null,
   );
   const result = useCaptureResult(serverId);
+  // Only a result that arrives while this summary is open gets the claim motion and haptic.
+  const [waitedForResult] = useState(result === null);
   if (serverId === null) return null;
 
+  if (result === null) {
+    return (
+      <View accessibilityLiveRegion="polite" style={styles.row}>
+        <ActivityIndicator color={colors.accent} />
+        <AppText variant="label">Working out your territory…</AppText>
+      </View>
+    );
+  }
+
+  const claimed = claimedArea(result);
   return (
     <View accessibilityLiveRegion="polite" style={styles.wrap}>
-      {result === null ? (
-        <View style={styles.row}>
-          <ActivityIndicator color={colors.text} />
-          <Text style={[styles.text, { color: colors.text }]}>Working out your territory…</Text>
-        </View>
-      ) : (
-        describe(result).map((line, i) => (
-          <Text
-            key={line}
-            accessibilityRole={i === 0 ? 'summary' : undefined}
-            style={[styles.text, i === 0 && styles.lead, { color: colors.text }]}
-          >
-            {line}
-          </Text>
-        ))
-      )}
+      {claimed > 0 && <ClaimMoment claimedM2={claimed} live={waitedForResult} />}
+      {describe(result).map((line, i) => (
+        <AppText
+          key={line}
+          variant={i === 0 && claimed === 0 ? 'bodyStrong' : 'label'}
+          style={styles.text}
+        >
+          {line}
+        </AppText>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  text: { flexShrink: 1, fontSize: 15, lineHeight: 21, textAlign: 'center' },
-  lead: { fontSize: 17, fontWeight: '600' },
+  wrap: { gap: spacing.xs },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  text: { flexShrink: 1, textAlign: 'center' },
 });

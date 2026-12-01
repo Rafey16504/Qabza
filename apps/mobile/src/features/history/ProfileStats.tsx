@@ -1,8 +1,9 @@
-import { useTheme } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { StatTile } from '@/components/ui/StatTile';
 import { formatArea } from '@/lib/formatArea';
 import { groupThousands } from '@/lib/formatNumber';
+import { spacing } from '@/theme';
 
 import type { ProfileStats as Stats } from './historyApi';
 import { formatTotalDistance } from './historyFormat';
@@ -14,7 +15,6 @@ interface ProfileStatsProps {
 
 /** Area held (the headline, same number as the territory card), then activities and lifetime distance. */
 export function ProfileStats({ stats }: ProfileStatsProps) {
-  const { colors } = useTheme();
   const tiles = [
     { label: 'Area held', value: stats ? formatArea(stats.areaHeldM2) : '–', hero: true },
     {
@@ -28,46 +28,21 @@ export function ProfileStats({ stats }: ProfileStatsProps) {
   return (
     <View style={styles.grid}>
       {tiles.map(({ label, value, hero }) => (
-        <View
+        <StatTile
           key={label}
-          accessible
-          accessibilityLabel={`${label}: ${value === '–' ? 'loading' : value}`}
-          style={[
-            styles.tile,
-            hero && styles.heroTile,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
-        >
-          <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
-          {/* Numbers shrink to fit rather than truncate: a cut-off total reads as a different number. */}
-          <Text
-            selectable
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.5}
-            style={[styles.value, hero && styles.heroValue, { color: colors.text }]}
-          >
-            {value}
-          </Text>
-        </View>
+          label={label}
+          value={value}
+          hero={hero}
+          spokenValue={value === '–' ? 'loading' : undefined}
+          style={[styles.tile, hero && styles.heroTile]}
+        />
       ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: {
-    flexGrow: 1,
-    flexBasis: 140,
-    gap: 4,
-    padding: 16,
-    borderRadius: 16,
-    borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
-  },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  tile: { flexGrow: 1, flexBasis: 140 },
   heroTile: { flexBasis: '100%' },
-  label: { fontSize: 15, opacity: 0.75 },
-  value: { fontSize: 24, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  heroValue: { fontSize: 36 },
 });

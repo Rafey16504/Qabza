@@ -1,7 +1,8 @@
-import { useTheme } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { spacing } from '@/theme';
 
 import { useActivity } from './activityContext';
 import { CaptureResultLine } from './CaptureResultLine';
@@ -11,7 +12,6 @@ import { UploadStatusLine } from './UploadStatusLine';
 
 /** After Finish: the totals, an honest note about signal gaps, the upload's progress, what it captured, and Done. */
 export function ActivitySummary() {
-  const { colors } = useTheme();
   const { activity, points, distanceM, elapsedMs, dismissSummary } = useActivity();
   if (!activity) return null;
   const gaps = findGaps(points).length;
@@ -24,11 +24,15 @@ export function ActivitySummary() {
 
   return (
     <View style={styles.panel}>
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
+      <AppText variant="title" accessibilityRole="header" style={styles.center}>
         Activity finished
-      </Text>
+      </AppText>
       <LiveStats type={activity.type} distanceM={distanceM} elapsedMs={elapsedMs} />
-      {note !== null && <Text style={[styles.note, { color: colors.text }]}>{note}</Text>}
+      {note !== null && (
+        <AppText variant="label" style={styles.center}>
+          {note}
+        </AppText>
+      )}
       {points.length > 0 && <UploadStatusLine activityId={activity.id} />}
       {points.length > 0 && <CaptureResultLine activityId={activity.id} />}
       <Button label="Done" size="large" onPress={dismissSummary} />
@@ -37,7 +41,6 @@ export function ActivitySummary() {
 }
 
 const styles = StyleSheet.create({
-  panel: { gap: 14 },
-  title: { fontSize: 20, fontWeight: '700', textAlign: 'center' },
-  note: { fontSize: 15, lineHeight: 21, textAlign: 'center' },
+  panel: { gap: spacing.lg },
+  center: { textAlign: 'center' },
 });

@@ -120,6 +120,11 @@ styled `Pressable` navigates with `router.push` (`Link asChild` drops function s
 Auth-gated UI: navigation follows `useAuth().status` guards (no manual redirects after sign-in/out) · errors shown
 via `features/auth/errors.ts`, never raw `error.message` · sign-out still works offline · consent boxes start unticked.
 
+**Design system** — no hex, `fontSize` or spacing literals outside `src/theme/` (grep the diff) · new colour pairs or
+map colours added to `theme/colors.test.ts` · tappables use `PressableScale`/`Button` · motion has a reduced-motion
+path and haptics fire once per player action · no `adjustsFontSizeToFit` on card values · screenshots of every
+changed screen on the emulator.
+
 **F. Docs & git** — CLAUDE.md rule 1 table followed (map, quick start, overview, practices, game design, work log)
 with Last Updated dates · commit only the step's files · attribution lines.
 
@@ -147,6 +152,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Design-system checks: tokens only, contrast test rows, reduced motion, no shrink-to-fit (step 16).
 - 2026-12-01: Anti-cheat checks: flag + drop together, flags at insert, no flag for lone spikes (step 15).
 - 2026-12-01: Privacy checks: zone stripping for new trail data, raw-trail retention, edge tolerance (step 14).
 - 2026-12-01: History checks: invoker my_* RPCs, unique Realtime topics, focus refresh keeps pages, seed_history (step 13).

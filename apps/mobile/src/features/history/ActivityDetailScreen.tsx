@@ -1,20 +1,15 @@
-import { Stack, useTheme } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { boundsOf } from '@/features/map/mapBounds';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import type { MapViewport } from '@/features/map/types';
 import { useTerritories } from '@/features/territory/useTerritories';
+import { colors, spacing } from '@/theme';
 
 import { ActivityDetailStats } from './ActivityDetailStats';
 import { ActivityFlagNotice } from './ActivityFlagNotice';
@@ -24,18 +19,16 @@ import { useActivityDetail } from './useActivityDetail';
 
 /** One activity: the route over today's territory, then its numbers and what capture made of it. */
 export function ActivityDetailScreen({ activityId }: { activityId: string }) {
-  const { colors } = useTheme();
   const { state, retry } = useActivityDetail(activityId);
-  const text = { color: colors.text };
 
   if (state.status === 'ready') return <ActivityDetailContent activity={state.activity} />;
   return (
-    <View style={[styles.center, { backgroundColor: colors.background }]}>
+    <View style={[styles.center, styles.screen]}>
       <Stack.Screen options={{ title: 'Activity' }} />
       {state.status === 'loading' ? (
-        <ActivityIndicator accessibilityLabel="Loading the activity" />
+        <ActivityIndicator color={colors.accent} accessibilityLabel="Loading the activity" />
       ) : state.status === 'missing' ? (
-        <Text style={[styles.message, text]}>This activity isn&apos;t available.</Text>
+        <AppText style={styles.message}>This activity isn&apos;t available.</AppText>
       ) : (
         <>
           <FormError message="Couldn't load this activity." />
@@ -47,17 +40,15 @@ export function ActivityDetailScreen({ activityId }: { activityId: string }) {
 }
 
 function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
-  const { colors } = useTheme();
   const { height } = useWindowDimensions();
   const [viewport, setViewport] = useState<MapViewport | null>(null);
   const [openedAtMs] = useState(() => Date.now());
   const { territories } = useTerritories(viewport);
   const fitBounds = useMemo(() => boundsOf(activity.segments.flat()), [activity.segments]);
   const title = activityTypeLabel(activity.type);
-  const text = { color: colors.text };
 
   return (
-    <View style={[styles.flex, { backgroundColor: colors.background }]}>
+    <View style={[styles.flex, styles.screen]}>
       <Stack.Screen options={{ title }} />
       <View style={{ height: Math.max(240, height * 0.42) }}>
         {fitBounds ? (
@@ -70,25 +61,25 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
             onViewportChange={setViewport}
           />
         ) : (
-          <View style={[styles.center, { backgroundColor: colors.card }]}>
-            <Text style={[styles.message, text]}>
+          <View style={[styles.center, styles.noRoute]}>
+            <AppText style={styles.message}>
               {activity.flags.includes('mock_location') && activity.distanceM === 0
                 ? 'No route is stored for this activity: every location came from a mock-location app.'
                 : 'No route is stored for this activity: it was all inside your privacy zones.'}
-            </Text>
+            </AppText>
           </View>
         )}
       </View>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-        <Text selectable style={[styles.date, text]}>
+        <AppText selectable variant="label">
           {formatActivityDate(activity.startedAtMs, openedAtMs)}
-        </Text>
+        </AppText>
         <ActivityFlagNotice flags={activity.flags} />
         <ActivityDetailStats activity={activity} />
-        <Text style={[styles.note, text]}>
+        <AppText variant="caption">
           The map shows territory as it is now; the numbers are what this activity did when it was
           captured.
-        </Text>
+        </AppText>
       </ScrollView>
     </View>
   );
@@ -96,9 +87,15 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
-  message: { fontSize: 17, textAlign: 'center' },
-  content: { gap: 16, padding: 16, paddingBottom: 32 },
-  date: { fontSize: 17, opacity: 0.75 },
-  note: { fontSize: 14, lineHeight: 20, opacity: 0.75 },
+  screen: { backgroundColor: colors.background },
+  noRoute: { backgroundColor: colors.surface },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.lg,
+    padding: spacing.xl,
+  },
+  message: { textAlign: 'center' },
+  content: { gap: spacing.lg, padding: spacing.lg, paddingBottom: spacing.xxl },
 });

@@ -1,7 +1,11 @@
 import { activityTypeSchema, type ActivityType } from '@qabza/shared';
-import { useTheme } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/ui/AppText';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { colors, radius, spacing, touch } from '@/theme';
 
 const labels: Record<ActivityType, string> = { walk: 'Walk', run: 'Run', cycle: 'Cycle' };
 const icons: Record<ActivityType, SymbolViewProps['name']> = {
@@ -17,34 +21,29 @@ interface ActivityTypePickerProps {
 
 /** Three large radio buttons: icon plus label, selection shown by fill and border, not colour alone. */
 export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps) {
-  const { colors, dark } = useTheme();
-  const accent = dark ? colors.primary : '#0A5FC2';
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="Activity type" style={styles.row}>
       {activityTypeSchema.options.map((type) => {
         const selected = type === value;
-        const tint = selected ? (dark ? '#000000' : '#FFFFFF') : colors.text;
+        const tint = selected ? colors.onAccent : colors.text;
         return (
-          <Pressable
+          <PressableScale
             key={type}
             accessibilityRole="radio"
             accessibilityLabel={labels[type]}
             accessibilityState={{ checked: selected }}
             onPress={() => {
+              if (!selected) void Haptics.selectionAsync();
               onChange(type);
             }}
-            style={({ pressed }) => [
-              styles.option,
-              { borderColor: selected ? accent : colors.border },
-              selected && { backgroundColor: accent },
-              pressed && styles.pressed,
-            ]}
+            layoutStyle={styles.flex}
+            style={[styles.option, selected && styles.selected]}
           >
             <SymbolView name={icons[type]} size={28} tintColor={tint} />
-            <Text style={[styles.label, { color: tint }]} numberOfLines={1}>
+            <AppText variant="button" style={{ color: tint }} numberOfLines={1}>
               {labels[type]}
-            </Text>
-          </Pressable>
+            </AppText>
+          </PressableScale>
         );
       })}
     </View>
@@ -52,18 +51,18 @@ export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps)
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 10 },
+  row: { flexDirection: 'row', gap: spacing.sm },
+  flex: { flex: 1 },
   option: {
-    flex: 1,
-    minHeight: 72,
-    borderRadius: 16,
+    minHeight: touch.moving,
+    borderRadius: radius.lg,
     borderCurve: 'continuous',
     borderWidth: 2,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    paddingVertical: 8,
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
   },
-  pressed: { opacity: 0.7 },
-  label: { fontSize: 17, fontWeight: '600' },
+  selected: { backgroundColor: colors.accent, borderColor: colors.accent },
 });

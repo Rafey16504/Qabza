@@ -1,10 +1,11 @@
 import { Stack } from 'expo-router';
 
 import { AccountHeaderButton } from '@/features/auth/AccountHeaderButton';
+import { stackScreenOptions } from '@/theme';
 
 export default function ProfileLayout() {
   return (
-    <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+    <Stack screenOptions={{ ...stackScreenOptions, headerBackButtonDisplayMode: 'minimal' }}>
       <Stack.Screen
         name="index"
         options={{ title: 'Profile', headerRight: () => <AccountHeaderButton /> }}
