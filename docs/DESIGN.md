@@ -78,40 +78,48 @@ English (falls back to the local name) with a land-coloured halo (4.5:1 or more)
   claimed area). Condensed sign-painter letters, the truck-art voice.
 - **Space Grotesk** (OFL) with tabular figures for **numbers in rows** (`metric`, `metricUnit`) and buttons. Chosen in
   R1 over JetBrains Mono: its tabular figures line up like a mono, it was already loaded, and a third family costs
-  bundle size for little. R2's "mono labels" cue = Space Grotesk Medium, uppercase, letter-spaced.
+  bundle size for little. Labels over numbers and sections are `overline`: Space Grotesk Medium 13, uppercase,
+  +1.5 letter-spacing (R2).
+- **Headings are capitals**: `display`, `title` and `heading` set `textTransform: 'uppercase'` (screen readers keep the
+  sentence-case string). A heading-sized **unit** ("km", "m²", "ha") overrides it back to `none`: "M" is not metres.
 - **System font** for body copy and labels: best at small sizes, follows the user's font, covers Urdu (the
   wordmark's قبضہ is system-drawn).
 - Families are registered as `Display-*` and `Numeric-*` (`fontAssets`, loaded by `useFonts` in the root layout).
 - Variants: `display 40`, `title 30`, `heading 23`, `body 17`, `bodyStrong`, `label 15`, `labelStrong`,
-  `caption 13`, `button 17`, `buttonLarge 22`, `metric 26`, `metricLarge 84`, `metricUnit 15`. Screens use
+  `caption 13`, `overline 13`, `button 17`, `buttonLarge 22`, `metric 26`, `metricLarge 84`, `metricUnit 15`. Screens use
   `<AppText variant>`, never raw `fontSize`.
 - Every variant has an explicit `lineHeight`. Numbers never use `adjustsFontSizeToFit` in cards (it clipped the top
   of the value on Android, step 13's pace bug); values wrap, with the unit split off in `metricUnit`. The one
-  exception is the live distance (huge, single line, capped at 1.4× text scale).
+  exceptions are the live distance and the summary's claimed area (huge, single line, capped at 1.4× text scale).
+- **One big number per screen.** Recording: the live distance. Summary: the claimed area (`ClaimMoment`); the
+  distance, time and pace drop into one row (`LiveStats compact`).
 
 ## 5. Space, shape, touch (`theme/tokens.ts`)
 
 - 4-pt grid: `xxs 2 · xs 4 · sm 8 · md 12 · lg 16 · xl 24 · xxl 32 · xxxl 48`. Screen edges `lg` (lists) or `xl`
   (forms).
-- Radius `sm 8 · md 12 · lg 16 · xl 20`, always with `borderCurve: 'continuous'`. Cards `lg`, buttons `md`, big
-  recording buttons `xl`.
+- Radius `sm 8 · md 12 · lg 16 · xl 20 · full`, always with `borderCurve: 'continuous'` (except pills). Cards `lg`;
+  **buttons are pills** (`full`), regular and large.
 - Touch: 44 pt minimum, 52 regular buttons, **72 for anything used while moving** (Start / Pause / Finish, type picker).
-- Elevation is ink shadow on map overlays only; on screens, surfaces separate by tone and hairline borders.
+- Elevation is ink shadow (`colors.shadow`, softer in light) on map overlays only; on screens, surfaces separate by
+  tone and hairline borders.
 
 ## 6. Components (`components/ui/`)
 
-`AppText` · `Button` (primary magenta / secondary outline / destructive red; regular / large) · `PressableScale`
-(press-in sink to 0.97 in 120 ms; dims when disabled) · `Card` + `cardStyle` · `StatTile` (label, value, unit;
+`AppText` · `Button` (pill; primary magenta / secondary outline / destructive red; regular / large) · `PressableScale`
+(press-in sink to 0.97 in 120 ms; dims when disabled) · `Card` + `cardStyle` · `StatTile` (overline label, value, unit;
 wraps, never shrinks) · `TextField` · `Checkbox` · `FormError` (announced) · `FormScreen` (optional `header`) ·
-`BulletList` · `Wordmark`. Extract on the second use; screens never set colours on these, they pick a variant.
+`BulletList` · `Wordmark` · `Icon` (SF / Material symbol at a fixed size; on Android the glyph is divided by the font
+scale so large text can't clip it). Selected chips (activity type, zone radius) are marigold `secondary` with a
+`secondaryText` edge (3:1 on white). Tile rows wrap with `useScaledBasis`, so at large text each tile gets its own row. Extract on the second use; screens never set colours on these, they pick a variant.
 
 ## 7. Motion and haptics (`motion` tokens)
 
 - Press feedback on press-in (`PressableScale`), not on release. UI motion ≤ 300 ms, ease-out, never ease-in.
 - Selection haptic on the activity type and zone radius pickers; Warning haptic when GPS is lost (existing).
 - **The claim** (`features/activity/ClaimMoment.tsx`): when the capture result arrives while the summary is open and
-  the activity claimed ground, a territory tile in the mine colour stamps in (spring, damping 0.6, ~500 ms), "+area is yours
-  now" rises in after it, and one **Success** haptic fires as it lands. A result that was already there shows
+  the activity claimed ground, a territory tile in the mine colour and fill stamps in (spring, damping 0.6, ~500 ms),
+  "CLAIMED +area is yours now" (the area in `metricLarge`, mine colour) rises in after it, and one **Success** haptic fires as it lands. A result that was already there shows
   without motion or haptic.
 - **Reduced motion**: no scale, rise or overshoot; a 250 ms fade stays (it explains the change) and the haptic stays
   (it isn't motion). `PressableScale` keeps its dim and drops the sink.
@@ -126,7 +134,8 @@ magenta ground, indigo ring and dot. One script renders the app icon, the Androi
 to 0.56 so the needle tip stays inside the 66 dp safe circle, indigo background, white monochrome), the splash tile
 (an indigo rounded square, so it reads the same on the light and the dark splash ground) and the iOS Icon Composer
 layer (`assets/expo.icon`). Change the geometry there, never by editing PNGs; `--check` fails if assets are stale.
-The wordmark is **QABZA** tracked +2 in the accent colour, with قبضہ beside it (R2 restyles it).
+The wordmark is **QABZA** in Big Shoulders Black (`display`), tracked +2 in the accent colour, with قبضہ beside it in
+the system font.
 
 ## 9. Don'ts
 

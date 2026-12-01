@@ -47,6 +47,8 @@ def tap(label: str, last: bool = False) -> None:
 
 
 def main() -> None:
+    # Labels can be Urdu; a Windows console (cp1252) would crash printing them.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list")

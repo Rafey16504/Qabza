@@ -10,6 +10,7 @@ import {
 } from '@/features/activity/format';
 import { paceSPerKm, speedKmh } from '@/features/activity/stats';
 import { formatArea } from '@/lib/formatArea';
+import { useScaledBasis } from '@/lib/useScaledBasis';
 import { makeStyles, spacing } from '@/theme';
 
 import type { ActivityDetail } from './historyApi';
@@ -18,6 +19,7 @@ import { activityStatusText } from './activityStatusText';
 /** Distance, moving time, pace (speed for rides), then the capture breakdown or where capture stands. */
 export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) {
   const styles = useStyles();
+  const tileBasis = useScaledBasis(100);
   const movingMs = activity.movingS * 1000;
   const distance = formatDistance(activity.distanceM);
   const tiles = [
@@ -60,7 +62,13 @@ export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) 
     <View style={styles.container}>
       <View style={styles.grid}>
         {tiles.map(({ label, value, unit }) => (
-          <StatTile key={label} label={label} value={value} unit={unit} style={styles.tile} />
+          <StatTile
+            key={label}
+            label={label}
+            value={value}
+            unit={unit}
+            style={[styles.tile, tileBasis]}
+          />
         ))}
       </View>
       <AppText variant="heading" accessibilityRole="header" style={styles.section}>
@@ -95,7 +103,7 @@ const useStyles = makeStyles(({ colors }) =>
   StyleSheet.create({
     container: { gap: spacing.md },
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-    tile: { flexGrow: 1, flexBasis: 100 },
+    tile: { flexGrow: 1 },
     section: { paddingTop: spacing.sm },
     line: {
       flexDirection: 'row',

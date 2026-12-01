@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { StatTile } from '@/components/ui/StatTile';
 import { formatArea } from '@/lib/formatArea';
 import { groupThousands } from '@/lib/formatNumber';
+import { useScaledBasis } from '@/lib/useScaledBasis';
 import { spacing } from '@/theme';
 
 import type { ProfileStats as Stats } from './historyApi';
@@ -15,6 +16,7 @@ interface ProfileStatsProps {
 
 /** Area held (the headline, same number as the territory card), then activities and lifetime distance. */
 export function ProfileStats({ stats }: ProfileStatsProps) {
+  const tileBasis = useScaledBasis(tileBasisPt);
   const tiles = [
     { label: 'Area held', value: stats ? formatArea(stats.areaHeldM2) : '–', hero: true },
     {
@@ -34,15 +36,17 @@ export function ProfileStats({ stats }: ProfileStatsProps) {
           value={value}
           hero={hero}
           spokenValue={value === '–' ? 'loading' : undefined}
-          style={[styles.tile, hero && styles.heroTile]}
+          style={[styles.tile, tileBasis, hero && styles.heroTile]}
         />
       ))}
     </View>
   );
 }
 
+const tileBasisPt = 140;
+
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  tile: { flexGrow: 1, flexBasis: 140 },
+  tile: { flexGrow: 1 },
   heroTile: { flexBasis: '100%' },
 });

@@ -11,10 +11,17 @@ interface LiveStatsProps {
   type: ActivityType;
   distanceM: number;
   elapsedMs: number;
+  /** The summary: distance joins the row, so the claimed area can be the biggest number on screen. */
+  compact?: boolean;
 }
 
 /** Glanceable numbers: distance huge, time and pace (speed for cycling) below. Tabular digits so they don't jiggle. */
-export function LiveStats({ type: activityType, distanceM, elapsedMs }: LiveStatsProps) {
+export function LiveStats({
+  type: activityType,
+  distanceM,
+  elapsedMs,
+  compact = false,
+}: LiveStatsProps) {
   const styles = useStyles();
   const distance = formatDistance(distanceM);
   const time = formatDuration(elapsedMs);
@@ -23,42 +30,47 @@ export function LiveStats({ type: activityType, distanceM, elapsedMs }: LiveStat
       ? { label: 'Avg speed', value: formatSpeed(speedKmh(distanceM, elapsedMs)), unit: 'km/h' }
       : { label: 'Avg pace', value: formatPace(paceSPerKm(distanceM, elapsedMs)), unit: '/km' };
 
+  const row = [{ label: 'Time', value: time, unit: '' }, third];
+  if (compact) row.unshift({ label: 'Distance', value: distance.value, unit: distance.unit });
+
   return (
     <View style={styles.container}>
-      <View
-        accessible
-        accessibilityLabel={`Distance ${distance.value} ${distance.unit === 'km' ? 'kilometres' : 'metres'}`}
-        style={styles.hero}
-      >
-        <AppText
-          variant="metricLarge"
-          style={styles.heroValue}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={heroMaxScale}
+      {!compact && (
+        <View
+          accessible
+          accessibilityLabel={`Distance ${distance.value} ${distance.unit === 'km' ? 'kilometres' : 'metres'}`}
+          style={styles.hero}
         >
-          {distance.value}
-        </AppText>
-        <AppText variant="heading" style={styles.unit} maxFontSizeMultiplier={heroMaxScale}>
-          {distance.unit}
-        </AppText>
-      </View>
+          <AppText
+            variant="metricLarge"
+            style={styles.heroValue}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={heroMaxScale}
+          >
+            {distance.value}
+          </AppText>
+          <AppText variant="heading" style={styles.unit} maxFontSizeMultiplier={heroMaxScale}>
+            {distance.unit}
+          </AppText>
+        </View>
+      )}
       <View style={styles.row}>
-        {[{ label: 'Time', value: time, unit: '' }, third].map(({ label, value, unit }) => (
+        {row.map(({ label, value, unit }) => (
           <View
             key={label}
             accessible
             accessibilityLabel={`${label} ${value} ${unit}`.trim()}
             style={styles.stat}
           >
-            <AppText variant="label" maxFontSizeMultiplier={heroMaxScale}>
+            <AppText variant="overline" maxFontSizeMultiplier={heroMaxScale}>
               {label}
             </AppText>
             <View style={styles.valueRow}>
               <AppText
                 variant="metric"
-                style={styles.statValue}
-                numberOfLines={1}
+                style={!compact && styles.statValue}
+                numberOfLines={compact ? undefined : 1}
                 maxFontSizeMultiplier={heroMaxScale}
               >
                 {value}
@@ -89,10 +101,17 @@ const useStyles = makeStyles(({ colors, type }) =>
       gap: spacing.sm,
     },
     heroValue: { flexShrink: 1 },
-    unit: { color: colors.textMuted },
+    // Units keep their case: "m" is metres, "M" would not be.
+    unit: { color: colors.textMuted, textTransform: 'none' },
     row: { flexDirection: 'row', gap: spacing.md },
     stat: { flex: 1, alignItems: 'center' },
-    valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
+    valueRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
+      alignItems: 'baseline',
+      columnGap: spacing.xs,
+    },
     statValue: { fontSize: type.metric.fontSize + 6, lineHeight: type.metric.lineHeight + 6 },
   }),
 );

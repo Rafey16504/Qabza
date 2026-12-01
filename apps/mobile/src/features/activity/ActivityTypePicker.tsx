@@ -1,9 +1,10 @@
 import { activityTypeSchema, type ActivityType } from '@qabza/shared';
 import * as Haptics from 'expo-haptics';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import type { SymbolViewProps } from 'expo-symbols';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { Icon } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
@@ -27,7 +28,7 @@ export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps)
     <View accessibilityRole="radiogroup" accessibilityLabel="Activity type" style={styles.row}>
       {activityTypeSchema.options.map((type) => {
         const selected = type === value;
-        const tint = selected ? colors.onAccent : colors.text;
+        const tint = selected ? colors.onSecondary : colors.text;
         return (
           <PressableScale
             key={type}
@@ -41,7 +42,7 @@ export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps)
             layoutStyle={styles.flex}
             style={[styles.option, selected && styles.selected]}
           >
-            <SymbolView name={icons[type]} size={28} tintColor={tint} />
+            <Icon name={icons[type]} size={28} tintColor={tint} />
             <AppText variant="button" style={{ color: tint }} numberOfLines={1}>
               {labels[type]}
             </AppText>
@@ -67,6 +68,7 @@ const useStyles = makeStyles(({ colors }) =>
       gap: spacing.xs,
       paddingVertical: spacing.sm,
     },
-    selected: { backgroundColor: colors.accent, borderColor: colors.accent },
+    // Marigold: a choice, not an action or something of yours (DESIGN.md §1). The darker edge keeps 3:1 on white.
+    selected: { backgroundColor: colors.secondary, borderColor: colors.secondaryText },
   }),
 );

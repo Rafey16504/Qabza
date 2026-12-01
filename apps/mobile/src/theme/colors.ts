@@ -40,6 +40,8 @@ const dark = {
   onWarning: '#1A1300',
   /** Translucent ground for chips and cards floating over the map. */
   overlay: 'rgba(21, 16, 43, 0.92)',
+  /** Ink shadow under map overlays (a `boxShadow`), softer on the day map. */
+  shadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
 } as const;
 
 export type Colors = { readonly [K in keyof typeof dark]: string };
@@ -67,6 +69,7 @@ const light: Colors = {
   warning: '#8A5A00',
   onWarning: '#FFFFFF',
   overlay: 'rgba(255, 255, 255, 0.94)',
+  shadow: '0 4px 16px rgba(18, 15, 31, 0.18)',
 };
 
 export const colors: Readonly<Record<ColorScheme, Colors>> = { dark, light };

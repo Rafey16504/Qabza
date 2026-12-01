@@ -126,6 +126,9 @@ path and haptics fire once per player action · no `adjustsFontSizeToFit` on car
 changed screen on the emulator.
 Two schemes: no colour/type token read at module scope (only `makeStyles`/`useTheme`; `brand` for pre-router files) ·
 colors.test.ts covers dark *and* light, incl. the mine/others CVD distance · screenshots in both (`cmd uimode night yes|no`).
+Switch the scheme on the Map after recenter + pan: the camera and layers must stay (basemap swap) · walk changed screens at
+`adb shell settings put system font_scale 2.0`: icons via `components/ui/Icon`, tile rows via `useScaledBasis`, nothing
+breaks mid-word or hides under the compass · magenta only for primary actions and "yours" (chips are marigold).
 
 **F. Docs & git** — CLAUDE.md rule 1 table followed (map, quick start, overview, practices, game design, work log)
 with Last Updated dates · commit only the step's files · attribution lines.
@@ -154,6 +157,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-01: Basemap swap keeps the camera, 2× font-scale walk, magenta reserved (R2).
 - 2026-12-01: Dark + light checks: tokens via makeStyles/useTheme, both schemes tested and screenshotted (R1).
 - 2026-12-01: Design-system checks: tokens only, contrast test rows, reduced motion, no shrink-to-fit (step 16).
 - 2026-12-01: Anti-cheat checks: flag + drop together, flags at insert, no flag for lone spikes (step 15).

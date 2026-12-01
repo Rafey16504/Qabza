@@ -52,18 +52,22 @@ with params as (
     from generate_series(1, {count}) g
 ), rows as (
   insert into public.activities
-    (owner_id, client_id, type, status, started_at, ended_at, trail, accuracies_m, point_count, distance_m)
+    (owner_id, client_id, type, status, started_at, ended_at, trail, route, accuracies_m, point_count, distance_m,
+     moving_s)
   select p.owner,
          ('{SEED_PREFIX}-0000-4000-8000-' || lpad(p.n::text, 12, '0'))::uuid,
          p.type, p.status, p.started, p.started + make_interval(secs => p.secs),
-         extensions.st_multi(extensions.st_setsrid(extensions.st_makeline(
+         l.line, extensions.st_force2d(l.line::extensions.geometry)::extensions.geography,  -- the prepare_activity trigger (off here) would set route and moving_s
+         array[5, 5]::real[], 2,
+         case when p.n % 97 = 1 then 987_654.3 when p.n % 13 = 0 then 1 else 1000 + (p.n * 131) % 14000 end,
+         p.secs
+    from params p
+    cross join lateral (select extensions.st_multi(extensions.st_setsrid(extensions.st_makeline(
            extensions.st_makepointm(74.30 + (p.n % 50) * 0.001, 31.50 + (p.n % 40) * 0.001,
                                     extract(epoch from p.started) * 1000),
            extensions.st_makepointm(74.30 + (p.n % 50) * 0.001 + p.span_deg, 31.50 + (p.n % 40) * 0.001,
-                                    extract(epoch from p.started) * 1000 + p.secs * 1000)), 4326))::extensions.geography,
-         array[5, 5]::real[], 2,
-         case when p.n % 97 = 1 then 987_654.3 when p.n % 13 = 0 then 1 else 1000 + (p.n * 131) % 14000 end
-    from params p
+                                    extract(epoch from p.started) * 1000 + p.secs * 1000)), 4326))::extensions.geography
+         as line) l
   returning id, owner_id, status, distance_m
 )
 insert into public.capture_results (activity_id, owner_id, status, covered_m2, new_m2, taken_m2, too_late_m2, loop_area_m2)

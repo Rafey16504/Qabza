@@ -296,6 +296,9 @@ reliable enough or we switch the RecorderEngine to a paid engine.
 From step 15: also check the anti-cheat thresholds against the real activities (`private.capture_config`
 vehicle_speed_mps 6/7/13, vehicle_window_s 60, max_accel_mps2 2 over accel_window_s 10): no honest activity may be
 flagged (`activities.flags`); tighten vehicle speed only if real car or rickshaw stretches slip under it.
+From R2: while rebuilding, theme the native Android Alert dialog (Finish / Discard confirms still show the system's
+teal buttons): a small config plugin setting `colorAccent`/the dialog theme to the scheme's accent, checked in both
+schemes. Low memory on this PC: stop the Supabase stack and Gradle daemons (`gradlew --stop`) around native builds.
 ```
 
 ## Phase 6b: Redesign (Truck Art)
@@ -540,6 +543,12 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   Light magenta/turquoise deepened (#94004A / #0B8E7A; spec pair collapses for deutan). `qabzaMapStyle.ts` = Night + Day.
   Big Shoulders 800/900 for display + metricLarge; Space Grotesk kept for row numbers. Compass Q icons rendered.
   Not checked on the emulator yet (no build in this chat): R2 walks every screen in both schemes.
+- R2 (Truck Art on every screen, 2026-12-01): walked all screens on the emulator in dark + light and at 2× text. Caps
+  display headings + `overline` labels, pill buttons, marigold selected chips, summary leads with the claimed area
+  (`ClaimMoment` metricLarge; `LiveStats compact`), territory card restyled, `colors.shadow`. Fixed: camera snapped back
+  to the player after a light/dark swap (QabzaMap restores it on style load), Android icons clipped at large text (`Icon`),
+  stat labels broke mid-word (`useScaledBasis`), map notice under the compass, `seed_history.py` (moving_s/route).
+  Left: the native Android Alert dialog keeps the system's teal buttons (needs a theme config plugin, step 17).
 
 ---
 

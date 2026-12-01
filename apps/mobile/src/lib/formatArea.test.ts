@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatArea } from './formatArea';
+import { formatArea, formatAreaParts } from './formatArea';
 
 describe('formatArea', () => {
   it('uses m² under a hectare', () => {
@@ -22,5 +22,13 @@ describe('formatArea', () => {
 
   it('never shows a negative area', () => {
     expect(formatArea(-5)).toBe('0 m²');
+  });
+});
+
+describe('formatAreaParts', () => {
+  it('splits the number from the unit', () => {
+    expect(formatAreaParts(850.7)).toEqual({ value: '850', unit: 'm²' });
+    expect(formatAreaParts(12_599)).toEqual({ value: '1.25', unit: 'ha' });
+    expect(formatAreaParts(12_345_678_901)).toEqual({ value: '12,345.67', unit: 'km²' });
   });
 });

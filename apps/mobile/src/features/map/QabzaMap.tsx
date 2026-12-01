@@ -1,5 +1,6 @@
 import Mapbox, {
   Camera,
+  type CameraStop,
   FillLayer,
   LineLayer,
   LocationPuck,
@@ -7,7 +8,7 @@ import Mapbox, {
   ShapeSource,
   Viewport,
 } from '@rnmapbox/maps';
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { env } from '@/lib/env';
@@ -157,6 +158,7 @@ export function QabzaMap({
   // Viewport commands sent before the native map has loaded are dropped, so wait for it.
   const [mapLoaded, setMapLoaded] = useState(false);
   const follow = mapLoaded && showUserLocation && following;
+
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -180,11 +182,25 @@ export function QabzaMap({
       });
   }, [follow]);
 
+  const styleJson = basemapJson[basemap ?? schemeBasemap[scheme]];
+  const cameraRef = useRef<ComponentRef<typeof Camera>>(null);
+  // A basemap swap (the system switching light/dark) moves the camera back to the player even when they had
+  // panned away, so keep the last camera and put it back once the new style has loaded.
+  const lastCameraRef = useRef<CameraStop | null>(null);
+  const swappingStyleRef = useRef(false);
+  const shownStyleRef = useRef(styleJson);
+  // Layout effect: flagged before the native style-loaded event can reach JS.
+  useLayoutEffect(() => {
+    if (shownStyleRef.current === styleJson) return;
+    shownStyleRef.current = styleJson;
+    swappingStyleRef.current = true;
+  }, [styleJson]);
+
   const ornament = { bottom: 8 + bottomInset };
   return (
     <MapView
       style={StyleSheet.absoluteFill}
-      styleJSON={basemapJson[basemap ?? schemeBasemap[scheme]]}
+      styleJSON={styleJson}
       compassEnabled
       compassPosition={{ top: 8 + topInset, right: 8 }}
       scaleBarEnabled={false}
@@ -196,8 +212,17 @@ export function QabzaMap({
       onDidFinishLoadingMap={() => {
         setMapLoaded(true);
       }}
+      onDidFinishLoadingStyle={() => {
+        if (!swappingStyleRef.current) return;
+        swappingStyleRef.current = false;
+        const last = lastCameraRef.current;
+        if (!follow && last) cameraRef.current?.setCamera({ ...last, animationDuration: 0 });
+      }}
       // Not onMapIdle: the pulsing location puck keeps the map rendering, so it never goes idle.
-      onCameraChanged={({ properties: { bounds, zoom } }) => {
+      onCameraChanged={({ properties: { bounds, center, zoom, heading, pitch } }) => {
+        if (!swappingStyleRef.current) {
+          lastCameraRef.current = { centerCoordinate: center, zoomLevel: zoom, heading, pitch };
+        }
         if (!onViewportChange) return;
         if (settleTimerRef.current !== null) clearTimeout(settleTimerRef.current);
         settleTimerRef.current = setTimeout(() => {
@@ -209,6 +234,7 @@ export function QabzaMap({
       }}
     >
       <Camera
+        ref={cameraRef}
         defaultSettings={
           fitBounds
             ? {

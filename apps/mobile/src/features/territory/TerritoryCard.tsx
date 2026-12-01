@@ -1,7 +1,7 @@
-import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { Icon } from '@/components/ui/Icon';
 import { territoryStyleFor } from '@/features/map/territoryStyle';
 import { formatArea } from '@/lib/formatArea';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
@@ -20,9 +20,11 @@ export function TerritoryCard({ territory, onClose }: TerritoryCardProps) {
   const style = territory.isMine
     ? territoryStyleFor(colors).mine
     : territoryStyleFor(colors).others;
-  const name = territory.isMine ? 'Your territory' : (territory.ownerName ?? 'A new player');
   const area = formatArea(territory.totalAreaM2);
-  const holds = territory.isMine ? `You hold ${area} in all` : `Holds ${area} in all`;
+  // Overline says whose it is; the heading is the owner (theirs) or the total (yours).
+  const kicker = territory.isMine ? 'Your territory' : 'Held by';
+  const name = territory.isMine ? area : (territory.ownerName ?? 'A new player');
+  const holds = territory.isMine ? 'held in all' : `Holds ${area} in all`;
   return (
     <View accessibilityLiveRegion="polite" style={styles.card}>
       {/* The map's look for this owner: same colour and outline pattern (solid = yours, dashed = others). */}
@@ -38,7 +40,8 @@ export function TerritoryCard({ territory, onClose }: TerritoryCardProps) {
         />
       </View>
       <View accessible accessibilityRole="summary" style={styles.body}>
-        <AppText variant="bodyStrong" numberOfLines={2}>
+        <AppText variant="overline">{kicker}</AppText>
+        <AppText variant="heading" numberOfLines={2} style={territory.isMine && styles.area}>
           {name}
         </AppText>
         <AppText variant="label">{holds}</AppText>
@@ -50,11 +53,7 @@ export function TerritoryCard({ territory, onClose }: TerritoryCardProps) {
         onPress={onClose}
         style={({ pressed }) => [styles.close, pressed && styles.pressed]}
       >
-        <SymbolView
-          name={{ ios: 'xmark', android: 'close' }}
-          size={20}
-          tintColor={colors.textMuted}
-        />
+        <Icon name={{ ios: 'xmark', android: 'close' }} size={20} tintColor={colors.textMuted} />
       </Pressable>
     </View>
   );
@@ -74,7 +73,7 @@ const useStyles = makeStyles(({ colors }) =>
       backgroundColor: colors.overlay,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.border,
-      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+      boxShadow: colors.shadow,
     },
     swatch: {
       width: 28,
@@ -84,7 +83,9 @@ const useStyles = makeStyles(({ colors }) =>
       overflow: 'hidden',
     },
     swatchFill: { flex: 1 },
-    body: { flex: 1, gap: spacing.xxs },
+    body: { flex: 1 },
+    // Units keep their case ("m²", "ha").
+    area: { textTransform: 'none' },
     close: {
       width: touch.min + 4,
       height: touch.min + 4,

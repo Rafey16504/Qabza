@@ -60,7 +60,8 @@ const useStyles = makeStyles(({ colors }) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    selected: { borderColor: colors.accent, backgroundColor: colors.accent },
-    selectedText: { color: colors.onAccent },
+    // Marigold: a choice, not an action or something of yours (DESIGN.md §1). The darker edge keeps 3:1 on white.
+    selected: { borderColor: colors.secondaryText, backgroundColor: colors.secondary },
+    selectedText: { color: colors.onSecondary },
   }),
 );
