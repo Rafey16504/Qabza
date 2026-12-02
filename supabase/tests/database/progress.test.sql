@@ -241,8 +241,8 @@ select is(
 );
 
 select pg_temp.as_user('11111111-1111-4111-8111-111111111111');
-select is_empty(
-  $$ select * from storage.objects where bucket_id = 'avatars' $$, 'other players'' avatars are not readable'
+select isnt_empty(
+  $$ select * from storage.objects where bucket_id = 'avatars' $$, 'other players'' avatars are readable (step 24)'
 );
 select results_eq(
   $$ select direction, display_name from public.my_rivals() $$,

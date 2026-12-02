@@ -6,6 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { FormError } from '@/components/ui/FormError';
 import { ProfileStats } from '@/features/history/ProfileStats';
 import { useProfileStats } from '@/features/history/useProfileStats';
+import { SocialLinks } from '@/features/social/SocialLinks';
 import { useStrings } from '@/i18n';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
@@ -55,6 +56,7 @@ export function ProgressSegment({ header, state }: ProgressSegmentProps) {
       {header}
       <FormError message={failed || statsFailed ? t.profile.loadFailed : null} />
       <LevelCard progress={progress} />
+      <SocialLinks />
       <ProfileStats stats={stats} />
       <PersonalBests progress={progress} />
       <ChallengeList progress={progress} onChooseAvatar={chooseAvatar} avatarBusy={avatarBusy} />

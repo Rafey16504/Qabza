@@ -118,8 +118,22 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - **Personal bests**: most area ever held, largest single claim (new + taken), biggest loop (area).
 - **Challenges** (one-off, no XP): close a first loop, set a privacy zone, add a profile picture, plan a route; done
   while true (deleting your only zone or route un-ticks it).
-- **Profile picture**: private `avatars` bucket, one 512 px JPEG per player (≤ 512 KB), owner-only for now; who else
-  sees it is step 24's decision.
+- **Profile picture**: private `avatars` bucket, one 512 px JPEG per player (≤ 512 KB). Since step 24 every
+  signed-in player can see every picture (owner's call); only the owner can change it.
+
+### Social (decided, step 24)
+
+- **Friends by invite code** (no name search): each player has one 8-character code (no 0/O/1/I/L) to share as a
+  `qabza://profile/friends?code=…` link; entering it sends a request the other player accepts. Entering the code of
+  someone who already asked you accepts. Either player can decline, cancel or remove. Max 200 friends + requests each.
+- **Two leaderboards** (owner's call): **this week** = land gained since Monday 00:00 Pakistan time (new + taken;
+  flagged or failed activities earn nothing) and **all time** = land held right now (goes down when it is taken).
+  Each shows **everyone**, **friends** (you + friends) or **by place**: countries and cities ranked by their players'
+  total land; tapping a place shows its players. Top 50 plus your own row. Names, pictures and areas only.
+- **Places** are rough lng/lat boxes for 12 big Pakistani cities + Pakistan (`private.regions`); land counts where
+  it lies. Real outlines are an owner decision for v2 (§7 q7).
+- **Deferred (not in the MVP, owner's call)**: clubs / team colours, private games with their own ownership layer,
+  shared public routes.
 
 ## 4. Architecture (decided)
 
@@ -185,15 +199,18 @@ A GPS trail reveals where someone lives, works and runs every day.
    (step 9); revisit both after field tests.
 5. Activity types: are cycling captures weighted differently from walking and running?
 6. Mapbox street coverage on Pakistani streets (field check); when to move to MapLibre if MAU grows.
-7. Social layer: friends, clans/teams, leaderboards (city, neighbourhood).
+7. ~~Social layer~~ **Decided (step 24)**: friends by invite code, weekly + all-time boards by everyone / friends /
+   place (§3 Social). **Open for v2**: real city/country outlines instead of rough boxes (owner wants them before a
+   v2 release); clubs and private games deferred.
 8. ~~Privacy defaults~~ **Decided (step 14)**: strict zones applied retroactively, 100–1000 m, max 5; raw trails
    30 days, simplified route kept until account deletion (§5).
 9. Planned routes: ~~Routing source~~ **Decided (step 21)**: Mapbox Directions behind a provider-neutral interface.
-   **Step 22**: sharing deferred; when built, shared routes are public with no per-route option. Still open: how a
-   shared route's start/end is hidden beyond privacy zones (trim the first/last 200 m?).
+   **Step 22/24**: shared routes are not being built for the MVP (owner's call). If they come back: public, no
+   per-route option, and the start/end hiding beyond privacy zones is still to decide.
 10. ~~Progression~~ **Decided (step 23)**: XP from distance + new + taken land (uncapped), daily streak bonus up to
     +50 %, levels ×1.2 per level; flagged activities earn none (§3 Progression).
-11. Game modes (step 24): Private games among friends need their own ownership layer; clubs share a team colour.
+11. Game modes: **deferred** (step 24, owner's call: not for the MVP). Private games would need their own ownership
+    layer (a separate `game_cells` table was the recommended design); clubs would share a team colour + pattern.
 12. Competitions (step 25): cash prizes may count as a lottery/gambling in Pakistan and under store rules; non-cash
     rewards are the default until legal advice says otherwise.
 13. Watch imports (step 26): Health Connect / HealthKit first; whether imported activities (no per-fix mocked flag)

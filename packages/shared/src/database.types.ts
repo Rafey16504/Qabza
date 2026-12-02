@@ -173,6 +173,46 @@ export type Database = {
           },
         ];
       };
+      friendships: {
+        Row: {
+          accepted_at: string | null;
+          addressee_id: string;
+          created_at: string;
+          requester_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          addressee_id: string;
+          created_at?: string;
+          requester_id: string;
+          status?: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          addressee_id?: string;
+          created_at?: string;
+          requester_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'friendships_addressee_id_fkey';
+            columns: ['addressee_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'friendships_requester_id_fkey';
+            columns: ['requester_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       privacy_zones: {
         Row: {
           center: unknown;
@@ -284,6 +324,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_friend: { Args: { p_requester: string }; Returns: boolean };
       add_privacy_zone: {
         Args: { label?: string; lat: number; lng: number; radius_m: number };
         Returns: string;
@@ -291,6 +332,30 @@ export type Database = {
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       dismiss_inbox: { Args: { activity_ids?: string[] }; Returns: number };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
+      leaderboard: {
+        Args: { p_board: string; p_region?: string; p_scope: string };
+        Returns: {
+          area_m2: number;
+          avatar_path: string;
+          display_name: string;
+          is_me: boolean;
+          place: number;
+          rank: number;
+        }[];
+      };
+      leaderboard_regions: {
+        Args: { p_board: string };
+        Returns: {
+          area_m2: number;
+          kind: string;
+          name_en: string;
+          name_ur: string;
+          parent_id: string;
+          players: number;
+          rank: number;
+          region_id: string;
+        }[];
+      };
       my_activities: {
         Args: {
           activity_type?: Database['public']['Enums']['activity_type'];
@@ -334,6 +399,17 @@ export type Database = {
           too_late_m2: number;
           trail: Json;
           type: Database['public']['Enums']['activity_type'];
+        }[];
+      };
+      my_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
+      my_friends: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          display_name: string;
+          player_id: string;
+          since: string;
+          state: string;
         }[];
       };
       my_inbox: {
@@ -409,6 +485,7 @@ export type Database = {
       };
       rename_activity: { Args: { activity_id: string; new_name: string }; Returns: string };
       rename_route: { Args: { new_name: string; route_id: string }; Returns: string };
+      request_friend: { Args: { p_code: string }; Returns: string };
       save_route: {
         Args: {
           activity_type: Database['public']['Enums']['activity_type'];

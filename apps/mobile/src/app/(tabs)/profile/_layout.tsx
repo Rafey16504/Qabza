@@ -18,6 +18,9 @@ export default function ProfileLayout() {
       <Stack.Screen name="privacy" options={{ title: t.privacy.screenTitle }} />
       <Stack.Screen name="privacy-zone" options={{ title: t.privacy.newZoneTitle }} />
       <Stack.Screen name="battery" options={{ title: t.battery.title }} />
+      <Stack.Screen name="leaderboards" options={{ title: t.social.leaderboardsTitle }} />
+      <Stack.Screen name="place/[id]" options={{ title: t.social.placeTitle }} />
+      <Stack.Screen name="friends" options={{ title: t.social.friendsTitle }} />
     </Stack>
   );
 }

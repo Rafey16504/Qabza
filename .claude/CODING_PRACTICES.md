@@ -146,6 +146,13 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   activities + capture results, tuned in `private.progress_config`; flagged or failed activities earn no XP and no
   bests. Rivals come only from `private.activity_captures.from_owner_id` (set for `taken` cells) and go out as names +
   area, never cells, places or times. The app shows server numbers (`streak_bonus_pct` too), never recomputes them.
+- **Social** (`features/social`, migration 16): friendships are written only by `request_friend` / `accept_friend`
+  (definer in `private`, `auth.uid()` rows) and deleted by RLS; players are found only by invite code, never by name.
+  Leaderboards come only from `public.leaderboard` / `leaderboard_regions` (definer behind invoker): names, picture
+  paths and areas, never ids, cells, places of activity or times. Weekly = `private.week_cells` (finished, unflagged,
+  since Monday in `social_config.week_time_zone`); held = `private.held_cells`. Places are cell boxes in
+  `private.regions` (names in both languages come from the server). Other players' pictures go through one batched
+  `avatarUrls` call per list.
 - **The profile picture** is `avatars/<uid>/avatar.jpg` (private bucket, JPEG ≤ 512 KB, Storage RLS on that exact
   path), resized to 512 px on the phone (`pickAvatar`). Storage files don't cascade: `deleteAccount` removes it
   through the Storage API before `delete_account`, and stops if that fails.

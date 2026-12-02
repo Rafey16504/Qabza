@@ -1,6 +1,6 @@
 -- public.delete_account(): a player deletes their own account; nobody else's, and never anonymously.
 begin;
-select plan(24);
+select plan(25);
 
 select ok(
   (select prosecdef = false from pg_proc where oid = 'public.delete_account()'::regprocedure),
@@ -84,6 +84,9 @@ values ('11111111-1111-4111-8111-111111111111', -40, 10, 100);
 insert into public.routes (owner_id, name, activity_type, snapped, path, distance_m, loop_closed)
 values ('11111111-1111-4111-8111-111111111111', 'Canal', 'walk', false,
         'SRID=4326;MULTILINESTRING((74.3 31.5, 74.31 31.5))', 0, false);
+insert into public.friendships (requester_id, addressee_id)
+values ('22222222-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111111');
+insert into private.friend_codes (owner_id, code) values ('11111111-1111-4111-8111-111111111111', 'ABCDEFGH');
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
 select lives_ok('select public.delete_account()', 'a signed-in player can delete their account');
@@ -136,6 +139,11 @@ select is_empty(
   $$select 1 from private.capture_jobs j
      where not exists (select 1 from public.activities a where a.id = j.activity_id)$$,
   'their queued capture jobs are deleted by the cascade'
+);
+select ok(
+  not exists (select 1 from public.friendships where '11111111-1111-4111-8111-111111111111' in (requester_id, addressee_id))
+    and not exists (select 1 from private.friend_codes where owner_id = '11111111-1111-4111-8111-111111111111'),
+  'their friendships (both ways) and friend code are deleted by the cascade'
 );
 select isnt_empty(
   $$select 1 from auth.users u join public.profiles p on p.id = u.id
