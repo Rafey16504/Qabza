@@ -104,6 +104,10 @@ Storage files don't cascade (SQL can't delete `storage.objects`): a bucket the p
 Storage API before `delete_account` (integration-tested) · private player tables (e.g. `area_held_bests`) join the
 cascade test too · no table grants in `private` (the account_deletion test checks): read private tables from a
 stated-reason definer behind an invoker RPC.
+Social/boards: definers return names, picture paths and areas only (no ids except your own friends', no cells or
+times) · players are found by code, never by name · weekly sums skip flagged/failed activities · a new player-to-player
+table joins the cascade test both ways · a policy that widens reads (avatars) updates the older tests that asserted it
+was closed · a list hook never shows the previous filter's rows while the new one loads.
 A changed RPC signature (drop + create) breaks `has_function_privilege('…(old args)')` strings in older pgTAP files: grep
 `supabase/tests` for the old signature · player edits on `activities` go through owner-only RPCs (no update grant).
 
@@ -175,6 +179,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-02: Social: definer boards return names/areas only, code-only discovery, cascade both ways, widened-read tests updated, no stale filter rows (step 24).
 - 2026-12-02: Storage files removed before account deletion; private player tables in the cascade test; no private table grants (step 23).
 - 2026-12-02: Current position sent to a routing service is documented; typed routes list `/routes/index` locally (step 22).
 - 2026-12-02: Routes: zones cut planned routes and projections; definer projections return areas only; pgTAP compares only its own cells (pg_cron) (step 21).

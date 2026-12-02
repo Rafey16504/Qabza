@@ -89,7 +89,7 @@ describe('avatar', () => {
     expect(await storedAvatars(id)).toBe(0);
   });
 
-  it("refuses another player's path, other types and big files", async () => {
+  it("refuses writes to another player's path, other types and big files", async () => {
     const { client, id } = await signedInPlayer();
     const other = await signedInPlayer();
 
@@ -100,8 +100,11 @@ describe('avatar', () => {
     expect(png.error).not.toBeNull();
     await expect(uploadAvatar(client, id, new ArrayBuffer(600 * 1024))).rejects.toBeTruthy();
 
+    // Every signed-in player can see other players' pictures (step 24), never change them.
     await uploadAvatar(other.client, other.id, tinyJpeg);
-    await expect(avatarUrl(client, other.id)).rejects.toBeTruthy();
+    expect(await avatarUrl(client, other.id)).toContain(avatarPath(other.id));
+    await expect(removeAvatar(client, other.id)).resolves.toBeUndefined();
+    expect(await storedAvatars(other.id)).toBe(1);
   });
 
   it('is removed when the account is deleted', async () => {

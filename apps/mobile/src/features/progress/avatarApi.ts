@@ -35,3 +35,24 @@ export async function avatarUrl(client: QabzaClient, userId: string): Promise<st
   if (error) throw error;
   return data.signedUrl;
 }
+
+/**
+ * Short-lived URLs for other players' pictures (any signed-in player can read the bucket, step 24), one request for
+ * the lot: path → URL. Paths that fail to sign are left out, so a row falls back to the initial.
+ */
+export async function avatarUrls(
+  client: QabzaClient,
+  paths: readonly string[],
+): Promise<Record<string, string>> {
+  const unique = [...new Set(paths)];
+  if (unique.length === 0) return {};
+  const { data, error } = await client.storage
+    .from(avatarBucket)
+    .createSignedUrls(unique, signedUrlTtlS);
+  if (error) throw error;
+  const urls: Record<string, string> = {};
+  for (const item of data) {
+    if (!item.error && item.path && item.signedUrl) urls[item.path] = item.signedUrl;
+  }
+  return urls;
+}

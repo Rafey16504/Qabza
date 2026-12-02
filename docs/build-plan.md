@@ -398,6 +398,8 @@ size + type limits, removed on account deletion).
 ```
 
 ### Step 24: Social: friends, clubs, private games, leaderboards (decision first)
+Done (owner's scope): friends by invite code + leaderboards (week / all time × everyone / friends / place) + pictures
+readable by all. Deferred: clubs, private games, shared routes. v2: real place outlines (game-design §7 q7).
 ```
 Read: game-design.md §7 q7. Propose the scope with me before building.
 Map header modes: Solo (today's map), Private (a private game among invited friends with its own ownership layer)
@@ -458,6 +460,13 @@ photo picker with square crop, upload spinner, change / remove menu, error line)
 bar (TalkBack reads the percentage), "x / y XP" and "to level N" wrapping, streak line vs rest-day text, totals tiles,
 personal bests tiles, Getting started rows (tick + Done; Record / Add a zone / Choose a photo / Plan a route buttons
 navigate), rivals groups with long names, the XP explainer; account deletion with a picture removes it.
+Step 24 on-screen checks (both languages, dark + light, 2× text): Progress → Leaderboards / Friends buttons (request
+count), Leaderboards: This week / All time pills, Everyone / Friends / By place chips, rows (rank, picture or initial,
+long names, your row outlined + "You", own row after the ⋯ gap with the seeded city), empty texts, places list
+(Countries then Cities, Urdu names, players count) → place board with its own week / all-time toggle; Friends: code
+shown as ABCD-EFGH, Share invite sheet, the `qabza://profile/friends?code=…` link opening the app with the code filled
+in (cold start + running), add by code (each result sentence), accept / decline / cancel / remove (confirm), pictures
+of other players loading.
 Needs `prebuild --clean` (expo-image-picker + expo-image-manipulator are new native modules). Low memory on this PC: stop the Supabase stack and Gradle daemons
 (`gradlew --stop`) around native builds.
 ```
@@ -644,6 +653,10 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   `private.my_progress` (definer behind invoker), `activity_captures.from_owner_id` for rivals (null before step 23),
   `area_held_bests` trigger, `avatars` bucket (JPEG ≤ 512 KB). App: `features/progress` (ProgressSegment moved there),
   picture in the Profile header; deleteAccount removes it first. Nothing seen on screen: checks in 26b.
+- Step 24 (social, 2026-12-02): owner cut scope to friends by invite code + leaderboards (week = new + taken since Monday PKT,
+  all time = held now) by everyone / friends / place (rough city boxes, real outlines for v2) + pictures readable by all; clubs,
+  private games, shared routes deferred. Migration 16; `features/social`; Progress → Leaderboards / Friends. Held board ~270 ms,
+  places ~480 ms on the 715k-cell seed (cache totals if it grows). 26b: boards/places/friends/invite link/share, Urdu + 2× text.
 
 ---
 

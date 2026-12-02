@@ -1,0 +1,96 @@
+import { useCallback, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
+
+import { AppText } from '@/components/ui/AppText';
+import { ChipGroup } from '@/components/ui/ChipGroup';
+import { FormError } from '@/components/ui/FormError';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { useStrings } from '@/i18n';
+import { logCode } from '@/lib/logCode';
+import { supabase } from '@/lib/supabase';
+import { makeStyles, spacing, useTheme } from '@/theme';
+
+import {
+  fetchLeaderboard,
+  fetchPlaces,
+  type Board,
+  type LeaderboardEntry,
+  type Place,
+} from './leaderboardApi';
+import { LeaderboardList } from './LeaderboardList';
+import { PlaceList } from './PlaceList';
+import { useRemote } from './useRemote';
+
+type Show = 'all' | 'friends' | 'places';
+
+type BoardData =
+  { kind: 'players'; entries: LeaderboardEntry[] } | { kind: 'places'; places: Place[] };
+
+const boards: readonly Board[] = ['week', 'held'];
+const shows: readonly Show[] = ['all', 'friends', 'places'];
+
+const logLoadFailed = (error: unknown) => {
+  logCode('Leaderboard fetch failed', error);
+};
+
+/** Profile → Leaderboards: this week / all time, for everyone, friends, or by place. */
+export function LeaderboardScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const t = useStrings();
+  const s = t.social;
+  const [board, setBoard] = useState<Board>('week');
+  const [show, setShow] = useState<Show>('all');
+
+  const load = useCallback(async (): Promise<BoardData> => {
+    if (show === 'places') return { kind: 'places', places: await fetchPlaces(supabase, board) };
+    return { kind: 'players', entries: await fetchLeaderboard(supabase, board, show) };
+  }, [board, show]);
+  const { data, failed, refresh } = useRemote(load, logLoadFailed);
+
+  const emptyText =
+    show === 'friends' ? s.emptyFriends : board === 'week' ? s.emptyWeek : s.emptyHeld;
+
+  return (
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      refreshControl={
+        <RefreshControl
+          tintColor={colors.accent}
+          colors={[colors.accent]}
+          progressBackgroundColor={colors.surfaceRaised}
+          refreshing={false}
+          onRefresh={refresh}
+        />
+      }
+    >
+      <SegmentedControl
+        label={s.boardLabel}
+        segments={boards.map((value) => ({ value, label: s.boards[value] }))}
+        value={board}
+        onChange={setBoard}
+      />
+      <AppText variant="caption">{s.boardHints[board]}</AppText>
+      <ChipGroup
+        label={s.showLabel}
+        options={shows.map((value) => ({ value, label: s.scopes[value] }))}
+        value={show}
+        onChange={setShow}
+      />
+      <FormError message={failed ? s.loadFailed : null} />
+      {data?.kind === 'places' ? <PlaceList places={data.places} board={board} /> : null}
+      {data?.kind === 'players' ? (
+        <LeaderboardList entries={data.entries} emptyText={emptyText} />
+      ) : null}
+    </ScrollView>
+  );
+}
+
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    screen: { backgroundColor: colors.background },
+    content: { gap: spacing.lg, padding: spacing.lg, paddingBottom: spacing.xxl },
+  }),
+);

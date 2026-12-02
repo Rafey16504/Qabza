@@ -61,8 +61,10 @@ distance with less / more, start near me or at the map centre, "prefer new land"
 projected new + taken area, new loop, save; shared routes deferred, and public with no option when built), and step 23 progress (server-derived XP: 10/km + 10/ha new + 15/ha taken,
 uncapped, daily streak bonus to +50 %, levels ×1.2; flagged activities earn none; `public.my_progress` / `my_rivals`;
 Progress segment: level + XP bar, totals, bests, challenges, rivals by name; private `avatars` bucket for the profile
-picture). Next: the rest of the game loop modelled on a reference app's features
-(steps 24–26: social, seasons, watch sync) before
+picture), and step 24 social (friends by invite code with requests; leaderboards this week / all time for everyone,
+friends or by place, places = rough city boxes in `private.regions`; pictures readable by every signed-in player;
+clubs, private games and shared routes deferred). Next: the rest of the game loop modelled on a reference app's
+features (steps 25–26: seasons, watch sync) before
 launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
