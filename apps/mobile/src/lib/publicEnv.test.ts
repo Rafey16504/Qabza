@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parsePublicEnv } from './publicEnv';
+import { parsePublicEnv, parsePublicEnvLoosely } from './publicEnv';
 
 const valid = {
   EXPO_PUBLIC_SUPABASE_URL: 'http://10.0.2.2:54321',
@@ -50,6 +50,13 @@ describe('parsePublicEnv', () => {
     );
     expect(() => parsePublicEnv({ ...valid, EXPO_PUBLIC_APPLE_SIGN_IN: 'yes' })).toThrow(
       /EXPO_PUBLIC_APPLE_SIGN_IN/,
+    );
+  });
+
+  it('loosely accepts missing values but still rejects a bad one', () => {
+    expect(parsePublicEnvLoosely({})).toEqual({});
+    expect(() => parsePublicEnvLoosely({ EXPO_PUBLIC_MAPBOX_TOKEN: 'sk.x' })).toThrow(
+      /EXPO_PUBLIC_MAPBOX_TOKEN/,
     );
   });
 });

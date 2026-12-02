@@ -34,3 +34,18 @@ export function parsePublicEnv(source: Record<string, string | undefined>): Publ
   }
   return result.data;
 }
+
+/**
+ * For the EAS CLI's own reads of app.config.ts (linking, env, update setup): it runs without .env and bundles
+ * nothing, so missing values are fine there. A value that is set must still be valid.
+ */
+export function parsePublicEnvLoosely(
+  source: Record<string, string | undefined>,
+): Partial<PublicEnv> {
+  const result = publicEnvSchema.partial().safeParse(source);
+  if (!result.success) {
+    const names = [...new Set(result.error.issues.map((issue) => issue.path.join('.')))];
+    throw new Error(`Invalid app env: ${names.join(', ')}. See apps/mobile/.env.example.`);
+  }
+  return result.data;
+}
