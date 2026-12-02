@@ -141,6 +141,14 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `mapboxDirections.ts` calls the Directions API. The followed route lives on the phone (`qabza.followRoute`) and is
   cleared on sign out. Auto-built loops (`autoLoop.ts`, pure, injected `path` / `project`) route a few candidates through
   `RoutingProvider.path` (tuning in `autoLoopConfig`) and score only those with `project_route_capture`: never dozens.
+- **Progress is derived, never stored per player** (except the area-held peak, `private.area_held_bests`, kept by a
+  `capture_results` trigger): XP, levels, streaks, bests and challenges are computed by `private.my_progress` from
+  activities + capture results, tuned in `private.progress_config`; flagged or failed activities earn no XP and no
+  bests. Rivals come only from `private.activity_captures.from_owner_id` (set for `taken` cells) and go out as names +
+  area, never cells, places or times. The app shows server numbers (`streak_bonus_pct` too), never recomputes them.
+- **The profile picture** is `avatars/<uid>/avatar.jpg` (private bucket, JPEG ≤ 512 KB, Storage RLS on that exact
+  path), resized to 512 px on the phone (`pickAvatar`). Storage files don't cascade: `deleteAccount` removes it
+  through the Storage API before `delete_account`, and stops if that fails.
 - Each Realtime watcher gets its own channel topic (supabase-js reuses a subscribed channel for the same topic and
   throws on new callbacks).
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,

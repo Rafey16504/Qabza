@@ -1,6 +1,6 @@
 -- public.delete_account(): a player deletes their own account; nobody else's, and never anonymously.
 begin;
-select plan(22);
+select plan(24);
 
 select ok(
   (select prosecdef = false from pg_proc where oid = 'public.delete_account()'::regprocedure),
@@ -75,6 +75,10 @@ insert into public.capture_results (activity_id, owner_id, status)
 select a.id, a.owner_id, 'done' from public.activities a
  where a.owner_id = '11111111-1111-4111-8111-111111111111';
 select private.rebuild_territory_tiles(array[0], array[0]);
+select isnt_empty(
+  $$select 1 from private.area_held_bests where owner_id = '11111111-1111-4111-8111-111111111111'$$,
+  'a capture result records their most area held'
+);
 insert into public.privacy_zones (owner_id, lat, lng, radius_m)
 values ('11111111-1111-4111-8111-111111111111', -40, 10, 100);
 insert into public.routes (owner_id, name, activity_type, snapped, path, distance_m, loop_closed)
@@ -123,6 +127,10 @@ select is_empty(
 select is_empty(
   $$select 1 from public.capture_results where owner_id = '11111111-1111-4111-8111-111111111111'$$,
   'their capture results are deleted by the cascade'
+);
+select is_empty(
+  $$select 1 from private.area_held_bests where owner_id = '11111111-1111-4111-8111-111111111111'$$,
+  'their most-area-held best is deleted by the cascade'
 );
 select is_empty(
   $$select 1 from private.capture_jobs j

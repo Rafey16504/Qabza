@@ -347,6 +347,33 @@ export type Database = {
           type: Database['public']['Enums']['activity_type'];
         }[];
       };
+      my_progress: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          area_held_m2: number;
+          best_area_held_m2: number;
+          best_claim_m2: number;
+          best_loop_m2: number;
+          first_loop_done: boolean;
+          level: number;
+          level_xp: number;
+          next_level_xp: number;
+          planned_route_done: boolean;
+          privacy_zone_done: boolean;
+          profile_picture_done: boolean;
+          streak_bonus_pct: number;
+          streak_days: number;
+          xp: number;
+        }[];
+      };
+      my_rivals: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          area_m2: number;
+          direction: string;
+          display_name: string;
+        }[];
+      };
       my_routes: {
         Args: Record<PropertyKey, never>;
         Returns: {

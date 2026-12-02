@@ -58,9 +58,11 @@ tap-to-add points, snap to paths via Mapbox Directions behind `RoutingProvider`,
 server-projected capture (new / taken / mine) and "Loop closed"; `public.routes` owner-only with zones cut out; follow a
 saved route under the live trail from `RouteSlot`), and step 22 auto-built loops (Routes → Build a loop: target
 distance with less / more, start near me or at the map centre, "prefer new land" scoring 3 routed candidates by
-projected new + taken area, new loop, save; shared routes deferred, and public with no option when built).
-Next: the rest of the game loop modelled on a reference app's features
-(steps 23–26: progression, social, seasons, watch sync) before
+projected new + taken area, new loop, save; shared routes deferred, and public with no option when built), and step 23 progress (server-derived XP: 10/km + 10/ha new + 15/ha taken,
+uncapped, daily streak bonus to +50 %, levels ×1.2; flagged activities earn none; `public.my_progress` / `my_rivals`;
+Progress segment: level + XP bar, totals, bests, challenges, rivals by name; private `avatars` bucket for the profile
+picture). Next: the rest of the game loop modelled on a reference app's features
+(steps 24–26: social, seasons, watch sync) before
 launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`

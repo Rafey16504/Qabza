@@ -407,6 +407,10 @@ leaderboards (city / neighbourhood by area held, weekly). Every new owner group 
 From step 22 (deferred here): shared routes. Owner's call: a shared route is public, no per-route visibility option.
 Still ask: hide the start/end beyond privacy zones (trim first/last 200 m?). Needs a column + a non-owner read path
 (`routes` is owner-only RLS, `my_routes` filters by owner) and the owner's zones applied at read time (`private.clip_route`).
+From step 23: profile pictures live in the private `avatars` bucket (`<uid>/avatar.jpg`, owner-only Storage RLS);
+decide whether friends / club members see them (a read policy or signed URLs from a definer RPC). Rivals
+(`public.my_rivals`) are names + area only; leaderboards should reuse `private.area_held_bests` / cell counts, and
+weekly ones can sum `private.activity_xp` or capture_results per week (flagged activities earn nothing).
 ```
 
 ### Step 25: Seasons, collectables and competitions (decision first)
@@ -448,7 +452,13 @@ routes / territory / both, empty state, select → bolder line + Follow / Rename
 offline → straight leg + notice, undo / redo / clear, distance, projected capture tiles over the seeded city with
 new / taken / mine, "Loop closed" badge on a square, Save → name sheet, zone error), Follow → Record tab RouteSlot
 (name, distance, Change, Stop following) and the route under the live trail, kill-and-relaunch mid-activity keeps it,
-sign out clears it. Low memory on this PC: stop the Supabase stack and Gradle daemons
+sign out clears it. Step 22 checks: build/new loop/save near me + map centre, failure messages, camera framing.
+Step 23 on-screen checks (both languages, dark + light, 2× text): Profile header picture (initial when none, tap →
+photo picker with square crop, upload spinner, change / remove menu, error line), Progress segment: level number + XP
+bar (TalkBack reads the percentage), "x / y XP" and "to level N" wrapping, streak line vs rest-day text, totals tiles,
+personal bests tiles, Getting started rows (tick + Done; Record / Add a zone / Choose a photo / Plan a route buttons
+navigate), rivals groups with long names, the XP explainer; account deletion with a picture removes it.
+Needs `prebuild --clean` (expo-image-picker + expo-image-manipulator are new native modules). Low memory on this PC: stop the Supabase stack and Gradle daemons
 (`gradlew --stop`) around native builds.
 ```
 
@@ -629,6 +639,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   through the start, one `RoutingProvider.path` call each, resized once if >20 % off), "prefer new land" scores them with
   `project_route_capture`. QabzaMap gained `frameBounds`; `useSaveRoute` shared with Draw. 26b checks: build/new loop/save
   near me + map centre, failure messages, camera framing, Urdu + 2× text. Local typecheck: typed routes list `/routes/index`.
+- Step 23 (progress, 2026-12-02): owner chose XP = 10/km + 10/ha new + 15/ha taken (uncapped), a daily streak bonus
+  (+10 %/day to +50 %, Asia/Karachi days) and levels ×1.2 from 100 XP, no cap. Migration 15: all derived in
+  `private.my_progress` (definer behind invoker), `activity_captures.from_owner_id` for rivals (null before step 23),
+  `area_held_bests` trigger, `avatars` bucket (JPEG ≤ 512 KB). App: `features/progress` (ProgressSegment moved there),
+  picture in the Profile header; deleteAccount removes it first. Nothing seen on screen: checks in 26b.
 
 ---
 

@@ -100,6 +100,10 @@ Every new player table cascades from `auth.users`/`profiles`, and the `account_d
 `security definer` has a written reason, no user-id argument (acts on `auth.uid()`), lives in `private`.
 pgTAP assertions scope to the test's own rows (the local DB has real sign-ups; never count a whole table), nor snapshot one: pg_cron commits
 while tests run).
+Storage files don't cascade (SQL can't delete `storage.objects`): a bucket the player writes to is emptied through the
+Storage API before `delete_account` (integration-tested) · private player tables (e.g. `area_held_bests`) join the
+cascade test too · no table grants in `private` (the account_deletion test checks): read private tables from a
+stated-reason definer behind an invoker RPC.
 A changed RPC signature (drop + create) breaks `has_function_privilege('…(old args)')` strings in older pgTAP files: grep
 `supabase/tests` for the old signature · player edits on `activities` go through owner-only RPCs (no update grant).
 
@@ -171,6 +175,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-02: Storage files removed before account deletion; private player tables in the cascade test; no private table grants (step 23).
 - 2026-12-02: Current position sent to a routing service is documented; typed routes list `/routes/index` locally (step 22).
 - 2026-12-02: Routes: zones cut planned routes and projections; definer projections return areas only; pgTAP compares only its own cells (pg_cron) (step 21).
 - 2026-12-02: Old pgTAP signature strings after an RPC drop + create; filtered lists reset; bulk actions send visible ids (step 20).

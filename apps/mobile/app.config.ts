@@ -63,6 +63,15 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
           'Qabza checks whether you were on foot, cycling or in a vehicle while recording, so vehicle trips don’t claim territory.',
       },
     ],
+    // Profile picture (step 23): picked from the library only (Android's photo picker needs no permission).
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'Qabza uses the photo you choose as your profile picture.',
+        cameraPermission: false,
+        microphonePermission: false,
+      },
+    ],
     [
       'expo-splash-screen',
       {
