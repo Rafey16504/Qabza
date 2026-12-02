@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-02: Step 23: Progress: server-computed XP (distance + new + taken land, daily streak bonus) and levels, XP bar, rivals by name, personal bests, getting-started challenges and a private profile picture.
 - 2026-12-02: Step 22: Routes II: Build a loop (target distance with less / more, start near me or at the map centre, "prefer new land" scoring a few routed candidates by projected new + taken area, new loop, save); shared routes deferred.
 
 - 2026-12-02: Step 21: Routes I: draw routes on the map (tap-to-add, snap to paths via Mapbox Directions, undo / redo / clear), live distance, server-projected capture with a Loop closed badge, owner-only saved routes cut by privacy zones, and follow a route under the live trail from the Record tab.

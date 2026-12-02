@@ -1,3 +1,4 @@
+import { removeAvatar } from '@/features/progress/avatarApi';
 import type { QabzaClient } from '@/lib/supabase';
 
 // Plain functions that take the client, so integration tests can run them against the local stack.
@@ -26,8 +27,15 @@ export async function signOut(client: QabzaClient): Promise<void> {
   if (local.error) throw local.error;
 }
 
-/** Deletes the auth user server-side (cascading to their data), then clears the session on this device. */
+/**
+ * Deletes the auth user server-side (cascading to their data), then clears the session on this device. The profile
+ * picture goes first: Storage files don't cascade, and if removing it fails the account is left intact to retry.
+ */
 export async function deleteAccount(client: QabzaClient): Promise<void> {
+  const { data: session, error: sessionError } = await client.auth.getSession();
+  if (sessionError) throw sessionError;
+  const userId = session.session?.user.id;
+  if (userId) await removeAvatar(client, userId);
   const { error } = await client.rpc('delete_account');
   if (error) throw error;
   // The refresh token died with the user, so only local sign-out is possible (and needed).

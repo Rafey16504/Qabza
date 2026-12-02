@@ -104,6 +104,23 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 | Another player's territory | Your capture takes the cells you covered if your activity ended later than their claim |
 | Both overlap (late upload) | The more recent activity wins each cell; the older one's share is reported as "too late" |
 
+### Progression (decided, step 23)
+
+- **XP per activity** = 10 per km moved + 10 per hectare of new land + 15 per hectare taken from rivals, uncapped
+  (owner's call: big loops are meant to pay). Keeping your own land earns nothing extra.
+- **Daily streak bonus** (owner's call): +10 % for each consecutive earlier day with an activity, up to +50 %, days
+  in Pakistan time. No reminders or "streak ending" pushes (step 28 must not add them).
+- **Flagged or failed activities earn no XP**, don't count as a streak day and don't count for personal bests.
+- **Levels**: reaching level L + 1 costs 100 × 1.2^(L − 1) more XP (L2 = 100, L5 = 537, L10 = 2,596), no top level.
+- Everything is derived on the server from stored capture results (`public.my_progress`), so it counts past
+  activities and follows re-runs. Tuning lives in `private.progress_config`.
+- **Rivals**: the players you took the most area from, and who took the most from you (top 5 each): names and area only.
+- **Personal bests**: most area ever held, largest single claim (new + taken), biggest loop (area).
+- **Challenges** (one-off, no XP): close a first loop, set a privacy zone, add a profile picture, plan a route; done
+  while true (deleting your only zone or route un-ticks it).
+- **Profile picture**: private `avatars` bucket, one 512 px JPEG per player (≤ 512 KB), owner-only for now; who else
+  sees it is step 24's decision.
+
 ## 4. Architecture (decided)
 
 No road data is needed: only GPS coordinates and a spatial geometry engine.
@@ -174,7 +191,8 @@ A GPS trail reveals where someone lives, works and runs every day.
 9. Planned routes: ~~Routing source~~ **Decided (step 21)**: Mapbox Directions behind a provider-neutral interface.
    **Step 22**: sharing deferred; when built, shared routes are public with no per-route option. Still open: how a
    shared route's start/end is hidden beyond privacy zones (trim the first/last 200 m?).
-10. Progression (step 23): XP formula and level curve; flagged activities earn none.
+10. ~~Progression~~ **Decided (step 23)**: XP from distance + new + taken land (uncapped), daily streak bonus up to
+    +50 %, levels ×1.2 per level; flagged activities earn none (§3 Progression).
 11. Game modes (step 24): Private games among friends need their own ownership layer; clubs share a team colour.
 12. Competitions (step 25): cash prizes may count as a lottery/gambling in Pakistan and under store rules; non-cash
     rewards are the default until legal advice says otherwise.

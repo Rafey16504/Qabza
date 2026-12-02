@@ -26,7 +26,7 @@ Qabza/
 │   ├── settings.json        # Hook registration + GRAPHIFY_OUT env
 │   ├── skill-guide.md       # Every skill + guide, when to use each, and by project phase (loaded via CLAUDE.md)
 │   └── WORK_LOG.md          # Completed work, newest first (for the owner)
-├── .github/workflows/ci.yml # PRs + main: checks job (typecheck, lint, format, test) + database job (supabase start, pgTAP, integration tests, types drift)
+├── .github/workflows/ci.yml # PRs + main: checks job (typecheck, lint, format, test) + database job (supabase start with Storage, pgTAP, integration tests, types drift)
 ├── apps/
 │   └── mobile/              # @qabza/mobile: Expo SDK 58 dev build (Expo Router, NativeTabs), com.qabza.app
 │       ├── index.ts         #   entry: loads features/activity/recorder (defines the background task) before expo-router/entry
@@ -75,11 +75,15 @@ Qabza/
 │           │   └── legal/   #   legalDocs.ts (terms | privacy), LegalLinks (sign-up + onboarding), LegalScreen (placeholder pages)
 │           │   └── tour/    #   tourCards.ts (6 cards, qabza.tourSeen, nextStep, + test), TourScreen (Back/Next/Skip, RTL-aware slide)
 │           │   └── welcome/ #   WelcomeScreen (hero, Join / Sign in, language), ClaimGrid (animated claimed-cells motif)
+│           │   └── progress/ #  progressApi.ts (my_progress / my_rivals, levelFraction, + test + .integration.test.ts),
+│           │                #   avatarApi.ts (avatars bucket: upload / remove / signed URL), pickAvatar.ts (library → 512 px JPEG),
+│           │                #   progressConfig.ts, useProgress (progress + rivals + picture), ProgressSegment, LevelCard (XP bar,
+│           │                #   streak), PersonalBests, ChallengeList, RivalList, ProfileAvatar (Profile header)
 │           │   └── history/ #   historyApi.ts (my_activities with filters / my_activity / my_stats / rename_activity, + test +
 │           │                #   .integration.test.ts), historyPaging.ts (merge a reloaded first page, + test), historyFormat.ts +
 │           │                #   activityStatusText.ts (+ tests), activityPeriod.ts (When chips → range, + test),
 │           │                #   useActivityHistory(filter) / useActivityFilter (debounced search) / useActivityDetail / useProfileStats,
-│           │                #   ProfileScreen (name + SegmentedControl: ProgressSegment | ActivitiesSegment | InboxSegment),
+│           │                #   ProfileScreen (picture + name + SegmentedControl: ProgressSegment | ActivitiesSegment | InboxSegment),
 │           │                #   ActivityFilters (search + type + When chips), ProfileStats, ActivityRow, ActivityDetailScreen
 │           │                #   (route map over today's territory, RenameField), ActivityDetailStats, ActivityFlagNotice
 │           │   └── inbox/   #   inboxApi.ts (my_inbox / dismiss_inbox, + test + .integration.test.ts), inboxReasonText.ts (+ test),
@@ -152,6 +156,8 @@ Qabza/
 │   │                        #   14 routes (public.routes owner-only, save_route / rename_route / my_routes, prepare_route +
 │   │                        #      privacy_zones trigger cut zones, project_route_capture; line_corridor / line_loops shared
 │   │                        #      with capture; export includes routes)
+│   │                        #   15 progress (progress_config, activity_captures.from_owner_id, activity_xp + level_for_xp,
+│   │                        #      area_held_bests trigger, my_progress / my_rivals definer behind invoker, avatars bucket)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py
