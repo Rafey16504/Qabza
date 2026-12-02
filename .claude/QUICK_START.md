@@ -97,6 +97,9 @@ npx supabase db advisors         # security/performance lints before committing 
 `npx supabase status` prints the local URLs and keys (local-only demo keys; never copy them into docs).
 Capture runs by itself: pg_cron calls `private.run_capture_worker()` every 10 s (results in `public.capture_results`,
 failures in `cron.job_run_details`); re-run one with `select private.requeue_capture('<activity id>')` in Studio.
+Notifications: pg_cron `notifications` runs `private.run_notifications()` every minute (badge/level checks, then due
+pushes posted to Expo with pg_net; answers in `net._http_response`); `expire-notifications` drops rows after 90 days.
+Pushes go out only for players with a registered device, so locally nothing is sent unless a dev build registered one.
 Raw trails older than 30 days are deleted hourly by `private.expire_raw_trails()` (pg_cron `expire-raw-trails`);
 activities keep their simplified `route`. Finished seasons and city weeks are recorded hourly by `private.finalize_contests()` (pg_cron
 `finalize-contests`, a day after each ends); run it by hand in Studio to record them early in a local test. Territory shapes rebuild with each capture; after a bulk change or a `private.territory_config` tweak run
@@ -117,6 +120,13 @@ python scripts/eas_env_sync.py                   # after a key changes (Mapbox, 
 cd apps/mobile && npx eas-cli@latest build -p android --profile preview      # installable APK against the cloud
 cd apps/mobile && npx eas-cli@latest update --channel preview --environment preview --message "<what>"  # JS-only OTA
 ```
+**Push notifications (step 28)**, one-time owner setup: create a Firebase project with the Android app `com.qabza.app`,
+download `google-services.json` and add it as an EAS **file** env var `GOOGLE_SERVICES_JSON` (preview + production,
+never committed); upload the Firebase service-account key (FCM V1) with `cd apps/mobile && npx eas-cli@latest credentials
+-p android`; create an Expo access token (expo.dev → Access tokens, with "Enhanced push security" on) and store it in
+Supabase Vault as `expo_push_access_token` (dashboard → Vault, or `select vault.create_secret('<token>',
+'expo_push_access_token')` in the SQL editor). Push tokens differ per build: test on a preview build.
+
 Never `supabase config push` the repo's `config.jsonc` to the cloud: it holds dev-only values (1 s resend, localhost
 site URL, MFA off). Push only the auth keys you mean from a minimal config in a scratch folder (`supabase config push
 --remote=<ref>` there). Cloud auth: email code 6 digits / 10 min, Gmail SMTP (custom SMTP is needed for the code

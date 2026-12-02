@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-02: Step 28 notifications: in-app list behind a bell on the map, opt-in pushes per type (territory taken batched with quiet hours, capture ready, badges and levels) chosen in onboarding and Account, sent server-side through Expo.
 - 2026-12-02: Step 27 cloud plumbing: cloud Supabase project with all migrations, Google + Apple sign-in, Sentry crash reports with coordinate scrubbing, EAS build profiles, update channels and env per profile.
 - 2026-12-02: Step 26b-1 emulator checks (closed early): Urdu paused to English only, RTL compass, 2× text segment labels, skins showing on return to the map, invite link with Friends open; remaining device tests moved to the end.
 - 2026-12-02: Step 26 watch sync: Health Connect imports (trusted apps, new workouts only, overlaps skipped) through upload_activity with full territory, Watches and apps screen, skipped workouts in the inbox.

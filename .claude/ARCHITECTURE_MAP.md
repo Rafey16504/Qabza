@@ -53,6 +53,7 @@ Qabza/
 │           │                #   (Stack: index, activity/[id], account, privacy, privacy-zone, battery, leaderboards,
 │           │                #   place/[id], friends = invite-link target, competitions, badges, watch-sync) · tour (signed in,
 │           │                #   full-screen modal) · record-options (form sheet) · routes/ (Stack: index = My routes, draw, auto)
+│           │                #   · notifications/ (Stack: index = the bell's list, settings = Account → Notifications)
 │           │                #   · legal/[doc] (terms | privacy, any status, modal)
 │           ├── features/
 │           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
@@ -104,6 +105,13 @@ Qabza/
 │           │                #   syncSettings.ts (qabza.workoutSync), syncApi.ts (import_apps, + .integration.test.ts),
 │           │                #   workoutSync.ts (runner: quiet on foreground, interactive Sync now), useWorkoutAutoSync (tabs),
 │           │                #   useWorkoutSync, WatchSyncScreen + HealthConnectCard (Account → Watches and apps)
+│           │   └── notifications/ # pushClient.ts (the ONLY expo-notifications import: permission, channels, token,
+│           │                #   tap / arrival listeners), pushData.ts (push data → kind, target route), notificationsApi.ts
+│           │                #   (my_notifications / unread / mark read / settings / push tokens, + .integration.test.ts),
+│           │                #   notificationText.ts, pushRegistration.ts (apply settings → prompt → token; refresh; forget on
+│           │                #   sign out; qabza.pushToken), notifications.test.ts, useNotifications (unread count, paged list),
+│           │                #   useNotificationSettings, usePushSetup (tabs: token refresh, tapped push → route),
+│           │                #   NotificationBell (map header), NotificationsScreen + NotificationRow, NotificationSettingsScreen
 │           │   └── history/ #   historyApi.ts (my_activities with filters / my_activity / my_stats / rename_activity, + test +
 │           │                #   .integration.test.ts), historyPaging.ts (merge a reloaded first page, + test), historyFormat.ts +
 │           │                #   activityStatusText.ts (+ tests), activityPeriod.ts (When chips → range, + test),
@@ -146,7 +154,8 @@ Qabza/
 │           │                #   touch, motion), navigationTheme.ts (per scheme), contrast.ts (WCAG + CVD distance),
 │           │                #   useTheme.ts (useTheme, makeStyles: system scheme × language script); index.ts = the one entry
 │           ├── components/ui/ # generic UI: AppText, Button (pill), PressableScale, Card, StatTile, TextField, Checkbox, ChipGroup, SegmentedControl,
-│           │                #   FormError (announced), FormScreen, RenameField, BulletList, Wordmark, Icon (expo-symbols, fixed size at any font scale)
+│           │                #   FormError (announced), FormScreen, RenameField, BulletList, Wordmark, Icon (expo-symbols, fixed size at any font scale),
+│           │                #   ToggleRow (label + body + system switch)
 │           └── lib/         #   telemetry.ts (the ONLY Sentry import: init, wrap, failure breadcrumbs) + telemetryScrub.ts
 │                            #   (coordinates + query strings out of every event, + test), useRemote.ts (focus load, newest answer only), preferences.ts (qabza.* AsyncStorage prefs via Zod), formatArea.ts (+ formatAreaParts) + formatNumber.ts (+ tests), useScaledBasis.ts (tile flexBasis × font scale), logCode.ts, env.ts (reads EXPO_PUBLIC_*) + publicEnv.ts (Zod schema, + .test.ts), supabase.ts
 │                            #   (typed client, AppState auto-refresh), largeSecureStore.ts (encrypted session storage)
@@ -195,6 +204,9 @@ Qabza/
 │   │                        #   18 watch imports (activity_source, activities.source / source_app, trusted_import_apps +
 │   │                        #      import_apps, import_activity: trusted app + no overlap (23P01), upload_activity gains
 │   │                        #      source / source_app, export includes them)
+│   │                        #   19 notifications (pg_net; notification_config, public.notification_settings / push_tokens /
+│   │                        #      notifications, capture_results trigger + progress_seen / progress_checks for badges + levels,
+│   │                        #      due_pushes / send_pushes / read_push_responses, run_notifications cron, client RPCs, export)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py

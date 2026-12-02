@@ -71,7 +71,9 @@ trusted apps only (`private.trusted_import_apps`), uploaded through `upload_acti
 overlaps skipped, skipped workouts in the inbox; HealthKit in step 29). Step 26b-1 (emulator checks) closed early; Urdu is paused (English only, `offeredLanguages`). Step 27 cloud plumbing:
 cloud Supabase project `qabza` (Free, Mumbai) with every migration pushed, Google sign-in (native sheet) + Apple (iOS,
 opt-in) above the email form, Sentry crash reports behind `lib/telemetry.ts` (coordinates scrubbed), EAS project with
-development / preview / production profiles, update channels and env per profile. Next: 28 notifications, 29 iOS; then device testing last (26b-3 remaining checks, 26b-2 field test); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
+development / preview / production profiles, update channels and env per profile, and step 28 notifications (in-app list
+behind a bell on the map; opt-in pushes per type (taken, capture ready, badges + levels) asked in onboarding and Account;
+taken batched ≤5/day, quiet hours; sent by pg_cron + pg_net to Expo, no location in payloads). Next: 29 iOS; then device testing last (26b-3 remaining checks, 26b-2 field test); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that
