@@ -141,6 +141,8 @@ Do the updates in the same turn the work is completed, without waiting to be ask
   usage, `argparse` for options, run from the repo root, exit non-zero on failure, short output (print a summary,
   not whole files). No secrets, no raw coordinates in output. Add each one to `.claude/QUICK_START.md`.
 - Scripts handle mechanics only; judgement (reviews, design, capture rules) stays with Claude.
+- When asked (or when a workflow clearly repeats: posting, writing titles/descriptions, making images, batch
+  exports), list the steps that could become scripts, and only suggest ones that keep the output's quality and speed.
 
 ---
 
