@@ -144,6 +144,11 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   total land; tapping a place shows its players. Top 50 plus your own row. Names, pictures and areas only.
 - **Places** are rough lng/lat boxes for 12 big Pakistani cities + Pakistan (`private.regions`); land counts where
   it lies. Real outlines are an owner decision for v2 (§7 q7).
+- **Feed (decided, UI rework R3, owner 2026-12-03)**: the Social tab opens on a feed of finished, unflagged
+  activities, newest first, by today / this week / this month / all time, searchable. **Friends** (default) = you +
+  your friends; **Everyone** = those plus players who turned on "Show my activities in the public feed" (Account →
+  Privacy and data, **off by default**). A row shows name, picture, type, the activity's name, the day, distance,
+  moving time and land claimed; never the route, places, exact times, notes or cells.
 - **Deferred (not in the MVP, owner's call)**: clubs / team colours, private games with their own ownership layer,
   shared public routes.
 
@@ -278,4 +283,4 @@ A GPS trail reveals where someone lives, works and runs every day.
 
 ---
 
-**Last Updated**: 2026-12-02
+**Last Updated**: 2026-12-03

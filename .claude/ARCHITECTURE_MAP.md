@@ -49,11 +49,13 @@ Qabza/
 │           ├── assets.d.ts  #   `*.png` imports → ImageSourcePropType
 │           ├── app/         #   routes only. _layout.tsx: fonts → I18nProvider → theme → AuthProvider + SessionGate
 │           │                #   (Stack.Protected per auth status) → (auth)/ welcome (initial), sign-in (?mode=join|signIn),
-│           │                #   verify · loading · account-error · onboarding · (tabs)/ index (Map), record, profile/
-│           │                #   (Stack: index, activity/[id], account, privacy, privacy-zone, battery, leaderboards,
-│           │                #   place/[id], friends = invite-link target, competitions, badges, watch-sync) · tour (signed in,
-│           │                #   full-screen modal) · record-options (form sheet) · routes/ (Stack: index = My routes, draw, auto)
-│           │                #   · notifications/ (Stack: index = the bell's list, settings = Account → Notifications)
+│           │                #   verify · loading · account-error · onboarding · (app)/ (signed in; _layout holds the recorder):
+│           │                #   (tabs)/ Me · Capture · Social (NativeTabs on iOS, FloatingTabBar on Android): index (Capture map),
+│           │                #   profile/ (Stack: index = Me, activity/[id], account, privacy, privacy-zone, battery,
+│           │                #   competitions, badges, watch-sync), social/ (Stack: index = Feed / Boards / Friends,
+│           │                #   leaderboards, place/[id], friends = invite-link target) · record (full screen, above the tabs)
+│           │                #   · tour (full-screen modal) · record-options (form sheet) · routes/ (Stack: index = My routes,
+│           │                #   draw, auto) · notifications/ (Stack: index = the bell's list, settings = Account → Notifications)
 │           │                #   · legal/[doc] (terms | privacy, any status, modal)
 │           ├── features/
 │           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
@@ -78,23 +80,29 @@ Qabza/
 │           │                #   MotionRationale + useMotionAccess (all pure modules with tests)
 │           │   └── auth/    #   api.ts (Supabase calls, client as param; signInWithGoogle / signInWithApple id tokens),
 │           │                #   googleAuth.ts (the ONLY google-signin import), appleAuth.ts (the ONLY expo-apple-authentication
-│           │                #   import, nonce), SocialSignIn (Google + Apple buttons above the email form), AuthProvider.tsx + authContext.ts (useAuth,
-│           │                #   status), schemas.ts / errors.ts (+ tests), EmailSignInForm, VerifyCodeForm,
-│           │                #   OnboardingForm, AccountActions (sign out + delete), AccountHeaderButton, SessionGate
+│           │                #   import, nonce), SocialSignIn (Google + Apple buttons, optional divider), AuthProvider.tsx + authContext.ts (useAuth,
+│           │                #   status), schemas.ts / errors.ts (+ tests), SignInScreen (Join | Sign in layouts), AuthSwitchLink,
+│           │                #   EmailSignInForm, VerifyCodeForm, OnboardingForm, AccountActions (sign out + delete),
+│           │                #   AccountHeaderButton, SessionGate
+│           │   └── navigation/ # tabItems.ts (the three tabs, both bars read it), FloatingTabBar (Android pill, hidden on pushed
+│           │                #   screens + keyboard), useTabBarInset (bottom padding that clears the bar)
 │           │   └── language/ #  LanguagePicker (English / اردو radio pills; Welcome + Account)
 │           │   └── legal/   #   legalDocs.ts (terms | privacy), LegalLinks (sign-up + onboarding), LegalScreen (placeholder pages)
 │           │   └── tour/    #   tourCards.ts (6 cards, qabza.tourSeen, nextStep, + test), TourScreen (Back/Next/Skip, RTL-aware slide)
 │           │   └── welcome/ #   WelcomeScreen (hero, Join / Sign in, language), ClaimGrid (animated claimed-cells motif)
 │           │   └── progress/ #  progressApi.ts (my_progress / my_rivals, levelFraction, + test + .integration.test.ts),
 │           │                #   avatarApi.ts (avatars bucket: upload / remove / signed URL), pickAvatar.ts (library → 512 px JPEG),
-│           │                #   progressConfig.ts, useProgress (progress + rivals + picture), ProgressSegment, LevelCard (XP bar,
-│           │                #   streak), PersonalBests, ChallengeList, RivalList, ProfileAvatar (Profile header)
+│           │                #   progressConfig.ts, useProgress (progress + rivals + picture), ProgressSegment, LevelHero (picture,
+│           │                #   level, XP bar, streak), PersonalBests, ChallengeList, RivalList, ProfileAvatar, MeButton (Capture
+│           │                #   top bar → Me) + useMyAvatarUrl
 │           │   └── social/  #   friendsApi.ts (my_friend_code / request_friend / accept_friend / my_friends, RLS delete,
 │           │                #   + test + .integration.test.ts), leaderboardApi.ts (leaderboard / leaderboard_regions, + test),
 │           │                #   useFriends, useAvatarUrls (batched signed URLs),
 │           │                #   LeaderboardScreen (week / season / all time × everyone / friends / by place), PlaceLeaderboardScreen,
 │           │                #   LeaderboardList + LeaderboardRow, PlaceList, PlayerAvatar, FriendsScreen (code + share invite),
-│           │                #   AddFriendForm, FriendRow, SocialLinks (Progress → Leaderboards / Friends)
+│           │                #   AddFriendForm, FriendRow; SocialScreen (Social tab: Feed | Boards | Friends segments);
+│           │                #   feed: feedApi.ts (feed / set_feed_public, + test + .integration.test.ts), useFeed (offset paging),
+│           │                #   FeedSegment (friends / everyone, period, search), FeedRow, FeedPublicToggle (Privacy and data)
 │           │   └── seasons/ #   seasonsApi.ts (competitions / my_badges / my_skins / set_territory_skin, badge ids + measures,
 │           │                #   + .integration.test.ts), timeLeft.ts + seasonFormat.ts (season name, time left, badge units),
 │           │                #   seasons.test.ts, useBadges; SeasonCard (Progress: season, time left, rank, links),
@@ -120,8 +128,8 @@ Qabza/
 │           │                #   ActivityFilters (search + type + When chips), ProfileStats, ActivityRow, ActivityDetailScreen
 │           │                #   (route map over today's territory, RenameField), ActivityDetailStats, ActivityFlagNotice
 │           │   └── inbox/   #   inboxApi.ts (my_inbox / dismiss_inbox, + test + .integration.test.ts), inboxReasonText.ts (+ test),
-│           │                #   useInbox (server items + phone's waiting uploads + skipped watch workouts, optimistic dismiss), InboxSegment, InboxRow,
-│           │                #   SkippedImportRow,
+│           │                #   useInbox (server items + phone's waiting uploads + skipped watch workouts, optimistic dismiss), InboxSegment, InboxCard
+│           │                #   (type + when, Tag, ✕, reason, distance + time), InboxRow, SkippedImportRow,
 │           │                #   WaitingUploadRow (Upload now / Remove from phone)
 │           │   └── map/     #   QabzaMap.tsx (the ONLY @rnmapbox/maps import; ESLint enforces it; trail, territory,
 │           │                #   zones, planned routes + waypoints layers, onPress), geoJson.ts (MultiLineString → LatLng[][]),
@@ -129,7 +137,8 @@ Qabza/
 │           │                #   types.ts (LatLng, Basemap, MapBounds, MapViewport, MapTerritory + skin, MapPlannedRoute), mapConfig.ts,
 │           │                #   skins.ts (skin ids, pattern image names) + skinImages.ts (tiles; skin fill-pattern layer under outlines),
 │           │                #   mapBounds.ts (boundsOf, + test), currentPosition.ts (one-off fix), circle.ts (circleRing, centerOf, + test), territoryStyle.ts (territoryStyleFor: mine/others),
-│           │                #   MapScreen (Map tab: area chip, first-visit tour), AreaChip, LocationRationale, RecenterButton, MapRoutesButton,
+│           │                #   MapScreen (Capture tab: TopBar, area chip, first-visit tour), CaptureDock (Routes + Start), AreaChip,
+│           │                #   LocationRationale, RecenterButton,
 │           │                #   useLocationAccess + locationAccess.ts (foreground permission state, + test); zones layer
 │           │   └── privacy/ #   privacyApi.ts (privacy_zones + add_privacy_zone / export_my_data, + test + .integration.test.ts),
 │           │                #   usePrivacyZones, zoneFormat.ts (+ test), shareExport.ts (expo-file-system cache file → expo-sharing),
@@ -139,9 +148,10 @@ Qabza/
 │           │                #   (my_routes / save_route / rename_route / delete / project_route_capture, + test + .integration.test.ts),
 │           │                #   followedRoute.ts (qabza.followRoute store), useMyRoutes, useRouteDrawing, useRouteProjection,
 │           │                #   RoutesScreen (map + list, show toggle), RouteRow (Follow / Rename / Delete), DrawRouteScreen,
-│           │                #   DrawToolbar, RouteProjectionCard, RouteBadge (Loop closed), SaveRouteForm, useSaveRoute;
+│           │                #   DrawToolbar, SaveRouteForm, useSaveRoute; planning screens: PlanningLayout (map + TopBar + MapPanel),
+│           │                #   RouteStatsBar, ProjectionLine + projectionSummary.ts, RouteTypePicker;
 │           │                #   auto loops: autoLoop.ts (waypoints, candidates, pickLoop, buildLoop, + test), useAutoLoop,
-│           │                #   AutoLoopScreen, AutoLoopOptions, TargetDistanceStepper (routing.ts `path` = multi-point request)
+│           │                #   AutoLoopScreen, TargetDistanceStepper (routing.ts `path` = multi-point request)
 │           │   └── territory/ # territoryApi.ts (territories_in_view RPC + own-capture Realtime, + test + .integration.test.ts),
 │           │                #   territoryViewport.ts (needsRefetch, + test), territoryConfig.ts, useTerritories, TerritoryCard
 │           ├── i18n/        #   strings/en.ts (every user-facing string, `Strings` type) + strings/ur.ts (typed against it);
@@ -155,7 +165,8 @@ Qabza/
 │           │                #   useTheme.ts (useTheme, makeStyles: system scheme × language script); index.ts = the one entry
 │           ├── components/ui/ # generic UI: AppText, Button (pill), PressableScale, Card, StatTile, TextField, Checkbox, ChipGroup, SegmentedControl,
 │           │                #   FormError (announced), FormScreen, RenameField, BulletList, Wordmark, Icon (expo-symbols, fixed size at any font scale),
-│           │                #   ToggleRow (label + body + system switch)
+│           │                #   ToggleRow (label + body + system switch); R3: TopBar, BarButton, BackButton (the one back control,
+│           │                #   RTL-flipped), RoundButton, MapPanel, StatusChip, InlineToggle, Tag, TextLink, SectionHeader
 │           └── lib/         #   telemetry.ts (the ONLY Sentry import: init, wrap, failure breadcrumbs) + telemetryScrub.ts
 │                            #   (coordinates + query strings out of every event, + test), useRemote.ts (focus load, newest answer only), preferences.ts (qabza.* AsyncStorage prefs via Zod), formatArea.ts (+ formatAreaParts) + formatNumber.ts (+ tests), useScaledBasis.ts (tile flexBasis × font scale), logCode.ts, env.ts (reads EXPO_PUBLIC_*) + publicEnv.ts (Zod schema, + .test.ts), supabase.ts
 │                            #   (typed client, AppState auto-refresh), largeSecureStore.ts (encrypted session storage)
@@ -207,6 +218,9 @@ Qabza/
 │   │                        #   19 notifications (pg_net; notification_config, public.notification_settings / push_tokens /
 │   │                        #      notifications, capture_results trigger + progress_seen / progress_checks for badges + levels,
 │   │                        #      due_pushes / send_pushes / read_push_responses, run_notifications cron, client RPCs, export)
+│   │                        #   20 feed (R3: feed_config, public.feed_settings opt-in, feed / set_feed_public definer behind
+│   │                        #      invoker, export includes feed_settings)
+│   │                        #   21 inbox stats (R3: my_inbox recreated with distance_m + moving_s)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py
@@ -236,4 +250,4 @@ apps/server/       # Hono API, only if capture processing outgrows Postgres func
 
 ---
 
-**Last Updated**: 2026-12-02
+**Last Updated**: 2026-12-03

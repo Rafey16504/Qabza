@@ -307,6 +307,9 @@ Owner picked palette #04 Truck Art + logo L15 Compass Q (2026-12-01). Two chats,
 **R2** (apply across screens); their prompts and the decided values are in `docs/redesign-prompts.md`. Do them before
 step 18 so new screens are built in the new look.
 
+**R3** (UI rework, 2026-12-03, after step 28): Me · Capture · Social navigation, top bars, full-screen map layouts,
+the Social feed and new auth screens; see the Progress entry and `docs/DESIGN.md` §6 "Layout (R3)".
+
 ## Phase 7: The full game loop (from the reference app's features)
 
 The owner's reference app (screenshots in the gitignored `example/` folder; never copy its name, art or text) shows the
@@ -769,7 +772,12 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   (`pushClient.ts` only expo-notifications import), bell on the map, `app/notifications` (list, settings), app version 1.1.0.
   Not done (owner): Firebase project + `GOOGLE_SERVICES_JSON` EAS file var + FCM V1 key, Expo access token in Vault, cloud
   `db push`. Nothing seen on a screen: 26b-3 list.
+- R3 (UI rework, 2026-12-03): tabs Me · Capture · Social (`app/(app)/` group holds the recorder; iOS NativeTabs, Android
+  `FloatingTabBar` + `useTabBarInset`), `TopBar` / `MapPanel` / `StatusChip` / `BackButton` etc. in `components/ui`, routes and
+  planning on full-screen maps, `LevelHero`, Social feed (migration 20: friends by default, opt-in "Everyone", off by default),
+  inbox cards (migration 21: `my_inbox` + distance / time), Join / Sign in layouts. Cloud needs `db push` of 20–21. 26b-3: iOS
+  native tabs + Liquid Glass, Android bar at 2× text, feed with real friends. `social.test.sql` fails if local players exist.
 
 ---
 
-**Last Updated**: 2026-12-02
+**Last Updated**: 2026-12-03
