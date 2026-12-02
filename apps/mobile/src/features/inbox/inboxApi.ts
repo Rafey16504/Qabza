@@ -24,6 +24,9 @@ export interface InboxItem {
   name: string | null;
   reason: InboxReason;
   flags: ActivityFlag[];
+  distanceM: number;
+  /** Moving time; null for activities stored before it was measured. */
+  movingS: number | null;
 }
 
 const isKnownReason = (value: string): value is (typeof inboxReasons)[number] =>
@@ -36,6 +39,9 @@ const inboxRow = z.object({
   name: z.string().nullish(),
   reason: z.string().transform((value): InboxReason => (isKnownReason(value) ? value : 'other')),
   flags: activityFlagsSchema,
+  // Optional so an older server's rows still parse.
+  distance_m: z.number().nonnegative().optional(),
+  moving_s: z.number().nonnegative().nullish(),
 });
 
 /** Parses the inbox; malformed rows are dropped (and counted in the log). */
@@ -57,6 +63,8 @@ export function parseInboxRows(rows: unknown): InboxItem[] {
       name: r.name ?? null,
       reason: r.reason,
       flags: r.flags,
+      distanceM: r.distance_m ?? 0,
+      movingS: r.moving_s ?? null,
     });
   }
   if (dropped > 0) console.warn('Dropped malformed inbox rows', dropped);

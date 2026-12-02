@@ -34,7 +34,6 @@ import { StartMovingChip } from './StartMovingChip';
 import { useStartFlow } from './useStartFlow';
 
 const edgePt = spacing.lg;
-/** The panel's rounded top overlaps the map by this much; the map's logo and attribution sit above it. */
 
 /** Leaves the recorder for the map; recording carries on (the map's Start leads back). */
 function closeRecorder() {
