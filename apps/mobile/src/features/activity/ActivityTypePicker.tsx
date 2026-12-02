@@ -9,7 +9,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { useStrings } from '@/i18n';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
-const icons: Record<ActivityType, SymbolViewProps['name']> = {
+export const activityTypeIcons: Record<ActivityType, SymbolViewProps['name']> = {
   walk: { ios: 'figure.walk', android: 'directions_walk' },
   run: { ios: 'figure.run', android: 'directions_run' },
   cycle: { ios: 'bicycle', android: 'directions_bike' },
@@ -48,7 +48,7 @@ export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps)
             layoutStyle={styles.flex}
             style={[styles.option, selected && styles.selected]}
           >
-            <Icon name={icons[type]} size={28} tintColor={tint} />
+            <Icon name={activityTypeIcons[type]} size={28} tintColor={tint} />
             <AppText variant="button" style={{ color: tint }} numberOfLines={1}>
               {labels[type]}
             </AppText>

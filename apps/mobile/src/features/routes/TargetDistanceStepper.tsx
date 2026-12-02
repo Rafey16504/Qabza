@@ -15,12 +15,20 @@ interface TargetDistanceStepperProps {
   onMore: () => void;
 }
 
-/** The loop's target distance with Less / More (the step depends on the activity type). */
+/** Less · the loop's target distance · More (the step depends on the activity type). */
 export function TargetDistanceStepper({ targetM, onLess, onMore }: TargetDistanceStepperProps) {
   const t = useStrings();
   const distance = formatDistance(targetM, t.units);
   return (
     <View style={styles.row}>
+      <View style={styles.button}>
+        <Button
+          label={t.routes.auto.less}
+          variant="secondary"
+          disabled={targetM <= autoLoopConfig.minTargetM}
+          onPress={onLess}
+        />
+      </View>
       <View
         style={styles.value}
         accessible
@@ -28,15 +36,12 @@ export function TargetDistanceStepper({ targetM, onLess, onMore }: TargetDistanc
         accessibilityLiveRegion="polite"
       >
         <AppText variant="overline">{t.routes.auto.target}</AppText>
-        <AppText variant="metric">{`${distance.value} ${distance.unit}`}</AppText>
+        <View style={styles.valueRow}>
+          <AppText variant="metric">{distance.value}</AppText>
+          <AppText variant="metricUnit">{distance.unit}</AppText>
+        </View>
       </View>
-      <View style={styles.buttons}>
-        <Button
-          label={t.routes.auto.less}
-          variant="secondary"
-          disabled={targetM <= autoLoopConfig.minTargetM}
-          onPress={onLess}
-        />
+      <View style={styles.button}>
         <Button
           label={t.routes.auto.more}
           variant="secondary"
@@ -49,13 +54,8 @@ export function TargetDistanceStepper({ targetM, onLess, onMore }: TargetDistanc
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  value: { flexShrink: 1 },
-  buttons: { flexDirection: 'row', gap: spacing.sm },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
+  button: { flexGrow: 1, flexBasis: 0 },
+  value: { alignItems: 'center' },
+  valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xxs },
 });

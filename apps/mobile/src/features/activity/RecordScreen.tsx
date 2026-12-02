@@ -6,6 +6,8 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Icon } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { BarButton } from '@/components/ui/BarButton';
+import { MapPanel, mapPanelOverlapPt } from '@/components/ui/MapPanel';
 import { TopBar } from '@/components/ui/TopBar';
 import { useStrings } from '@/i18n';
 
@@ -33,7 +35,6 @@ import { useStartFlow } from './useStartFlow';
 
 const edgePt = spacing.lg;
 /** The panel's rounded top overlaps the map by this much; the map's logo and attribution sit above it. */
-const panelOverlapPt = 24;
 
 /** Leaves the recorder for the map; recording carries on (the map's Start leads back). */
 function closeRecorder() {
@@ -164,7 +165,7 @@ export function RecordScreen() {
           following={following}
           onFollowingChange={setFollowing}
           topInset={barHeight}
-          bottomInset={panelOverlapPt}
+          bottomInset={mapPanelOverlapPt}
           trail={trail}
           plannedRoutes={planned}
         />
@@ -176,20 +177,12 @@ export function RecordScreen() {
           }}
         >
           <TopBar below={banner}>
-            <PressableScale
-              accessibilityRole="button"
+            <BarButton
+              icon={{ ios: 'chevron.down', android: 'keyboard_arrow_down' }}
               accessibilityLabel={t.record.toMap}
               accessibilityHint={idle ? undefined : t.record.toMapHint}
-              hitSlop={spacing.xs}
               onPress={closeRecorder}
-              style={styles.barButton}
-            >
-              <Icon
-                name={{ ios: 'chevron.down', android: 'keyboard_arrow_down' }}
-                size={24}
-                tintColor={colors.text}
-              />
-            </PressableScale>
+            />
             <View style={styles.flex} />
             {idle && (
               <PressableScale
@@ -221,9 +214,9 @@ export function RecordScreen() {
           />
         </View>
       </View>
-      <View style={styles.panel}>
+      <MapPanel>
         <ActivityControls onStart={onStart} />
-      </View>
+      </MapPanel>
       {pending?.step === 'countdown' && (
         <StartCountdown
           onDone={() => {
@@ -240,14 +233,6 @@ const useStyles = makeStyles(({ colors }) =>
   StyleSheet.create({
     flex: { flex: 1 },
     top: { position: 'absolute', top: 0, start: 0, end: 0 },
-    barButton: {
-      width: touch.min,
-      height: touch.min,
-      borderRadius: radius.full,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.surfaceRaised,
-    },
     pill: {
       minHeight: touch.min,
       flexDirection: 'row',
@@ -258,19 +243,6 @@ const useStyles = makeStyles(({ colors }) =>
       backgroundColor: colors.surfaceRaised,
     },
     // Above the attribution row (~32pt tall) and the panel's overlap; the end edge (left in Urdu).
-    recenter: { position: 'absolute', end: edgePt, bottom: 40 + panelOverlapPt },
-    panel: {
-      paddingHorizontal: spacing.xl,
-      paddingTop: spacing.xl,
-      paddingBottom: spacing.xxl,
-      backgroundColor: colors.surface,
-      borderColor: colors.border,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopStartRadius: radius.xl + spacing.xs,
-      borderTopEndRadius: radius.xl + spacing.xs,
-      borderCurve: 'continuous',
-      marginTop: -panelOverlapPt,
-      boxShadow: colors.shadow,
-    },
+    recenter: { position: 'absolute', end: edgePt, bottom: 40 + mapPanelOverlapPt },
   }),
 );
