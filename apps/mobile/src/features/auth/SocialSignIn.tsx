@@ -1,4 +1,3 @@
-import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -10,7 +9,13 @@ import { supabase } from '@/lib/supabase';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 import { signInWithApple, signInWithGoogle } from './api';
-import { appleSignInAvailable, requestAppleIdToken } from './appleAuth';
+import {
+  AppleButton,
+  appleButtonStyle,
+  appleButtonType,
+  appleSignInAvailable,
+  requestAppleIdToken,
+} from './appleAuth';
 import { authErrorKey, type AuthErrorKey } from './errors';
 import { googleSignInConfigured, requestGoogleIdToken } from './googleAuth';
 
@@ -65,13 +70,9 @@ export function SocialSignIn() {
   return (
     <View style={styles.group}>
       {appleShown ? (
-        <AppleAuthentication.AppleAuthenticationButton
-          buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-          buttonStyle={
-            scheme === 'dark'
-              ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
-              : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
-          }
+        <AppleButton
+          buttonType={appleButtonType}
+          buttonStyle={appleButtonStyle(scheme)}
           cornerRadius={radius.full}
           style={styles.apple}
           onPress={() => void run('apple')}

@@ -77,6 +77,7 @@ python scripts/seed_history.py --email EMAIL --clear [--name NAME]     # remove 
 python scripts/brand_icons.py [--check]              # render app icon / adaptive layers / splash / iOS icon (docs/DESIGN.md §8)
 python scripts/field_report.py --email EMAIL [--last N]   # LOCAL only: gaps, accuracy, speeds vs anti-cheat, flags, capture per activity
 python scripts/skin_patterns.py [--check]           # render territory skin tiles into apps/mobile/assets/skins (docs/DESIGN.md §2)
+python scripts/eas_env_sync.py [--env NAME] [--dry-run]  # public env (cloud Supabase + apps/mobile/.env) → EAS environments
 ```
 Git Bash rewrites `/sdcard/...` paths for adb; set `MSYS_NO_PATHCONV=1` when calling adb directly.
 
@@ -102,6 +103,27 @@ activities keep their simplified `route`. Finished seasons and city weeks are re
 `select private.rebuild_all_territories()` (~18 s for the 200-player seed).
 Sign-in codes land in Mailpit (http://127.0.0.1:54324). After changing `supabase/config.jsonc` or `supabase/templates/`,
 restart the stack (`npm run db:stop` then `npm run db:start`).
+
+## Cloud (step 27)
+
+Supabase project `qabza` (ref in `supabase/.temp/project-ref` after `npx supabase link --project-ref <ref>`; Free plan,
+Mumbai: it **pauses after a week without traffic**, so upgrade to Pro before public launch). EAS project
+`@abdulrafey16504/qabza` (`eas login` first). Remote commands target the cloud only with `--remote`.
+```bash
+npx supabase db push --remote --dry-run          # list migrations the cloud lacks; then without --dry-run (needs --yes from an agent)
+npx supabase db query --remote --read-only "<sql>"   # read-only checks on cloud
+npx supabase db advisors --remote                # same expected warning as local
+python scripts/eas_env_sync.py                   # after a key changes (Mapbox, Google, Sentry DSN, Supabase key)
+cd apps/mobile && npx eas-cli@latest build -p android --profile preview      # installable APK against the cloud
+cd apps/mobile && npx eas-cli@latest update --channel preview --environment preview --message "<what>"  # JS-only OTA
+```
+Never `supabase config push` the repo's `config.jsonc` to the cloud: it holds dev-only values (1 s resend, localhost
+site URL, MFA off). Push only the auth keys you mean from a minimal config in a scratch folder (`supabase config push
+--remote=<ref>` there). Cloud auth: email code 6 digits / 10 min, Gmail SMTP (custom SMTP is needed for the code
+template on Free), Google provider = Web + Android client ids (web first), Skip nonce check on. Secrets live in EAS
+(`SENTRY_AUTH_TOKEN`, visibility secret) and the Supabase dashboard (Google client secret, SMTP password), never here.
+Updates reach only builds with the same app `version`: bump it with every native change. Each Android signing key
+(local debug, EAS, Play) needs its own Google Android OAuth client (`eas credentials -p android` shows the EAS SHA-1).
 
 ## Android emulator
 

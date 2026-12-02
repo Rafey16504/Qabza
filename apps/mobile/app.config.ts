@@ -32,7 +32,8 @@ const sentryPlugin: [string, Record<string, unknown>] = [
   {
     organization: process.env.SENTRY_ORG,
     project: process.env.SENTRY_PROJECT,
-    url: 'https://sentry.io/',
+    // The org lives in Sentry's EU region (DSN host ingest.de.sentry.io).
+    url: 'https://de.sentry.io/',
     disableAutoUpload: process.env.SENTRY_AUTH_TOKEN === undefined,
   },
 ];

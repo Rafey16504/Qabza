@@ -54,11 +54,15 @@ export default defineConfig(
   },
   {
     // The map SDK stays behind the provider-neutral wrapper, so a switch to MapLibre touches one file; Health Connect
-    // stays behind healthConnect.ts (a WorkoutSource), so HealthKit slots in beside it.
+    // stays behind healthConnect.ts (a WorkoutSource), so HealthKit slots in beside it; Sentry and the sign-in SDKs stay
+    // behind one file each (telemetry.ts scrubs coordinates).
     files: ['apps/mobile/src/**/*.{ts,tsx}'],
     ignores: [
       'apps/mobile/src/features/map/QabzaMap.tsx',
       'apps/mobile/src/features/sync/healthConnect.ts',
+      'apps/mobile/src/lib/telemetry.ts',
+      'apps/mobile/src/features/auth/googleAuth.ts',
+      'apps/mobile/src/features/auth/appleAuth.ts',
     ],
     rules: {
       'no-restricted-imports': [
@@ -72,6 +76,14 @@ export default defineConfig(
             {
               group: ['react-native-health-connect'],
               message: 'Use healthConnectSource from @/features/sync/healthConnect.',
+            },
+            {
+              group: ['@sentry/*'],
+              message: 'Crash reports go through @/lib/telemetry (scrubbed, off without a DSN).',
+            },
+            {
+              group: ['@react-native-google-signin/*', 'expo-apple-authentication'],
+              message: 'Use googleAuth.ts / appleAuth.ts in @/features/auth.',
             },
           ],
         },

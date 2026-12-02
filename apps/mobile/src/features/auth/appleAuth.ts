@@ -11,6 +11,14 @@ import { env } from '@/lib/env';
 export const appleSignInConfigured =
   Platform.OS === 'ios' && env.EXPO_PUBLIC_APPLE_SIGN_IN === 'on';
 
+/** Apple's own button (App Review expects it): "Continue with Apple", white on dark screens, black on light. */
+export const AppleButton = AppleAuthentication.AppleAuthenticationButton;
+export const appleButtonType = AppleAuthentication.AppleAuthenticationButtonType.CONTINUE;
+export const appleButtonStyle = (scheme: 'dark' | 'light') =>
+  scheme === 'dark'
+    ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+    : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK;
+
 export async function appleSignInAvailable(): Promise<boolean> {
   return appleSignInConfigured && (await AppleAuthentication.isAvailableAsync());
 }

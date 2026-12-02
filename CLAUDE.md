@@ -68,8 +68,10 @@ board and no reset, automatic weekly city competitions, results recorded by cron
 patterns unlocked by badges and seen by everyone, under the mine/others outlines), and step 26 watch sync (Health Connect on Android behind
 `features/sync` `WorkoutSource`: Account → Watches and apps, only workouts that start after the source is turned on, from
 trusted apps only (`private.trusted_import_apps`), uploaded through `upload_activity` with `source` and full territory;
-overlaps skipped, skipped workouts in the inbox; HealthKit in step 29). Step 26b-1 (emulator checks) closed early; Urdu is paused (English only, `offeredLanguages`). Next: step 27 cloud
-plumbing, 28 notifications, 29 iOS; then device testing last (26b-3 remaining checks, 26b-2 field test); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
+overlaps skipped, skipped workouts in the inbox; HealthKit in step 29). Step 26b-1 (emulator checks) closed early; Urdu is paused (English only, `offeredLanguages`). Step 27 cloud plumbing:
+cloud Supabase project `qabza` (Free, Mumbai) with every migration pushed, Google sign-in (native sheet) + Apple (iOS,
+opt-in) above the email form, Sentry crash reports behind `lib/telemetry.ts` (coordinates scrubbed), EAS project with
+development / preview / production profiles, update channels and env per profile. Next: 28 notifications, 29 iOS; then device testing last (26b-3 remaining checks, 26b-2 field test); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that
@@ -79,7 +81,7 @@ names a file that doesn't exist yet describes the intended setup, not the curren
 React Native + Expo (Expo Router; a dev build, since native maps and background location don't run in Expo Go) ·
 `expo-location` + `expo-task-manager` + `expo-sqlite` for activity recording · Mapbox (`@rnmapbox/maps`) behind a
 provider-neutral wrapper · Supabase (Postgres + **PostGIS**, Auth, RLS, pgmq/pg_cron queue; Free plan, Mumbai) where
-capture is computed server-side · Hono API if Postgres functions aren't enough (hosting TBD) · EAS builds to the stores. Dev machine is Windows: Android emulator locally, iPhone via
+capture is computed server-side · Sentry (crash reports, EU region) · EAS Build + Update · Hono API if Postgres functions aren't enough (hosting TBD) · EAS builds to the stores. Dev machine is Windows: Android emulator locally, iPhone via
 the `ios-unsigned` GitHub Actions workflow + xtool (`/ios-sync`, `/ios-install`) once the repo exists.
 
 **Full plan**: `docs/game-design.md`. Read it when a task touches gameplay, capture, ownership, privacy or
