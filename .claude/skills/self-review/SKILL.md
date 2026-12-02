@@ -86,7 +86,8 @@ permission denied/"while using" paths work · purpose strings explain why.
 Zones: anything new derived from a trail (per-fix arrays, routes, cells) goes through `private.strip_zones` /
 `without_zones` and the retroactive `apply_privacy_zone` · nothing reads the raw `trail` for display or stats (it's
 nulled after 30 days; use `route`, `moving_s`) · planned routes and projections cut zones too (`prepare_route`, the `privacy_zones`
-insert trigger, `project_route_capture`), and a definer that reads others' cells returns areas only, never owners · new cron jobs are excluded in the contest "no decay" test only if they
+insert trigger, `project_route_capture`), and a definer that reads others' cells returns areas only, never owners ·
+anything that sends the player's current position to a third party (e.g. a loop start to Mapbox) is written in game-design §2 · new cron jobs are excluded in the contest "no decay" test only if they
 never change ownership · clipped routes end on the zone edge, so pgTAP distance checks need a small tolerance.
 
 **D. Supabase** — new migration (merged ones untouched) · RLS on with `(select auth.uid())` checks, `using` +
@@ -170,6 +171,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-02: Current position sent to a routing service is documented; typed routes list `/routes/index` locally (step 22).
 - 2026-12-02: Routes: zones cut planned routes and projections; definer projections return areas only; pgTAP compares only its own cells (pg_cron) (step 21).
 - 2026-12-02: Old pgTAP signature strings after an RPC drop + create; filtered lists reset; bulk actions send visible ids (step 20).
 - 2026-12-02: Motion hints: iOS CoreMotion is change-only (repeat readings like Android's polling); pgTAP joins qualify columns a new activities column can shadow; restored DBs need `migration up` (step 19).

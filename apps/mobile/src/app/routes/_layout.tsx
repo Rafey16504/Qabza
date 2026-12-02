@@ -10,6 +10,7 @@ export default function RoutesLayout() {
     <Stack screenOptions={{ ...stackScreenOptions, headerBackButtonDisplayMode: 'minimal' }}>
       <Stack.Screen name="index" options={{ title: t.routes.title }} />
       <Stack.Screen name="draw" options={{ title: t.routes.drawTitle }} />
+      <Stack.Screen name="auto" options={{ title: t.routes.auto.title }} />
     </Stack>
   );
 }

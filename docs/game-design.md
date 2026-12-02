@@ -56,6 +56,14 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   real capture depends on the GPS trail actually recorded.
 - Saved routes are owner-only, cut by privacy zones like trails (at save and when a zone is added), max 200 per
   player, ≤ 50 km. Following a route draws it under the live trail; there is no turn-by-turn.
+- **Auto-built loops (step 22)**: the player sets a target distance (less / more), a start (near me or the map
+  centre) and "prefer new land". The app routes 3 candidate loops (a square of waypoints on a circle through the start,
+  one Directions request each, resized once if >20 % off) and offers the closest to the target, or with "prefer new
+  land" the one with the most projected new + taken area within 25 % of the target. "New loop" tries other
+  directions. "Near me" sends Mapbox the player's current position as the loop's start (planned points only, never a
+  trail). Saved like a drawn route.
+- **Shared routes: not built yet** (owner's call, step 22). When they come, a shared route is simply public: no
+  per-route visibility option. How its start/end is hidden beyond privacy zones (e.g. trimming 200 m) is still open.
 
 ### GPS quality
 - Low reported accuracy → **award less, never more.** Uncertain points don't widen the corridor; they are dropped or
@@ -163,8 +171,9 @@ A GPS trail reveals where someone lives, works and runs every day.
 7. Social layer: friends, clans/teams, leaderboards (city, neighbourhood).
 8. ~~Privacy defaults~~ **Decided (step 14)**: strict zones applied retroactively, 100–1000 m, max 5; raw trails
    30 days, simplified route kept until account deletion (§5).
-9. Planned routes (step 22): what "shared routes" means and how a shared route's start is hidden. ~~Routing source~~
-   **Decided (step 21)**: Mapbox Directions behind a provider-neutral interface (§2 "Planned routes").
+9. Planned routes: ~~Routing source~~ **Decided (step 21)**: Mapbox Directions behind a provider-neutral interface.
+   **Step 22**: sharing deferred; when built, shared routes are public with no per-route option. Still open: how a
+   shared route's start/end is hidden beyond privacy zones (trim the first/last 200 m?).
 10. Progression (step 23): XP formula and level curve; flagged activities earn none.
 11. Game modes (step 24): Private games among friends need their own ownership layer; clubs share a team colour.
 12. Competitions (step 25): cash prizes may count as a lottery/gambling in Pakistan and under store rules; non-cash

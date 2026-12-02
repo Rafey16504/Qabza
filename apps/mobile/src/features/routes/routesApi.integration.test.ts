@@ -8,6 +8,8 @@ import { addZone } from '@/features/privacy/privacyApi';
 import { en } from '@/i18n/strings/en';
 import type { QabzaClient } from '@/lib/supabase';
 
+import { buildLoop } from './autoLoop';
+import { toPath } from './routeDraft';
 import {
   deleteRoute,
   fetchMyRoutes,
@@ -120,5 +122,35 @@ describe('planned routes (local stack)', () => {
       ],
     }).catch((error: unknown) => error);
     expect(routeErrorMessage(failure, en)).toBe(en.routes.errors.inZones);
+  });
+});
+
+describe('auto-built loops', () => {
+  it('projects and saves a built loop as a closed loop', async () => {
+    const player = await signedInPlayer();
+    // A router that walks straight between the waypoints (no Mapbox call in tests).
+    const loop = await buildLoop(
+      {
+        path: (points) => Promise.resolve(points),
+        project: (l) => projectRouteCapture(player, toPath(l), 'run'),
+      },
+      {
+        start: { latitude: 27.75, longitude: 68.95 },
+        targetM: 2000,
+        preferNewLand: true,
+        seedDeg: 0,
+      },
+    );
+    expect(loop.projection?.loopClosed).toBe(true);
+    expect(loop.projection?.newM2).toBeGreaterThan(0);
+    await saveRoute(player, {
+      name: 'Loop',
+      activityType: 'run',
+      snapped: true,
+      path: toPath(loop.line),
+    });
+    const [saved] = await fetchMyRoutes(player);
+    expect(saved?.loopClosed).toBe(true);
+    expect(saved?.distanceM).toBeCloseTo(loop.distanceM, -2);
   });
 });

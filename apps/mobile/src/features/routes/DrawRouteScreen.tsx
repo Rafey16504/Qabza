@@ -1,5 +1,4 @@
 import type { ActivityType } from '@qabza/shared';
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -21,18 +20,16 @@ import type { MapPlannedRoute, MapViewport } from '@/features/map/types';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
 import { useTerritories } from '@/features/territory/useTerritories';
 import { useStrings } from '@/i18n';
-import { logCode } from '@/lib/logCode';
-import { supabase } from '@/lib/supabase';
 import { makeStyles, radius, spacing, useTheme } from '@/theme';
 
 import { DrawToolbar } from './DrawToolbar';
 import { RouteBadge } from './RouteBadge';
 import { RouteProjectionCard } from './RouteProjectionCard';
 import { isSnapped, lineDistanceM, toPath } from './routeDraft';
-import { routeErrorMessage, saveRoute } from './routesApi';
 import { SaveRouteForm } from './SaveRouteForm';
 import { useRouteDrawing } from './useRouteDrawing';
 import { useRouteProjection } from './useRouteProjection';
+import { useSaveRoute } from './useSaveRoute';
 
 const activityTypes: readonly ActivityType[] = ['walk', 'run', 'cycle'];
 // The map compass sits 8 pt from the top end corner and is about 40 pt wide (as on the Map tab).
@@ -56,8 +53,7 @@ export function DrawRouteScreen() {
   const drawing = useRouteDrawing(type);
   const projection = useRouteProjection(drawing.line, type);
   const [naming, setNaming] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const saver = useSaveRoute();
 
   const distanceM = useMemo(() => lineDistanceM(drawing.line), [drawing.line]);
   const planned = useMemo<MapPlannedRoute[]>(
@@ -69,23 +65,12 @@ export function DrawRouteScreen() {
   const distance = formatDistance(distanceM, t.units);
 
   const save = (name: string) => {
-    setSaving(true);
-    setSaveError(null);
-    saveRoute(supabase, {
+    saver.save({
       name,
       activityType: type,
       snapped: isSnapped(drawing.draft),
       path: toPath(drawing.line),
-    }).then(
-      () => {
-        router.back();
-      },
-      (failure: unknown) => {
-        logCode('Route save failed', failure);
-        setSaving(false);
-        setSaveError(routeErrorMessage(failure, t));
-      },
-    );
+    });
   };
 
   return (
@@ -125,12 +110,12 @@ export function DrawRouteScreen() {
         {naming ? (
           <SaveRouteForm
             suggestedName={t.routes.defaultName(formatTotalDistance(distanceM, t.units))}
-            busy={saving}
-            error={saveError}
+            busy={saver.saving}
+            error={saver.error}
             onSave={save}
             onCancel={() => {
               setNaming(false);
-              setSaveError(null);
+              saver.clearError();
             }}
           />
         ) : (

@@ -14,7 +14,14 @@ import type { ProjectionState } from './useRouteProjection';
  * What the drawn line would capture if done now (the server's corridor + loop maths on today's map): new, taken and
  * already yours. While a refresh runs the last answer stays, marked as being worked out.
  */
-export function RouteProjectionCard({ state }: { state: ProjectionState }) {
+export function RouteProjectionCard({
+  state,
+  failedMessage,
+}: {
+  state: ProjectionState;
+  /** Said when the projection failed (default: the drawing screen's "keep drawing" hint). */
+  failedMessage?: string;
+}) {
   const styles = useStyles();
   const { colors } = useTheme();
   const t = useStrings();
@@ -34,7 +41,9 @@ export function RouteProjectionCard({ state }: { state: ProjectionState }) {
         )}
       </View>
       {state.status === 'empty' && <AppText variant="label">{t.routes.projection.empty}</AppText>}
-      {state.status === 'error' && <AppText variant="label">{t.routes.projection.failed}</AppText>}
+      {state.status === 'error' && (
+        <AppText variant="label">{failedMessage ?? t.routes.projection.failed}</AppText>
+      )}
       {shown && <ProjectionTiles projection={shown} />}
       {shown && (
         <AppText variant="label" style={styles.note}>

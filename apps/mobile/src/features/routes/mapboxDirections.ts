@@ -2,24 +2,18 @@ import { z } from 'zod';
 
 import type { LatLng } from '@/features/map/types';
 
-import { RoutingError, type RoutingProfile, type RoutingProvider } from './routing';
+import { maxPathPoints, RoutingError, type RoutingProfile, type RoutingProvider } from './routing';
 import { routesConfig } from './routesConfig';
 
-// Mapbox Directions API (owner's call, step 21): one request per drawn leg, with the public pk token the map already
-// uses. Sends Mapbox the two waypoints of the leg (planned points, never recorded trails). Free up to 100k requests a
-// month, then paid: snapping is off unless the player turns it on.
+// Mapbox Directions API (owner's call, step 21): one request per drawn leg, or one per auto-built loop candidate (its
+// few waypoints), with the public pk token the map already uses. Sends Mapbox planned points only, never recorded
+// trails. Free up to 100k requests a month, then paid: snapping is off unless the player turns it on, and a loop build
+// asks for a handful of candidates, not dozens.
 
 const endpoint = 'https://api.mapbox.com/directions/v5/mapbox';
 
-export function directionsUrl(
-  from: LatLng,
-  to: LatLng,
-  profile: RoutingProfile,
-  token: string,
-): string {
-  const coords = [from, to]
-    .map((p) => `${p.longitude.toFixed(6)},${p.latitude.toFixed(6)}`)
-    .join(';');
+export function directionsUrl(points: LatLng[], profile: RoutingProfile, token: string): string {
+  const coords = points.map((p) => `${p.longitude.toFixed(6)},${p.latitude.toFixed(6)}`).join(';');
   const query = new URLSearchParams({
     geometries: 'geojson',
     overview: 'full',
@@ -55,33 +49,40 @@ export function parseDirections(body: unknown): LatLng[] {
   return coordinates.map(([longitude, latitude]) => ({ latitude, longitude }));
 }
 
+async function request(
+  points: LatLng[],
+  profile: RoutingProfile,
+  token: string,
+  signal?: AbortSignal,
+): Promise<LatLng[]> {
+  if (points.length < 2 || points.length > maxPathPoints) throw new RoutingError('noRoute');
+  // A plain controller + timer: AbortSignal.timeout / any aren't in every React Native runtime.
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, routesConfig.snapTimeoutMs);
+  const abort = () => {
+    controller.abort();
+  };
+  signal?.addEventListener('abort', abort);
+  let response: Response;
+  try {
+    response = await fetch(directionsUrl(points, profile, token), { signal: controller.signal });
+  } catch {
+    throw new RoutingError('unavailable');
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', abort);
+  }
+  // 422 / 404 mean "no path between these points" (e.g. a tap far from any road); anything else is the service.
+  if (response.status === 422 || response.status === 404) throw new RoutingError('noRoute');
+  if (!response.ok) throw new RoutingError('unavailable');
+  return parseDirections(await response.json().catch(() => null));
+}
+
 export function mapboxDirections(token: string): RoutingProvider {
   return {
-    async leg(from, to, profile, signal) {
-      // A plain controller + timer: AbortSignal.timeout / any aren't in every React Native runtime.
-      const controller = new AbortController();
-      const timer = setTimeout(() => {
-        controller.abort();
-      }, routesConfig.snapTimeoutMs);
-      const abort = () => {
-        controller.abort();
-      };
-      signal?.addEventListener('abort', abort);
-      let response: Response;
-      try {
-        response = await fetch(directionsUrl(from, to, profile, token), {
-          signal: controller.signal,
-        });
-      } catch {
-        throw new RoutingError('unavailable');
-      } finally {
-        clearTimeout(timer);
-        signal?.removeEventListener('abort', abort);
-      }
-      // 422 / 404 mean "no path between these points" (e.g. a tap far from any road); anything else is the service.
-      if (response.status === 422 || response.status === 404) throw new RoutingError('noRoute');
-      if (!response.ok) throw new RoutingError('unavailable');
-      return parseDirections(await response.json().catch(() => null));
-    },
+    leg: (from, to, profile, signal) => request([from, to], profile, token, signal),
+    path: (points, profile, signal) => request(points, profile, token, signal),
   };
 }
