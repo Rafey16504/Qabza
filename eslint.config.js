@@ -63,6 +63,7 @@ export default defineConfig(
       'apps/mobile/src/lib/telemetry.ts',
       'apps/mobile/src/features/auth/googleAuth.ts',
       'apps/mobile/src/features/auth/appleAuth.ts',
+      'apps/mobile/src/features/notifications/pushClient.ts',
     ],
     rules: {
       'no-restricted-imports': [
@@ -84,6 +85,10 @@ export default defineConfig(
             {
               group: ['@react-native-google-signin/*', 'expo-apple-authentication'],
               message: 'Use googleAuth.ts / appleAuth.ts in @/features/auth.',
+            },
+            {
+              group: ['expo-notifications'],
+              message: 'Use pushClient.ts in @/features/notifications.',
             },
           ],
         },

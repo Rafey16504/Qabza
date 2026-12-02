@@ -166,6 +166,14 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   overlaps with the player's activities (23P01). Never read a source the player hasn't turned on (`qabza.workoutSync`),
   only workouts that start after `enabledAtMs`. The phone's `workout_imports` log holds times and app ids, never
   routes; skipped workouts show in the inbox with a `t.sync.skipReasons` sentence. A new skip reason adds a sentence.
+- **Notifications** (`features/notifications`, migration 19): rows in `public.notifications` are written only by the server
+  (capture trigger, `check_progress`), read through `my_notifications` (definer: the taker's name, never their activity,
+  cells or places), marked read with the ids on screen. Pushes are opt-in per type (`notification_settings`, written by
+  `set_notification_settings`); the app asks the system only after the player turns a type on. Only `pushClient.ts`
+  imports expo-notifications (ESLint). Push text is built in SQL (`due_pushes`), English, never with a location; data
+  carries the kind and, for capture ready, the player's own activity id. Batching, quiet hours and retention live in
+  `private.notification_config`. Sign out calls `forgetPushToken` first; a new kind adds an enum value, a row text, a
+  push text and a target in `pushData.ts`.
 - **Sign-in providers** (step 27): Google and Apple go through `signInWithIdToken` in `features/auth/api.ts`; only
   `googleAuth.ts` / `appleAuth.ts` import their SDKs (ESLint). Apple uses a SHA-256 nonce; Google can't (Skip nonce
   check on the provider). Each button shows only when its env is set (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`,
@@ -213,7 +221,7 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   only through `@/lib/env` (Zod-validated; add each new `EXPO_PUBLIC_*` name there by its literal name).
 - Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults, through
   `lib/preferences.ts` (`readPreference` / `writePreference`): `qabza.language`, `qabza.tourSeen`,
-  `qabza.recordOptions`, `qabza.followRoute`, `qabza.workoutSync`.
+  `qabza.recordOptions`, `qabza.followRoute`, `qabza.workoutSync`, `qabza.pushToken`.
 - Server data loaded on focus goes through `lib/useRemote` (newest answer only, null while a new `load` runs).
 
 ## Accessibility (WCAG 2.1 AA)

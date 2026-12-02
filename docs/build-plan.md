@@ -534,6 +534,9 @@ From step 27: Sign in with Apple is wired (`appleAuth.ts`, nonce) but off: it ne
 the bundle id in Supabase → Apple → Client IDs, and App Store rule 5.1.1(v): deleting an account must revoke the Apple
 token (Supabase admin or Apple's revoke endpoint, server-side). Google on iOS needs an iOS OAuth client
 (`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, which also sets the URL scheme) appended to Supabase's Google Client IDs.
+From step 28: iOS push needs an APNs key (paid Apple developer account) via `eas credentials -p ios`; a free Apple ID /
+xtool build gets no push token, so Account → Notifications shows "can't receive" there (expected). Check the iOS
+permission prompt appears only after a type is turned on, and a tapped push opens the right screen.
 ```
 
 ## Phase 9: Device testing (last, owner 2026-12-02)
@@ -553,6 +556,11 @@ From step 27 (sign-in screen): Google button + "Or use your email" divider in da
 account picker, cancel (no error), a Google account outside the consent screen's test users (error sentence), sign-in
 → onboarding → tabs, sign out then Google again (picker shows); email code arrives from the Gmail sender as 6 digits.
 Sentry: one forced crash in a preview build reaches the EU project with a readable stack and no coordinates.
+From step 28 (needs a preview build with FCM): onboarding's three unticked boxes → system prompt only after a tick; Account
+→ Notifications switches (blocked → Open settings, no-FCM build → "can't receive"); the bell + unread count beside the area
+chip (1× / 2× text, dark / light, clear of the compass); the list (unread dot, Show older, empty state); a real push of each
+kind from a second account (taken batched, capture ready opens the activity, badge → Badges, level → Profile, cold start
+from a tapped push); quiet hours; sign out stops pushes to that phone; uninstall removes the token (DeviceNotRegistered).
 ```
 
 ### Step 26b-2: Field test on a real Android phone (moved to the end, owner 2026-12-02)
@@ -754,6 +762,13 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   (Free blocks templates without custom SMTP), Google (Web + debug Android client, skip nonce). App: SocialSignIn (Google
   native sheet; Apple iOS-only behind `EXPO_PUBLIC_APPLE_SIGN_IN=on`, nonce), Sentry EU via `lib/telemetry.ts` + scrubber,
   EAS `@abdulrafey16504/qabza` (eas.json profiles, channels, `scripts/eas_env_sync.py`). Not seen on a screen: 26b-3 list.
+- Step 28 (notifications, 2026-12-02): owner chose taken pushes batched (≤5/day, ≥1 h apart), quiet 22:00–08:00 PKT (not
+  capture ready), "challenge done" = badges + level ups, pg_cron + pg_net sending, asking in onboarding (unticked) + Account.
+  Migration 19 (`notifications` + `notification_settings` + `push_tokens`, capture trigger, `progress_seen` checks, `due_pushes`
+  / `send_pushes` / `read_push_responses`, `run_notifications` cron each minute, export). App: `features/notifications`
+  (`pushClient.ts` only expo-notifications import), bell on the map, `app/notifications` (list, settings), app version 1.1.0.
+  Not done (owner): Firebase project + `GOOGLE_SERVICES_JSON` EAS file var + FCM V1 key, Expo access token in Vault, cloud
+  `db push`. Nothing seen on a screen: 26b-3 list.
 
 ---
 

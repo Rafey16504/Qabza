@@ -121,6 +121,18 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - **Profile picture**: private `avatars` bucket, one 512 px JPEG per player (≤ 512 KB). Since step 24 every
   signed-in player can see every picture (owner's call); only the owner can change it.
 
+
+### Notifications (decided, step 28)
+
+- **Kinds**: your territory was taken, capture ready, new badge or level (owner's call: "challenge done" = badges + level
+  ups). All land in the in-app list behind the bell on the map; nothing else (no reminders, no "streak ending").
+- **Pushes are opt-in per type**: all off until the player ticks a box in onboarding or turns a switch on in Account →
+  Notifications; the system prompt only follows that choice.
+- **Territory taken is batched**: one push covers everything taken since the last one, at most 5 a day, at least 1 hour
+  apart. **Quiet hours** 22:00–08:00 Pakistan time hold every push except capture ready (an answer to what the player
+  just did). A push held for 24 h is dropped (the list keeps it).
+- **No location in pushes**: names, areas, a level; capture ready carries the player's own activity id.
+- Sent server-side (pg_cron + pg_net to Expo's push service, token in Vault); tuning in `private.notification_config`.
 ### Social (decided, step 24)
 
 - **Friends by invite code** (no name search): each player has one 8-character code (no 0/O/1/I/L) to share as a
@@ -218,6 +230,9 @@ A GPS trail reveals where someone lives, works and runs every day.
   keeps the email, never the name). Sentry gets crash reports only: error, stack, device model / OS, app version and
   channel, screen names and failure codes; no user, IP storage (off in the Sentry project), screenshots, console output,
   request bodies or URL queries, and every event is scrubbed of coordinates on the phone. No analytics SDK.
+- **Push (step 28)**: Expo's push service, then Google FCM (Android) / Apple APNs (iOS), receive the device's push token
+  and each push's text: a player name, an area, a level or "new badge", and for capture ready the player's own activity
+  id. Never a location, route or place. Only players who turned a type on get pushes.
 
 ## 6. Name and brand checks
 

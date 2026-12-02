@@ -1,6 +1,6 @@
 -- public.delete_account(): a player deletes their own account; nobody else's, and never anonymously.
 begin;
-select plan(26);
+select plan(27);
 
 select ok(
   (select prosecdef = false from pg_proc where oid = 'public.delete_account()'::regprocedure),
@@ -92,6 +92,18 @@ values ('2026-10-31 19:00+00', '11111111-1111-4111-8111-111111111111', 1, 100);
 insert into private.competition_results (starts_at, region_id, owner_id, rank, area_m2)
 values ('2026-11-22 19:00+00', 'lahore', '11111111-1111-4111-8111-111111111111', 1, 100);
 insert into private.territory_skins (owner_id, skin_id) values ('11111111-1111-4111-8111-111111111111', 'jaali');
+insert into public.notification_settings (owner_id, territory_taken) values ('11111111-1111-4111-8111-111111111111', true);
+insert into public.push_tokens (token, owner_id, platform)
+values ('ExponentPushToken[deleted-player]', '11111111-1111-4111-8111-111111111111', 'android');
+insert into public.notifications (owner_id, kind, level) values ('11111111-1111-4111-8111-111111111111', 'level_up', 2);
+-- Bob's notice that the deleted player took his land goes with their activity.
+insert into public.notifications (owner_id, kind, activity_id, area_m2)
+select '22222222-2222-4222-8222-222222222222', 'territory_taken', a.id, 100
+  from public.activities a where a.owner_id = '11111111-1111-4111-8111-111111111111' limit 1;
+insert into private.push_log (owner_id, kind) values ('11111111-1111-4111-8111-111111111111', 'level_up');
+insert into private.progress_seen (owner_id, level) values ('11111111-1111-4111-8111-111111111111', 2)
+on conflict (owner_id) do nothing;
+insert into private.progress_checks (owner_id) values ('11111111-1111-4111-8111-111111111111') on conflict do nothing;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
 select lives_ok('select public.delete_account()', 'a signed-in player can delete their account');
@@ -155,6 +167,17 @@ select ok(
     and not exists (select 1 from private.competition_results where owner_id = '11111111-1111-4111-8111-111111111111')
     and not exists (select 1 from private.territory_skins where owner_id = '11111111-1111-4111-8111-111111111111'),
   'their season and competition placings and territory skin are deleted by the cascade'
+);
+select ok(
+  not exists (select 1 from public.notification_settings where owner_id = '11111111-1111-4111-8111-111111111111')
+    and not exists (select 1 from public.push_tokens where owner_id = '11111111-1111-4111-8111-111111111111')
+    and not exists (select 1 from public.notifications where owner_id = '11111111-1111-4111-8111-111111111111')
+    and not exists (select 1 from public.notifications where owner_id = '22222222-2222-4222-8222-222222222222'
+                       and kind = 'territory_taken')
+    and not exists (select 1 from private.push_log where owner_id = '11111111-1111-4111-8111-111111111111')
+    and not exists (select 1 from private.progress_seen where owner_id = '11111111-1111-4111-8111-111111111111')
+    and not exists (select 1 from private.progress_checks where owner_id = '11111111-1111-4111-8111-111111111111'),
+  'their notifications, devices, settings and progress state (and notices about their activities) are deleted'
 );
 select isnt_empty(
   $$select 1 from auth.users u join public.profiles p on p.id = u.id

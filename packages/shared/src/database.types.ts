@@ -219,6 +219,94 @@ export type Database = {
           },
         ];
       };
+      notification_settings: {
+        Row: {
+          capture_ready: boolean;
+          owner_id: string;
+          progress: boolean;
+          territory_taken: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          capture_ready?: boolean;
+          owner_id: string;
+          progress?: boolean;
+          territory_taken?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          capture_ready?: boolean;
+          owner_id?: string;
+          progress?: boolean;
+          territory_taken?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_settings_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          activity_id: string | null;
+          area_m2: number | null;
+          badge_id: string | null;
+          created_at: string;
+          id: number;
+          kind: Database['public']['Enums']['notification_kind'];
+          level: number | null;
+          owner_id: string;
+          push_state: string;
+          read_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_id?: string | null;
+          area_m2?: number | null;
+          badge_id?: string | null;
+          created_at?: string;
+          id?: never;
+          kind: Database['public']['Enums']['notification_kind'];
+          level?: number | null;
+          owner_id: string;
+          push_state?: string;
+          read_at?: string | null;
+        };
+        Update: {
+          activity_id?: string | null;
+          area_m2?: number | null;
+          badge_id?: string | null;
+          created_at?: string;
+          id?: never;
+          kind?: Database['public']['Enums']['notification_kind'];
+          level?: number | null;
+          owner_id?: string;
+          push_state?: string;
+          read_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_activity_id_fkey';
+            columns: ['activity_id'];
+            isOneToOne: false;
+            referencedRelation: 'activities';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       privacy_zones: {
         Row: {
           center: unknown;
@@ -279,6 +367,36 @@ export type Database = {
           id?: string;
         };
         Relationships: [];
+      };
+      push_tokens: {
+        Row: {
+          owner_id: string;
+          platform: string;
+          token: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          owner_id: string;
+          platform: string;
+          token: string;
+          updated_at?: string;
+        };
+        Update: {
+          owner_id?: string;
+          platform?: string;
+          token?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'push_tokens_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       routes: {
         Row: {
@@ -386,6 +504,7 @@ export type Database = {
           region_id: string;
         }[];
       };
+      mark_notifications_read: { Args: { ids: number[] }; Returns: number };
       my_activities: {
         Args: {
           activity_type?: Database['public']['Enums']['activity_type'];
@@ -463,6 +582,20 @@ export type Database = {
           type: Database['public']['Enums']['activity_type'];
         }[];
       };
+      my_notifications: {
+        Args: { before_id?: number; max_rows?: number };
+        Returns: {
+          activity_id: string;
+          actor_name: string;
+          area_m2: number;
+          badge_id: string;
+          created_at: string;
+          id: number;
+          kind: Database['public']['Enums']['notification_kind'];
+          level: number;
+          read: boolean;
+        }[];
+      };
       my_progress: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -532,6 +665,7 @@ export type Database = {
           taken_m2: number;
         }[];
       };
+      register_push_token: { Args: { platform: string; token: string }; Returns: undefined };
       rename_activity: { Args: { activity_id: string; new_name: string }; Returns: string };
       rename_route: { Args: { new_name: string; route_id: string }; Returns: string };
       request_friend: { Args: { p_code: string }; Returns: string };
@@ -544,6 +678,10 @@ export type Database = {
         };
         Returns: string;
       };
+      set_notification_settings: {
+        Args: { capture_ready: boolean; progress: boolean; territory_taken: boolean };
+        Returns: undefined;
+      };
       set_territory_skin: { Args: { p_skin: string }; Returns: boolean };
       territories_in_view: {
         Args: { east: number; north: number; south: number; west: number; zoom: number };
@@ -555,6 +693,8 @@ export type Database = {
           total_area_m2: number;
         }[];
       };
+      unread_notifications: { Args: Record<PropertyKey, never>; Returns: number };
+      unregister_push_token: { Args: { token: string }; Returns: undefined };
       upload_activity: {
         Args: {
           activity_type: Database['public']['Enums']['activity_type'];
@@ -582,6 +722,7 @@ export type Database = {
       activity_status: 'pending' | 'processing' | 'done' | 'rejected' | 'failed';
       activity_type: 'walk' | 'run' | 'cycle';
       inbox_reason: 'capture_failed' | 'flagged' | 'privacy_zones' | 'too_short' | 'too_late';
+      notification_kind: 'territory_taken' | 'capture_ready' | 'badge_earned' | 'level_up';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -698,6 +839,7 @@ export const Constants = {
       activity_status: ['pending', 'processing', 'done', 'rejected', 'failed'],
       activity_type: ['walk', 'run', 'cycle'],
       inbox_reason: ['capture_failed', 'flagged', 'privacy_zones', 'too_short', 'too_late'],
+      notification_kind: ['territory_taken', 'capture_ready', 'badge_earned', 'level_up'],
     },
   },
 } as const;

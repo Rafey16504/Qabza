@@ -26,6 +26,13 @@ export default function AccountRoute() {
         }}
       />
       <Button
+        label={t.account.notificationsButton}
+        variant="secondary"
+        onPress={() => {
+          router.push('/notifications/settings');
+        }}
+      />
+      <Button
         label={t.account.privacyButton}
         variant="secondary"
         onPress={() => {

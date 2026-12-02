@@ -38,6 +38,7 @@ export function SessionGate() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="tour" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="routes" />
+        <Stack.Screen name="notifications" />
         <Stack.Screen
           name="record-options"
           options={{
