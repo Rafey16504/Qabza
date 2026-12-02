@@ -6,10 +6,20 @@ import {
   directionReloadGuardMs,
   isRtl,
   needsDirectionReload,
+  offeredLanguage,
+  offeredLanguages,
   setCurrentLanguage,
 } from './language';
 import { en } from './strings/en';
 import { ur } from './strings/ur';
+
+describe('offeredLanguage', () => {
+  it('keeps an offered language and turns a paused one into English', () => {
+    expect(offeredLanguages).toContain('en');
+    expect(offeredLanguage('en')).toBe('en');
+    expect(offeredLanguage('ur')).toBe(offeredLanguages.includes('ur') ? 'ur' : 'en');
+  });
+});
 
 describe('deviceLanguage', () => {
   it('picks the first device language Qabza speaks', () => {

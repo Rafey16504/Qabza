@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '@/features/auth/authContext';
@@ -11,7 +12,7 @@ import { needsRefetch } from './territoryViewport';
 
 interface FetchedView {
   viewport: MapViewport;
-  captures: number;
+  revision: number;
 }
 
 export interface TerritoriesState {
@@ -24,14 +25,16 @@ export interface TerritoriesState {
 
 /**
  * Territory for the map's viewport: fetched once the map settles (debounced) somewhere the last fetch didn't
- * cover, and again whenever one of the player's captures finishes. Shapes from the previous fetch stay up while
- * the next one loads.
+ * cover, again whenever one of the player's captures finishes, and each time the screen comes back into focus (a skin
+ * chosen elsewhere, or land taken meanwhile; step 26b-1). Shapes from the previous fetch stay up while the next loads.
  */
 export function useTerritories(viewport: MapViewport | null): TerritoriesState {
   const ownerId = useAuth().session?.user.id ?? null;
   const [territories, setTerritories] = useState<Territory[]>([]);
   const [failed, setFailed] = useState(false);
-  const [captures, setCaptures] = useState(0);
+  // Bumped by a finished capture: asks for fresh shapes.
+  const [revision, setRevision] = useState(0);
+  const focused = useIsFocused();
   // What the shapes on screen (or the request in flight) were fetched for: the map reports every time it settles,
   // and small moves inside that area (a camera following the player) neither refetch nor cancel the request.
   const fetchedRef = useRef<FetchedView | null>(null);
@@ -44,7 +47,7 @@ export function useTerritories(viewport: MapViewport | null): TerritoriesState {
       supabase,
       ownerId,
       () => {
-        setCaptures((n) => n + 1);
+        setRevision((n) => n + 1);
       },
       (error: unknown) => {
         // Panning still refetches, so a dead channel only delays the update.
@@ -54,12 +57,19 @@ export function useTerritories(viewport: MapViewport | null): TerritoriesState {
   }, [ownerId]);
 
   useEffect(() => {
+    // Away from the screen nothing is fetched, and forgetting the last fetch makes the return refetch.
+    if (!focused) {
+      inFlightRef.current?.controller.abort();
+      inFlightRef.current = null;
+      fetchedRef.current = null;
+      return;
+    }
     if (viewport === null || zoomedOut) return;
     const covered = inFlightRef.current?.request ?? fetchedRef.current;
-    if (covered?.captures === captures && !needsRefetch(covered.viewport, viewport)) return;
+    if (covered?.revision === revision && !needsRefetch(covered.viewport, viewport)) return;
     const timer = setTimeout(() => {
       inFlightRef.current?.controller.abort();
-      const request = { viewport, captures };
+      const request = { viewport, revision };
       const controller = new AbortController();
       inFlightRef.current = { request, controller };
       const settle = (): boolean => {
@@ -84,7 +94,7 @@ export function useTerritories(viewport: MapViewport | null): TerritoriesState {
     return () => {
       clearTimeout(timer);
     };
-  }, [viewport, zoomedOut, captures]);
+  }, [viewport, zoomedOut, revision, focused]);
 
   useEffect(
     () => () => {

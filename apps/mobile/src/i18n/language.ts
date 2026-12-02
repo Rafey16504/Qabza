@@ -17,6 +17,17 @@ export const stringsFor: Record<Language, Strings> = { en, ur };
 /** Each language's own name, shown in the picker in its own script whatever the app language is. */
 export const languageNames: Record<Language, string> = { en: 'English', ur: 'اردو' };
 
+/**
+ * The languages players can use now. Urdu is paused (owner's call, step 26b-1: its Nastaliq needs work at large text
+ * sizes); its strings stay typed and tested, so adding 'ur' back here turns it on again.
+ */
+export const offeredLanguages: readonly Language[] = ['en'];
+
+/** A stored or device language the app doesn't offer now falls back to English. */
+export function offeredLanguage(language: Language): Language {
+  return offeredLanguages.includes(language) ? language : 'en';
+}
+
 export function isRtl(language: Language): boolean {
   return language === 'ur';
 }

@@ -66,7 +66,8 @@ the bundled 1.10.2 ignores long paths). Done on this PC (old one kept as `ninja.
 Repeated mechanical tasks live here as scripts (CLAUDE.md rule 5). Run with `python scripts/<name>.py --help`.
 Add a line per script.
 ```bash
-python scripts/emu_ui.py list|tap|type|screenshot   # drive the emulator by accessibility label (flow checks)
+python scripts/emu_ui.py list|tap|type|screenshot|wait   # drive the emulator by accessibility label (flow checks)
+python scripts/emu_ui.py sign-in EMAIL               # LOCAL only: welcome → code from Mailpit → signed in
 python scripts/gpx_fixtures.py                      # regenerate fixtures/gpx/*.gpx (synthetic Lahore routes, 1 fix/s)
 python scripts/gpx_playback.py fixtures/gpx/<f>.gpx # play a GPX into the emulator GPS in real time (--speed, --max-s)
 python scripts/seed_territories.py [--me EMAIL]      # LOCAL only: fake Lahore city (200 players) + territory rebuild
