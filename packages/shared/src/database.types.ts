@@ -179,6 +179,33 @@ export type Database = {
           },
         ];
       };
+      feed_settings: {
+        Row: {
+          owner_id: string;
+          public: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          owner_id: string;
+          public?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          owner_id?: string;
+          public?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'feed_settings_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       friendships: {
         Row: {
           accepted_at: string | null;
@@ -472,6 +499,22 @@ export type Database = {
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       dismiss_inbox: { Args: { activity_ids?: string[] }; Returns: number };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
+      feed: {
+        Args: { p_offset?: number; p_period: string; p_query?: string; p_scope: string };
+        Returns: {
+          activity_name: string;
+          activity_type: Database['public']['Enums']['activity_type'];
+          avatar_path: string;
+          claimed_m2: number;
+          display_name: string;
+          distance_m: number;
+          ended_on: string;
+          entry_key: string;
+          is_friend: boolean;
+          is_me: boolean;
+          moving_s: number;
+        }[];
+      };
       import_apps: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -678,6 +721,7 @@ export type Database = {
         };
         Returns: string;
       };
+      set_feed_public: { Args: { p_public: boolean }; Returns: undefined };
       set_notification_settings: {
         Args: { capture_ready: boolean; progress: boolean; territory_taken: boolean };
         Returns: undefined;
