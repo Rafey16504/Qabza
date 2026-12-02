@@ -5,7 +5,7 @@ No skill applies yet. Describe the task; Claude follows CLAUDE.md, CODING_PRACTI
 
 2. Visual direction (once, before many screens exist)
 - /ui-design: "Pick a visual direction for QABZA, a territory game: bold, competitive, map-first. Write our tokens: colours (incl. player territory colours that work in light and dark over the map), type scale, spacing."
-- /prototype: "Give me 3 versions of the live activity screen" when you can't decide between layouts.
+- /prototype: "Give me 3 versions of the live activity screen" when you can't decide between layouts. For a whole app's look, ask for 20 very different designs and pick one (ui-design → native-app).
 
 3. Building each feature (recording, map territory, contests, profile)
 - Build the screen normally.
@@ -18,6 +18,9 @@ No skill applies yet. Describe the task; Claude follows CLAUDE.md, CODING_PRACTI
 
 5. Before every push or PR
 - /self-review, then /code-review and /security-review (location data, RLS, capture validation).
+
+5b. Before launch (and before texting/emailing a waitlist)
+- /launch-check: hosting bills and spend caps, runaway functions, Supabase RLS, accessibility, SMS/email consent, testing on phones set up unlike yours.
 
 6. iPhone
 - /ios-sync to check iOS parity and Apple's rules (background location is reviewed strictly), /ios-install for install steps.

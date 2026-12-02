@@ -16,10 +16,11 @@ Qabza/
 │   │   ├── ios-sync/        # /ios-sync only: iOS parity + Apple rules check, then iPhone install steps (xtool); reference/
 │   │   ├── ios-install/     # /ios-install only: iPhone install steps; uses ios-sync/reference/
 │   │   ├── animation/       # Build/fix/audit/review motion, web + Expo (7 guides)
-│   │   ├── ui-design/       # Visual direction, styles, redesign, design-md refs (9 guides)
-│   │   ├── ui-polish/       # Craft details, Apple-style feel, worst-case stress test (3 guides)
+│   │   ├── ui-design/       # Visual direction, styles, redesign, native app rules, design-md refs (10 guides)
+│   │   ├── ui-polish/       # Craft details, Apple-style feel, worst-case stress test, concentric corners (4 guides)
 │   │   ├── pick-library/    # Library picker + Sonner toasts (2 guides)
 │   │   ├── self-review/     # /self-review: local gates + Qabza checklist before a push/PR; updates itself
+│   │   ├── launch-check/    # /launch-check: pre-launch audit (surprise bills, RLS, a11y, SMS consent, device matrix)
 │   │   ├── update-graphify/ # /update-graphify: code-only graph refresh in docs/graphify, its own commit
 │   │   └── prototype/ mobile-web/ write-swift/ full-output/
 │   ├── settings.json        # Hook registration + GRAPHIFY_OUT env
