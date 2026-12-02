@@ -287,7 +287,7 @@ colour-blind players and over the map (contrast ≥ 3:1), dark map style. Write 
 all screens, custom Mapbox style. Capture "claim" moment with motion + haptics, reduced-motion respected.
 ```
 
-### Step 17: Field-test tooling (the field test itself is step 26b)
+### Step 17: Field-test tooling (the field test itself is step 26b-2)
 ```
 Build a release-like APK, install on my phone (I'll connect it via USB debugging). Battery-optimisation guide
 screen for Xiaomi / Infinix / Tecno / Oppo / Vivo (link dontkillmyapp). I run 3 real activities; you analyse the
@@ -321,7 +321,7 @@ First map open: a skippable 5–7 card tour (claim by trail, close loops, most r
 area chip), shown once (AsyncStorage `qabza.*`), reachable again from Account.
 Language picker (English / اردو) on the welcome screen and in Account: add i18n (expo-localization + one strings
 module per language, keys typed), move every user-facing string, Urdu in Noto Nastaliq Urdu with RTL layout handled
-on each screen (checked by tests and code review now; on-screen RTL walk in step 26b). Ask me whether Urdu shows
+on each screen (checked by tests and code review now; on-screen RTL walk paused with Urdu, see the note after step 26b-1). Ask me whether Urdu shows
 Western or Urdu digits.
 ```
 Decided (owner, step 18): Western digits in Urdu; switching language reloads the app (`reloadAppAsync`) so the RTL
@@ -432,54 +432,69 @@ decide with me whether they earn full territory. Sync screen: connected sources,
 added (with reasons) land in the step 20 inbox. Never import without the user turning a source on.
 ```
 
-### Step 26b: Field test on a real Android phone (once steps 18–26 are built)
+### Step 26b-1: On-screen checks on the Android emulator (once steps 18–26 are built)
+
+Closed early by the owner (2026-12-02): what was checked is in its Progress handoff; the rest is step 26b-3 at the end.
+
 ```
-The step-17 tooling exists: release-like APK command (QUICK_START), `withLocalCleartext`, the battery guide
-(Account → "Keep recording with the screen off") and `scripts/field_report.py`. Build the release APK, install on my
-phone (USB debugging), check the battery guide and the themed Finish / Discard dialogs in dark + light on the device.
-I run 3 real activities; you analyse them with `field_report.py` (gaps, accuracy, speeds, flags, captures), tune
-config, and decide with me whether expo-location is reliable enough or we switch the RecorderEngine to a paid engine.
-Anti-cheat: check `private.capture_config` (vehicle_speed_mps 6/7/13, vehicle_window_s 60, max_accel_mps2 2 over
-accel_window_s 10) against the real activities: no honest activity may be flagged (`activities.flags`); tighten
-vehicle speed only if real car or rickshaw stretches slip under it. Also re-check anything steps 18–26 added to
-recording (recording v2, watch sync) on the device. Step 26 (watch sync): `prebuild -p android --clean` first (Health Connect plugin,
-minSdk 26); Account → Watches and apps in both languages / dark + light / 2× text: unavailable / off / Turn on (Health
-Connect's permission screen) / denied / on + last sync / Sync now with a route prompt per workout / Turn off / Open
-Health Connect; a real watch workout (Garmin, Samsung, Fitbit…) imported once, its territory captured, a phone-recorded
-overlap skipped into the inbox, dismiss; check the trusted package names against each app's real `dataOrigin`. Step 18 on-screen checks (both languages, dark + light, 2× text):
-welcome hero + claim-grid animation (and reduced motion), Join / Sign in headings, terms + privacy links and modal
-pages, the tour on first map visit (once only; Skip, Back, Next, slide direction in Urdu) and from Account, the area
-chip (tap → Profile; clear of the compass in both directions), the language switch reloading into a mirrored layout
-(no reload loop), every screen in Urdu: Nastaliq not clipped (headers, tab labels, buttons, stat tiles, Alert
-dialogs), start/end mirroring, numbers + Urdu units reading right, the recording notification in Urdu. Step 19 on-screen checks (both languages, dark + light, 2× text): pre-start panel (type pills, route slot, options sheet, countdown + reduced motion), motion rationale → Android Activity Recognition prompt (deny = records without hints), live claim estimate labelled as an estimate, "Start moving" chip while still, hold-to-finish fill (RTL start edge, early release drains, TalkBack activate), save screen (auto name in Urdu, note, Save / Resume, kill-and-relaunch on it), summary → activity detail link (cross-tab push), a real car stretch flagged phone_vehicle and dropped, screen-awake option. Step 20 on-screen checks (both languages, dark + light, 2× text): Profile segments (Progress / Activities / Inbox, marigold selected pill, inbox badge count + TalkBack label, labels not clipped in Nastaliq), Activities search field (debounced, keyboard dismiss on drag, focus kept while results reload), type + When chips wrapping at 2× text, "No activities match" + Clear filters, paging with a filter on the 1,284-row seed, Rename on the detail (inline field, error for blank, header title updates), Inbox sections (On this phone: Upload now / Remove from phone; Earned nothing: reason sentences, Dismiss per row, Dismiss all), the inbox refreshing when an upload finishes. Step 21 on-screen checks (both languages, dark + light, 2× text): Map →
-Routes button (under/over recenter, clear of the territory card), My routes (map framed on all routes, Show chips
-routes / territory / both, empty state, select → bolder line + Follow / Rename / Delete, delete confirm), Draw route
-(tap adds dots + dashed marigold line, snap On with a real Mapbox Directions leg on walking + cycling, snap failure
-offline → straight leg + notice, undo / redo / clear, distance, projected capture tiles over the seeded city with
-new / taken / mine, "Loop closed" badge on a square, Save → name sheet, zone error), Follow → Record tab RouteSlot
-(name, distance, Change, Stop following) and the route under the live trail, kill-and-relaunch mid-activity keeps it,
-sign out clears it. Step 22 checks: build/new loop/save near me + map centre, failure messages, camera framing.
-Step 23 on-screen checks (both languages, dark + light, 2× text): Profile header picture (initial when none, tap →
-photo picker with square crop, upload spinner, change / remove menu, error line), Progress segment: level number + XP
-bar (TalkBack reads the percentage), "x / y XP" and "to level N" wrapping, streak line vs rest-day text, totals tiles,
-personal bests tiles, Getting started rows (tick + Done; Record / Add a zone / Choose a photo / Plan a route buttons
-navigate), rivals groups with long names, the XP explainer; account deletion with a picture removes it.
-Step 24 on-screen checks (both languages, dark + light, 2× text): Progress → Leaderboards / Friends buttons (request
-count), Leaderboards: This week / All time pills, Everyone / Friends / By place chips, rows (rank, picture or initial,
-long names, your row outlined + "You", own row after the ⋯ gap with the seeded city), empty texts, places list
-(Countries then Cities, Urdu names, players count) → place board with its own week / all-time toggle; Friends: code
-shown as ABCD-EFGH, Share invite sheet, the `qabza://profile/friends?code=…` link opening the app with the code filled
-in (cold start + running), add by code (each result sentence), accept / decline / cancel / remove (confirm), pictures
-of other players loading.
-Step 25 on-screen checks (both languages, dark + light, 2× text): Progress season card (month name in Urdu, time left,
-"You're #N" vs not ranked, three buttons), Season pill on Leaderboards and place boards, Competitions list (season first,
-your cities outlined, time left, leader line, tap → board), Badges and skins (radio list: swatch pattern visible on the
-magenta swatch, locked rows disabled with "Unlocks with", In use; badge tiles wrapping at 2× text, progress bars), and a
-chosen skin drawn on your land and another player's on both basemaps: pattern under the outlines, solid vs dashed still
-clear, tile density on a 3× screen. Time `public.competitions()` on the 715k-cell seed.
-Needs `prebuild --clean` (expo-image-picker + expo-image-manipulator are new native modules). Low memory on this PC: stop the Supabase stack and Gradle daemons
-(`gradlew --stop`) around native builds.
+Everything from steps 17–26 that the emulator can show; the real-world field test is 26b-2. Setup: stop the Supabase
+stack and Gradle daemons around native builds (low memory), `cd apps/mobile && npx expo prebuild -p android --clean
+--no-install` (expo-localization, qabza-motion, expo-image-picker / -manipulator, react-native-health-connect, minSdk 26),
+`npm run android` on an Android 14+ AVD (Health Connect built in), `npm run db:start`, re-seed with
+`scripts/seed_territories.py --me <email>` + `scripts/seed_history.py --email <email>` (step 26 ran `db:reset`). Drive the
+screens with `scripts/emu_ui.py`; play trails with `scripts/gpx_playback.py`. Every check below in English (Urdu is paused,
+see the note after this step), dark + light, 2× text unless it says otherwise; fix what breaks (UI, strings, layout), and log anything only a phone can show for 26b-2.
+Step 17: battery guide screen (Account → "Keep recording with the screen off"), themed Finish / Discard Alert dialogs.
+Step 18: welcome hero + claim-grid animation (and reduced motion), Join / Sign in headings, terms + privacy links and modal
+pages, the tour on first map visit (once only; Skip, Back, Next) and from Account, the area chip (tap → Profile; clear of
+the compass), no language picker while only English is offered.
+Step 19 (trail from a GPX): pre-start panel (type pills, route slot, options sheet, countdown + reduced motion), motion
+rationale → Activity Recognition prompt (deny = records without hints), live claim estimate labelled as an estimate,
+"Start moving" chip while still, hold-to-finish fill (RTL start edge, early release drains, TalkBack activate), save screen
+(auto name, note, Save / Resume, kill-and-relaunch on it), summary → activity detail link (cross-tab push),
+screen-awake option. (A real car stretch flagged phone_vehicle is 26b-2.)
+Step 20: Profile segments (Progress / Activities / Inbox, marigold selected pill, inbox badge count + TalkBack label, labels
+not clipped in Nastaliq), Activities search (debounced, keyboard dismiss on drag, focus kept while results reload), type +
+When chips wrapping at 2× text, "No activities match" + Clear filters, paging with a filter on the 1,284-row seed, Rename on
+the detail (inline field, error for blank, header title updates), Inbox sections (On this phone: Upload now / Remove from
+phone; Not added from your watch: reason, Dismiss / Dismiss all; Earned nothing: reason sentences, Dismiss per row, Dismiss
+all), the inbox refreshing when an upload finishes.
+Step 21: Map → Routes button (under/over recenter, clear of the territory card), My routes (map framed on all routes, Show
+chips routes / territory / both, empty state, select → bolder line + Follow / Rename / Delete, delete confirm), Draw route
+(tap adds dots + dashed marigold line, snap On with a real Mapbox Directions leg on walking + cycling, snap failure offline
+(airplane mode) → straight leg + notice, undo / redo / clear, distance, projected capture tiles over the seeded city with
+new / taken / mine, "Loop closed" badge on a square, Save → name sheet, zone error), Follow → Record tab RouteSlot (name,
+distance, Change, Stop following) and the route under the live trail, kill-and-relaunch mid-activity keeps it, sign out
+clears it. Step 22: build / new loop / save near me + map centre, failure messages, camera framing.
+Step 23: Profile header picture (initial when none, tap → photo picker with square crop, upload spinner, change / remove
+menu, error line), Progress: level + XP bar (TalkBack reads the percentage), "x / y XP" and "to level N" wrapping, streak
+line vs rest-day text, totals, personal bests, Getting started rows (tick + Done; Record / Add a zone / Choose a photo /
+Plan a route navigate), rivals with long names, the XP explainer; account deletion with a picture removes it.
+Step 24: Progress → Leaderboards / Friends (request count), This week / All time pills, Everyone / Friends / By place chips,
+rows (rank, picture or initial, long names, your row outlined + "You", own row after the ⋯ gap), empty texts, places list
+(Countries then Cities, Urdu names, players count) → place board; Friends: code as ABCD-EFGH, Share invite sheet, the
+`qabza://profile/friends?code=…` link (`adb shell am start -d`) filling the code (cold start + running), add by code (each
+result sentence), accept / decline / cancel / remove (confirm), other players' pictures loading.
+Step 25: season card (month name, time left, "You're #N" vs not ranked, three buttons), Season pill on Leaderboards
+and place boards, Competitions (season first, your cities outlined, time left, leader line, tap → board), Badges and skins
+(swatch pattern on the magenta swatch, locked rows disabled with "Unlocks with", In use; badge tiles wrapping at 2× text,
+progress bars), a chosen skin on your land and another player's on both basemaps (pattern under the outlines, solid vs
+dashed still clear). Time `public.competitions()` on the 715k-cell seed.
+Step 26: Account → Watches and apps: unavailable / off / Turn on (Health Connect's permission screen) / denied / on + last
+sync / Sync now with a route prompt per workout / Turn off / Open Health Connect. Write test exercise sessions (with a
+route) into Health Connect (Health Connect Toolbox APK, or a temporary debug-only writer): one imported once with its
+territory captured (no accuracy → capture_config.import_unknown_accuracy_m = 10 m), one overlapping a phone recording
+skipped into the inbox, dismiss; an untrusted app's session refused. Health Connect's privacy-policy link (rationale
+intent) opens the app root: decide with me whether to route it to /legal/privacy before release (Play Console Health
+Connect declaration is step 31).
 ```
+
+**Urdu paused (owner, 2026-12-02, during 26b-1):** only English is offered (`offeredLanguages` in `i18n/language.ts`);
+Urdu strings, RTL code and their tests stay. Seen on the emulator before pausing: at 2× text Nastaliq labels break (chip
+and segment text clipped to stray marks, "سرگرمیاں" truncated); fine at 1×. Bringing Urdu back = add `'ur'` to
+`offeredLanguages`, fix Nastaliq at large text (Android 14+ scales font size and line height non-linearly), then walk
+the old step-18 Urdu checks (mirrored layout, no reload loop, every screen + Alert dialogs + the recording notification in
+Urdu, numbers + units, tour slide direction, chip vs compass in RTL).
 
 ## Phase 8: Launch prep
 
@@ -512,7 +527,39 @@ Garmin Connect, Strava? decide with me), same rules: only after the player turns
 skipped, skipped ones in the inbox. Show the Watches and apps button on iOS too.
 ```
 
-### Step 30: Pro tier (decision first, optional)
+## Phase 9: Device testing (last, owner 2026-12-02)
+
+Run once the cloud plumbing (27) exists, after 28–29.
+
+### Step 26b-3: Remaining on-screen checks (moved to the end, owner 2026-12-02)
+```
+The 26b-1 checks left open when the owner closed it early (its prompt above lists each one in full): Step 17 battery
+guide + Finish / Discard dialogs; Step 19 recording with a GPX (pre-start, motion rationale, estimate, Start moving,
+hold-to-finish, save screen, summary → detail, screen awake); Step 20 Activities search / paging / Rename and the Inbox
+sections; Step 21–22 routes, snapping, follow, auto loops; Step 23 profile picture + Progress rows; Step 26 Health Connect
+imports (trusted with a route, overlap skipped into the inbox, untrusted refused); a light-mode pass at 1× text. Run on
+the emulator or the phone, whichever 26b-2 has set up. Also from 26b-1: loading indicators on Competitions and Badges,
+Health Connect's privacy-policy link → /legal/privacy (decide with me), and remove SYSTEM_ALERT_WINDOW before release.
+```
+
+### Step 26b-2: Field test on a real Android phone (moved to the end, owner 2026-12-02)
+```
+Needs the phone, a real watch and real trips; on-screen UI was checked in 26b-1 (read its Progress handoff for anything it
+left for the phone). Build the release APK against the cloud project from step 27 (no `adb reverse` needed) and install it over USB;
+check the battery guide against the phone's maker settings and recording with the screen off. I run 3 real activities
+(walk, run or cycle, and one with a car or rickshaw stretch); you analyse them with `scripts/field_report.py` (gaps,
+accuracy, speeds, flags, captures), tune config, and decide with me whether expo-location is reliable enough or we switch
+the RecorderEngine to a paid engine. Anti-cheat: check `private.capture_config` (vehicle_speed_mps 6/7/13,
+vehicle_window_s 60, max_accel_mps2 2 over accel_window_s 10) against the real activities: no honest activity may be
+flagged (`activities.flags`); tighten vehicle speed only if real car or rickshaw stretches slip under it; the car stretch
+is flagged phone_vehicle and dropped (real Activity Recognition). Watch sync: a real watch workout (Garmin, Samsung,
+Fitbit…) imported once with its territory; check the package names in `private.trusted_import_apps` against each app's
+real `dataOrigin` (COROS especially) and fix them in a new migration. Skin tile density on a 3× screen.
+```
+
+## Deferred (not planned for now)
+
+### Step 30: Pro tier (decision first, optional; deferred by the owner, 2026-12-02)
 ```
 Ask me first whether to monetise at launch. If yes: which features are Pro (e.g. unlimited auto-built routes; safety
 and privacy features are never Pro), price in PKR, store subscriptions (RevenueCat or expo-iap; review its data),
@@ -520,7 +567,7 @@ restore purchases, no dark patterns: free features never degrade, cancelling is 
 left" are honest and server-enforced.
 ```
 
-### Step 31: Store release
+### Step 31: Store release (deferred by the owner, 2026-12-02)
 ```
 Skills: expo:eas-app-stores.
 Store listings (Qabza: Claim Your City, English + Urdu), privacy labels / data safety form matching what we actually
@@ -681,6 +728,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   `import_activity` 22023 / 23P01, `upload_activity` + source). `features/sync` (WorkoutSource, healthConnect.ts only
   library import, runner, `workout_imports` SQLite log), Account → Watches and apps, inbox section. minSdk now 26.
   26b: prebuild --clean, sync screen states, route prompts, real watch import, package names, Urdu + 2× text.
+- Step 26b-1 (emulator checks, closed early 2026-12-02): owner moved device testing (26b-2 field test + the unchecked
+  26b-1 items, now 26b-3) to after step 29 and deferred 30–31; next is step 27. Fixed: Urdu paused (`offeredLanguages =
+  ['en']`), compass double-mirrored in RTL, segment labels truncated at 2× text (wrap), skins only after a far pan (map
+  refetches on focus), invite link with Friends open. Checked OK in dark at 2×: welcome, sign-up, tour, map + seed city,
+  Progress, boards, friends, competitions, skins, Health Connect permission states. Places board 0.8–1 s on the seed.
 
 ---
 

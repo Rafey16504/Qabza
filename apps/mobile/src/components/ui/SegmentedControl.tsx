@@ -23,7 +23,11 @@ interface SegmentedControlProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-/** Equal-width tabs that switch a screen's content; the selected one is filled, not just recoloured. */
+/**
+ * Tabs that switch a screen's content; the selected one is filled, not just recoloured. Each tab is as wide as its
+ * label plus an equal share of the spare room; with large text the tabs wrap onto their own rows instead of
+ * truncating ("Activi…" at 2× text, step 26b-1).
+ */
 export function SegmentedControl<T extends string>({
   label,
   segments,
@@ -46,7 +50,7 @@ export function SegmentedControl<T extends string>({
               void Haptics.selectionAsync();
               onChange(segment.value);
             }}
-            layoutStyle={styles.flex}
+            layoutStyle={styles.grow}
             style={[styles.segment, selected && styles.selected]}
           >
             <AppText
@@ -77,15 +81,17 @@ const useStyles = makeStyles(({ colors }) =>
   StyleSheet.create({
     track: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: spacing.xs,
       padding: spacing.xs,
-      borderRadius: radius.full,
+      // Concentric with the one-row pills inside; a full radius would cut into wrapped rows.
+      borderRadius: touch.min / 2 + spacing.xs,
       borderCurve: 'continuous',
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
     },
-    flex: { flex: 1 },
+    grow: { flexGrow: 1 },
     segment: {
       minHeight: touch.min,
       flexDirection: 'row',

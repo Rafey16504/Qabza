@@ -14,6 +14,7 @@ import {
   languageKey,
   languageSchema,
   needsDirectionReload,
+  offeredLanguage,
   setCurrentLanguage,
   stringsFor,
   type Language,
@@ -43,7 +44,7 @@ async function syncDirection(language: Language): Promise<boolean> {
 }
 
 /**
- * The player's language: their pick, else the device's first language Qabza speaks. Renders nothing until it's
+ * The player's language: their pick, else the device's first language Qabza speaks (only offered ones). Renders nothing until it's
  * known (the splash stays up), so no screen draws in the wrong language or direction first.
  */
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -54,7 +55,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     void (async () => {
       const fallback = deviceLanguage(getLocales());
       const stored = await readPreference(languageKey, languageSchema.nullable(), null);
-      const next = stored ?? fallback;
+      // A paused language (Urdu, step 26b-1) falls back to English, and the layout un-mirrors.
+      const next = offeredLanguage(stored ?? fallback);
       if (await syncDirection(next)) return;
       if (load.cancelled) return;
       setCurrentLanguage(next);

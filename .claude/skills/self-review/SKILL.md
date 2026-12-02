@@ -137,6 +137,7 @@ Uploads: trails reach the server only via the `upload_activity` RPC (no client i
 id; the queue retries transient errors and stops on validation codes; logs carry error codes, never payloads; local
 points are deleted only after the server confirms · emulator check offline→online with
 `adb shell cmd connectivity airplane-mode enable|disable` · integration tests (`npm run test:integration`) pass.
+A screen that refetches on return reads `useIsFocused` and forgets its last fetch while away (no setState in a focus effect).
 History/profile: own data only through the invoker `my_*` RPCs (pgTAP: another player's id returns nothing) · a screen
 mounted twice (two maps) must not share a Realtime topic · a refresh on focus must not cut a paged list back to page 1 ·
 a filtered list resets (never merges) when its filter changes · bulk actions (dismiss all) send the ids on screen · styled `Pressable` navigates with `router.push` (`Link asChild` drops function styles) · stress the UI with
@@ -188,6 +189,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-02: Refetch on focus via useIsFocused, not setState in a focus effect (step 26b-1).
 - 2026-12-02: Imports: null accuracies earn nothing unless replaced; server-side trust + overlap checks; runners stop at sign out (step 26).
 - 2026-12-02: Seasons: one gained_cells source, finalize_contests the only results writer, new private tables in the cascade test, skins under outlines (step 25).
 - 2026-12-02: Social: definer boards return names/areas only, code-only discovery, cascade both ways, widened-read tests updated, no stale filter rows (step 24).

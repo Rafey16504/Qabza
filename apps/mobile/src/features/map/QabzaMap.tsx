@@ -11,7 +11,7 @@ import Mapbox, {
   Viewport,
 } from '@rnmapbox/maps';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { I18nManager, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { useStrings } from '@/i18n';
@@ -318,10 +318,9 @@ export function QabzaMap({
       style={StyleSheet.absoluteFill}
       styleJSON={styleJson}
       compassEnabled
-      // The compass sits in the top end corner, opposite the area chip, in either layout direction.
-      compassPosition={
-        I18nManager.isRTL ? { top: 8 + topInset, left: 8 } : { top: 8 + topInset, right: 8 }
-      }
+      // The compass sits in the top end corner, opposite the area chip. The native map already
+      // mirrors ornament positions in RTL (seen on Android in step 26b-1), so `right` means "end" here.
+      compassPosition={{ top: 8 + topInset, right: 8 }}
       scaleBarEnabled={false}
       logoEnabled
       logoPosition={{ ...ornament, left: 8 }}

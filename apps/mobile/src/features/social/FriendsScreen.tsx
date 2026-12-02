@@ -68,6 +68,8 @@ export function FriendsScreen({ inviteCode }: { inviteCode: string | undefined }
         <Button label={s.shareInvite} onPress={share} disabled={!state.code} />
       </Card>
       <AddFriendForm
+        // A new invite link can arrive while this screen is already open: start the form over with its code.
+        key={inviteCode ?? ''}
         initialCode={inviteCode ? normalizeFriendCode(inviteCode) : ''}
         onAdd={state.add}
       />
