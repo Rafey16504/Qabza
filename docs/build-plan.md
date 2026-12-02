@@ -515,6 +515,10 @@ Skills: expo:expo-native-ui.
 Push (expo-notifications, FCM/APNs from step 27): "your territory was taken" (batched, at most a few a day, quiet
 hours), capture ready, challenge done. Bell + in-app list on the map header. Per-type opt-outs in Account; ask before
 turning any on (consent is explicit). No location in payloads.
+From step 27: no Firebase project exists yet. Android push needs one (google-services.json via an EAS file env var,
+never committed) and its FCM V1 service-account key uploaded with `eas credentials`; push tokens are per EAS build, so
+test on a preview build (Expo Go / dev client tokens differ). Sending runs server-side (Supabase: pg_cron/Edge
+Function or a database webhook); the Expo push access token is a secret (Supabase secret, never in the app).
 ```
 
 ### Step 29: iOS parity
@@ -525,6 +529,11 @@ From step 26: add HealthKit as a second `WorkoutSource` (features/sync; HKWorkou
 entitlement + usage string), source `healthkit` in `public.activity_source` + its trusted apps (Apple Watch / Health,
 Garmin Connect, Strava? decide with me), same rules: only after the player turns it on, only new workouts, overlaps
 skipped, skipped ones in the inbox. Show the Watches and apps button on iOS too.
+From step 27: Sign in with Apple is wired (`appleAuth.ts`, nonce) but off: it needs the paid Apple developer account,
+`EXPO_PUBLIC_APPLE_SIGN_IN=on` (adds the entitlement; a free Apple ID / xtool build can't sign it, so keep it off there),
+the bundle id in Supabase → Apple → Client IDs, and App Store rule 5.1.1(v): deleting an account must revoke the Apple
+token (Supabase admin or Apple's revoke endpoint, server-side). Google on iOS needs an iOS OAuth client
+(`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, which also sets the URL scheme) appended to Supabase's Google Client IDs.
 ```
 
 ## Phase 9: Device testing (last, owner 2026-12-02)
@@ -540,12 +549,18 @@ sections; Step 21–22 routes, snapping, follow, auto loops; Step 23 profile pic
 imports (trusted with a route, overlap skipped into the inbox, untrusted refused); a light-mode pass at 1× text. Run on
 the emulator or the phone, whichever 26b-2 has set up. Also from 26b-1: loading indicators on Competitions and Badges,
 Health Connect's privacy-policy link → /legal/privacy (decide with me), and remove SYSTEM_ALERT_WINDOW before release.
+From step 27 (sign-in screen): Google button + "Or use your email" divider in dark/light at 1× and 2× text, the
+account picker, cancel (no error), a Google account outside the consent screen's test users (error sentence), sign-in
+→ onboarding → tabs, sign out then Google again (picker shows); email code arrives from the Gmail sender as 6 digits.
+Sentry: one forced crash in a preview build reaches the EU project with a readable stack and no coordinates.
 ```
 
 ### Step 26b-2: Field test on a real Android phone (moved to the end, owner 2026-12-02)
 ```
 Needs the phone, a real watch and real trips; on-screen UI was checked in 26b-1 (read its Progress handoff for anything it
-left for the phone). Build the release APK against the cloud project from step 27 (no `adb reverse` needed) and install it over USB;
+left for the phone). Build the preview APK against the cloud project from step 27 (`eas build -p android --profile preview`, no `adb
+reverse` needed; first add a Google Android OAuth client for the EAS key's SHA-1 from `eas credentials -p android`
+and append its id to Supabase's Google Client IDs) and install it;
 check the battery guide against the phone's maker settings and recording with the screen off. I run 3 real activities
 (walk, run or cycle, and one with a car or rickshaw stretch); you analyse them with `scripts/field_report.py` (gaps,
 accuracy, speeds, flags, captures), tune config, and decide with me whether expo-location is reliable enough or we switch
@@ -733,6 +748,12 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   ['en']`), compass double-mirrored in RTL, segment labels truncated at 2× text (wrap), skins only after a far pan (map
   refetches on focus), invite link with Friends open. Checked OK in dark at 2×: welcome, sign-up, tour, map + seed city,
   Progress, boards, friends, competitions, skins, Health Connect permission states. Places board 0.8–1 s on the seed.
+
+- Step 27 (cloud plumbing, 2026-12-02): cloud Supabase `qabza` (Fitness org, Free, Mumbai, ref in `supabase/.temp`), all 18
+  migrations pushed (cron, regions, skins, Realtime checked); auth = 6-digit / 10 min codes via Gmail SMTP + code template
+  (Free blocks templates without custom SMTP), Google (Web + debug Android client, skip nonce). App: SocialSignIn (Google
+  native sheet; Apple iOS-only behind `EXPO_PUBLIC_APPLE_SIGN_IN=on`, nonce), Sentry EU via `lib/telemetry.ts` + scrubber,
+  EAS `@abdulrafey16504/qabza` (eas.json profiles, channels, `scripts/eas_env_sync.py`). Not seen on a screen: 26b-3 list.
 
 ---
 

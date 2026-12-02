@@ -2,7 +2,7 @@ import { removeAvatar } from '@/features/progress/avatarApi';
 import type { QabzaClient } from '@/lib/supabase';
 
 // Plain functions that take the client, so integration tests can run them against the local stack.
-// Email OTP is the only provider for now; Google and Apple (step 18) get their own functions here.
+// Email OTP, plus Google and Apple (step 27): the phone's native sheet returns an id token that Supabase verifies.
 
 export async function sendEmailCode(client: QabzaClient, email: string): Promise<void> {
   // shouldCreateUser: the same flow signs up new players and signs in returning ones.
@@ -16,6 +16,26 @@ export async function verifyEmailCode(
   code: string,
 ): Promise<void> {
   const { error } = await client.auth.verifyOtp({ email, token: code, type: 'email' });
+  if (error) throw error;
+}
+
+/** Google: the id token comes from the Web OAuth client (googleAuth.ts). No nonce: the native SDK can't set one. */
+export async function signInWithGoogle(client: QabzaClient, idToken: string): Promise<void> {
+  const { error } = await client.auth.signInWithIdToken({ provider: 'google', token: idToken });
+  if (error) throw error;
+}
+
+/** Apple: Apple signed the SHA-256 of `rawNonce`; Supabase checks it against the raw value (appleAuth.ts). */
+export async function signInWithApple(
+  client: QabzaClient,
+  idToken: string,
+  rawNonce: string,
+): Promise<void> {
+  const { error } = await client.auth.signInWithIdToken({
+    provider: 'apple',
+    token: idToken,
+    nonce: rawNonce,
+  });
   if (error) throw error;
 }
 

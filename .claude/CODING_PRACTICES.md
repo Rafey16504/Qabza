@@ -166,6 +166,14 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   overlaps with the player's activities (23P01). Never read a source the player hasn't turned on (`qabza.workoutSync`),
   only workouts that start after `enabledAtMs`. The phone's `workout_imports` log holds times and app ids, never
   routes; skipped workouts show in the inbox with a `t.sync.skipReasons` sentence. A new skip reason adds a sentence.
+- **Sign-in providers** (step 27): Google and Apple go through `signInWithIdToken` in `features/auth/api.ts`; only
+  `googleAuth.ts` / `appleAuth.ts` import their SDKs (ESLint). Apple uses a SHA-256 nonce; Google can't (Skip nonce
+  check on the provider). Each button shows only when its env is set (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`,
+  `EXPO_PUBLIC_APPLE_SIGN_IN=on`, iOS); every provider lands in the same onboarding (display name) via SessionGate.
+- **Crash reports** go only through `lib/telemetry.ts` (Sentry, ESLint-enforced): off in dev and without a DSN; no PII,
+  screenshots, view trees, console breadcrumbs, request bodies or traces; every event and breadcrumb passes
+  `telemetryScrub.ts` (coordinates, fractional numbers, URL queries). `logCode` adds a code-only breadcrumb. New data
+  sent to Sentry needs the same review.
 - **The profile picture** is `avatars/<uid>/avatar.jpg` (private bucket, JPEG ≤ 512 KB, Storage RLS on that exact
   path), resized to 512 px on the phone (`pickAvatar`). Storage files don't cascade: `deleteAccount` removes it
   through the Storage API before `delete_account`, and stops if that fails.

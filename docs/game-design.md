@@ -193,7 +193,10 @@ No road data is needed: only GPS coordinates and a spatial geometry engine.
 - Mobile: Expo (React Native) dev build. Recording via `expo-location` (Android foreground service), every point
   written to on-device SQLite first, behind a recorder interface so a paid engine can replace it if field tests
   show dropped points. Gaps are shown to the player, never hidden.
-- Sign-in: email OTP first; Google + Apple before launch.
+- Sign-in (step 27): email code, Google (native account sheet) and Apple (iOS only), all as Supabase id-token
+  sign-ins landing in the same onboarding. Email codes go out through custom SMTP (Gmail while testing; a domain
+  sender before launch). Crash reports: Sentry (EU region). Builds and over-the-air JS updates: EAS (development /
+  preview / production channels).
 - Build order: `docs/build-plan.md`.
 
 ## 5. Privacy (decided, step 14)
@@ -211,6 +214,10 @@ A GPS trail reveals where someone lives, works and runs every day.
   activity once capture is finished with it; after that the activity can't be re-captured. Moving time and distance
   are stored on the activity.
 - Players can export everything stored about them (JSON through the share sheet) and delete their account.
+- **Third parties (step 27)**: Google / Apple see only that the player signs in to Qabza (email + name scopes; Qabza
+  keeps the email, never the name). Sentry gets crash reports only: error, stack, device model / OS, app version and
+  channel, screen names and failure codes; no user, IP storage (off in the Sentry project), screenshots, console output,
+  request bodies or URL queries, and every event is scrubbed of coordinates on the phone. No analytics SDK.
 
 ## 6. Name and brand checks
 

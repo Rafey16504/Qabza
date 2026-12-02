@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { FormScreen } from '@/components/ui/FormScreen';
 import { EmailSignInForm } from '@/features/auth/EmailSignInForm';
+import { SocialSignIn } from '@/features/auth/SocialSignIn';
 import { LegalLinks } from '@/features/legal/LegalLinks';
 import { useStrings } from '@/i18n';
 
@@ -14,7 +15,7 @@ export default function SignInScreen() {
       title={mode === 'signIn' ? t.auth.signInTitle : t.auth.joinTitle}
       intro={t.auth.intro}
     >
-      {/* Step 27: the Google and Apple buttons go here, above the email form. */}
+      <SocialSignIn />
       <EmailSignInForm
         onCodeSent={(email) => {
           router.push({ pathname: '/verify', params: { email } });

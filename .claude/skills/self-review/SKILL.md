@@ -144,6 +144,12 @@ a filtered list resets (never merges) when its filter changes · bulk actions (d
 `scripts/seed_history.py` (empty, 1,284 rows, 40-char name, huge totals), then `--clear`.
 Background runners started per session (upload queue, watch sync) stop writing after sign out (a generation check),
 so nothing lands in the next player's local data · a native health library stays behind its one wrapper file (ESLint).
+Cloud + third parties (step 27): a new SDK that sends data sits behind one file (ESLint) and is listed in game-design
+§5 "Third parties" · crash reports only via `lib/telemetry.ts` (scrubbed; new fields reviewed) · a new public env name
+goes in `.env.example`, `env.ts` and `scripts/eas_env_sync.py` · `app.config.ts` still loads for the EAS CLI (`cd
+apps/mobile && npx eas-cli@latest config --profile preview --platform android`) · cloud changes: `db push --remote
+--dry-run` first, never `config push` the dev `config.jsonc` (minimal config in a scratch folder), read-only queries
+with `--read-only` · an EAS run can delete `package-lock.json` or regenerate typed routes: check `git status`.
 Auth-gated UI: navigation follows `useAuth().status` guards (no manual redirects after sign-in/out) · errors shown
 via `features/auth/errors.ts`, never raw `error.message` · sign-out still works offline · consent boxes start unticked.
 
@@ -189,6 +195,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-02: Cloud + third parties: one file per SDK, game-design §5 list, EAS config read, minimal cloud config pushes (step 27).
 - 2026-12-02: Refetch on focus via useIsFocused, not setState in a focus effect (step 26b-1).
 - 2026-12-02: Imports: null accuracies earn nothing unless replaced; server-side trust + overlap checks; runners stop at sign out (step 26).
 - 2026-12-02: Seasons: one gained_cells source, finalize_contests the only results writer, new private tables in the cascade test, skins under outlines (step 25).
