@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { discardLocalActivities } from '@/features/activity/recorder';
 import { clearFollowedRoute } from '@/features/routes/followedRoute';
+import { clearSyncSettings } from '@/features/sync/syncSettings';
 import { useStrings } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { spacing } from '@/theme';
@@ -29,6 +30,7 @@ export function AccountActions() {
         console.warn('Clearing local activities failed', cause);
       });
       await clearFollowedRoute();
+      await clearSyncSettings();
     } catch (caught) {
       setError(authErrorMessage(caught, t));
       setBusy(null);

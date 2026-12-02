@@ -154,6 +154,21 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   badge, chosen on Badges and skins and **shown to every player** on the owner's land. A pattern sits over the owner's
   colour and under the outline, so mine vs others never loses its colour or outline difference.
 
+### Watch imports (decided, step 26)
+
+- **Health Connect first (Android)**; HealthKit joins in step 29 behind the same `WorkoutSource` interface. No partner
+  deals: direct Garmin / Strava / COROS APIs would need approval and a server.
+- **Full territory, from trusted apps only** (owner's call): imported walks, runs and rides go through
+  `upload_activity` with the same zones, vehicle / acceleration checks, capture, XP, seasons and badges. Imports have no
+  per-fix mock flag, so the server list of trusted watch / fitness apps (`private.trusted_import_apps`; Health Connect
+  vouches for which app wrote a workout) is their mock-location check; other apps' workouts aren't added. No import flag.
+  A watch fix with no accuracy is stored at `capture_config.import_unknown_accuracy_m` (10 m) so it can count.
+- **Only new workouts** (no backfill): those that start after the player turns the source on. Nothing is read before
+  that. A workout overlapping an activity the player already has (on the phone or the server) is skipped as "already
+  recorded", so nothing counts twice. Skipped workouts land in the inbox with the reason (kept on the phone only).
+- Sync runs when the app comes to the front and from "Sync now"; a route Health Connect wants the player's OK for waits
+  for "Sync now" (one prompt per workout). No background sync.
+
 ## 4. Architecture (decided)
 
 No road data is needed: only GPS coordinates and a spatial geometry engine.
@@ -233,8 +248,8 @@ A GPS trail reveals where someone lives, works and runs every day.
 12. ~~Competitions~~ **Decided (step 25)**: non-cash rewards only (badges, skins), monthly seasons with no reset,
     automatic weekly city competitions, skins unlocked by badges and seen by all (§3 Seasons). Cash prizes or sponsor
     vouchers only after legal advice.
-13. Watch imports (step 26): Health Connect / HealthKit first; whether imported activities (no per-fix mocked flag)
-    earn full territory.
+13. ~~Watch imports~~ **Decided (step 26)**: Health Connect first, full territory from trusted apps only, new
+    workouts only, overlaps skipped (§3 Watch imports).
 14. Monetisation (step 30): whether there is a Pro tier at launch; safety and privacy features are never paid.
 15. Visual identity: **decided 2026-12-01**, "Truck Art" palette (indigo, magenta, marigold, turquoise) and the
     "Compass Q" mark (`docs/redesign-prompts.md`); the owner chose dark + light following the system setting (R1).

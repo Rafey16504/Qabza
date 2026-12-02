@@ -10,7 +10,7 @@ export interface UploadedActivity {
   distanceM: number;
 }
 
-/** Uploads a finished trail (with its motion hints, name and note when set). Idempotent per clientId: a retry returns the activity the server already stored. */
+/** Uploads a finished trail (with its motion hints, name, note and import source when set). Idempotent per clientId: a retry returns the activity the server already stored. */
 export async function uploadTrail(
   client: QabzaClient,
   upload: TrailUpload,
@@ -25,6 +25,7 @@ export async function uploadTrail(
       ...(upload.motion && { motion: upload.motion }),
       ...(upload.name !== undefined && { name: upload.name }),
       ...(upload.note !== undefined && { note: upload.note }),
+      ...(upload.source && { source: upload.source.kind, source_app: upload.source.app }),
     })
     .single();
   if (error) throw error;

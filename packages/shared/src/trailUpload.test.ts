@@ -52,6 +52,15 @@ describe('trailUploadSchema', () => {
     ['a blank name', { name: '   ' }],
     ['a name over 80 characters', { name: 'x'.repeat(81) }],
     ['a note over 500 characters', { note: 'x'.repeat(501) }],
+    ['an unknown import source', { source: { kind: 'strava', app: 'com.strava' } }],
+    ['an import with no app', { source: { kind: 'health_connect', app: '' } }],
+    [
+      'an import with motion hints',
+      {
+        source: { kind: 'health_connect', app: 'com.garmin.android.apps.connectmobile' },
+        motion: [{ segment: 0, kind: 'foot' }],
+      },
+    ],
   ])('rejects %s', (_label, patch) => {
     expect(trailUploadSchema.safeParse({ ...valid, ...patch }).success).toBe(false);
   });
@@ -69,6 +78,11 @@ describe('trailUploadSchema', () => {
     expect(parsed.name).toBe('Evening run');
     expect(parsed.note).toBe('');
     expect(parsed.motion).toHaveLength(2);
+  });
+
+  it('accepts an import source', () => {
+    const source = { kind: 'health_connect', app: 'com.garmin.android.apps.connectmobile' };
+    expect(trailUploadSchema.parse({ ...valid, source }).source).toEqual(source);
   });
 
   it('caps the point count', () => {

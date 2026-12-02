@@ -13,6 +13,13 @@ export const uploadPointSchema = z.strictObject({
 });
 export type UploadPoint = z.infer<typeof uploadPointSchema>;
 
+/** Where an imported workout came from: the source and the app that wrote it (Android package name). */
+export const importSourceSchema = z.strictObject({
+  kind: z.enum(['health_connect']),
+  app: z.string().min(1).max(200),
+});
+export type ImportSource = z.infer<typeof importSourceSchema>;
+
 /**
  * A finished activity sent to public.upload_activity, with the player's name / note and per-segment motion hints. clientId is the phone's local activity id, so retries are
  * idempotent. Mirrors the server's checks: fixes strictly in time order inside the activity's span, segments never
@@ -29,6 +36,8 @@ export const trailUploadSchema = z
     motion: z.array(segmentMotionSchema).optional(),
     name: activityNameSchema.optional(),
     note: activityNoteSchema.optional(),
+    /** Set for a workout imported from a watch app; left out for a phone recording. */
+    source: importSourceSchema.optional(),
   })
   .superRefine((upload, ctx) => {
     if (upload.endedAtMs < upload.startedAtMs) {
@@ -49,6 +58,9 @@ export const trailUploadSchema = z
       }
       counts.set(point.segment, (counts.get(point.segment) ?? 0) + 1);
       previous = point;
+    }
+    if (upload.source && upload.motion) {
+      ctx.addIssue({ code: 'custom', path: ['motion'], message: 'Imports carry no motion hints' });
     }
     const hinted = new Set<number>();
     for (const [index, hint] of (upload.motion ?? []).entries()) {

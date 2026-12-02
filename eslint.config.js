@@ -51,9 +51,13 @@ export default defineConfig(
     ],
   },
   {
-    // The map SDK stays behind the provider-neutral wrapper, so a switch to MapLibre touches one file.
+    // The map SDK stays behind the provider-neutral wrapper, so a switch to MapLibre touches one file; Health Connect
+    // stays behind healthConnect.ts (a WorkoutSource), so HealthKit slots in beside it.
     files: ['apps/mobile/src/**/*.{ts,tsx}'],
-    ignores: ['apps/mobile/src/features/map/QabzaMap.tsx'],
+    ignores: [
+      'apps/mobile/src/features/map/QabzaMap.tsx',
+      'apps/mobile/src/features/sync/healthConnect.ts',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -62,6 +66,10 @@ export default defineConfig(
             {
               group: ['@rnmapbox/*', '@maplibre/*'],
               message: 'Use QabzaMap from @/features/map instead of the map SDK.',
+            },
+            {
+              group: ['react-native-health-connect'],
+              message: 'Use healthConnectSource from @/features/sync/healthConnect.',
             },
           ],
         },

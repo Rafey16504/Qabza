@@ -160,6 +160,12 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   (milestones) + those results; each badge id has a name and a `badgeHow` in the strings and a `badgeMeasure`. Skins
   are written only by `set_territory_skin` (refuses locked ones); a new skin = a `private.skins` row, a pattern in
   `scripts/skin_patterns.py`, `skinIds` + `skinTiles`, and a name. Patterns draw under the territory outlines.
+- **Watch imports** (`features/sync`, migration 18): only `healthConnect.ts` imports `react-native-health-connect`
+  (ESLint); everything else uses the `WorkoutSource` interface (HealthKit joins in step 29). Imports upload through
+  `upload_activity` with `source` + `source_app`; the server refuses apps off `private.trusted_import_apps` (22023) and
+  overlaps with the player's activities (23P01). Never read a source the player hasn't turned on (`qabza.workoutSync`),
+  only workouts that start after `enabledAtMs`. The phone's `workout_imports` log holds times and app ids, never
+  routes; skipped workouts show in the inbox with a `t.sync.skipReasons` sentence. A new skip reason adds a sentence.
 - **The profile picture** is `avatars/<uid>/avatar.jpg` (private bucket, JPEG ≤ 512 KB, Storage RLS on that exact
   path), resized to 512 px on the phone (`pickAvatar`). Storage files don't cascade: `deleteAccount` removes it
   through the Storage API before `delete_account`, and stops if that fails.
@@ -199,7 +205,7 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   only through `@/lib/env` (Zod-validated; add each new `EXPO_PUBLIC_*` name there by its literal name).
 - Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults, through
   `lib/preferences.ts` (`readPreference` / `writePreference`): `qabza.language`, `qabza.tourSeen`,
-  `qabza.recordOptions`, `qabza.followRoute`.
+  `qabza.recordOptions`, `qabza.followRoute`, `qabza.workoutSync`.
 - Server data loaded on focus goes through `lib/useRemote` (newest answer only, null while a new `load` runs).
 
 ## Accessibility (WCAG 2.1 AA)

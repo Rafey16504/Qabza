@@ -43,7 +43,9 @@ routes in `.expo/types/router.d.ts` before `npm run typecheck` accepts `router.p
 plugins to an existing one: after adding a plugin run `cd apps/mobile && npx expo prebuild -p android --clean --no-install`
 first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min. The local native module
 `apps/mobile/modules/qabza-motion` (Kotlin + Swift, autolinked from `modules/`) also needs that `prebuild --clean` after
-it changes; a build without it records fine, just without motion hints.
+it changes; a build without it records fine, just without motion hints. Health Connect (`react-native-health-connect`, step 26,
+minSdk 26 via `expo-build-properties`) also needs one `prebuild -p android --clean` before the next `npm run android`;
+the emulator needs the Health Connect app (Android 14+ has it built in) to test watch sync.
 
 **Release-like APK on a real phone (field tests)**: USB debugging on, phone in `adb devices`, local stack running.
 ```bash

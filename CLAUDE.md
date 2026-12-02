@@ -65,8 +65,11 @@ picture), and step 24 social (friends by invite code with requests; leaderboards
 friends or by place, places = rough city boxes in `private.regions`; pictures readable by every signed-in player;
 clubs, private games and shared routes deferred), and step 25 seasons (non-cash only: monthly seasons with a season
 board and no reset, automatic weekly city competitions, results recorded by cron, 12 badges, territory skins = fill
-patterns unlocked by badges and seen by everyone, under the mine/others outlines). Next: step 26 watch sync, then the
-field test (26b) and launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
+patterns unlocked by badges and seen by everyone, under the mine/others outlines), and step 26 watch sync (Health Connect on Android behind
+`features/sync` `WorkoutSource`: Account → Watches and apps, only workouts that start after the source is turned on, from
+trusted apps only (`private.trusted_import_apps`), uploaded through `upload_activity` with `source` and full territory;
+overlaps skipped, skipped workouts in the inbox; HealthKit in step 29). Next: the field test (26b) and launch prep
+(27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that

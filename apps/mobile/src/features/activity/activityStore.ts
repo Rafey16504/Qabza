@@ -245,7 +245,7 @@ export async function deletePointsAfter(
   await db.runAsync('delete from points where activity_id = ? and ts_ms > ?', activityId, tsMs);
 }
 
-/** Deletes every local activity and trail (sign out / account deletion). */
+/** Deletes every local activity and trail, and the watch-import log (sign out / account deletion). */
 export async function clearLocalActivities(db: SQLiteDatabase): Promise<void> {
-  await db.execAsync('delete from points; delete from activities;');
+  await db.execAsync('delete from points; delete from activities; delete from workout_imports;');
 }
