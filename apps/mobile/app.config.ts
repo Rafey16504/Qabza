@@ -35,12 +35,18 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    // Watch imports (step 26): read workouts (with their routes, one prompt per workout) from Health Connect, only
+    // after the player turns the source on in Account → Watches and apps.
+    permissions: ['android.permission.health.READ_EXERCISE'],
   },
   plugins: [
     'expo-router',
     'expo-secure-store',
     'expo-sqlite',
     '@rnmapbox/maps',
+    // Health Connect (step 26) needs Android 8+; its plugin adds the permission-rationale intent and alias.
+    ['expo-build-properties', { android: { minSdkVersion: 26 } }],
+    'react-native-health-connect',
     // English + Urdu (step 18). RTL stays supported; the app sets the direction itself from the chosen language
     // (I18nManager.forceRTL + reload), and supportedLocales lets iOS treat Urdu as a language the app has.
     ['expo-localization', { supportsRTL: true, supportedLocales: ['en', 'ur'] }],

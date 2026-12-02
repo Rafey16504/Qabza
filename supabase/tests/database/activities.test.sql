@@ -5,7 +5,7 @@ select plan(30);
 -- Shape and privileges -----------------------------------------------------------------------------------------
 select ok(
   (select prosecdef = false from pg_proc
-    where oid = 'public.upload_activity(uuid, public.activity_type, bigint, bigint, jsonb, jsonb, text, text)'::regprocedure),
+    where oid = 'public.upload_activity(uuid, public.activity_type, bigint, bigint, jsonb, jsonb, text, text, public.activity_source, text)'::regprocedure),
   'public RPC is security invoker'
 );
 select ok(
@@ -14,8 +14,8 @@ select ok(
   'private insert helper is security definer with an empty search_path'
 );
 select ok(
-  not has_function_privilege('anon', 'public.upload_activity(uuid, public.activity_type, bigint, bigint, jsonb, jsonb, text, text)', 'execute')
-    and has_function_privilege('authenticated', 'public.upload_activity(uuid, public.activity_type, bigint, bigint, jsonb, jsonb, text, text)', 'execute'),
+  not has_function_privilege('anon', 'public.upload_activity(uuid, public.activity_type, bigint, bigint, jsonb, jsonb, text, text, public.activity_source, text)', 'execute')
+    and has_function_privilege('authenticated', 'public.upload_activity(uuid, public.activity_type, bigint, bigint, jsonb, jsonb, text, text, public.activity_source, text)', 'execute'),
   'only authenticated can call the RPC'
 );
 select ok(

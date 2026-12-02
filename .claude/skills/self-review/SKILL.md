@@ -79,6 +79,9 @@ straight-line distance over a window (path length over jittery fixes inflates sp
 Motion hints: only confident, sustained vehicle stretches split and drop; a native sensor's sample cadence matches what
 `motionSpans` assumes on both platforms (iOS reports changes only) · new `activities` columns can make `join ... using`
 queries in older pgTAP files ambiguous: run the whole `test:db`.
+Imports / new trail sources: capture drops fixes with a null accuracy (null never passes the cutoff), so a source
+without accuracies must store a configured value (`import_unknown_accuracy_m`) or it silently earns nothing · imports
+pass the trusted-app and overlap checks server-side (22023 / 23P01), never only on the phone.
 
 **C. Location & privacy** — raw trails readable only by their owner (RLS + test) · privacy zones applied before
 storing/showing · tracking only during an activity, stopped when it ends · no coordinates in logs/analytics ·
@@ -138,6 +141,8 @@ History/profile: own data only through the invoker `my_*` RPCs (pgTAP: another p
 mounted twice (two maps) must not share a Realtime topic · a refresh on focus must not cut a paged list back to page 1 ·
 a filtered list resets (never merges) when its filter changes · bulk actions (dismiss all) send the ids on screen · styled `Pressable` navigates with `router.push` (`Link asChild` drops function styles) · stress the UI with
 `scripts/seed_history.py` (empty, 1,284 rows, 40-char name, huge totals), then `--clear`.
+Background runners started per session (upload queue, watch sync) stop writing after sign out (a generation check),
+so nothing lands in the next player's local data · a native health library stays behind its one wrapper file (ESLint).
 Auth-gated UI: navigation follows `useAuth().status` guards (no manual redirects after sign-in/out) · errors shown
 via `features/auth/errors.ts`, never raw `error.message` · sign-out still works offline · consent boxes start unticked.
 
@@ -183,6 +188,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-02: Imports: null accuracies earn nothing unless replaced; server-side trust + overlap checks; runners stop at sign out (step 26).
 - 2026-12-02: Seasons: one gained_cells source, finalize_contests the only results writer, new private tables in the cascade test, skins under outlines (step 25).
 - 2026-12-02: Social: definer boards return names/areas only, code-only discovery, cascade both ways, widened-read tests updated, no stale filter rows (step 24).
 - 2026-12-02: Storage files removed before account deletion; private player tables in the cascade test; no private table grants (step 23).

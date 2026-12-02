@@ -34,7 +34,8 @@ Qabza/
 │       ├── modules/qabza-motion/ # local Expo module: background motion samples (Android Activity Recognition receiver →
 │       │                    #   SharedPreferences; iOS CoreMotion history query); permission via expo-location
 │       ├── plugins/         #   our config plugins (applied by wrapping in app.config.ts): withAndroidDialogTheme (Alert accent +
-│       │                    #   surface per scheme), withLocalCleartext (http only when the Supabase URL is http: field-test APKs)
+│       │                    #   surface per scheme), withLocalCleartext (http only when the Supabase URL is http: field-test APKs);
+│       │                    #   app.config also applies react-native-health-connect + expo-build-properties (minSdk 26)
 │       ├── .env.example     #   app env names (Supabase URL + key, Mapbox public token); copy to apps/mobile/.env
 │       ├── assets/          #   icon, adaptive icon layers, splash, expo.icon (iOS): rendered by scripts/brand_icons.py;
 │       │                    #   skins/<skin>-<dark|light>[@2x|@3x].png territory skin tiles (scripts/skin_patterns.py)
@@ -47,7 +48,7 @@ Qabza/
 │           │                #   (Stack.Protected per auth status) → (auth)/ welcome (initial), sign-in (?mode=join|signIn),
 │           │                #   verify · loading · account-error · onboarding · (tabs)/ index (Map), record, profile/
 │           │                #   (Stack: index, activity/[id], account, privacy, privacy-zone, battery, leaderboards,
-│           │                #   place/[id], friends = invite-link target, competitions, badges) · tour (signed in,
+│           │                #   place/[id], friends = invite-link target, competitions, badges, watch-sync) · tour (signed in,
 │           │                #   full-screen modal) · record-options (form sheet) · routes/ (Stack: index = My routes, draw, auto)
 │           │                #   · legal/[doc] (terms | privacy, any status, modal)
 │           ├── features/
@@ -92,6 +93,12 @@ Qabza/
 │           │                #   + .integration.test.ts), timeLeft.ts + seasonFormat.ts (season name, time left, badge units),
 │           │                #   seasons.test.ts, useBadges; SeasonCard (Progress: season, time left, rank, links),
 │           │                #   CompetitionsScreen + CompetitionRow, BadgesScreen + BadgeTile + SkinOption (skin radio list)
+│           │   └── sync/    #   watch imports: workoutSource.ts (WorkoutSource interface), healthConnect.ts (the ONLY
+│           │                #   react-native-health-connect import; Zod-parsed sessions), workoutImport.ts (pure: decide,
+│           │                #   routeToPoints, importUpload, skip reasons, + test), importStore.ts (SQLite workout_imports log),
+│           │                #   syncSettings.ts (qabza.workoutSync), syncApi.ts (import_apps, + .integration.test.ts),
+│           │                #   workoutSync.ts (runner: quiet on foreground, interactive Sync now), useWorkoutAutoSync (tabs),
+│           │                #   useWorkoutSync, WatchSyncScreen + HealthConnectCard (Account → Watches and apps)
 │           │   └── history/ #   historyApi.ts (my_activities with filters / my_activity / my_stats / rename_activity, + test +
 │           │                #   .integration.test.ts), historyPaging.ts (merge a reloaded first page, + test), historyFormat.ts +
 │           │                #   activityStatusText.ts (+ tests), activityPeriod.ts (When chips → range, + test),
@@ -100,7 +107,8 @@ Qabza/
 │           │                #   ActivityFilters (search + type + When chips), ProfileStats, ActivityRow, ActivityDetailScreen
 │           │                #   (route map over today's territory, RenameField), ActivityDetailStats, ActivityFlagNotice
 │           │   └── inbox/   #   inboxApi.ts (my_inbox / dismiss_inbox, + test + .integration.test.ts), inboxReasonText.ts (+ test),
-│           │                #   useInbox (server items + phone's waiting uploads, optimistic dismiss), InboxSegment, InboxRow,
+│           │                #   useInbox (server items + phone's waiting uploads + skipped watch workouts, optimistic dismiss), InboxSegment, InboxRow,
+│           │                #   SkippedImportRow,
 │           │                #   WaitingUploadRow (Upload now / Remove from phone)
 │           │   └── map/     #   QabzaMap.tsx (the ONLY @rnmapbox/maps import; ESLint enforces it; trail, territory,
 │           │                #   zones, planned routes + waypoints layers, onPress), geoJson.ts (MultiLineString → LatLng[][]),
@@ -178,6 +186,9 @@ Qabza/
 │   │                        #   17 seasons + competitions (gained_cells / board_cells, 'season' board, season_config,
 │   │                        #      season_results + competition_results by finalize_contests cron, competitions(), badges +
 │   │                        #      my_badges, skins + territory_skins + my_skins / set_territory_skin, territories_in_view.skin)
+│   │                        #   18 watch imports (activity_source, activities.source / source_app, trusted_import_apps +
+│   │                        #      import_apps, import_activity: trusted app + no overlap (23P01), upload_activity gains
+│   │                        #      source / source_app, export includes them)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py

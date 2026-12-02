@@ -5,17 +5,29 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import type { WaitingUpload } from '@/features/activity/uploadStore';
+import type { SkippedImport } from '@/features/sync/importStore';
 import { useStrings } from '@/i18n';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 import type { InboxItem } from './inboxApi';
 import { InboxRow } from './InboxRow';
+import { SkippedImportRow } from './SkippedImportRow';
 import type { Inbox } from './useInbox';
 import { WaitingUploadRow } from './WaitingUploadRow';
 
-type Entry = { kind: 'waiting'; upload: WaitingUpload } | { kind: 'item'; item: InboxItem };
+type Entry =
+  | { kind: 'waiting'; upload: WaitingUpload }
+  | { kind: 'import'; skipped: SkippedImport }
+  | { kind: 'item'; item: InboxItem };
 
-/** Profile → Inbox: uploads still on this phone, then activities that earned nothing and why. */
+const entryKey = (entry: Entry): string =>
+  entry.kind === 'waiting'
+    ? entry.upload.id
+    : entry.kind === 'import'
+      ? `import-${entry.skipped.recordId}`
+      : entry.item.id;
+
+/** Profile → Inbox: uploads still on this phone, watch workouts not added, then activities that earned nothing. */
 export function InboxSegment({ header, inbox }: { header: ReactElement; inbox: Inbox }) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -27,6 +39,11 @@ export function InboxSegment({ header, inbox }: { header: ReactElement; inbox: I
       key: 'waiting',
       title: t.inbox.onPhoneTitle,
       data: inbox.waiting.map((upload): Entry => ({ kind: 'waiting', upload })),
+    },
+    {
+      key: 'imports',
+      title: t.inbox.importsTitle,
+      data: inbox.imports.map((skipped): Entry => ({ kind: 'import', skipped })),
     },
     {
       key: 'items',
@@ -42,7 +59,7 @@ export function InboxSegment({ header, inbox }: { header: ReactElement; inbox: I
       contentContainerStyle={styles.content}
       sections={sections}
       stickySectionHeadersEnabled={false}
-      keyExtractor={(entry) => (entry.kind === 'waiting' ? entry.upload.id : entry.item.id)}
+      keyExtractor={entryKey}
       renderSectionHeader={({ section }) => (
         <View style={styles.sectionHeader}>
           <AppText variant="overline" accessibilityRole="header" style={styles.sectionTitle}>
@@ -50,6 +67,15 @@ export function InboxSegment({ header, inbox }: { header: ReactElement; inbox: I
           </AppText>
           {section.key === 'items' && inbox.items.length > 1 ? (
             <Button label={t.inbox.dismissAll} variant="secondary" onPress={inbox.dismissAll} />
+          ) : null}
+          {section.key === 'imports' && inbox.imports.length > 1 ? (
+            <Button
+              label={t.inbox.dismissAll}
+              variant="secondary"
+              onPress={() => {
+                inbox.dismissImports(inbox.imports.map((row) => row.recordId));
+              }}
+            />
           ) : null}
         </View>
       )}
@@ -60,6 +86,14 @@ export function InboxSegment({ header, inbox }: { header: ReactElement; inbox: I
             nowMs={nowMs}
             onUploadNow={inbox.uploadNow}
             onRemove={inbox.removeFromPhone}
+          />
+        ) : entry.kind === 'import' ? (
+          <SkippedImportRow
+            skipped={entry.skipped}
+            nowMs={nowMs}
+            onDismiss={(recordId) => {
+              inbox.dismissImports([recordId]);
+            }}
           />
         ) : (
           <InboxRow item={entry.item} nowMs={nowMs} onDismiss={inbox.dismiss} />

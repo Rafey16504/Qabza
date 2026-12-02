@@ -20,6 +20,8 @@ export type Database = {
           owner_id: string;
           point_count: number;
           route: unknown;
+          source: Database['public']['Enums']['activity_source'];
+          source_app: string | null;
           started_at: string;
           status: Database['public']['Enums']['activity_status'];
           trail: unknown;
@@ -42,6 +44,8 @@ export type Database = {
           owner_id: string;
           point_count: number;
           route?: unknown;
+          source?: Database['public']['Enums']['activity_source'];
+          source_app?: string | null;
           started_at: string;
           status?: Database['public']['Enums']['activity_status'];
           trail?: unknown;
@@ -63,6 +67,8 @@ export type Database = {
           owner_id?: string;
           point_count?: number;
           route?: unknown;
+          source?: Database['public']['Enums']['activity_source'];
+          source_app?: string | null;
           started_at?: string;
           status?: Database['public']['Enums']['activity_status'];
           trail?: unknown;
@@ -348,6 +354,14 @@ export type Database = {
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       dismiss_inbox: { Args: { activity_ids?: string[] }; Returns: number };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
+      import_apps: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          app_id: string;
+          name: string;
+          source: Database['public']['Enums']['activity_source'];
+        }[];
+      };
       leaderboard: {
         Args: { p_board: string; p_region?: string; p_scope: string };
         Returns: {
@@ -550,6 +564,8 @@ export type Database = {
           name?: string;
           note?: string;
           points: Json;
+          source?: Database['public']['Enums']['activity_source'];
+          source_app?: string;
           started_at_ms: number;
         };
         Returns: {
@@ -562,6 +578,7 @@ export type Database = {
     Enums: {
       activity_flag:
         'mock_location' | 'vehicle_speed' | 'impossible_acceleration' | 'phone_vehicle';
+      activity_source: 'phone' | 'health_connect';
       activity_status: 'pending' | 'processing' | 'done' | 'rejected' | 'failed';
       activity_type: 'walk' | 'run' | 'cycle';
       inbox_reason: 'capture_failed' | 'flagged' | 'privacy_zones' | 'too_short' | 'too_late';
@@ -677,6 +694,7 @@ export const Constants = {
   public: {
     Enums: {
       activity_flag: ['mock_location', 'vehicle_speed', 'impossible_acceleration', 'phone_vehicle'],
+      activity_source: ['phone', 'health_connect'],
       activity_status: ['pending', 'processing', 'done', 'rejected', 'failed'],
       activity_type: ['walk', 'run', 'cycle'],
       inbox_reason: ['capture_failed', 'flagged', 'privacy_zones', 'too_short', 'too_late'],

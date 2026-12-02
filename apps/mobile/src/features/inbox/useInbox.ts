@@ -8,6 +8,13 @@ import {
   subscribeUploads,
 } from '@/features/activity/uploadQueue';
 import type { WaitingUpload } from '@/features/activity/uploadStore';
+import { getActivityDb } from '@/features/activity/activityDb';
+import {
+  dismissSkippedImports,
+  listSkippedImports,
+  type SkippedImport,
+} from '@/features/sync/importStore';
+import { subscribeWorkoutSync } from '@/features/sync/workoutSync';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 
@@ -20,6 +27,8 @@ export interface Inbox {
   items: InboxItem[];
   /** Activities still on this phone: waiting to upload or refused. */
   waiting: WaitingUpload[];
+  /** Watch workouts that couldn't be added (on this phone only). */
+  imports: SkippedImport[];
   /** Everything listed (the segment's badge). */
   count: number;
   /** Nothing loaded yet. */
@@ -31,14 +40,19 @@ export interface Inbox {
   refresh: (pulled?: boolean) => void;
   dismiss: (id: string) => void;
   dismissAll: () => void;
+  dismissImports: (recordIds: string[]) => void;
   removeFromPhone: (id: string) => void;
   uploadNow: () => void;
 }
 
-/** The "needs attention" inbox: server activities that earned nothing plus the phone's waiting uploads. */
+/**
+ * The "needs attention" inbox: server activities that earned nothing, the phone's waiting uploads, and watch workouts
+ * that couldn't be added.
+ */
 export function useInbox(): Inbox {
   const [items, setItems] = useState<InboxItem[]>([]);
   const [waiting, setWaiting] = useState<WaitingUpload[]>([]);
+  const [imports, setImports] = useState<SkippedImport[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -53,10 +67,19 @@ export function useInbox(): Inbox {
     });
   }, []);
 
+  const loadImports = useCallback(() => {
+    getActivityDb()
+      .then(listSkippedImports)
+      .then(setImports, (error: unknown) => {
+        console.warn('Skipped imports read failed', error);
+      });
+  }, []);
+
   // Quiet reload (on focus); a pull-to-refresh shows the indicator first.
   const reload = useCallback(() => {
     const request = ++requestRef.current;
     loadWaiting();
+    loadImports();
     fetchInbox(supabase).then(
       (rows) => {
         if (request !== requestRef.current) return;
@@ -73,7 +96,7 @@ export function useInbox(): Inbox {
         setRefreshing(false);
       },
     );
-  }, [loadWaiting]);
+  }, [loadWaiting, loadImports]);
 
   const refresh = useCallback(
     (pulled = false) => {
@@ -86,6 +109,7 @@ export function useInbox(): Inbox {
   useFocusEffect(reload);
   // An upload finishing (or failing) changes what waits on the phone.
   useEffect(() => subscribeUploads(loadWaiting), [loadWaiting]);
+  useEffect(() => subscribeWorkoutSync(loadImports), [loadImports]);
 
   // "Dismiss all" sends the ids on screen, never "everything": a row the player hasn't seen yet stays.
   const dismissIds = useCallback(
@@ -105,6 +129,21 @@ export function useInbox(): Inbox {
     [items],
   );
 
+  const dismissImports = useCallback(
+    (recordIds: string[]) => {
+      setActionError(null);
+      setImports((current) => current.filter((row) => !recordIds.includes(row.recordId)));
+      getActivityDb()
+        .then((db) => dismissSkippedImports(db, recordIds))
+        .catch((error: unknown) => {
+          console.warn('Dismissing skipped imports failed', error);
+          setActionError('dismissFailed');
+          loadImports();
+        });
+    },
+    [loadImports],
+  );
+
   const removeFromPhone = useCallback(
     (id: string) => {
       setActionError(null);
@@ -119,7 +158,8 @@ export function useInbox(): Inbox {
   return {
     items,
     waiting,
-    count: items.length + waiting.length,
+    imports,
+    count: items.length + waiting.length + imports.length,
     loading: !loaded,
     refreshing: refreshing && loaded,
     failed,
@@ -134,6 +174,7 @@ export function useInbox(): Inbox {
     dismissAll: useCallback(() => {
       dismissIds(items.map((item) => item.id));
     }, [dismissIds, items]),
+    dismissImports,
     removeFromPhone,
     uploadNow: useCallback(() => {
       void retryUploadsNow();

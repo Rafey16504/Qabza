@@ -442,7 +442,11 @@ config, and decide with me whether expo-location is reliable enough or we switch
 Anti-cheat: check `private.capture_config` (vehicle_speed_mps 6/7/13, vehicle_window_s 60, max_accel_mps2 2 over
 accel_window_s 10) against the real activities: no honest activity may be flagged (`activities.flags`); tighten
 vehicle speed only if real car or rickshaw stretches slip under it. Also re-check anything steps 18–26 added to
-recording (recording v2, watch sync) on the device. Step 18 on-screen checks (both languages, dark + light, 2× text):
+recording (recording v2, watch sync) on the device. Step 26 (watch sync): `prebuild -p android --clean` first (Health Connect plugin,
+minSdk 26); Account → Watches and apps in both languages / dark + light / 2× text: unavailable / off / Turn on (Health
+Connect's permission screen) / denied / on + last sync / Sync now with a route prompt per workout / Turn off / Open
+Health Connect; a real watch workout (Garmin, Samsung, Fitbit…) imported once, its territory captured, a phone-recorded
+overlap skipped into the inbox, dismiss; check the trusted package names against each app's real `dataOrigin`. Step 18 on-screen checks (both languages, dark + light, 2× text):
 welcome hero + claim-grid animation (and reduced motion), Join / Sign in headings, terms + privacy links and modal
 pages, the tour on first map visit (once only; Skip, Back, Next, slide direction in Urdu) and from Account, the area
 chip (tap → Profile; clear of the compass in both directions), the language switch reloading into a mirrored layout
@@ -501,7 +505,11 @@ turning any on (consent is explicit). No location in payloads.
 ### Step 29: iOS parity
 ```
 Run /ios-sync: background location modes, motion permission string, permission strings, Apple sign-in, map
-attribution, HealthKit entitlement (if step 26 used it), App Store rules. Then /ios-install for the iPhone build.
+attribution, App Store rules. Then /ios-install for the iPhone build.
+From step 26: add HealthKit as a second `WorkoutSource` (features/sync; HKWorkout + HKWorkoutRoute, read-only
+entitlement + usage string), source `healthkit` in `public.activity_source` + its trusted apps (Apple Watch / Health,
+Garmin Connect, Strava? decide with me), same rules: only after the player turns it on, only new workouts, overlaps
+skipped, skipped ones in the inbox. Show the Watches and apps button on iOS too.
 ```
 
 ### Step 30: Pro tier (decision first, optional)
@@ -668,6 +676,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   cron → season/competition results, `competitions()`, `my_badges`, `my_skins` / `set_territory_skin`, `territories_in_view.skin`);
   `features/seasons`, `useRemote` → `lib/`, skin tiles via `scripts/skin_patterns.py` (map `Images` + pattern layer). 26b: season
   card, competitions, badges/skins picker, skin patterns on both basemaps over mine/others + 2× text/Urdu; `competitions()` speed on the seed.
+- Step 26 (watch sync, 2026-12-02): owner chose Health Connect first (HealthKit → step 29), full territory from trusted
+  apps only, new workouts only, overlaps skipped. Migration 18 (`activity_source`, `trusted_import_apps` + `import_apps`,
+  `import_activity` 22023 / 23P01, `upload_activity` + source). `features/sync` (WorkoutSource, healthConnect.ts only
+  library import, runner, `workout_imports` SQLite log), Account → Watches and apps, inbox section. minSdk now 26.
+  26b: prebuild --clean, sync screen states, route prompts, real watch import, package names, Urdu + 2× text.
 
 ---
 

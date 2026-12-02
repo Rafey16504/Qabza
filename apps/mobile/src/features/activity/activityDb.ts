@@ -2,7 +2,7 @@ import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
 // One connection per JS runtime, shared by the background location task and the screens. Raw trails stay on the
 // phone in this file until the server confirms the upload (uploadQueue.ts); they are wiped on sign out
-// (clearLocalActivities). Never edit a shipped migration: append a new one.
+// (clearLocalActivities, which also forgets watch imports). Never edit a shipped migration: append a new one.
 const databaseName = 'qabza-activity.db';
 
 const migrations: string[] = [
@@ -46,6 +46,23 @@ const migrations: string[] = [
   `alter table activities add column name text;
    alter table activities add column note text;
    alter table activities add column motion_json text;`,
+  // 5: watch imports (step 26). One row per health-store workout looked at, so each is handled once: pending (sent,
+  // not confirmed yet: retried under the same client id), imported, ignored (not a walk, run or ride), skipped (with
+  // the reason, in the inbox until dismissed) or waiting for the player to share its route. Times and the app's id
+  // only: routes are read from the store, never kept here.
+  `create table workout_imports (
+     record_id text primary key not null,
+     source text not null check (source in ('health_connect')),
+     client_id text not null,
+     state text not null check (state in ('pending', 'imported', 'skipped', 'waiting_route', 'ignored')),
+     reason text,
+     app_id text not null,
+     type text check (type in ('walk', 'run', 'cycle')),
+     started_at_ms integer not null,
+     ended_at_ms integer not null,
+     dismissed integer not null default 0 check (dismissed in (0, 1))
+   );
+   create index workout_imports_state on workout_imports (state, dismissed);`,
 ];
 
 async function migrate(db: SQLiteDatabase): Promise<void> {
