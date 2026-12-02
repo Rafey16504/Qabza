@@ -26,7 +26,7 @@ Qabza/
 │   ├── settings.json        # Hook registration + GRAPHIFY_OUT env
 │   ├── skill-guide.md       # Every skill + guide, when to use each, and by project phase (loaded via CLAUDE.md)
 │   └── WORK_LOG.md          # Completed work, newest first (for the owner)
-├── .github/workflows/ci.yml # PRs + main: checks job (typecheck, lint, format, test) + database job (supabase start, pgTAP, integration tests, types drift)
+├── .github/workflows/ci.yml # PRs + main: checks job (typecheck, lint, format, test) + database job (supabase start with Storage, pgTAP, integration tests, types drift)
 ├── apps/
 │   └── mobile/              # @qabza/mobile: Expo SDK 58 dev build (Expo Router, NativeTabs), com.qabza.app
 │       ├── index.ts         #   entry: loads features/activity/recorder (defines the background task) before expo-router/entry
