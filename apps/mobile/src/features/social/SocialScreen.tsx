@@ -6,17 +6,18 @@ import { TopBar } from '@/components/ui/TopBar';
 import { useStrings } from '@/i18n';
 import { makeStyles } from '@/theme';
 
+import { FeedSegment } from './FeedSegment';
 import { FriendsScreen } from './FriendsScreen';
 import { LeaderboardScreen } from './LeaderboardScreen';
 
-type SocialSegment = 'boards' | 'friends';
+type SocialSegment = 'feed' | 'boards' | 'friends';
 
-/** Social tab: the leaderboards and friends, switched from the top bar. */
+/** Social tab: the feed, the leaderboards and friends, switched from the top bar. */
 export function SocialScreen() {
   const styles = useStyles();
   const t = useStrings();
   const s = t.socialSegments;
-  const [segment, setSegment] = useState<SocialSegment>('boards');
+  const [segment, setSegment] = useState<SocialSegment>('feed');
   return (
     <View style={styles.screen}>
       <TopBar>
@@ -26,6 +27,11 @@ export function SocialScreen() {
           value={segment}
           onChange={setSegment}
           segments={[
+            {
+              value: 'feed',
+              label: s.feed,
+              icon: { ios: 'list.bullet', android: 'view_agenda' },
+            },
             {
               value: 'boards',
               label: s.boards,
@@ -39,6 +45,7 @@ export function SocialScreen() {
           ]}
         />
       </TopBar>
+      {segment === 'feed' ? <FeedSegment /> : null}
       {segment === 'boards' ? <LeaderboardScreen /> : null}
       {segment === 'friends' ? <FriendsScreen inviteCode={undefined} /> : null}
     </View>

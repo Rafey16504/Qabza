@@ -39,6 +39,10 @@ export const en = {
     thisYear: (day: string, date: string, month: string, time: string) =>
       `${day} ${date} ${month}, ${time}`,
     otherYear: (date: string, month: string, year: string) => `${date} ${month} ${year}`,
+    /** A day without its time (the feed). */
+    todayDay: 'Today',
+    yesterdayDay: 'Yesterday',
+    thisYearDay: (day: string, date: string, month: string) => `${day} ${date} ${month}`,
   },
   activityTypes: {
     /** Picker and history labels. */
@@ -471,6 +475,37 @@ export const en = {
     boards: 'Boards',
     friends: 'Friends',
   },
+  feed: {
+    scopeLabel: 'Show',
+    scopes: { friends: 'Friends', everyone: 'Everyone' },
+    everyoneHint:
+      'Your friends, plus players who chose to show their activities. You can show yours in Account → Privacy and data.',
+    searchLabel: 'Search players or activities',
+    periodLabel: 'When',
+    periods: { today: 'Today', week: 'This week', month: 'This month', all: 'All time' },
+    you: 'You',
+    typeAndDay: (type: string, day: string) => `${type} · ${day}`,
+    distance: 'Distance',
+    time: 'Time',
+    claimed: 'Claimed',
+    rowLabel: (
+      who: string,
+      title: string,
+      type: string,
+      day: string,
+      distance: string,
+      time: string,
+      claimed: string,
+    ) => `${who}: ${title}, ${type}, ${day}. ${distance}, ${time}, claimed ${claimed}.`,
+    loading: 'Loading the feed',
+    loadingMore: 'Loading more activities',
+    loadMore: 'Load more',
+    loadFailed: "Couldn't load the feed. Pull down to try again.",
+    noMatches: 'No activities match your search.',
+    emptyFriends:
+      'No activities from you or your friends in this period yet. Add some under Friends.',
+    emptyEveryone: 'No shared activities in this period yet.',
+  },
   social: {
     leaderboardsTitle: 'Leaderboards',
     placeTitle: 'Place',
@@ -897,6 +932,12 @@ export const en = {
     dataBody: (days: number) =>
       `Each activity keeps a simplified route for your history. The full GPS detail (every location with its time) is deleted ${String(days)} days after the activity. Only you can see either.`,
     deleteNote: 'To delete everything, use Delete account on the Account screen.',
+    feedTitle: 'Public feed',
+    feedPublic: 'Show my activities in the public feed',
+    feedPublicBody:
+      "Anyone in Qabza can then see each finished activity's name, type, day, distance, time and land claimed under Everyone. Never your route, places or times of day. Friends always see them.",
+    feedLoadFailed: "Couldn't load your feed setting.",
+    feedSaveFailed: "Couldn't save your feed setting. Check your connection and try again.",
     removeTitle: (name: string) => `Remove ${name}?`,
     removeBody:
       'New activities will be stored and earn territory there again. What the zone already removed stays removed.',

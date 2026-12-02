@@ -34,6 +34,8 @@ const latinInUrdu = new Set([
   'record.allowAlwaysIos',
   'record.allowAlwaysAndroid',
   'dates.otherYear()',
+  'dates.thisYearDay()',
+  'feed.typeAndDay()',
 ]);
 
 describe('strings', () => {

@@ -9,6 +9,7 @@ import { FormError } from '@/components/ui/FormError';
 import { useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
+import { FeedPublicToggle } from '@/features/social/FeedPublicToggle';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 import { ExportDataButton } from './ExportDataButton';
@@ -101,6 +102,8 @@ export function PrivacyScreen() {
           ) : null}
         </View>
       )}
+
+      <FeedPublicToggle />
 
       <AppText variant="title" accessibilityRole="header" style={styles.section}>
         {t.privacy.dataTitle}

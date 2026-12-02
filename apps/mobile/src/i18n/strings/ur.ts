@@ -54,6 +54,9 @@ export const ur: Strings = {
     thisYear: (day: string, date: string, month: string, time: string) =>
       `${day} ${date} ${month}، ${time}`,
     otherYear: (date: string, month: string, year: string) => `${date} ${month} ${year}`,
+    todayDay: 'آج',
+    yesterdayDay: 'کل',
+    thisYearDay: (day: string, date: string, month: string) => `${day} ${date} ${month}`,
   },
   activityTypes: {
     label: { walk: 'چہل قدمی', run: 'دوڑ', cycle: 'سائیکل' },
@@ -488,6 +491,36 @@ export const ur: Strings = {
     boards: 'بورڈ',
     friends: 'دوست',
   },
+  feed: {
+    scopeLabel: 'دکھائیں',
+    scopes: { friends: 'دوست', everyone: 'سب' },
+    everyoneHint:
+      'آپ کے دوست، اور وہ کھلاڑی جنہوں نے اپنی سرگرمیاں دکھانا چنا۔ اپنی سرگرمیاں اکاؤنٹ ← پرائیویسی اور ڈیٹا میں دکھا سکتے ہیں۔',
+    searchLabel: 'کھلاڑی یا سرگرمیاں تلاش کریں',
+    periodLabel: 'کب',
+    periods: { today: 'آج', week: 'اس ہفتے', month: 'اس مہینے', all: 'ہمیشہ' },
+    you: 'آپ',
+    typeAndDay: (type: string, day: string) => `${type} · ${day}`,
+    distance: 'فاصلہ',
+    time: 'وقت',
+    claimed: 'قبضہ',
+    rowLabel: (
+      who: string,
+      title: string,
+      type: string,
+      day: string,
+      distance: string,
+      time: string,
+      claimed: string,
+    ) => `${who}: ${title}، ${type}، ${day}۔ ${distance}، ${time}، قبضہ ${claimed}۔`,
+    loading: 'فیڈ لوڈ ہو رہی ہے',
+    loadingMore: 'مزید سرگرمیاں لوڈ ہو رہی ہیں',
+    loadMore: 'مزید لوڈ کریں',
+    loadFailed: 'فیڈ لوڈ نہیں ہو سکی۔ دوبارہ کوشش کے لیے نیچے کھینچیں۔',
+    noMatches: 'کوئی سرگرمی آپ کی تلاش سے نہیں ملتی۔',
+    emptyFriends: 'اس عرصے میں آپ یا آپ کے دوستوں کی کوئی سرگرمی نہیں۔ "دوست" میں دوست بنائیں۔',
+    emptyEveryone: 'اس عرصے میں ابھی کوئی شیئر کی گئی سرگرمی نہیں۔',
+  },
   social: {
     leaderboardsTitle: 'لیڈر بورڈ',
     placeTitle: 'جگہ',
@@ -910,6 +943,12 @@ export const ur: Strings = {
     dataBody: (days: number) =>
       `ہر سرگرمی آپ کی تاریخ کے لیے ایک سادہ راستہ رکھتی ہے۔ مکمل GPS تفصیل (ہر مقام اپنے وقت کے ساتھ) سرگرمی کے ${String(days)} دن بعد ڈیلیٹ ہو جاتی ہے۔ دونوں صرف آپ دیکھ سکتے ہیں۔`,
     deleteNote: 'سب کچھ ڈیلیٹ کرنے کے لیے اکاؤنٹ کی سکرین پر "اکاؤنٹ ڈیلیٹ کریں" استعمال کریں۔',
+    feedTitle: 'پبلک فیڈ',
+    feedPublic: 'میری سرگرمیاں پبلک فیڈ میں دکھائیں',
+    feedPublicBody:
+      'پھر "سب" میں ہر کوئی آپ کی ہر مکمل سرگرمی کا نام، قسم، دن، فاصلہ، وقت اور قبضہ دیکھ سکے گا۔ آپ کا راستہ، جگہیں یا وقت کبھی نہیں۔ دوست انہیں ہمیشہ دیکھتے ہیں۔',
+    feedLoadFailed: 'آپ کی فیڈ کی ترتیب لوڈ نہیں ہو سکی۔',
+    feedSaveFailed: 'آپ کی فیڈ کی ترتیب محفوظ نہیں ہو سکی۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔',
     removeTitle: (name: string) => `${name} ہٹائیں؟`,
     removeBody:
       'نئی سرگرمیاں وہاں پھر سے محفوظ ہوں گی اور علاقہ کمائیں گی۔ جو کچھ زون پہلے ہٹا چکا ہے وہ ہٹا ہی رہے گا۔',
