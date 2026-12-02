@@ -139,7 +139,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `privacy_zones` trigger cuts saved routes. Corridor + loop maths live once in `private.line_corridor` / `line_loops`
   (capture and `project_route_capture` both call them). Snapping goes through `RoutingProvider` (`routing.ts`); only
   `mapboxDirections.ts` calls the Directions API. The followed route lives on the phone (`qabza.followRoute`) and is
-  cleared on sign out.
+  cleared on sign out. Auto-built loops (`autoLoop.ts`, pure, injected `path` / `project`) route a few candidates through
+  `RoutingProvider.path` (tuning in `autoLoopConfig`) and score only those with `project_route_capture`: never dozens.
 - Each Realtime watcher gets its own channel topic (supabase-js reuses a subscribed channel for the same topic and
   throws on new callbacks).
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,

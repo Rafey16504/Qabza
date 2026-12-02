@@ -22,7 +22,7 @@ type MapLayers = 'routes' | 'territory' | 'both';
 
 /**
  * My routes: a map of the player's routes (and/or territory), the list under it. Tapping a route selects it (bolder on
- * the map) and shows Follow / Rename / Delete; "Draw a route" opens the drawing screen.
+ * the map) and shows Follow / Rename / Delete; "Draw a route" opens the drawing screen, "Build a loop" the loop builder.
  */
 export function RoutesScreen() {
   const styles = useStyles();
@@ -82,6 +82,13 @@ export function RoutesScreen() {
               label={t.routes.draw}
               onPress={() => {
                 router.push('/routes/draw');
+              }}
+            />
+            <Button
+              label={t.routes.auto.open}
+              variant="secondary"
+              onPress={() => {
+                router.push('/routes/auto');
               }}
             />
             <ChipGroup

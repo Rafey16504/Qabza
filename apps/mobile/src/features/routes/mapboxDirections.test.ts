@@ -8,13 +8,20 @@ const to = { latitude: 31.501, longitude: 74.31 };
 
 describe('directionsUrl', () => {
   it('asks for one full GeoJSON path between the two points, lng first', () => {
-    const url = new URL(directionsUrl(from, to, 'walking', 'pk.test'));
+    const url = new URL(directionsUrl([from, to], 'walking', 'pk.test'));
     expect(url.pathname).toBe(
       '/directions/v5/mapbox/walking/74.300000,31.500000;74.310000,31.501000',
     );
     expect(url.searchParams.get('geometries')).toBe('geojson');
     expect(url.searchParams.get('overview')).toBe('full');
     expect(url.searchParams.get('access_token')).toBe('pk.test');
+  });
+
+  it('takes every point of a multi-point path in order', () => {
+    const url = new URL(directionsUrl([from, to, from], 'cycling', 'pk.test'));
+    expect(url.pathname).toBe(
+      '/directions/v5/mapbox/cycling/74.300000,31.500000;74.310000,31.501000;74.300000,31.500000',
+    );
   });
 
   it('cycles by bike, everything else on foot', () => {

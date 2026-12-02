@@ -45,7 +45,7 @@ Qabza/
 │           │                #   (Stack.Protected per auth status) → (auth)/ welcome (initial), sign-in (?mode=join|signIn),
 │           │                #   verify · loading · account-error · onboarding · (tabs)/ index (Map), record, profile/
 │           │                #   (Stack: index, activity/[id], account, privacy, privacy-zone, battery) · tour (signed in,
-│           │                #   full-screen modal) · record-options (form sheet) · routes/ (Stack: index = My routes, draw)
+│           │                #   full-screen modal) · record-options (form sheet) · routes/ (Stack: index = My routes, draw, auto)
 │           │                #   · legal/[doc] (terms | privacy, any status, modal)
 │           ├── features/
 │           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
@@ -89,7 +89,7 @@ Qabza/
 │           │                #   zones, planned routes + waypoints layers, onPress), geoJson.ts (MultiLineString → LatLng[][]),
 │           │                #   qabzaMapStyle.ts (qabzaNightStyle + qabzaDayStyle: Mapbox style spec over Streets v8),
 │           │                #   types.ts (LatLng, Basemap, MapBounds, MapViewport, MapTerritory, MapPlannedRoute), mapConfig.ts,
-│           │                #   mapBounds.ts (boundsOf, + test), circle.ts (circleRing, centerOf, + test), territoryStyle.ts (territoryStyleFor: mine/others),
+│           │                #   mapBounds.ts (boundsOf, + test), currentPosition.ts (one-off fix), circle.ts (circleRing, centerOf, + test), territoryStyle.ts (territoryStyleFor: mine/others),
 │           │                #   MapScreen (Map tab: area chip, first-visit tour), AreaChip, LocationRationale, RecenterButton, MapRoutesButton,
 │           │                #   useLocationAccess + locationAccess.ts (foreground permission state, + test); zones layer
 │           │   └── privacy/ #   privacyApi.ts (privacy_zones + add_privacy_zone / export_my_data, + test + .integration.test.ts),
@@ -100,7 +100,9 @@ Qabza/
 │           │                #   (my_routes / save_route / rename_route / delete / project_route_capture, + test + .integration.test.ts),
 │           │                #   followedRoute.ts (qabza.followRoute store), useMyRoutes, useRouteDrawing, useRouteProjection,
 │           │                #   RoutesScreen (map + list, show toggle), RouteRow (Follow / Rename / Delete), DrawRouteScreen,
-│           │                #   DrawToolbar, RouteProjectionCard, RouteBadge (Loop closed), SaveRouteForm
+│           │                #   DrawToolbar, RouteProjectionCard, RouteBadge (Loop closed), SaveRouteForm, useSaveRoute;
+│           │                #   auto loops: autoLoop.ts (waypoints, candidates, pickLoop, buildLoop, + test), useAutoLoop,
+│           │                #   AutoLoopScreen, AutoLoopOptions, TargetDistanceStepper (routing.ts `path` = multi-point request)
 │           │   └── territory/ # territoryApi.ts (territories_in_view RPC + own-capture Realtime, + test + .integration.test.ts),
 │           │                #   territoryViewport.ts (needsRefetch, + test), territoryConfig.ts, useTerritories, TerritoryCard
 │           ├── i18n/        #   strings/en.ts (every user-facing string, `Strings` type) + strings/ur.ts (typed against it);

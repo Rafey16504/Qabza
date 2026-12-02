@@ -11,6 +11,7 @@ import Mapbox, {
 } from '@rnmapbox/maps';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { I18nManager, StyleSheet } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { useStrings } from '@/i18n';
 import { env } from '@/lib/env';
@@ -180,6 +181,8 @@ interface QabzaMapProps {
   trail?: LatLng[] | LatLng[][];
   /** Open the map framed on this box instead of the default centre (e.g. a finished route). */
   fitBounds?: MapBounds;
+  /** Move the camera to frame this box each time a new one is given (e.g. a freshly built loop). */
+  frameBounds?: MapBounds;
   /** Territory shapes, drawn under the trail. */
   territories?: MapTerritory[];
   /** Privacy zones, drawn over territory and under the trail. */
@@ -205,6 +208,7 @@ export function QabzaMap({
   bottomInset = 0,
   trail,
   fitBounds,
+  frameBounds,
   territories,
   zones,
   plannedRoutes,
@@ -265,6 +269,23 @@ export function QabzaMap({
     shownStyleRef.current = styleJson;
     swappingStyleRef.current = true;
   }, [styleJson]);
+
+  const reducedMotion = useReducedMotion();
+  useEffect(() => {
+    if (!mapLoaded || !frameBounds) return;
+    cameraRef.current?.fitBounds(
+      [frameBounds.east, frameBounds.north],
+      [frameBounds.west, frameBounds.south],
+      [
+        mapConfig.fitPaddingPt + topInset,
+        mapConfig.fitPaddingPt,
+        mapConfig.fitPaddingPt + bottomInset,
+        mapConfig.fitPaddingPt,
+      ],
+      reducedMotion ? 0 : mapConfig.frameAnimationMs,
+    );
+    // Insets and the motion setting rarely change; reframing on them is harmless.
+  }, [frameBounds, mapLoaded, topInset, bottomInset, reducedMotion]);
 
   const ornament = { bottom: 8 + bottomInset };
   return (

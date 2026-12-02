@@ -12,4 +12,6 @@ export const mapConfig = {
   viewportSettleMs: 250,
   /** Space (pt) kept between a fitted route and the map's edges. */
   fitPaddingPt: 40,
+  /** How long the camera takes to frame a new box (frameBounds); 0 with reduced motion. */
+  frameAnimationMs: 600,
 } as const;

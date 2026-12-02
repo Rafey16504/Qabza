@@ -14,7 +14,7 @@ claims the area a closed loop encloses. Ownership is kept internally on a fine g
 captures become contests instead of whole-polygon steals; players see smooth territory on the map. Launches in
 Pakistan first.
 
-**Status**: Steps 1–19 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
+**Status**: Steps 1–22 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
 CI), `packages/shared`, and `apps/mobile` (Expo SDK 58 dev build, Expo Router with Map / Record / Profile placeholder
 tabs, running on the Android emulator), and a local Supabase stack (`supabase/`: PostGIS, pgTAP,
 `public.profiles` with RLS + signup trigger; types generated into `packages/shared`), and step 4 auth (email OTP via
@@ -56,9 +56,11 @@ segments; server-side search by name / type / period with keyset paging, rename 
 activities that earned nothing with the reason, dismissable one by one or all, plus uploads still on the phone), and step 21 routes I (Routes from the map: draw with
 tap-to-add points, snap to paths via Mapbox Directions behind `RoutingProvider`, undo / redo / clear, live distance,
 server-projected capture (new / taken / mine) and "Loop closed"; `public.routes` owner-only with zones cut out; follow a
-saved route under the live trail from `RouteSlot`).
+saved route under the live trail from `RouteSlot`), and step 22 auto-built loops (Routes → Build a loop: target
+distance with less / more, start near me or at the map centre, "prefer new land" scoring 3 routed candidates by
+projected new + taken area, new loop, save; shared routes deferred, and public with no option when built).
 Next: the rest of the game loop modelled on a reference app's features
-(steps 22–26: auto-built and shared routes, progression, social, seasons, watch sync) before
+(steps 23–26: progression, social, seasons, watch sync) before
 launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`

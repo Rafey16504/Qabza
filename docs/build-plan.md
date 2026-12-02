@@ -404,6 +404,9 @@ Map header modes: Solo (today's map), Private (a private game among invited frie
 and Club (members' territory shown as one team colour). Friends by invite code/link, clubs with join/leave,
 leaderboards (city / neighbourhood by area held, weekly). Every new owner group gets a pattern plus a colour
 (DESIGN.md rule). Private games need their own cells table or a game_id on cells: design and EXPLAIN it first.
+From step 22 (deferred here): shared routes. Owner's call: a shared route is public, no per-route visibility option.
+Still ask: hide the start/end beyond privacy zones (trim first/last 200 m?). Needs a column + a non-owner read path
+(`routes` is owner-only RLS, `my_routes` filters by owner) and the owner's zones applied at read time (`private.clip_route`).
 ```
 
 ### Step 25: Seasons, collectables and competitions (decision first)
@@ -621,6 +624,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   `prepare_route` + a `privacy_zones` insert trigger, `project_route_capture` (no writes), corridor/loop maths moved into
   `private.line_corridor` / `line_loops` (capture unchanged). App: `features/routes`, `app/routes/` (index, draw), `RenameField`
   (was RenameActivity), `mapColors.plan`, QabzaMap `onPress` / `plannedRoutes` / `waypoints`. Nothing seen on screen: checks in 26b.
+- Step 22 (routes II, 2026-12-02): owner deferred sharing (moved to step 24; public, no per-route option). No migration.
+  Routes → Build a loop (`app/routes/auto`, `AutoLoopScreen`): `autoLoop.ts` = 3 candidates (waypoint square on a circle
+  through the start, one `RoutingProvider.path` call each, resized once if >20 % off), "prefer new land" scores them with
+  `project_route_capture`. QabzaMap gained `frameBounds`; `useSaveRoute` shared with Draw. 26b checks: build/new loop/save
+  near me + map centre, failure messages, camera framing, Urdu + 2× text. Local typecheck: typed routes list `/routes/index`.
 
 ---
 

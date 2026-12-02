@@ -22,4 +22,12 @@ export class RoutingError extends Error {
 export interface RoutingProvider {
   /** A path on foot or by bike from one point to the next, both ends included. Throws RoutingError. */
   leg(from: LatLng, to: LatLng, profile: RoutingProfile, signal?: AbortSignal): Promise<LatLng[]>;
+  /**
+   * One path through every point in order (at most `maxPathPoints`), e.g. a loop that starts and ends at the same
+   * point. Throws RoutingError.
+   */
+  path(points: LatLng[], profile: RoutingProfile, signal?: AbortSignal): Promise<LatLng[]>;
 }
+
+/** Most points one path request may carry (Mapbox Directions allows 25 for walking and cycling). */
+export const maxPathPoints = 25;
