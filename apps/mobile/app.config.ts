@@ -11,6 +11,24 @@ const env = parsePublicEnv(process.env);
 
 const BUNDLE_ID = 'com.qabza.app';
 
+// Google sign-in on iOS returns to the app through its iOS client's reversed id; Android needs no URL scheme.
+const googleIosUrlScheme = env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.split('.').reverse().join('.');
+
+const googleSignInPlugin: [string, { iosUrlScheme: string }][] = googleIosUrlScheme
+  ? [['@react-native-google-signin/google-signin', { iosUrlScheme: googleIosUrlScheme }]]
+  : [];
+
+// Source maps go to Sentry only from EAS builds that have SENTRY_AUTH_TOKEN (an EAS secret); local builds skip it.
+const sentryPlugin: [string, Record<string, unknown>] = [
+  '@sentry/react-native/expo',
+  {
+    organization: process.env.SENTRY_ORG,
+    project: process.env.SENTRY_PROJECT,
+    url: 'https://sentry.io/',
+    disableAutoUpload: process.env.SENTRY_AUTH_TOKEN === undefined,
+  },
+];
+
 const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Qabza',
@@ -24,6 +42,8 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: BUNDLE_ID,
     icon: './assets/expo.icon',
+    // Sign in with Apple (step 27) needs a paid Apple developer account; off until EXPO_PUBLIC_APPLE_SIGN_IN=on.
+    usesAppleSignIn: env.EXPO_PUBLIC_APPLE_SIGN_IN === 'on',
     supportsTablet: false,
   },
   android: {
@@ -47,6 +67,9 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
     // Health Connect (step 26) needs Android 8+; its plugin adds the permission-rationale intent and alias.
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
     'react-native-health-connect',
+    ...(env.EXPO_PUBLIC_APPLE_SIGN_IN === 'on' ? ['expo-apple-authentication'] : []),
+    ...googleSignInPlugin,
+    sentryPlugin,
     // English + Urdu (step 18). RTL stays supported; the app sets the direction itself from the chosen language
     // (I18nManager.forceRTL + reload), and supportedLocales lets iOS treat Urdu as a language the app has.
     ['expo-localization', { supportsRTL: true, supportedLocales: ['en', 'ur'] }],

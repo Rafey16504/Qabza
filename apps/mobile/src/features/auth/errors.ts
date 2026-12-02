@@ -9,7 +9,8 @@ interface ErrorLike {
   message?: string | undefined;
 }
 
-type AuthMessage = keyof Strings['auth']['errors'];
+export type AuthErrorKey = keyof Strings['auth']['errors'];
+type AuthMessage = AuthErrorKey;
 
 const byCode: Record<string, AuthMessage> = {
   otp_expired: 'otpExpired',
@@ -18,13 +19,14 @@ const byCode: Record<string, AuthMessage> = {
   email_address_invalid: 'emailInvalid',
   signup_disabled: 'signupDisabled',
   user_banned: 'userBanned',
+  provider_disabled: 'providerDisabled',
 };
 
 export function authErrorMessage(error: unknown, t: Strings): string {
   return t.auth.errors[authErrorKey(error)];
 }
 
-function authErrorKey(error: unknown): AuthMessage {
+export function authErrorKey(error: unknown): AuthMessage {
   if (typeof error !== 'object' || error === null) return 'fallback';
   const { code, status, name, message } = error as ErrorLike;
   const known = code === undefined ? undefined : byCode[code];

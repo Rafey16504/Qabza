@@ -36,4 +36,20 @@ describe('parsePublicEnv', () => {
     expect(run).toThrow(/EXPO_PUBLIC_MAPBOX_TOKEN/);
     expect(run).not.toThrow(new RegExp(secretLike));
   });
+
+  it('leaves the optional step-27 features off when blank, and checks them when set', () => {
+    const blank = {
+      ...valid,
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: '',
+      EXPO_PUBLIC_SENTRY_DSN: '',
+      EXPO_PUBLIC_APPLE_SIGN_IN: '',
+    };
+    expect(parsePublicEnv(blank)).toEqual(valid);
+    expect(() => parsePublicEnv({ ...valid, EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 'abc' })).toThrow(
+      /EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID/,
+    );
+    expect(() => parsePublicEnv({ ...valid, EXPO_PUBLIC_APPLE_SIGN_IN: 'yes' })).toThrow(
+      /EXPO_PUBLIC_APPLE_SIGN_IN/,
+    );
+  });
 });

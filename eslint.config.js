@@ -20,6 +20,8 @@ export default defineConfig(
     'packages/shared/src/database.types.ts',
     'apps/mobile/android/',
     'apps/mobile/ios/',
+    // CommonJS config read only by Metro (Sentry's wrapper); outside every tsconfig.
+    'apps/mobile/metro.config.js',
     'apps/mobile/expo-env.d.ts',
   ]),
   js.configs.recommended,
