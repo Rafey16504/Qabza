@@ -73,6 +73,7 @@ python scripts/seed_history.py --email EMAIL [--long-name --cells N]  # LOCAL on
 python scripts/seed_history.py --email EMAIL --clear [--name NAME]     # remove it (and restore the display name)
 python scripts/brand_icons.py [--check]              # render app icon / adaptive layers / splash / iOS icon (docs/DESIGN.md §8)
 python scripts/field_report.py --email EMAIL [--last N]   # LOCAL only: gaps, accuracy, speeds vs anti-cheat, flags, capture per activity
+python scripts/skin_patterns.py [--check]           # render territory skin tiles into apps/mobile/assets/skins (docs/DESIGN.md §2)
 ```
 Git Bash rewrites `/sdcard/...` paths for adb; set `MSYS_NO_PATHCONV=1` when calling adb directly.
 
@@ -93,7 +94,8 @@ npx supabase db advisors         # security/performance lints before committing 
 Capture runs by itself: pg_cron calls `private.run_capture_worker()` every 10 s (results in `public.capture_results`,
 failures in `cron.job_run_details`); re-run one with `select private.requeue_capture('<activity id>')` in Studio.
 Raw trails older than 30 days are deleted hourly by `private.expire_raw_trails()` (pg_cron `expire-raw-trails`);
-activities keep their simplified `route`. Territory shapes rebuild with each capture; after a bulk change or a `private.territory_config` tweak run
+activities keep their simplified `route`. Finished seasons and city weeks are recorded hourly by `private.finalize_contests()` (pg_cron
+`finalize-contests`, a day after each ends); run it by hand in Studio to record them early in a local test. Territory shapes rebuild with each capture; after a bulk change or a `private.territory_config` tweak run
 `select private.rebuild_all_territories()` (~18 s for the 200-player seed).
 Sign-in codes land in Mailpit (http://127.0.0.1:54324). After changing `supabase/config.jsonc` or `supabase/templates/`,
 restart the stack (`npm run db:stop` then `npm run db:start`).
@@ -119,4 +121,4 @@ gives the install steps (GitHub macOS runner builds, xtool in WSL signs with a f
 
 ---
 
-**Last Updated**: 2026-12-01
+**Last Updated**: 2026-12-02

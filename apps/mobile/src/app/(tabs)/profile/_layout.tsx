@@ -21,6 +21,8 @@ export default function ProfileLayout() {
       <Stack.Screen name="leaderboards" options={{ title: t.social.leaderboardsTitle }} />
       <Stack.Screen name="place/[id]" options={{ title: t.social.placeTitle }} />
       <Stack.Screen name="friends" options={{ title: t.social.friendsTitle }} />
+      <Stack.Screen name="competitions" options={{ title: t.seasons.competitionsTitle }} />
+      <Stack.Screen name="badges" options={{ title: t.seasons.badgesTitle }} />
     </Stack>
   );
 }

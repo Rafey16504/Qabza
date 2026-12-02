@@ -57,6 +57,10 @@ broke.
 - **Mine: magenta, solid 3 pt outline, 28 % fill. Others: turquoise, dashed 2 pt outline, 18 % fill.** The outline
   pattern differs too, so colour is never the only cue. If a colour pair fails the CVD test, adjust lightness; never
   drop the pattern rule.
+- **Territory skins** (step 25, `scripts/skin_patterns.py` → `assets/skins/`): stripes, dots, chevrons, jaali, phool.
+  A 24 pt tile in one neutral ink (the text colour: pale at 55 % on the night map, dark at 45 % by day), drawn over the
+  owner's fill and **under** the outlines, so a skin never hides the mine / others colour or outline difference. New
+  skins follow the same rule: ink only, no colour of their own.
 - Privacy zones are neutral (`mapColors.zone`), dashed, so they never read as anyone's territory.
 - The trail is the text colour on a casing of the background colour: readable over every fill and both territories.
 - Planned routes (`mapColors.plan`: marigold at night, deep amber `#A35400` by day) are dashed on the trail casing,

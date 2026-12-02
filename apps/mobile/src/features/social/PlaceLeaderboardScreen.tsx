@@ -9,9 +9,9 @@ import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
-import { fetchLeaderboard, type Board } from './leaderboardApi';
+import { boards, fetchLeaderboard, type Board } from './leaderboardApi';
 import { LeaderboardList } from './LeaderboardList';
-import { useRemote } from './useRemote';
+import { useRemote } from '@/lib/useRemote';
 
 interface PlaceLeaderboardScreenProps {
   placeId: string;
@@ -19,13 +19,11 @@ interface PlaceLeaderboardScreenProps {
   initialBoard: Board;
 }
 
-const boards: readonly Board[] = ['week', 'held'];
-
 const logLoadFailed = (error: unknown) => {
   logCode('Place leaderboard fetch failed', error);
 };
 
-/** Leaderboards → a place: everyone's land inside it, this week or all time. */
+/** Leaderboards → a place: everyone's land inside it, this week, this season or all time. */
 export function PlaceLeaderboardScreen({
   placeId,
   name,
@@ -69,7 +67,10 @@ export function PlaceLeaderboardScreen({
       />
       <AppText variant="caption">{s.boardHints[board]}</AppText>
       <FormError message={failed ? s.loadFailed : null} />
-      <LeaderboardList entries={data} emptyText={board === 'week' ? s.emptyWeek : s.emptyHeld} />
+      <LeaderboardList
+        entries={data}
+        emptyText={{ week: s.emptyWeek, season: s.emptySeason, held: s.emptyHeld }[board]}
+      />
     </ScrollView>
   );
 }

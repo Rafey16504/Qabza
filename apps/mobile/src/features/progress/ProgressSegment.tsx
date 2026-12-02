@@ -6,6 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { FormError } from '@/components/ui/FormError';
 import { ProfileStats } from '@/features/history/ProfileStats';
 import { useProfileStats } from '@/features/history/useProfileStats';
+import { SeasonCard } from '@/features/seasons/SeasonCard';
 import { SocialLinks } from '@/features/social/SocialLinks';
 import { useStrings } from '@/i18n';
 import { makeStyles, spacing, useTheme } from '@/theme';
@@ -22,7 +23,7 @@ interface ProgressSegmentProps {
   state: ProgressState;
 }
 
-/** Profile → Progress: level and XP, totals, personal bests, getting-started challenges and rivals. */
+/** Profile → Progress: level and XP, the season, totals, personal bests, getting-started challenges and rivals. */
 export function ProgressSegment({ header, state }: ProgressSegmentProps) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -56,6 +57,7 @@ export function ProgressSegment({ header, state }: ProgressSegmentProps) {
       {header}
       <FormError message={failed || statsFailed ? t.profile.loadFailed : null} />
       <LevelCard progress={progress} />
+      <SeasonCard />
       <SocialLinks />
       <ProfileStats stats={stats} />
       <PersonalBests progress={progress} />

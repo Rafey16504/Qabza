@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isDetachedRow, parseLeaderboard, parsePlaces } from './leaderboardApi';
+import { isDetachedRow, parseLeaderboard, parsePlaces, toBoard } from './leaderboardApi';
 
 const row = (place: number, extra: Record<string, unknown> = {}) => ({
   place,
@@ -77,5 +77,14 @@ describe('parsePlaces', () => {
         players: 3,
       },
     ]);
+  });
+});
+
+describe('toBoard', () => {
+  it('reads a board from a route param, falling back to the week', () => {
+    expect(toBoard('season')).toBe('season');
+    expect(toBoard('held')).toBe('held');
+    expect(toBoard('month')).toBe('week');
+    expect(toBoard(undefined)).toBe('week');
   });
 });

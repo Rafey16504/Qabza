@@ -12,7 +12,7 @@ import {
   type Friend,
   type RequestResult,
 } from './friendsApi';
-import { useRemote } from './useRemote';
+import { useRemote } from '@/lib/useRemote';
 
 export interface FriendsState {
   /** Null until loaded. */

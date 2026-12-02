@@ -149,10 +149,17 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **Social** (`features/social`, migration 16): friendships are written only by `request_friend` / `accept_friend`
   (definer in `private`, `auth.uid()` rows) and deleted by RLS; players are found only by invite code, never by name.
   Leaderboards come only from `public.leaderboard` / `leaderboard_regions` (definer behind invoker): names, picture
-  paths and areas, never ids, cells, places of activity or times. Weekly = `private.week_cells` (finished, unflagged,
-  since Monday in `social_config.week_time_zone`); held = `private.held_cells`. Places are cell boxes in
+  paths and areas, never ids, cells, places of activity or times. Boards: `week` / `season` (land gained, finished +
+  unflagged, since Monday / the 1st in `social_config.week_time_zone`) and `held` (`private.held_cells`). Places are cell boxes in
   `private.regions` (names in both languages come from the server). Other players' pictures go through one batched
   `avatarUrls` call per list.
+- **Seasons, competitions, badges, skins** (`features/seasons`, migration 17): non-cash only. Every board of "land
+  gained" reads `private.gained_cells(from, to, box)` (week / season / competitions / results); `board_cells` picks the
+  board. Finished seasons and city weeks are written once by `private.finalize_contests` (cron, after `results_grace`)
+  into `season_results` / `competition_results`; nothing else writes them. Badges are derived by `private.my_badges`
+  (milestones) + those results; each badge id has a name and a `badgeHow` in the strings and a `badgeMeasure`. Skins
+  are written only by `set_territory_skin` (refuses locked ones); a new skin = a `private.skins` row, a pattern in
+  `scripts/skin_patterns.py`, `skinIds` + `skinTiles`, and a name. Patterns draw under the territory outlines.
 - **The profile picture** is `avatars/<uid>/avatar.jpg` (private bucket, JPEG ≤ 512 KB, Storage RLS on that exact
   path), resized to 512 px on the phone (`pickAvatar`). Storage files don't cascade: `deleteAccount` removes it
   through the Storage API before `delete_account`, and stops if that fails.
@@ -193,6 +200,7 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults, through
   `lib/preferences.ts` (`readPreference` / `writePreference`): `qabza.language`, `qabza.tourSeen`,
   `qabza.recordOptions`, `qabza.followRoute`.
+- Server data loaded on focus goes through `lib/useRemote` (newest answer only, null while a new `load` runs).
 
 ## Accessibility (WCAG 2.1 AA)
 

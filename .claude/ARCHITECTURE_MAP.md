@@ -36,16 +36,18 @@ Qabza/
 │       ├── plugins/         #   our config plugins (applied by wrapping in app.config.ts): withAndroidDialogTheme (Alert accent +
 │       │                    #   surface per scheme), withLocalCleartext (http only when the Supabase URL is http: field-test APKs)
 │       ├── .env.example     #   app env names (Supabase URL + key, Mapbox public token); copy to apps/mobile/.env
-│       ├── assets/          #   icon, adaptive icon layers, splash, expo.icon (iOS): rendered by scripts/brand_icons.py
+│       ├── assets/          #   icon, adaptive icon layers, splash, expo.icon (iOS): rendered by scripts/brand_icons.py;
+│       │                    #   skins/<skin>-<dark|light>[@2x|@3x].png territory skin tiles (scripts/skin_patterns.py)
 │       ├── vitest.config.ts #   unit tests for plain TS (src/**/*.test.ts), no RN runtime
 │       ├── vitest.integration.config.mts # *.integration.test.ts against the local stack (keys from `supabase status`)
 │       └── src/
 │           ├── expo-types.d.ts # committed twin of the generated expo-env.d.ts (CI has no `expo start`)
+│           ├── assets.d.ts  #   `*.png` imports → ImageSourcePropType
 │           ├── app/         #   routes only. _layout.tsx: fonts → I18nProvider → theme → AuthProvider + SessionGate
 │           │                #   (Stack.Protected per auth status) → (auth)/ welcome (initial), sign-in (?mode=join|signIn),
 │           │                #   verify · loading · account-error · onboarding · (tabs)/ index (Map), record, profile/
 │           │                #   (Stack: index, activity/[id], account, privacy, privacy-zone, battery, leaderboards,
-│           │                #   place/[id], friends = invite-link target) · tour (signed in,
+│           │                #   place/[id], friends = invite-link target, competitions, badges) · tour (signed in,
 │           │                #   full-screen modal) · record-options (form sheet) · routes/ (Stack: index = My routes, draw, auto)
 │           │                #   · legal/[doc] (terms | privacy, any status, modal)
 │           ├── features/
@@ -82,10 +84,14 @@ Qabza/
 │           │                #   streak), PersonalBests, ChallengeList, RivalList, ProfileAvatar (Profile header)
 │           │   └── social/  #   friendsApi.ts (my_friend_code / request_friend / accept_friend / my_friends, RLS delete,
 │           │                #   + test + .integration.test.ts), leaderboardApi.ts (leaderboard / leaderboard_regions, + test),
-│           │                #   useRemote (focus load, newest answer only), useFriends, useAvatarUrls (batched signed URLs),
-│           │                #   LeaderboardScreen (week / all time × everyone / friends / by place), PlaceLeaderboardScreen,
+│           │                #   useFriends, useAvatarUrls (batched signed URLs),
+│           │                #   LeaderboardScreen (week / season / all time × everyone / friends / by place), PlaceLeaderboardScreen,
 │           │                #   LeaderboardList + LeaderboardRow, PlaceList, PlayerAvatar, FriendsScreen (code + share invite),
 │           │                #   AddFriendForm, FriendRow, SocialLinks (Progress → Leaderboards / Friends)
+│           │   └── seasons/ #   seasonsApi.ts (competitions / my_badges / my_skins / set_territory_skin, badge ids + measures,
+│           │                #   + .integration.test.ts), timeLeft.ts + seasonFormat.ts (season name, time left, badge units),
+│           │                #   seasons.test.ts, useBadges; SeasonCard (Progress: season, time left, rank, links),
+│           │                #   CompetitionsScreen + CompetitionRow, BadgesScreen + BadgeTile + SkinOption (skin radio list)
 │           │   └── history/ #   historyApi.ts (my_activities with filters / my_activity / my_stats / rename_activity, + test +
 │           │                #   .integration.test.ts), historyPaging.ts (merge a reloaded first page, + test), historyFormat.ts +
 │           │                #   activityStatusText.ts (+ tests), activityPeriod.ts (When chips → range, + test),
@@ -99,7 +105,8 @@ Qabza/
 │           │   └── map/     #   QabzaMap.tsx (the ONLY @rnmapbox/maps import; ESLint enforces it; trail, territory,
 │           │                #   zones, planned routes + waypoints layers, onPress), geoJson.ts (MultiLineString → LatLng[][]),
 │           │                #   qabzaMapStyle.ts (qabzaNightStyle + qabzaDayStyle: Mapbox style spec over Streets v8),
-│           │                #   types.ts (LatLng, Basemap, MapBounds, MapViewport, MapTerritory, MapPlannedRoute), mapConfig.ts,
+│           │                #   types.ts (LatLng, Basemap, MapBounds, MapViewport, MapTerritory + skin, MapPlannedRoute), mapConfig.ts,
+│           │                #   skins.ts (skin ids, pattern image names) + skinImages.ts (tiles; skin fill-pattern layer under outlines),
 │           │                #   mapBounds.ts (boundsOf, + test), currentPosition.ts (one-off fix), circle.ts (circleRing, centerOf, + test), territoryStyle.ts (territoryStyleFor: mine/others),
 │           │                #   MapScreen (Map tab: area chip, first-visit tour), AreaChip, LocationRationale, RecenterButton, MapRoutesButton,
 │           │                #   useLocationAccess + locationAccess.ts (foreground permission state, + test); zones layer
@@ -127,7 +134,7 @@ Qabza/
 │           │                #   useTheme.ts (useTheme, makeStyles: system scheme × language script); index.ts = the one entry
 │           ├── components/ui/ # generic UI: AppText, Button (pill), PressableScale, Card, StatTile, TextField, Checkbox, ChipGroup, SegmentedControl,
 │           │                #   FormError (announced), FormScreen, RenameField, BulletList, Wordmark, Icon (expo-symbols, fixed size at any font scale)
-│           └── lib/         #   preferences.ts (qabza.* AsyncStorage prefs via Zod), formatArea.ts (+ formatAreaParts) + formatNumber.ts (+ tests), useScaledBasis.ts (tile flexBasis × font scale), logCode.ts, env.ts (reads EXPO_PUBLIC_*) + publicEnv.ts (Zod schema, + .test.ts), supabase.ts
+│           └── lib/         #   useRemote.ts (focus load, newest answer only), preferences.ts (qabza.* AsyncStorage prefs via Zod), formatArea.ts (+ formatAreaParts) + formatNumber.ts (+ tests), useScaledBasis.ts (tile flexBasis × font scale), logCode.ts, env.ts (reads EXPO_PUBLIC_*) + publicEnv.ts (Zod schema, + .test.ts), supabase.ts
 │                            #   (typed client, AppState auto-refresh), largeSecureStore.ts (encrypted session storage)
 │                            #   android/ ios/ are generated by `expo run:*` (CNG) and gitignored
 ├── docs/
@@ -168,13 +175,17 @@ Qabza/
 │   │                        #   16 social (social_config, regions = city/country cell boxes, friend_codes, public.friendships,
 │   │                        #      request/accept_friend, my_friends, leaderboard + leaderboard_regions, avatars readable by all
 │   │                        #      signed-in players, activities.ended_at index, export includes friendships)
+│   │                        #   17 seasons + competitions (gained_cells / board_cells, 'season' board, season_config,
+│   │                        #      season_results + competition_results by finalize_contests cron, competitions(), badges +
+│   │                        #      my_badges, skins + territory_skins + my_skins / set_territory_skin, territories_in_view.skin)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py
 ├── scripts/                 # Python (stdlib) scripts for repeated chores (CLAUDE.md rule 5): emu_ui.py, gpx_fixtures.py, gpx_playback.py,
 │                            #   seed_territories.py (local fake city), seed_history.py (Profile worst-case data),
 │                            #   brand_icons.py (app icon, adaptive layers, splash, iOS icon from one geometry),
-│                            #   field_report.py (field-test recording quality + capture per activity, no coordinates)
+│                            #   field_report.py (field-test recording quality + capture per activity, no coordinates),
+│                            #   skin_patterns.py (territory skin tiles, dark + light ink, 1x/2x/3x)
 ├── package.json             # npm workspaces (apps/*, packages/*), root scripts, Node 26 pin (volta + engines)
 ├── tsconfig.base.json       # strict compiler options every workspace extends
 ├── tsconfig.json            # typechecks the root config files only

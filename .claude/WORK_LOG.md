@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-02: Step 25 seasons: monthly season board, automatic weekly city competitions with time left, 12 badges and badge-unlocked territory skins (non-cash rewards only).
 - 2026-12-02: Step 24: Social: friends by invite code (requests, accept, remove, share link), leaderboards for this week and all time (everyone, friends, or by city/country), and profile pictures visible to all players.
 - 2026-12-02: Step 23: Progress: server-computed XP (distance + new + taken land, daily streak bonus) and levels, XP bar, rivals by name, personal bests, getting-started challenges and a private profile picture.
 - 2026-12-02: Step 22: Routes II: Build a loop (target distance with less / more, start near me or at the map centre, "prefer new land" scoring a few routed candidates by projected new + taken area, new loop, save); shared routes deferred.

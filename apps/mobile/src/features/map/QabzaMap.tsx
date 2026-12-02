@@ -3,6 +3,7 @@ import Mapbox, {
   type CameraStop,
   CircleLayer,
   FillLayer,
+  Images,
   LineLayer,
   LocationPuck,
   MapView,
@@ -20,6 +21,8 @@ import { makeStyles, useTheme, type ColorScheme } from '@/theme';
 import { circleRing } from './circle';
 import { mapConfig } from './mapConfig';
 import { firstLabelLayerId, qabzaDayStyle, qabzaNightStyle } from './qabzaMapStyle';
+import { skinTiles } from './skinImages';
+import { patternInk, skinIds, skinImageId, type PatternSkinId } from './skins';
 import { territoryStyleFor } from './territoryStyle';
 import type {
   Basemap,
@@ -44,6 +47,15 @@ const schemeBasemap: Record<ColorScheme, Basemap> = { dark: 'night', light: 'day
 const toPosition = ({ longitude, latitude }: LatLng): [number, number] => [longitude, latitude];
 
 const isMine = ['==', ['get', 'mine'], true] as const;
+const hasPattern = ['!=', ['get', 'skin'], 'plain'] as const;
+const patternSkins = skinIds.filter((id): id is PatternSkinId => id !== 'plain');
+
+/** Every pattern tile for one basemap's ink, registered once with the map. */
+function patternImages(basemap: Basemap) {
+  return Object.fromEntries(
+    patternSkins.map((skin) => [skinImageId(skin, basemap), skinTiles[skin][patternInk[basemap]]]),
+  );
+}
 const isDraft = ['==', ['get', 'draft'], true] as const;
 const isSelected = ['==', ['get', 'selected'], true] as const;
 
@@ -112,7 +124,7 @@ function territoryCollection(territories: MapTerritory[]): GeoJSON.FeatureCollec
     features: territories.map((t) => ({
       type: 'Feature',
       id: t.key,
-      properties: { key: t.key, mine: t.isMine },
+      properties: { key: t.key, mine: t.isMine, skin: t.skin },
       geometry: { type: 'MultiPolygon', coordinates: t.coordinates },
     })),
   };
@@ -256,7 +268,20 @@ export function QabzaMap({
       });
   }, [follow]);
 
-  const styleJson = basemapJson[basemap ?? schemeBasemap[scheme]];
+  const activeBasemap = basemap ?? schemeBasemap[scheme];
+  const styleJson = basemapJson[activeBasemap];
+  const skinImages = useMemo(() => patternImages(activeBasemap), [activeBasemap]);
+  const skinStyle = useMemo(
+    () => ({
+      fillPattern: [
+        'concat',
+        'qabza-skin-',
+        ['get', 'skin'],
+        `-${patternInk[activeBasemap]}`,
+      ] as const,
+    }),
+    [activeBasemap],
+  );
   const cameraRef = useRef<ComponentRef<typeof Camera>>(null);
   // A basemap swap (the system switching light/dark) moves the camera back to the player even when they had
   // panned away, so keep the last camera and put it back once the new style has loaded.
@@ -362,6 +387,7 @@ export function QabzaMap({
           }
         }}
       />
+      <Images images={skinImages} />
       <ShapeSource
         id="qabza-territory"
         shape={territoryShape}
@@ -375,6 +401,13 @@ export function QabzaMap({
           id="qabza-territory-fill"
           belowLayerID={firstLabelLayerId}
           style={layers.territoryFill}
+        />
+        {/* The owner's skin over the fill and under the outlines, so mine vs others keeps its outline. */}
+        <FillLayer
+          id="qabza-territory-skin"
+          belowLayerID={firstLabelLayerId}
+          filter={hasPattern}
+          style={skinStyle}
         />
         <LineLayer
           id="qabza-territory-others"
