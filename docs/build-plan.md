@@ -534,6 +534,9 @@ From step 27: Sign in with Apple is wired (`appleAuth.ts`, nonce) but off: it ne
 the bundle id in Supabase → Apple → Client IDs, and App Store rule 5.1.1(v): deleting an account must revoke the Apple
 token (Supabase admin or Apple's revoke endpoint, server-side). Google on iOS needs an iOS OAuth client
 (`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, which also sets the URL scheme) appended to Supabase's Google Client IDs.
+From step 28: iOS push needs an APNs key (paid Apple developer account) via `eas credentials -p ios`; a free Apple ID /
+xtool build gets no push token, so Account → Notifications shows "can't receive" there (expected). Check the iOS
+permission prompt appears only after a type is turned on, and a tapped push opens the right screen.
 ```
 
 ## Phase 9: Device testing (last, owner 2026-12-02)
