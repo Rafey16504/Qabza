@@ -242,6 +242,6 @@ const useStyles = makeStyles(({ colors }) =>
       backgroundColor: colors.surfaceRaised,
     },
     // Above the attribution row (~32pt tall) and the panel's overlap; the end edge (left in Urdu).
-    recenter: { position: 'absolute', end: edgePt, bottom: 40 + mapPanelOverlapPt },
+    recenter: { position: 'absolute', end: edgePt, bottom: mapPanelOverlapPt + spacing.xxxl },
   }),
 );
