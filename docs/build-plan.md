@@ -540,6 +540,11 @@ token (Supabase admin or Apple's revoke endpoint, server-side). Google on iOS ne
 From step 28: iOS push needs an APNs key (paid Apple developer account) via `eas credentials -p ios`; a free Apple ID /
 xtool build gets no push token, so Account → Notifications shows "can't receive" there (expected). Check the iOS
 permission prompt appears only after a type is turned on, and a tapped push opens the right screen.
+From R3: iOS uses the system tab bar (`NativeTabs`, Me · Capture · Social, Liquid Glass on iOS 26), never Android's
+`FloatingTabBar`; check `useTabBarInset` returns 0 there (the system counts the bar in the safe area) and that tab content,
+`TopBar`s and the map-screen `MapPanel`s clear the bar, the Dynamic Island and the home indicator. SF Symbol names in
+`features/navigation/tabItems.ts` and `BackButton` (`chevron.backward` mirrors itself in RTL). Before testing against the
+cloud, `npx supabase db push --remote --dry-run` (migrations 20 feed, 21 inbox stats), then push.
 ```
 
 ## Phase 9: Device testing (last, owner 2026-12-02)
