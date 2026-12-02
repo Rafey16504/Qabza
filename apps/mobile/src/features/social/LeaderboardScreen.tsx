@@ -8,6 +8,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
+import { useTabBarInset } from '@/features/navigation/useTabBarInset';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 import {
@@ -33,10 +34,11 @@ const logLoadFailed = (error: unknown) => {
   logCode('Leaderboard fetch failed', error);
 };
 
-/** Profile → Leaderboards: this week / this season / all time, for everyone, friends, or by place. */
+/** Social → Boards: this week / this season / all time, for everyone, friends, or by place. */
 export function LeaderboardScreen({ initialBoard = 'week' }: { initialBoard?: Board }) {
   const { colors } = useTheme();
   const styles = useStyles();
+  const tabBarInset = useTabBarInset();
   const t = useStrings();
   const s = t.social;
   const [board, setBoard] = useState<Board>(initialBoard);
@@ -57,7 +59,7 @@ export function LeaderboardScreen({ initialBoard = 'week' }: { initialBoard?: Bo
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: tabBarInset + spacing.xl }]}
       refreshControl={
         <RefreshControl
           tintColor={colors.accent}

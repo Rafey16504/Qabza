@@ -96,7 +96,7 @@ def type_into(label: str, text: str) -> None:
 
 def sign_in(email: str) -> None:
     """From the English welcome screen: email code sign-in through the local Mailpit (LOCAL stack only)."""
-    tap("I have an account")
+    tap("Sign in")  # the welcome screen's "Already playing? Sign in" link
     wait_for(["Email"], 15)
     type_into("Email", email)
     sent_at = time.time() - 2

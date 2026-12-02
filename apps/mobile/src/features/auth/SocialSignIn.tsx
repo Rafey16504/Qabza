@@ -20,10 +20,11 @@ import { authErrorKey, type AuthErrorKey } from './errors';
 import { googleSignInConfigured, requestGoogleIdToken } from './googleAuth';
 
 /**
- * Google + Apple buttons above the email form. Each shows only when its build is configured (and Apple only on iOS).
- * On success SessionGate moves on by itself (auth status), as with the email code.
+ * Google + Apple buttons, with an "Or" on the side that faces the email form. Each shows only when its build is
+ * configured (and Apple only on iOS); with neither, nothing shows, divider included. On success SessionGate moves on by
+ * itself (auth status), as with the email code.
  */
-export function SocialSignIn() {
+export function SocialSignIn({ divider }: { divider: 'before' | 'after' }) {
   const t = useStrings();
   const styles = useStyles();
   const { scheme } = useTheme();
@@ -67,8 +68,14 @@ export function SocialSignIn() {
     }
   };
 
+  const or = (
+    <AppText variant="overline" style={styles.divider}>
+      {t.auth.or}
+    </AppText>
+  );
   return (
     <View style={styles.group}>
+      {divider === 'before' ? or : null}
       {appleShown ? (
         <AppleButton
           buttonType={appleButtonType}
@@ -88,9 +95,7 @@ export function SocialSignIn() {
         />
       ) : null}
       <FormError message={error ? t.auth.errors[error] : null} />
-      <AppText variant="overline" style={styles.divider}>
-        {t.auth.orEmail}
-      </AppText>
+      {divider === 'after' ? or : null}
     </View>
   );
 }
@@ -99,6 +104,6 @@ const useStyles = makeStyles(() =>
   StyleSheet.create({
     group: { gap: spacing.md },
     apple: { height: touch.regular, width: '100%' },
-    divider: { textAlign: 'center', marginTop: spacing.sm },
+    divider: { textAlign: 'center', marginVertical: spacing.xs },
   }),
 );

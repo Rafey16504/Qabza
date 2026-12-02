@@ -28,12 +28,14 @@ function leaves(node: unknown, path = ''): Leaf[] {
 }
 
 const urduLetters = /[؀-ۿ]/;
-// System dialog buttons the player sees in the phone's own language (usually English in Pakistan), and a date made
-// only of numbers.
+// System dialog buttons the player sees in the phone's own language (usually English in Pakistan), and dates and
+// labels made only of the words passed in.
 const latinInUrdu = new Set([
   'record.allowAlwaysIos',
   'record.allowAlwaysAndroid',
   'dates.otherYear()',
+  'dates.thisYearDay()',
+  'feed.typeAndDay()',
 ]);
 
 describe('strings', () => {

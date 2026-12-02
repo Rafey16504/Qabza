@@ -4,9 +4,11 @@ import { ActivityIndicator, RefreshControl, SectionList, StyleSheet, View } from
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import type { WaitingUpload } from '@/features/activity/uploadStore';
 import type { SkippedImport } from '@/features/sync/importStore';
 import { useStrings } from '@/i18n';
+import { useTabBarInset } from '@/features/navigation/useTabBarInset';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 import type { InboxItem } from './inboxApi';
@@ -28,7 +30,8 @@ const entryKey = (entry: Entry): string =>
       : entry.item.id;
 
 /** Profile → Inbox: uploads still on this phone, watch workouts not added, then activities that earned nothing. */
-export function InboxSegment({ header, inbox }: { header: ReactElement; inbox: Inbox }) {
+export function InboxSegment({ header, inbox }: { header?: ReactElement; inbox: Inbox }) {
+  const tabBarInset = useTabBarInset();
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useStrings();
@@ -38,16 +41,19 @@ export function InboxSegment({ header, inbox }: { header: ReactElement; inbox: I
     {
       key: 'waiting',
       title: t.inbox.onPhoneTitle,
+      intro: t.inbox.onPhoneIntro,
       data: inbox.waiting.map((upload): Entry => ({ kind: 'waiting', upload })),
     },
     {
       key: 'imports',
       title: t.inbox.importsTitle,
+      intro: t.inbox.importsIntro,
       data: inbox.imports.map((skipped): Entry => ({ kind: 'import', skipped })),
     },
     {
       key: 'items',
       title: t.inbox.earnedNothingTitle,
+      intro: t.inbox.earnedNothingIntro,
       data: inbox.items.map((item): Entry => ({ kind: 'item', item })),
     },
   ].filter((section) => section.data.length > 0);
@@ -56,27 +62,29 @@ export function InboxSegment({ header, inbox }: { header: ReactElement; inbox: I
     <SectionList
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: tabBarInset + spacing.xxl }]}
       sections={sections}
       stickySectionHeadersEnabled={false}
       keyExtractor={entryKey}
       renderSectionHeader={({ section }) => (
         <View style={styles.sectionHeader}>
-          <AppText variant="overline" accessibilityRole="header" style={styles.sectionTitle}>
-            {section.title}
-          </AppText>
-          {section.key === 'items' && inbox.items.length > 1 ? (
-            <Button label={t.inbox.dismissAll} variant="secondary" onPress={inbox.dismissAll} />
-          ) : null}
-          {section.key === 'imports' && inbox.imports.length > 1 ? (
-            <Button
-              label={t.inbox.dismissAll}
-              variant="secondary"
-              onPress={() => {
-                inbox.dismissImports(inbox.imports.map((row) => row.recordId));
-              }}
-            />
-          ) : null}
+          <SectionHeader
+            title={section.title}
+            intro={section.intro}
+            trailing={
+              section.key === 'items' && inbox.items.length > 1 ? (
+                <Button label={t.inbox.dismissAll} variant="secondary" onPress={inbox.dismissAll} />
+              ) : section.key === 'imports' && inbox.imports.length > 1 ? (
+                <Button
+                  label={t.inbox.dismissAll}
+                  variant="secondary"
+                  onPress={() => {
+                    inbox.dismissImports(inbox.imports.map((row) => row.recordId));
+                  }}
+                />
+              ) : undefined
+            }
+          />
         </View>
       )}
       renderItem={({ item: entry }) =>
@@ -153,16 +161,7 @@ const useStyles = makeStyles(({ colors }) =>
     screen: { backgroundColor: colors.background },
     content: { padding: spacing.lg, paddingBottom: spacing.xxl },
     header: { gap: spacing.lg, paddingBottom: spacing.sm },
-    sectionHeader: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: spacing.sm,
-      paddingTop: spacing.lg,
-      paddingBottom: spacing.md,
-    },
-    sectionTitle: { flexShrink: 1 },
+    sectionHeader: { paddingTop: spacing.lg, paddingBottom: spacing.md },
     spinner: { paddingVertical: spacing.xl },
     emptyText: { color: colors.textMuted },
   }),

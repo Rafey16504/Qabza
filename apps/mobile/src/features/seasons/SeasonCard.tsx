@@ -59,7 +59,7 @@ export function SeasonCard() {
           label={s.seasonBoard}
           variant="secondary"
           onPress={() => {
-            router.push({ pathname: '/profile/leaderboards', params: { board: 'season' } });
+            router.push({ pathname: '/social/leaderboards', params: { board: 'season' } });
           }}
         />
         <Button

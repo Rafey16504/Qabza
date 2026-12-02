@@ -6,6 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { cardStyle } from '@/components/ui/Card';
 import { FormError } from '@/components/ui/FormError';
+import { Tag } from '@/components/ui/Tag';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { RenameField } from '@/components/ui/RenameField';
 import { formatTotalDistance } from '@/features/history/historyFormat';
@@ -15,7 +16,6 @@ import { supabase } from '@/lib/supabase';
 import { makeStyles, spacing, touch } from '@/theme';
 
 import { followRoute } from './followedRoute';
-import { RouteBadge } from './RouteBadge';
 import { deleteRoute, renameRoute, type SavedRoute } from './routesApi';
 
 interface RouteRowProps {
@@ -89,7 +89,12 @@ export function RouteRow({
         <AppText variant="bodyStrong">{route.name}</AppText>
         <AppText variant="metric">{distance}</AppText>
         <View style={styles.tags}>
-          {route.loopClosed && <RouteBadge label={t.routes.loopClosed} />}
+          {route.loopClosed && (
+            <Tag
+              label={t.routes.loopClosed}
+              icon={{ ios: 'arrow.triangle.2.circlepath', android: 'all_inclusive' }}
+            />
+          )}
           <AppText variant="label">{followed ? `${kind} · ${t.routes.following}` : kind}</AppText>
         </View>
       </PressableScale>

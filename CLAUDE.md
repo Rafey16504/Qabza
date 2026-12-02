@@ -73,7 +73,11 @@ cloud Supabase project `qabza` (Free, Mumbai) with every migration pushed, Googl
 opt-in) above the email form, Sentry crash reports behind `lib/telemetry.ts` (coordinates scrubbed), EAS project with
 development / preview / production profiles, update channels and env per profile, and step 28 notifications (in-app list
 behind a bell on the map; opt-in pushes per type (taken, capture ready, badges + levels) asked in onboarding and Account;
-taken batched ≤5/day, quiet hours; sent by pg_cron + pg_net to Expo, no location in payloads). Next: 29 iOS; then device testing last (26b-3 remaining checks, 26b-2 field test); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
+taken batched ≤5/day, quiet hours; sent by pg_cron + pg_net to Expo, no location in payloads), and UI rework R3 (three tabs Me · Capture · Social: iOS NativeTabs, an Android
+`FloatingTabBar` cleared with `useTabBarInset`; `TopBar` on main screens; recorder, save, routes and planning screens are
+full-screen maps with a `MapPanel`; Me opens on a `LevelHero`; Social = Feed (friends' finished activities, or
+"Everyone" = players who opted in, off by default; migration 20) / Boards / Friends; inbox cards with distance + time
+(migration 21); new Join / Sign in layouts). Next: 29 iOS; then device testing last (26b-3 remaining checks, 26b-2 field test); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that
@@ -164,4 +168,4 @@ Do the updates in the same turn the work is completed, without waiting to be ask
 
 ---
 
-**Last Updated**: 2026-12-02
+**Last Updated**: 2026-12-03

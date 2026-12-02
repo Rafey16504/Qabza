@@ -54,6 +54,11 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `secondaryText`); magenta stays for primary actions and "yours". Tile rows use `useScaledBasis` so large text stacks.
 - Navigate from a styled `Pressable` with `router.push`, not `<Link asChild>`: the Link slot drops a function `style`
   (card background, 44pt min size).
+- **Navigation (R3)**: tabs are listed once in `features/navigation/tabItems.ts`. Tab screens pad their bottom with
+  `useTabBarInset()` (Android's floating bar overlays content). Main screens start with a `TopBar` and hide the stack
+  header; screens over a full-screen map use `TopBar` + `MapPanel` (status in a `StatusChip`, map controls as
+  `RoundButton`s) and pad the map camera by both. Back on those screens is `BackButton`, the one place a directional
+  arrow is allowed.
 - Shape reusable components with props and composition (`children`, slots), not piles of boolean flags.
 - Define each type and Zod schema once and import it everywhere.
 
@@ -153,6 +158,12 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   unflagged, since Monday / the 1st in `social_config.week_time_zone`) and `held` (`private.held_cells`). Places are cell boxes in
   `private.regions` (names in both languages come from the server). Other players' pictures go through one batched
   `avatarUrls` call per list.
+- **Feed** (`features/social`, migration 20): read only through `public.feed` (definer in `private` behind invoker):
+  finished, unflagged activities of the caller + friends, and under `everyone` players whose `feed_settings.public` is
+  on (written only by `set_feed_public`, off until they choose). A row carries name, picture path, type, activity name,
+  day, distance, moving time and land claimed only: never a route, place, cell, exact time, note or id (`entry_key` is
+  a hash). Offset paging capped by `private.feed_config` (`max_offset`, a time cursor would leak times); search matches
+  names only within rows the caller may already see, so it never finds new players.
 - **Seasons, competitions, badges, skins** (`features/seasons`, migration 17): non-cash only. Every board of "land
   gained" reads `private.gained_cells(from, to, box)` (week / season / competitions / results); `board_cells` picks the
   board. Finished seasons and city weeks are written once by `private.finalize_contests` (cron, after `results_grace`)
@@ -249,4 +260,4 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 
 ---
 
-**Last Updated**: 2026-12-02
+**Last Updated**: 2026-12-03

@@ -1,58 +1,115 @@
 import { activityNameMaxLength, activityNoteMaxLength } from '@qabza/shared';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
-import { FormScreen } from '@/components/ui/FormScreen';
+import { Icon } from '@/components/ui/Icon';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { TextField } from '@/components/ui/TextField';
+import { boundsOf } from '@/features/map/mapBounds';
+import { QabzaMap } from '@/features/map/QabzaMap';
 import { useStrings } from '@/i18n';
-import { spacing } from '@/theme';
+import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 import { useActivity } from './activityContext';
 import { autoName } from './autoName';
+import { ClaimEstimateHero } from './ClaimEstimateHero';
 import { LiveStats } from './LiveStats';
 
 /**
  * After hold-to-finish: the activity is paused here until the player saves it (name suggested from the time of day
- * and type, in their language; optional private note) or resumes. Nothing is uploaded before Save.
+ * and type, in their language; optional private note) or resumes. The trail is shown over the map, the claim estimate
+ * is the big number. Nothing is uploaded before Save.
  */
 export function SaveActivityScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const t = useStrings();
+  const { height } = useWindowDimensions();
+  const { top, bottom } = useSafeAreaInsets();
   const recorder = useActivity();
   const { activity, busy } = recorder;
   const suggested = activity ? autoName(activity.startedAtMs, activity.type, t) : '';
   const [name, setName] = useState(suggested);
   const [note, setNote] = useState('');
+  const trail = useMemo(
+    () => recorder.points.map((p) => ({ latitude: p.lat, longitude: p.lng })),
+    [recorder.points],
+  );
+  const fitBounds = useMemo(() => boundsOf(trail), [trail]);
   if (!activity) return null;
 
   return (
-    <FormScreen title={t.save.title}>
-      <LiveStats
-        type={activity.type}
-        distanceM={recorder.distanceM}
-        elapsedMs={recorder.elapsedMs}
-      />
-      <TextField
-        label={t.save.name}
-        value={name}
-        onChangeText={setName}
-        maxLength={activityNameMaxLength}
-        autoCapitalize="sentences"
-        returnKeyType="next"
-      />
-      <TextField
-        label={t.save.note}
-        hint={t.save.noteHint}
-        value={note}
-        onChangeText={setNote}
-        maxLength={activityNoteMaxLength}
-        multiline
-        numberOfLines={4}
-        textAlignVertical="top"
-      />
-      <FormError message={recorder.error} />
-      <View style={styles.actions}>
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+        <View style={[styles.map, { height: Math.max(220, height * 0.36) }]}>
+          <QabzaMap
+            showUserLocation={false}
+            following={false}
+            fitBounds={fitBounds ?? undefined}
+            topInset={top + touch.min}
+            trail={trail}
+          />
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={t.record.resume}
+            disabled={busy}
+            onPress={() => void recorder.resume()}
+            style={[styles.resume, { top: top + spacing.sm }]}
+          >
+            <Icon
+              name={{ ios: 'play.fill', android: 'play_arrow' }}
+              size={20}
+              tintColor={colors.text}
+            />
+            <AppText variant="button">{t.record.resume}</AppText>
+          </PressableScale>
+        </View>
+        <View style={styles.body}>
+          <AppText variant="title" accessibilityRole="header" style={styles.center}>
+            {t.save.title}
+          </AppText>
+          <ClaimEstimateHero areaM2={recorder.claimEstimateM2} />
+          <TextField
+            label={t.save.name}
+            value={name}
+            onChangeText={setName}
+            maxLength={activityNameMaxLength}
+            autoCapitalize="sentences"
+            returnKeyType="next"
+          />
+          <LiveStats
+            type={activity.type}
+            distanceM={recorder.distanceM}
+            elapsedMs={recorder.elapsedMs}
+          />
+          <TextField
+            label={t.save.note}
+            hint={t.save.noteHint}
+            value={note}
+            onChangeText={setNote}
+            maxLength={activityNoteMaxLength}
+            multiline
+            numberOfLines={4}
+            textAlignVertical="top"
+          />
+          <FormError message={recorder.error} />
+        </View>
+      </ScrollView>
+      <View style={[styles.footer, { paddingBottom: Math.max(bottom, spacing.lg) }]}>
         <Button
           label={t.save.save}
           size="large"
@@ -66,18 +123,43 @@ export function SaveActivityScreen() {
             });
           }}
         />
-        <Button
-          label={t.record.resume}
-          size="large"
-          variant="secondary"
-          disabled={busy}
-          onPress={() => void recorder.resume()}
-        />
       </View>
-    </FormScreen>
+    </KeyboardAvoidingView>
   );
 }
 
-const styles = StyleSheet.create({
-  actions: { gap: spacing.md },
-});
+const useStyles = makeStyles(({ colors }) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.background },
+    scroll: { flexGrow: 1 },
+    map: { overflow: 'hidden' },
+    resume: {
+      position: 'absolute',
+      start: spacing.lg,
+      minHeight: touch.min,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+      borderRadius: radius.full,
+      backgroundColor: colors.overlay,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      boxShadow: colors.shadow,
+    },
+    body: {
+      gap: spacing.xl,
+      padding: spacing.xl,
+      // Under the map, not over it: the Mapbox logo and attribution in its bottom corner must stay visible.
+      backgroundColor: colors.background,
+    },
+    footer: {
+      paddingHorizontal: spacing.xl,
+      paddingTop: spacing.md,
+      backgroundColor: colors.surface,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+    },
+    center: { textAlign: 'center' },
+  }),
+);

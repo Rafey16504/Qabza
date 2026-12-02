@@ -1,12 +1,8 @@
-import { StyleSheet, View } from 'react-native';
-
-import { AppText } from '@/components/ui/AppText';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import { formatActivityDate } from '@/features/history/historyFormat';
 import type { SkippedImport } from '@/features/sync/importStore';
+import { formatActivityDate } from '@/features/history/historyFormat';
 import { useStrings } from '@/i18n';
-import { spacing } from '@/theme';
+
+import { InboxCard } from './InboxCard';
 
 interface SkippedImportRowProps {
   skipped: SkippedImport;
@@ -19,38 +15,18 @@ export function SkippedImportRow({ skipped, nowMs, onDismiss }: SkippedImportRow
   const t = useStrings();
   const title = skipped.type ? t.activityTypes.label[skipped.type] : t.sync.sourceName;
   const date = formatActivityDate(skipped.startedAtMs, nowMs, t.dates);
-
   return (
-    <Card style={styles.card}>
-      <View accessible style={styles.text}>
-        <View style={styles.topLine}>
-          <AppText variant="bodyStrong">{title}</AppText>
-          <AppText variant="label">{date}</AppText>
-        </View>
-        <AppText variant="label">{t.sync.skipReasons[skipped.reason]}</AppText>
-      </View>
-      <View style={styles.actions}>
-        <Button
-          label={t.inbox.dismiss}
-          accessibilityLabel={t.inbox.dismissLabel(`${title}, ${date}`)}
-          variant="secondary"
-          onPress={() => {
-            onDismiss(skipped.recordId);
-          }}
-        />
-      </View>
-    </Card>
+    <InboxCard
+      title={title}
+      date={date}
+      tag={{ label: t.inbox.tags.notAdded, icon: { ios: 'applewatch', android: 'watch' } }}
+      reasons={[t.sync.skipReasons[skipped.reason]]}
+      onDismiss={{
+        label: t.inbox.dismissLabel(`${title}, ${date}`),
+        onPress: () => {
+          onDismiss(skipped.recordId);
+        },
+      }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  card: { gap: spacing.sm },
-  text: { gap: spacing.xs },
-  topLine: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    columnGap: spacing.sm,
-  },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end' },
-});

@@ -326,7 +326,7 @@ export function QabzaMap({
       logoPosition={{ ...ornament, left: 8 }}
       attributionEnabled
       attributionPosition={{ ...ornament, left: 96 }}
-      accessibilityLabel={t.tabs.map}
+      accessibilityLabel={t.map.label}
       onPress={(feature) => {
         if (!onPress) return;
         const [longitude, latitude] = feature.geometry.coordinates;

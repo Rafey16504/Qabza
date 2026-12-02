@@ -1,49 +1,38 @@
 import type { ActivityType } from '@qabza/shared';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { ChipGroup } from '@/components/ui/ChipGroup';
-import { formatDistance } from '@/features/activity/format';
+import { InlineToggle } from '@/components/ui/InlineToggle';
+import { StatusChip } from '@/components/ui/StatusChip';
 import { formatTotalDistance } from '@/features/history/historyFormat';
 import { QabzaMap } from '@/features/map/QabzaMap';
+import { RecenterButton } from '@/features/map/RecenterButton';
 import type { MapPlannedRoute, MapViewport } from '@/features/map/types';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
 import { useTerritories } from '@/features/territory/useTerritories';
 import { useStrings } from '@/i18n';
-import { makeStyles, radius, spacing, useTheme } from '@/theme';
+import { spacing } from '@/theme';
 
 import { DrawToolbar } from './DrawToolbar';
-import { RouteBadge } from './RouteBadge';
-import { RouteProjectionCard } from './RouteProjectionCard';
+import { PlanningLayout } from './PlanningLayout';
+import { claimM2, shownProjection } from './projectionSummary';
+import { ProjectionLine } from './ProjectionLine';
 import { isSnapped, lineDistanceM, toPath } from './routeDraft';
+import { RouteStatsBar } from './RouteStatsBar';
+import { RouteTypePicker } from './RouteTypePicker';
 import { SaveRouteForm } from './SaveRouteForm';
 import { useRouteDrawing } from './useRouteDrawing';
 import { useRouteProjection } from './useRouteProjection';
 import { useSaveRoute } from './useSaveRoute';
 
-const activityTypes: readonly ActivityType[] = ['walk', 'run', 'cycle'];
-// The map compass sits 8 pt from the top end corner and is about 40 pt wide (as on the Map tab).
-const compassClearPt = 56;
-
 /**
  * Draw a route: tap the map to add points (snapped to paths when snapping is on), undo / redo / clear, see the
- * distance, whether it closes a loop and what it would capture today, then name and save it.
+ * distance, what it would capture today and whether it closes a loop, then name and save it.
  */
 export function DrawRouteScreen() {
-  const styles = useStyles();
-  const { colors } = useTheme();
   const t = useStrings();
-  const { height } = useWindowDimensions();
   const { access } = useLocationAccess();
   const located = access === 'granted';
   const [following, setFollowing] = useState(true);
@@ -61,76 +50,90 @@ export function DrawRouteScreen() {
     [drawing.line],
   );
   const canSave = drawing.line.length >= 2 && !drawing.snapping;
+  const shown = shownProjection(projection);
   const loopClosed = projection.status === 'ready' && projection.projection.loopClosed;
-  const distance = formatDistance(distanceM, t.units);
 
-  const save = (name: string) => {
-    saver.save({
-      name,
-      activityType: type,
-      snapped: isSnapped(drawing.draft),
-      path: toPath(drawing.line),
-    });
-  };
+  const status = drawing.snapping ? (
+    <StatusChip busy label={t.routes.snapping} />
+  ) : drawing.notice ? (
+    <StatusChip
+      icon={{ ios: 'exclamationmark.circle', android: 'info' }}
+      label={t.routes.notices[drawing.notice]}
+    />
+  ) : loopClosed ? (
+    <StatusChip
+      tone="secondary"
+      icon={{ ios: 'arrow.triangle.2.circlepath', android: 'all_inclusive' }}
+      label={t.routes.loopClosed}
+    />
+  ) : drawing.line.length === 0 ? (
+    <StatusChip icon={{ ios: 'hand.tap', android: 'touch_app' }} label={t.routes.tapToStart} />
+  ) : undefined;
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.flex, styles.screen]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <View style={styles.map}>
+    <PlanningLayout
+      renderMap={(insets) => (
         <QabzaMap
           showUserLocation={located}
           following={located && following}
           onFollowingChange={setFollowing}
+          topInset={insets.top}
+          bottomInset={insets.bottom}
           territories={territories}
           plannedRoutes={planned}
           waypoints={drawing.draft.points}
           onPress={naming ? undefined : drawing.tap}
           onViewportChange={setViewport}
         />
-        {(drawing.snapping || drawing.notice) && (
-          <View pointerEvents="none" style={styles.noticeLane}>
-            <View accessibilityLiveRegion="polite" style={styles.notice}>
-              {drawing.snapping && <ActivityIndicator size="small" color={colors.textMuted} />}
-              <AppText variant="labelStrong" style={styles.noticeText}>
-                {drawing.snapping
-                  ? t.routes.snapping
-                  : drawing.notice && t.routes.notices[drawing.notice]}
-              </AppText>
-            </View>
+      )}
+      bar={
+        <RouteStatsBar
+          distanceM={distanceM}
+          captureM2={claimM2(shown)}
+          captureBusy={projection.status === 'loading'}
+          onBack={() => {
+            router.back();
+          }}
+          onHelp={() => {
+            Alert.alert(t.routes.help, t.routes.drawHelp);
+          }}
+        />
+      }
+      status={status}
+      overMap={
+        located ? (
+          <View style={styles.recenter}>
+            <RecenterButton
+              active={following}
+              onPress={() => {
+                setFollowing(true);
+              }}
+            />
           </View>
-        )}
-      </View>
-      <ScrollView
-        style={{ maxHeight: height * 0.55 }}
-        contentContainerStyle={styles.panel}
-        keyboardShouldPersistTaps="handled"
-      >
-        {naming ? (
-          <SaveRouteForm
-            suggestedName={t.routes.defaultName(formatTotalDistance(distanceM, t.units))}
-            busy={saver.saving}
-            error={saver.error}
-            onSave={save}
-            onCancel={() => {
-              setNaming(false);
-              saver.clearError();
-            }}
-          />
-        ) : (
-          <>
-            {drawing.line.length === 0 && (
-              <AppText variant="bodyStrong">{t.routes.drawHint}</AppText>
-            )}
-            <View style={styles.statsRow}>
-              <View accessible accessibilityLabel={`${t.routes.distance}: ${distance.spoken}`}>
-                <AppText variant="overline">{t.routes.distance}</AppText>
-                <AppText variant="metric">{`${distance.value} ${distance.unit}`}</AppText>
-              </View>
-              {loopClosed && <RouteBadge label={t.routes.loopClosed} />}
-            </View>
-            <RouteProjectionCard state={projection} />
+        ) : undefined
+      }
+    >
+      {naming ? (
+        <SaveRouteForm
+          suggestedName={t.routes.defaultName(formatTotalDistance(distanceM, t.units))}
+          busy={saver.saving}
+          error={saver.error}
+          onSave={(name) => {
+            saver.save({
+              name,
+              activityType: type,
+              snapped: isSnapped(drawing.draft),
+              path: toPath(drawing.line),
+            });
+          }}
+          onCancel={() => {
+            setNaming(false);
+            saver.clearError();
+          }}
+        />
+      ) : (
+        <>
+          <View style={styles.toolsRow}>
             <DrawToolbar
               canUndo={drawing.canUndo}
               canRedo={drawing.canRedo}
@@ -139,80 +142,35 @@ export function DrawRouteScreen() {
               onRedo={drawing.redo}
               onClear={drawing.clear}
             />
-            <Button
-              label={t.routes.save}
-              disabled={!canSave}
-              onPress={() => {
-                setNaming(true);
-              }}
-            />
-            <ChipGroup
-              label={t.routes.activityType}
-              options={activityTypes.map((value) => ({
-                value,
-                label: t.activityTypes.label[value],
-              }))}
-              value={type}
-              onChange={setType}
-            />
-            <ChipGroup
+            <InlineToggle
               label={t.routes.snap}
-              options={[
-                { value: 'off', label: t.routes.snapOff },
-                { value: 'on', label: t.routes.snapOn },
-              ]}
-              value={drawing.snap ? 'on' : 'off'}
-              onChange={(value) => {
-                drawing.setSnap(value === 'on');
-              }}
+              hint={t.routes.snapNote}
+              value={drawing.snap}
+              onChange={drawing.setSnap}
             />
-            <AppText variant="label">{t.routes.snapNote}</AppText>
-          </>
-        )}
-      </ScrollView>
-    </KeyboardAvoidingView>
+          </View>
+          <RouteTypePicker value={type} onChange={setType} />
+          <ProjectionLine state={projection} />
+          <Button
+            label={t.routes.save}
+            disabled={!canSave}
+            onPress={() => {
+              setNaming(true);
+            }}
+          />
+        </>
+      )}
+    </PlanningLayout>
   );
 }
 
-const useStyles = makeStyles(({ colors }) =>
-  StyleSheet.create({
-    flex: { flex: 1 },
-    screen: { backgroundColor: colors.background },
-    map: { flex: 1, minHeight: 240 },
-    // Clear of the compass in the top end corner.
-    noticeLane: {
-      position: 'absolute',
-      top: spacing.md,
-      start: spacing.lg,
-      end: compassClearPt,
-      alignItems: 'flex-start',
-    },
-    notice: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-      paddingHorizontal: spacing.lg,
-      paddingVertical: spacing.sm,
-      borderRadius: radius.lg,
-      backgroundColor: colors.overlay,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.border,
-    },
-    noticeText: { flexShrink: 1 },
-    statsRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: spacing.md,
-    },
-    panel: {
-      gap: spacing.lg,
-      padding: spacing.lg,
-      paddingBottom: spacing.xxl,
-      backgroundColor: colors.surface,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.border,
-    },
-  }),
-);
+const styles = StyleSheet.create({
+  toolsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  recenter: { alignSelf: 'flex-end' },
+});

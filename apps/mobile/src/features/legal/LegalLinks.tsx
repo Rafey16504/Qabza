@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { PressableScale } from '@/components/ui/PressableScale';
+import { TextLink } from '@/components/ui/TextLink';
 import { useStrings } from '@/i18n';
-import { makeStyles, spacing, touch } from '@/theme';
+import { makeStyles, spacing } from '@/theme';
 
 import type { LegalDoc } from './legalDocs';
 
@@ -19,13 +19,13 @@ export function LegalLinks() {
     <View style={styles.wrap}>
       <AppText variant="caption">{t.auth.legalNotice}</AppText>
       <View style={styles.row}>
-        <Link
+        <TextLink
           label={t.auth.termsLink}
           onPress={() => {
             open('terms');
           }}
         />
-        <Link
+        <TextLink
           label={t.auth.privacyLink}
           onPress={() => {
             open('privacy');
@@ -36,28 +36,9 @@ export function LegalLinks() {
   );
 }
 
-function Link({ label, onPress }: { label: string; onPress: () => void }) {
-  const styles = useStyles();
-  return (
-    <PressableScale
-      accessibilityRole="link"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={styles.link}
-    >
-      <AppText variant="labelStrong" style={styles.linkText}>
-        {label}
-      </AppText>
-    </PressableScale>
-  );
-}
-
-const useStyles = makeStyles(({ colors }) =>
+const useStyles = makeStyles(() =>
   StyleSheet.create({
     wrap: { gap: spacing.xs },
     row: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg },
-    link: { minHeight: touch.min, justifyContent: 'center' },
-    // Underlined as well as coloured, so it reads as a link without colour.
-    linkText: { color: colors.accent, textDecorationLine: 'underline' },
   }),
 );

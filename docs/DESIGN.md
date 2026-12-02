@@ -117,8 +117,8 @@ English (falls back to the local name) with a land-coloured halo (4.5:1 or more)
 - Radius `sm 8 · md 12 · lg 16 · xl 20 · full`, always with `borderCurve: 'continuous'` (except pills). Cards `lg`;
   **buttons are pills** (`full`), regular and large.
 - Touch: 44 pt minimum, 52 regular buttons, **72 for anything used while moving** (Start / Pause / Finish, type picker).
-- Elevation is ink shadow (`colors.shadow`, softer in light) on map overlays only; on screens, surfaces separate by
-  tone and hairline borders.
+- Elevation is ink shadow (`colors.shadow`, softer in light) on map overlays, the `TopBar` and the floating tab bar
+  only; elsewhere on screens, surfaces separate by tone and hairline borders.
 
 ## 6. Components (`components/ui/`)
 
@@ -128,6 +128,38 @@ wraps, never shrinks) · `TextField` · `Checkbox` · `FormError` (announced) ·
 `BulletList` · `Wordmark` · `Icon` (SF / Material symbol at a fixed size; on Android the glyph is divided by the font
 scale so large text can't clip it). Selected chips (activity type, zone radius) are marigold `secondary` with a
 `secondaryText` edge (3:1 on white). Tile rows wrap with `useScaledBasis`, so at large text each tile gets its own row. Extract on the second use; screens never set colours on these, they pick a variant.
+
+Added in R3: `TopBar` (rounded card along the top of a main screen: takes the status bar's space, one row of leading
+control · middle · trailing buttons, optional `below` slot, soft shadow; the stack header is hidden) · `BarButton`
+(round icon button in a TopBar) · `BackButton` (the one back control for screens that draw their own bar; the arrow
+points to the start edge and is flipped on Android in RTL, the only directional arrow allowed) · `RoundButton` (round
+icon button floating over the map; `selected` = on, accent icon) · `MapPanel` (the control panel under a full-screen
+map: rounded top that overlaps the map by `mapPanelOverlap`, clears the home indicator) · `StatusChip` (glanceable
+status hanging under a TopBar; marigold `secondary` for news, `surface` for quiet state; fades only; announced politely)
+· `InlineToggle` (words + system switch, two fit side by side in a panel) · `Tag` (small state pill, icon + words:
+marigold for good news like "Loop closed", muted for "Earned nothing") · `TextLink` (magenta + underlined, ≥ 44 pt
+tall; `link` or `button` role) · `SectionHeader` (icon, heading, one-line intro, optional trailing control).
+
+### Layout (R3)
+
+- **Three tabs: Me · Capture · Social**, Capture (the map) in the middle and first. iOS uses `NativeTabs` (Liquid
+  Glass on iOS 26); Android draws `FloatingTabBar`, a pill over the bottom edge, hidden while a tab has a screen pushed
+  and while the keyboard is up. Tab content clears it with `useTabBarInset()` (iOS's native bar is already in the
+  safe area). Both read `features/navigation/tabItems.ts`.
+- **Main screens start with a `TopBar`**: Capture = your picture (opens Me) · bell; Me = the Progress / Activities /
+  Inbox segments; Social = Feed / Boards / Friends. Recording and the save screen are full-screen above the tabs.
+- **Screens over a map** (recorder, save, Routes, Draw, Build a loop) are a full-screen map with a `TopBar` row of
+  stats over it and the controls in a `MapPanel`; status goes in a `StatusChip` under the bar, floating map controls
+  are `RoundButton`s above the panel. The map pads its camera by the bar and the panel. Capture's bottom is
+  `CaptureDock`: Routes at the start edge, the big magenta Start (or "back to recording") at the end.
+- **Hero band**: Me → Progress opens with `LevelHero` (picture, name, the level as the one big number, land held and
+  rivals beside it, XP bar) in magenta, because it is all theirs; sections below use `SectionHeader`.
+- **Planning screens** (Draw, Build a loop) share `PlanningLayout`: `RouteStatsBar` (back, distance, projected capture,
+  help) with `ProjectionLine` under it (new / taken / already yours, or why there's no number), `RouteTypePicker`.
+- **Inbox cards** (`InboxCard`): type + when with a `Tag` and a ✕ in the corner, the reason, then distance and moving
+  time along the bottom; the card opens the activity.
+- **Welcome / Join / Sign in**: Join leads with Google / Apple (a divider) and shows the terms; Sign in leads with the
+  email field; each ends with an `AuthSwitchLink` to the other.
 
 ## 7. Motion and haptics (`motion` tokens)
 
@@ -162,4 +194,4 @@ Noto Nastaliq Urdu Bold, the same in both languages.
 
 ---
 
-**Last Updated**: 2026-12-02
+**Last Updated**: 2026-12-03

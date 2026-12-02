@@ -4,7 +4,7 @@ import { useStrings } from '@/i18n';
 import { useTheme } from '@/theme';
 
 // The welcome screen opens the signed-out stack (and is where signing out lands).
-export const unstable_settings = { initialRouteName: 'welcome' };
+export const unstable_settings = { anchor: 'welcome' };
 
 // Signed-out stack. Google and Apple sign-in (step 27) add their buttons to sign-in.tsx; no new routes needed.
 export default function AuthLayout() {

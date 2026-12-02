@@ -1,7 +1,6 @@
 import type { SymbolViewProps } from 'expo-symbols';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/ui/AppText';
 import { Icon } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { useStrings } from '@/i18n';
@@ -16,7 +15,7 @@ interface DrawToolbarProps {
   onClear: () => void;
 }
 
-/** Undo / redo / clear for the route being drawn: icon and word, each at least the touch minimum. */
+/** Undo / redo / clear for the route being drawn: round icon buttons, named for screen readers. */
 export function DrawToolbar(props: DrawToolbarProps) {
   const styles = useStyles();
   const t = useStrings();
@@ -54,7 +53,6 @@ interface ToolButtonProps {
 function ToolButton({ label, icon, enabled, onPress }: ToolButtonProps) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const tint = enabled ? colors.text : colors.textMuted;
   return (
     <PressableScale
       accessibilityRole="button"
@@ -64,27 +62,25 @@ function ToolButton({ label, icon, enabled, onPress }: ToolButtonProps) {
       onPress={onPress}
       style={[styles.button, !enabled && styles.disabled]}
     >
-      <Icon name={icon} size={20} tintColor={tint} />
-      <AppText variant="button" style={{ color: tint }}>
-        {label}
-      </AppText>
+      <Icon name={icon} size={22} tintColor={enabled ? colors.text : colors.textMuted} />
     </PressableScale>
   );
 }
 
 const useStyles = makeStyles(({ colors }) =>
   StyleSheet.create({
-    row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    row: { flexDirection: 'row', gap: spacing.sm },
     button: {
-      flexDirection: 'row',
+      width: touch.min + spacing.xs,
+      height: touch.min + spacing.xs,
       alignItems: 'center',
-      gap: spacing.xs,
-      minHeight: touch.min,
-      paddingHorizontal: spacing.md,
+      justifyContent: 'center',
       borderRadius: radius.full,
+      backgroundColor: colors.surfaceRaised,
       borderWidth: 1.5,
       borderColor: colors.borderStrong,
     },
-    disabled: { borderColor: colors.border, opacity: 0.6 },
+    // A dimmer edge and icon; the state is also announced.
+    disabled: { borderColor: colors.border },
   }),
 );

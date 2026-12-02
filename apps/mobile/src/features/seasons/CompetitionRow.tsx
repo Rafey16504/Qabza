@@ -32,10 +32,10 @@ export function CompetitionRow({ competition, now }: { competition: Competition;
 
   const open = () => {
     if (competition.kind === 'season') {
-      router.push({ pathname: '/profile/leaderboards', params: { board: 'season' } });
+      router.push({ pathname: '/social/leaderboards', params: { board: 'season' } });
     } else if (competition.placeId) {
       router.push({
-        pathname: '/profile/place/[id]',
+        pathname: '/social/place/[id]',
         params: {
           id: competition.placeId,
           name: competition.placeName?.[language] ?? '',

@@ -6,6 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { useStrings } from '@/i18n';
+import { useTabBarInset } from '@/features/navigation/useTabBarInset';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 import { ActivityFilters, emptyFilterInput, type ActivityFilterInput } from './ActivityFilters';
@@ -14,7 +15,8 @@ import { useActivityFilter } from './useActivityFilter';
 import { useActivityHistory } from './useActivityHistory';
 
 /** Profile → Activities: search and filter the player's activities (on the server), newest first, paged. */
-export function ActivitiesSegment({ header }: { header: ReactElement }) {
+export function ActivitiesSegment({ header }: { header?: ReactElement }) {
+  const tabBarInset = useTabBarInset();
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useStrings();
@@ -38,7 +40,7 @@ export function ActivitiesSegment({ header }: { header: ReactElement }) {
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       style={styles.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: tabBarInset + spacing.xxl }]}
       data={history.activities}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => <ActivityRow activity={item} nowMs={history.loadedAtMs} />}

@@ -93,6 +93,7 @@ insert into private.competition_results (starts_at, region_id, owner_id, rank, a
 values ('2026-11-22 19:00+00', 'lahore', '11111111-1111-4111-8111-111111111111', 1, 100);
 insert into private.territory_skins (owner_id, skin_id) values ('11111111-1111-4111-8111-111111111111', 'jaali');
 insert into public.notification_settings (owner_id, territory_taken) values ('11111111-1111-4111-8111-111111111111', true);
+insert into public.feed_settings (owner_id, public) values ('11111111-1111-4111-8111-111111111111', true);
 insert into public.push_tokens (token, owner_id, platform)
 values ('ExponentPushToken[deleted-player]', '11111111-1111-4111-8111-111111111111', 'android');
 insert into public.notifications (owner_id, kind, level) values ('11111111-1111-4111-8111-111111111111', 'level_up', 2);
@@ -176,8 +177,9 @@ select ok(
                        and kind = 'territory_taken')
     and not exists (select 1 from private.push_log where owner_id = '11111111-1111-4111-8111-111111111111')
     and not exists (select 1 from private.progress_seen where owner_id = '11111111-1111-4111-8111-111111111111')
-    and not exists (select 1 from private.progress_checks where owner_id = '11111111-1111-4111-8111-111111111111'),
-  'their notifications, devices, settings and progress state (and notices about their activities) are deleted'
+    and not exists (select 1 from private.progress_checks where owner_id = '11111111-1111-4111-8111-111111111111')
+    and not exists (select 1 from public.feed_settings where owner_id = '11111111-1111-4111-8111-111111111111'),
+  'their notifications, devices, settings, feed setting and progress state (and notices about their activities) are deleted'
 );
 select isnt_empty(
   $$select 1 from auth.users u join public.profiles p on p.id = u.id

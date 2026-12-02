@@ -22,9 +22,6 @@ export function RivalList({ rivals }: { rivals: Rival[] }) {
 
   return (
     <View style={styles.section}>
-      <AppText variant="heading" accessibilityRole="header">
-        {p.rivals}
-      </AppText>
       {rivals.length === 0 ? <AppText variant="label">{p.noRivals}</AppText> : null}
       {groups.map(({ direction, title }) => {
         const list = rivals.filter((rival) => rival.direction === direction);

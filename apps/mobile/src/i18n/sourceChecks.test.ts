@@ -98,8 +98,10 @@ describe('RTL layout', () => {
 
   it('uses no arrows or chevrons that would point the wrong way in Urdu', () => {
     const directional = /'(chevron|arrow)\.(left|right|forward|backward)|'arrow_(back|forward)/;
+    // BackButton mirrors its arrow itself.
+    const allowed = new Set(['components/ui/BackButton.tsx']);
     const found = files.flatMap(({ name, lines }) =>
-      lines
+      (allowed.has(name) ? [] : lines)
         .filter(({ text }) => directional.test(text))
         .map(({ line, text }) => where(name, line, text)),
     );

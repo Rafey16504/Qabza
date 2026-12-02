@@ -121,6 +121,11 @@ Notifications: rows written only by the server, read through definer RPCs that r
 player's activity id); pushes opt-in per type with no location in text or data, timing tested with a `p_now`; pgTAP that
 sends checks only its own tokens/requests (pg_net queues are shared) and a new cron job joins the "no decay" exclusions;
 a new definer that switches `request.jwt.claims` to reuse an auth.uid() function restores them (tested).
+Feed (R3): rows carry names, type, day, distance, time and land only (no route, place, time, note, id); "everyone" =
+opted-in players only; offset paging capped in config; name search only within rows already visible · a new player table
+joins `account_deletion.test.sql` even when its own file tests the cascade · board/feed pgTAP that asserts exact rows
+fails while local players exist: confirm a failure by re-running the file with `delete from auth.users` inside a
+rolled-back transaction before calling it a bug.
 
 **E. App** — feature-first folders, thin routes, `@/` imports, Zod at boundaries, no `any`, no secrets in
 `EXPO_PUBLIC_*`, accessibility (labels, 44pt, contrast over the map, not colour-only), safe-play rules.
@@ -199,6 +204,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-03: Feed privacy shape, cascade test for every player table, telling local-data pgTAP failures from bugs (R3).
 - 2026-12-02: Notifications: server-written rows, opt-in pushes without location, scoped pg_net tests, restored claims (step 28).
 - 2026-12-02: Cloud + third parties: one file per SDK, game-design §5 list, EAS config read, minimal cloud config pushes (step 27).
 - 2026-12-02: Refetch on focus via useIsFocused, not setState in a focus effect (step 26b-1).

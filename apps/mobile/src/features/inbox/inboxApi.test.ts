@@ -9,6 +9,8 @@ const row = {
   name: 'Evening walk',
   reason: 'too_short',
   flags: [],
+  distance_m: 812.5,
+  moving_s: 400,
 };
 
 describe('parseInboxRows', () => {
@@ -21,6 +23,8 @@ describe('parseInboxRows', () => {
         name: 'Evening walk',
         reason: 'too_short',
         flags: [],
+        distanceM: 812.5,
+        movingS: 400,
       },
     ]);
   });

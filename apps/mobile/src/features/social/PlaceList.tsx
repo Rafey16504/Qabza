@@ -47,7 +47,7 @@ export function PlaceList({ places, board }: { places: Place[] | null; board: Bo
                   accessibilityHint={s.placeHint}
                   onPress={() => {
                     router.push({
-                      pathname: '/profile/place/[id]',
+                      pathname: '/social/place/[id]',
                       params: { id: place.id, name, board },
                     });
                   }}
