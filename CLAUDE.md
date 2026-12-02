@@ -82,6 +82,7 @@ architecture.
 @.claude/CODING_PRACTICES.md
 @.claude/ARCHITECTURE_MAP.md
 @.claude/QUICK_START.md
+@.claude/skill-guide.md
 
 ---
 
