@@ -45,3 +45,19 @@ Status columns are filled in when the skill runs: **OK / Gap / Later (App Store 
 | HealthKit: write workouts | Activities show in Apple Health | Unverified; needs a config plugin + purpose strings |
 | Home-screen widget | Territory owned, challenges | Widget builds; data sharing needs App Groups (No) |
 | Haptics | Feedback when a loop closes or ground is captured | Yes |
+
+## Status at step 29 (2026-12-03; live guidelines not re-read, reference is 3 days old)
+
+| # | Status | Proof / note |
+|---|---|---|
+| 5.1.1(v) deletion | OK (Later: Apple token revoke) | `AccountActions` → `delete_account` cascades; once Sign in with Apple is on, deletion must revoke the Apple token server-side |
+| 5.1.1(ii) purpose strings | OK (fixed) | `app.config.ts`: location (when in use, always, always + when in use), motion, photos, Health share; Face ID string removed |
+| 5.1.1(iv) / 5.1.2(i) | OK | Rationale screens before each prompt; map browses without location; push and Always location optional |
+| 2.5.4 background location | OK | `UIBackgroundModes: location` used only while recording (`expoLocationEngine.ts`) |
+| HealthKit (5.1.3) | OK | Read-only, asked only when the player turns Apple Health on; no data to ads or third parties; no write string |
+| 1.4.1 / 2.5.16 / 4 | OK | Vehicle checks; pushes are game events only; native tabs, swipe-back, Dynamic Type (device check in 26b-3) |
+| Map attribution | OK | `QabzaMap.tsx`: Mapbox logo + attribution on, lifted above panels and the tab bar |
+| 4.8 Sign in with Apple | Later | Needed once Google sign-in ships on iOS (`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`); paid account |
+| Privacy manifest / labels | Later | Expo aggregates library manifests; App Store Connect labels: precise location, fitness, health (workouts), user id, name, photo |
+| 1.2 UGC | Later | Names and pictures are seen by others: report / block needed before the App Store |
+| 2.1 demo account | Later | Reviewer account with territory (step 31) |

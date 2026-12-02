@@ -86,7 +86,7 @@ and the last run's artifact is older than 7 days, it's gone: do case B (the same
   "Install" with that path.
 - Older commit: artifacts are gone, so build it. The user makes a branch at that commit and pushes it
   (`git branch ios/<short sha> <sha>` + `git push -u origin ios/<short sha>`), then case B step 2 with
-  `--ref ios/<short sha>` (the workflow file must exist at that commit: it was added in `c1fd6bce`).
+  `--ref ios/<short sha>` (the workflow file must exist at that commit: it was added in step 29).
 - An older build talks to the same hosted database, which only moves forward; old app code against newer
   migrations usually works but isn't guaranteed.
 

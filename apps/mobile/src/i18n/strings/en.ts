@@ -690,8 +690,38 @@ export const en = {
   },
   sync: {
     title: 'Watches and apps',
-    intro:
-      'Bring in walks, runs and rides from your watch. Qabza reads them from Health Connect, where your watch app saves them.',
+    // Per health store: Health Connect on Android, Apple Health (HealthKit) on iOS.
+    stores: {
+      health_connect: {
+        name: 'Health Connect',
+        intro:
+          'Bring in walks, runs and rides from your watch. Qabza reads them from Health Connect, where your watch app saves them.',
+        unavailable: "Health Connect isn't on this phone.",
+        needsUpdate: 'Health Connect needs an update first.',
+        getApp: 'Get Health Connect',
+        noAccess: "Qabza isn't allowed to read your workouts. Allow it in Health Connect.",
+        denied: "Health Connect didn't allow reading workouts, so nothing was turned on.",
+        openSettings: 'Open Health Connect',
+        offNote:
+          "Turning off stops importing. To take away Qabza's access too, open Health Connect.",
+        checkFailed: "Couldn't check Health Connect. Try again.",
+      },
+      healthkit: {
+        name: 'Apple Health',
+        intro:
+          'Bring in walks, runs and rides from your watch. Qabza reads them from Apple Health, where your watch app saves them.',
+        unavailable: "Apple Health isn't available on this device.",
+        needsUpdate: 'Apple Health needs an iOS update first.',
+        getApp: 'Open Apple Health',
+        noAccess:
+          'Qabza needs to read your workouts and their routes. Allow it when Apple Health asks.',
+        denied: "Apple Health didn't open its access screen, so nothing was turned on.",
+        openSettings: 'Open Apple Health',
+        offNote:
+          "Turning off stops importing. Apple Health doesn't tell apps what you allowed: if nothing comes in, check Health → your profile → Apps → Qabza, and turn on Workouts and Workout Routes.",
+        checkFailed: "Couldn't check Apple Health. Try again.",
+      },
+    },
     rulesTitle: 'What comes in',
     newOnly: 'Only workouts that start after you turn this on.',
     apps: (names: string) => `Only workouts with a GPS route, from ${names}.`,
@@ -700,15 +730,9 @@ export const en = {
       'A workout that overlaps an activity you already have is skipped, so nothing counts twice.',
     counts:
       'They claim territory and earn XP and badges like an activity you record here, with the same checks.',
-    sourceName: 'Health Connect',
-    unavailable: "Health Connect isn't on this phone.",
-    needsUpdate: 'Health Connect needs an update first.',
-    getApp: 'Get Health Connect',
     off: 'Off. Nothing is read until you turn it on.',
     turnOn: 'Turn on',
-    noAccess: "Qabza isn't allowed to read your workouts. Allow it in Health Connect.",
     allowAccess: 'Allow access',
-    denied: "Health Connect didn't allow reading workouts, so nothing was turned on.",
     onSince: (date: string) => `On since ${date}`,
     lastSync: (date: string) => `Last sync: ${date}`,
     neverSynced: 'Not synced yet',
@@ -716,9 +740,6 @@ export const en = {
       `Workouts waiting for you to share their route: ${count}. Tap Sync now.`,
     syncNow: 'Sync now',
     turnOff: 'Turn off',
-    openSettings: 'Open Health Connect',
-    offNote: "Turning off stops importing. To take away Qabza's access too, open Health Connect.",
-    checkFailed: "Couldn't check Health Connect. Try again.",
     result: {
       added: (count: string) =>
         `Workouts added: ${count}. Their territory shows up once they're captured.`,

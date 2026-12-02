@@ -151,9 +151,19 @@ app's SQLite file `qabza-activity.db` (`adb exec-out run-as com.qabza.app ...` t
 
 ## iPhone (no Mac)
 
-Once the `ios-unsigned` workflow exists: `/ios-sync` checks iOS parity and Apple's rules, `/ios-install`
-gives the install steps (GitHub macOS runner builds, xtool in WSL signs with a free Apple ID).
+`.github/workflows/ios-unsigned.yml` builds an unsigned .ipa on a macOS runner (manual; each minute costs 10 free
+minutes); xtool in WSL signs it with a free Apple ID. `/ios-sync` checks iOS parity and Apple's rules, `/ios-install`
+gives the exact install steps. The build reads public env from repository variables (the owner sets them once, values
+from `apps/mobile/.env` but the cloud Supabase URL + key): `gh variable set EXPO_PUBLIC_SUPABASE_URL --body <url>`, likewise
+`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MAPBOX_TOKEN` (required), `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`,
+`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_SENTRY_DSN` (optional).
+```bash
+gh workflow run ios-unsigned.yml -f configuration=Release [-f healthkit=false]   # healthkit=false if xtool can't sign it
+gh run download <run id> -n qabza-ios-unsigned -D .ios-build                    # .ios-build/ is gitignored
+```
+Apple Health (step 29) needs the `@kingstinct/react-native-healthkit` native module: Android builds also need one
+`npx expo prebuild -p android --clean --no-install` for its Nitro dependency before the next `npm run android`.
 
 ---
 
-**Last Updated**: 2026-12-02
+**Last Updated**: 2026-12-03

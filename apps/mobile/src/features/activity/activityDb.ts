@@ -63,6 +63,23 @@ const migrations: string[] = [
      dismissed integer not null default 0 check (dismissed in (0, 1))
    );
    create index workout_imports_state on workout_imports (state, dismissed);`,
+  // 6: HealthKit (step 29) as a second source. SQLite can't change a check, so the table is copied.
+  `create table workout_imports_new (
+     record_id text primary key not null,
+     source text not null check (source in ('health_connect', 'healthkit')),
+     client_id text not null,
+     state text not null check (state in ('pending', 'imported', 'skipped', 'waiting_route', 'ignored')),
+     reason text,
+     app_id text not null,
+     type text check (type in ('walk', 'run', 'cycle')),
+     started_at_ms integer not null,
+     ended_at_ms integer not null,
+     dismissed integer not null default 0 check (dismissed in (0, 1))
+   );
+   insert into workout_imports_new select * from workout_imports;
+   drop table workout_imports;
+   alter table workout_imports_new rename to workout_imports;
+   create index workout_imports_state on workout_imports (state, dismissed);`,
 ];
 
 async function migrate(db: SQLiteDatabase): Promise<void> {

@@ -30,6 +30,15 @@ export type WorkoutDecision =
   | { kind: 'needsRoute' }
   | { kind: 'upload'; type: ActivityType; points: UploadPoint[] };
 
+// Apple Watch workouts carry a per-device source (com.apple.health.<device UUID>): one app id stands for all of them,
+// so the trusted list can name it.
+const appleWatchPrefix = 'com.apple.health.';
+
+/** A HealthKit source's bundle id as the trusted list names it. */
+export function healthKitAppId(bundleId: string): string {
+  return bundleId.startsWith(appleWatchPrefix) ? 'com.apple.health' : bundleId;
+}
+
 export function overlaps(a: TimeRange, b: TimeRange): boolean {
   return a.startMs < b.endMs && a.endMs > b.startMs;
 }

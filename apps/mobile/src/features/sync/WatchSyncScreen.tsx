@@ -9,24 +9,26 @@ import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 import { makeStyles, spacing } from '@/theme';
 
-import { HealthConnectCard } from './HealthConnectCard';
 import { fetchImportApps } from './syncApi';
 import { useWorkoutSync } from './useWorkoutSync';
+import { WorkoutSourceCard } from './WorkoutSourceCard';
 
 const logAppsError = (error: unknown) => {
   logCode('Import apps fetch failed', error);
 };
 
-/** Account → Watches and apps: what gets imported, and the Health Connect source (Android). */
+/** Account → Watches and apps: what gets imported, and this phone's health store (Health Connect / Apple Health). */
 export function WatchSyncScreen() {
   const styles = useStyles();
   const t = useStrings();
   const sync = useWorkoutSync();
+  const source = sync.sourceId;
   const apps = useRemote(
-    useCallback(() => fetchImportApps(supabase), []),
+    useCallback(async () => (source ? fetchImportApps(supabase, source) : []), [source]),
     logAppsError,
   );
   const names = apps.data?.map((app) => app.name).join(', ');
+  if (!source) return null;
 
   return (
     <ScrollView
@@ -34,7 +36,7 @@ export function WatchSyncScreen() {
       style={styles.screen}
       contentContainerStyle={styles.content}
     >
-      <AppText>{t.sync.intro}</AppText>
+      <AppText>{t.sync.stores[source].intro}</AppText>
       <View style={styles.rules}>
         <AppText variant="overline" accessibilityRole="header">
           {t.sync.rulesTitle}
@@ -48,7 +50,7 @@ export function WatchSyncScreen() {
           ]}
         />
       </View>
-      <HealthConnectCard sync={sync} />
+      <WorkoutSourceCard sync={sync} source={source} />
     </ScrollView>
   );
 }

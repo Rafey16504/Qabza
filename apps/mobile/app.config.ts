@@ -3,6 +3,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import { withAndroidDialogTheme } from './plugins/withAndroidDialogTheme';
 import { withLocalCleartext } from './plugins/withLocalCleartext';
+import { withoutAppleSignIn } from './plugins/withoutAppleSignIn';
 import { parsePublicEnv, parsePublicEnvLoosely } from './src/lib/publicEnv';
 import { brand, colors } from './src/theme/colors';
 
@@ -44,7 +45,7 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'qabza',
   owner: 'abdulrafey16504',
   scheme: 'qabza',
-  version: '1.1.0',
+  version: '1.2.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   // Dark + light, following the system setting (DESIGN.md §1).
@@ -76,12 +77,24 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
-    'expo-secure-store',
+    // The session key lives in the keychain without Face ID, so no Face ID purpose string.
+    ['expo-secure-store', { faceIDPermission: false }],
     'expo-sqlite',
     '@rnmapbox/maps',
     // Health Connect (step 26) needs Android 8+; its plugin adds the permission-rationale intent and alias.
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
     'react-native-health-connect',
+    // Watch imports on iOS (step 29): read-only HealthKit (workouts + their routes), asked only when the player turns
+    // Apple Health on in Account → Watches and apps. No write string, no background delivery (syncs in the foreground).
+    [
+      '@kingstinct/react-native-healthkit',
+      {
+        NSHealthShareUsageDescription:
+          'Qabza reads the walks, runs and rides your watch saves in Apple Health, with their routes, so they can claim territory. Only workouts after you turn this on.',
+        NSHealthUpdateUsageDescription: false,
+        background: false,
+      },
+    ],
     ...(env.EXPO_PUBLIC_APPLE_SIGN_IN === 'on' ? ['expo-apple-authentication'] : []),
     ...googleSignInPlugin,
     sentryPlugin,
@@ -101,6 +114,8 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
         locationWhenInUsePermission:
           'Qabza shows where you are on the map and records your route during an activity. Other players never see your location.',
         locationAlwaysAndWhenInUsePermission:
+          'Qabza keeps recording your activity when your phone is locked. It records only while an activity is running.',
+        locationAlwaysPermission:
           'Qabza keeps recording your activity when your phone is locked. It records only while an activity is running.',
         isIosBackgroundLocationEnabled: true,
         isAndroidBackgroundLocationEnabled: true,
@@ -144,10 +159,13 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
 
 // Our own plugins are functions, which the `plugins` list type doesn't take: apply them by wrapping.
 export default (context: ConfigContext): ExpoConfig =>
-  withLocalCleartext(
-    withAndroidDialogTheme(baseConfig(context), {
-      light: { accent: colors.light.accent, surface: colors.light.surface },
-      dark: { accent: colors.dark.accent, surface: colors.dark.surface },
-    }),
-    { supabaseUrl: env.EXPO_PUBLIC_SUPABASE_URL ?? '' },
+  withoutAppleSignIn(
+    withLocalCleartext(
+      withAndroidDialogTheme(baseConfig(context), {
+        light: { accent: colors.light.accent, surface: colors.light.surface },
+        dark: { accent: colors.dark.accent, surface: colors.dark.surface },
+      }),
+      { supabaseUrl: env.EXPO_PUBLIC_SUPABASE_URL ?? '' },
+    ),
+    { enabled: env.EXPO_PUBLIC_APPLE_SIGN_IN === 'on' },
   );

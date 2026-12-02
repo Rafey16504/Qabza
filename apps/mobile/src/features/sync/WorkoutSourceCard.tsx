@@ -10,23 +10,29 @@ import { useStrings, type Strings } from '@/i18n';
 import { makeStyles, spacing } from '@/theme';
 
 import type { SyncMessage, WorkoutSyncState } from './useWorkoutSync';
+import type { SourceId } from './workoutSource';
 
-const healthConnectStore = 'market://details?id=com.google.android.apps.healthdata';
+// Where "Get Health Connect" / "Open Apple Health" go when the store is missing or out of date.
+const storeLinks: Record<SourceId, string> = {
+  health_connect: 'market://details?id=com.google.android.apps.healthdata',
+  healthkit: 'x-apple-health://',
+};
 
 function messageText(
   message: SyncMessage | null,
+  store: Strings['sync']['stores'][SourceId],
   t: Strings,
 ): { text: string; error: boolean } | null {
   if (!message) return null;
   switch (message.kind) {
     case 'denied':
-      return { text: t.sync.denied, error: true };
+      return { text: store.denied, error: true };
     case 'checkFailed':
-      return { text: t.sync.checkFailed, error: true };
+      return { text: store.checkFailed, error: true };
     case 'failed':
       return { text: t.sync.result.failed, error: true };
     case 'noAccess':
-      return { text: t.sync.noAccess, error: true };
+      return { text: store.noAccess, error: true };
     case 'off':
       return null;
     case 'done': {
@@ -39,20 +45,21 @@ function messageText(
   }
 }
 
-/** The Health Connect source: whether it's here, on or off, last sync, Sync now. */
-export function HealthConnectCard({ sync }: { sync: WorkoutSyncState }) {
+/** This phone's health store (Health Connect / Apple Health): whether it's here, on or off, last sync, Sync now. */
+export function WorkoutSourceCard({ sync, source }: { sync: WorkoutSyncState; source: SourceId }) {
   const styles = useStyles();
   const t = useStrings();
   const [nowMs] = useState(() => Date.now());
-  const shown = messageText(sync.message, t);
+  const store = t.sync.stores[source];
+  const shown = messageText(sync.message, store, t);
   const date = (ms: number) => formatActivityDate(ms, nowMs, t.dates);
 
   return (
     <Card style={styles.card}>
       <AppText variant="heading" accessibilityRole="header">
-        {t.sync.sourceName}
+        {store.name}
       </AppText>
-      <Body sync={sync} date={date} />
+      <Body sync={sync} source={source} date={date} />
       {shown?.error ? <FormError message={shown.text} /> : null}
       {shown && !shown.error ? (
         <AppText accessibilityLiveRegion="polite">{shown.text}</AppText>
@@ -61,19 +68,28 @@ export function HealthConnectCard({ sync }: { sync: WorkoutSyncState }) {
   );
 }
 
-function Body({ sync, date }: { sync: WorkoutSyncState; date: (ms: number) => string }) {
+function Body({
+  sync,
+  source,
+  date,
+}: {
+  sync: WorkoutSyncState;
+  source: SourceId;
+  date: (ms: number) => string;
+}) {
   const styles = useStyles();
   const t = useStrings();
+  const store = t.sync.stores[source];
   if (sync.status === null) return null;
   if (sync.status === 'unavailable' || sync.status === 'needsUpdate') {
     return (
       <View style={styles.body}>
-        <AppText>{sync.status === 'unavailable' ? t.sync.unavailable : t.sync.needsUpdate}</AppText>
+        <AppText>{sync.status === 'unavailable' ? store.unavailable : store.needsUpdate}</AppText>
         <Button
-          label={t.sync.getApp}
+          label={store.getApp}
           variant="secondary"
           onPress={() => {
-            void Linking.openURL(healthConnectStore);
+            void Linking.openURL(storeLinks[source]);
           }}
         />
       </View>
@@ -90,7 +106,7 @@ function Body({ sync, date }: { sync: WorkoutSyncState; date: (ms: number) => st
   if (sync.status === 'noAccess') {
     return (
       <View style={styles.body}>
-        <AppText>{t.sync.noAccess}</AppText>
+        <AppText>{store.noAccess}</AppText>
         <Button label={t.sync.allowAccess} busy={sync.busy} onPress={sync.turnOn} />
         <Button label={t.sync.turnOff} variant="secondary" onPress={sync.turnOff} />
       </View>
@@ -109,14 +125,14 @@ function Body({ sync, date }: { sync: WorkoutSyncState; date: (ms: number) => st
         <AppText>{t.sync.waiting(String(sync.waitingRoutes))}</AppText>
       ) : null}
       <Button label={t.sync.syncNow} busy={sync.busy} onPress={sync.syncNow} />
-      <Button label={t.sync.openSettings} variant="secondary" onPress={sync.openSettings} />
+      <Button label={store.openSettings} variant="secondary" onPress={sync.openSettings} />
       <Button
         label={t.sync.turnOff}
         variant="secondary"
         disabled={sync.busy}
         onPress={sync.turnOff}
       />
-      <AppText style={styles.muted}>{t.sync.offNote}</AppText>
+      <AppText style={styles.muted}>{store.offNote}</AppText>
     </View>
   );
 }

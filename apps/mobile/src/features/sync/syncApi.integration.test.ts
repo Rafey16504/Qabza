@@ -75,7 +75,7 @@ afterAll(async () => {
 
 describe('watch imports', () => {
   it('lists the trusted apps', async () => {
-    const apps = await fetchImportApps(client);
+    const apps = await fetchImportApps(client, 'health_connect');
     expect(apps.some((app) => app.appId === garmin && app.name === 'Garmin Connect')).toBe(true);
   });
 

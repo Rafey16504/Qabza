@@ -9,9 +9,10 @@ import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 
 import { healthConnectSource } from './healthConnect';
+import { healthKitSource } from './healthKit';
 import { knownImports, localActivityRanges, saveImport, type ImportRow } from './importStore';
 import { fetchImportApps } from './syncApi';
-import { readSyncSettings, writeSyncSettings } from './syncSettings';
+import { readSourceSettings, writeSourceSettings } from './syncSettings';
 import {
   decideWorkout,
   importName,
@@ -24,6 +25,9 @@ import type { Workout, WorkoutSource } from './workoutSource';
 // Reads new workouts from the turned-on source and uploads them through upload_activity. Runs when the app comes to
 // the front (quietly: a workout whose route needs the player's OK waits) and from "Sync now" (interactive: the store
 // asks for each waiting route). Never runs for a source the player hasn't turned on.
+
+/** This phone's health store: Health Connect on Android, HealthKit on iOS. */
+export const workoutSource: WorkoutSource | null = healthConnectSource ?? healthKitSource;
 
 export type SyncOutcome =
   | { kind: 'off' }
@@ -43,6 +47,9 @@ export function subscribeWorkoutSync(listener: () => void): () => void {
 function notify(): void {
   for (const listener of listeners) listener();
 }
+
+// A workout in these states is looked at again next sync; any other state is final.
+const openStates: ReadonlySet<string> = new Set(['pending', 'waiting_route']);
 
 let running: Promise<SyncOutcome> | null = null;
 // Bumped when the signed-in session's sync stops (sign out): a sync still running then writes nothing more.
@@ -81,18 +88,21 @@ export function startWorkoutSync(): () => void {
 
 async function runSync(interactive: boolean): Promise<SyncOutcome> {
   const started = generation;
-  const source = healthConnectSource;
-  const settings = await readSyncSettings();
-  const enabled = settings.healthConnect;
-  if (!source || !enabled) return { kind: 'off' };
+  const source = workoutSource;
+  if (!source) return { kind: 'off' };
+  const enabled = await readSourceSettings(source.id);
+  if (!enabled) return { kind: 'off' };
   if ((await source.status()) !== 'ready') return { kind: 'noAccess' };
 
-  const trusted = new Set((await fetchImportApps(supabase)).map((app) => app.appId));
+  const trusted = new Set((await fetchImportApps(supabase, source.id)).map((app) => app.appId));
   const db = await getActivityDb();
   const known = await knownImports(db);
   const nowMs = Date.now();
   const local = await localActivityRanges(db, nowMs);
-  const workouts = (await source.workouts(enabled.enabledAtMs, nowMs)).filter(
+  const done = new Set(
+    [...known].flatMap(([recordId, row]) => (openStates.has(row.state) ? [] : [recordId])),
+  );
+  const workouts = (await source.workouts(enabled.enabledAtMs, nowMs, done)).filter(
     // Only workouts that started after the source was turned on (no backfill).
     (workout) => workout.startedAtMs >= enabled.enabledAtMs,
   );
@@ -102,7 +112,7 @@ async function runSync(interactive: boolean): Promise<SyncOutcome> {
   for (const workout of workouts) {
     if (generation !== started) return { kind: 'off' };
     const before = known.get(workout.recordId);
-    if (before && !['pending', 'waiting_route'].includes(before.state)) continue;
+    if (before && !openStates.has(before.state)) continue;
     const decision = await decide(source, workout, trusted, local, interactive);
     const row: ImportRow = {
       recordId: workout.recordId,
@@ -128,7 +138,7 @@ async function runSync(interactive: boolean): Promise<SyncOutcome> {
   }
 
   if (generation !== started) return { kind: 'off' };
-  await writeSyncSettings({ ...settings, healthConnect: { ...enabled, lastSyncAtMs: nowMs } });
+  await writeSourceSettings(source.id, { ...enabled, lastSyncAtMs: nowMs });
   return { kind: 'done', added, skipped };
 }
 

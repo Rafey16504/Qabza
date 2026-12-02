@@ -8,13 +8,11 @@ export interface ImportApp {
   name: string;
 }
 
-/** The apps whose workouts may be imported: the server's list (it checks every import against it again). */
-export async function fetchImportApps(client: QabzaClient): Promise<ImportApp[]> {
+/** The apps whose workouts may be imported from a source: the server's list (it checks every import again). */
+export async function fetchImportApps(client: QabzaClient, source: SourceId): Promise<ImportApp[]> {
   const { data, error } = await client.rpc('import_apps');
   if (error) throw error;
   return data.flatMap((row) =>
-    row.source === 'health_connect'
-      ? [{ source: row.source, appId: row.app_id, name: row.name }]
-      : [],
+    row.source === source ? [{ source, appId: row.app_id, name: row.name }] : [],
   );
 }

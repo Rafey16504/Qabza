@@ -1,11 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
 import { TopBar } from '@/components/ui/TopBar';
 import { useActivity } from '@/features/activity/activityContext';
 import { useProfileStats } from '@/features/history/useProfileStats';
+import { NativeTabInsetProbe } from '@/features/navigation/NativeTabInsetProbe';
 import { useTabBarInset } from '@/features/navigation/useTabBarInset';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { useUnreadCount } from '@/features/notifications/useNotifications';
@@ -44,6 +46,9 @@ export function MapScreen() {
   const t = useStrings();
   const { access, request, openSettings } = useLocationAccess();
   const tabBarInset = useTabBarInset();
+  // iOS: the system bar's height is measured (the window's bottom inset is only a first guess before that).
+  const { bottom: windowBottom } = useSafeAreaInsets();
+  const [nativeTabInset, setNativeTabInset] = useState<number | null>(null);
   const [barHeight, setBarHeight] = useState(0);
   const [dockHeight, setDockHeight] = useState(dockGuessPt);
   const recorder = useActivity();
@@ -102,9 +107,11 @@ export function MapScreen() {
   }
 
   const located = access === 'granted';
-  const dockBottom = tabBarInset + spacing.md;
+  const barInset = process.env.EXPO_OS === 'ios' ? (nativeTabInset ?? windowBottom) : tabBarInset;
+  const dockBottom = barInset + spacing.md;
   return (
     <View style={styles.flex}>
+      {process.env.EXPO_OS === 'ios' && <NativeTabInsetProbe onInset={setNativeTabInset} />}
       <QabzaMap
         showUserLocation={located}
         following={following}

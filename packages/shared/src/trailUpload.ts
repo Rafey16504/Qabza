@@ -13,9 +13,9 @@ export const uploadPointSchema = z.strictObject({
 });
 export type UploadPoint = z.infer<typeof uploadPointSchema>;
 
-/** Where an imported workout came from: the source and the app that wrote it (Android package name). */
+/** Where an imported workout came from: the source and the app that wrote it (Android package name / iOS bundle id). */
 export const importSourceSchema = z.strictObject({
-  kind: z.enum(['health_connect']),
+  kind: z.enum(['health_connect', 'healthkit']),
   app: z.string().min(1).max(200),
 });
 export type ImportSource = z.infer<typeof importSourceSchema>;

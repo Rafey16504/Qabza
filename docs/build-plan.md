@@ -547,6 +547,17 @@ From R3: iOS uses the system tab bar (`NativeTabs`, Me · Capture · Social, Liq
 cloud, `npx supabase db push --remote --dry-run` (migrations 20 feed, 21 inbox stats), then push.
 ```
 
+### Step 29b: iOS-only extras (decision first; owner 2026-12-03: "after this is done, in a new chat")
+```
+Ask me first which to build (each is unverified on a free Apple ID / xtool build; check before promising): a Live
+Activity on the Lock Screen / Dynamic Island while recording (distance, moving time, the claim estimate, labelled as one;
+a native ActivityKit widget target via a config plugin, updated from the recorder, ended when the activity ends);
+writing finished Qabza recordings to Apple Health as workouts with their route (a write purpose string, opt-in in
+Account → Watches and apps, never writing a workout that came in from Health, no loop); a home-screen widget (area held,
+level, needs App Groups = paid account). Same rules as everywhere: no location in anything shared, reduced motion,
+glanceable only while moving. After building, rerun the ios-unsigned workflow and note what a free Apple ID could sign.
+```
+
 ## Phase 9: Device testing (last, owner 2026-12-02)
 
 Run once the cloud plumbing (27) exists, after 28–29.
@@ -569,6 +580,16 @@ From step 28 (needs a preview build with FCM): onboarding's three unticked boxes
 chip (1× / 2× text, dark / light, clear of the compass); the list (unread dot, Show older, empty state); a real push of each
 kind from a second account (taken batched, capture ready opens the activity, badge → Badges, level → Profile, cold start
 from a tapped push); quiet hours; sign out stops pushes to that phone; uninstall removes the token (DeviceNotRegistered).
+From step 29 (iPhone, `ios-unsigned` build + `/ios-install`; set the repo variables first): the native tab bar (Me ·
+Capture · Social, Liquid Glass on iOS 26, minimises on scroll) with tab content, TopBars and the Capture dock clear of the
+bar, the Dynamic Island and the home indicator (`NativeTabInsetProbe` measures the bar for the map dock; scroll views get
+automatic insets, `useTabBarInset` = 0 on iOS), swipe-back on stack screens, `BackButton` chevron in RTL; location prompts
+(when in use, then "Always" after the rationale) and recording with the phone locked (blue indicator), the motion prompt;
+Apple Health: turn on → the Health sheet (Workouts + Workout Routes), an Apple Watch / Strava workout with a route
+imported, one overlapping a recording skipped into the inbox, an untrusted app's refused, and the real bundle ids in
+`healthkit` rows of `private.trusted_import_apps` (fix any that differ); whether xtool signs the HealthKit entitlement
+(workflow input `healthkit: false` if not); Account → Notifications shows "can't receive" on the free-ID build; Dynamic
+Type at the largest size; dark / light. Paid-account checks (APNs push, Sign in with Apple) wait for step 31.
 ```
 
 ### Step 26b-2: Field test on a real Android phone (moved to the end, owner 2026-12-02)
@@ -782,6 +803,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   planning on full-screen maps, `LevelHero`, Social feed (migration 20: friends by default, opt-in "Everyone", off by default),
   inbox cards (migration 21: `my_inbox` + distance / time), Join / Sign in layouts. Cloud needs `db push` of 20–21. 26b-3: iOS
   native tabs + Liquid Glass, Android bar at 2× text, feed with real friends. `social.test.sql` fails if local players exist.
+- Step 29 (iOS parity, 2026-12-03): /ios-sync done. HealthKit = second `WorkoutSource` (`healthKit.ts`, the only
+  `@kingstinct/react-native-healthkit` import; read-only, no background delivery), migrations 22 (`healthkit` source) + 23
+  (trusted bundle ids; owner added Strava on iOS), per-source sync settings + strings, Watches and apps on iOS. Fixed: Apple
+  sign-in entitlement was always added (`withoutAppleSignIn`), generic Face ID / Always-location strings, iOS tab inset
+  (0 + `NativeTabInsetProbe` for the map dock). New `ios-unsigned.yml`; app 1.2.0. Next: 29b iOS extras (new chat).
 
 ---
 

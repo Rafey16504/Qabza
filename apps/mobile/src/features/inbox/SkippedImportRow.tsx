@@ -13,7 +13,9 @@ interface SkippedImportRowProps {
 /** A watch workout that wasn't added: what and when, why, dismiss it. */
 export function SkippedImportRow({ skipped, nowMs, onDismiss }: SkippedImportRowProps) {
   const t = useStrings();
-  const title = skipped.type ? t.activityTypes.label[skipped.type] : t.sync.sourceName;
+  const title = skipped.type
+    ? t.activityTypes.label[skipped.type]
+    : t.sync.stores[skipped.source].name;
   const date = formatActivityDate(skipped.startedAtMs, nowMs, t.dates);
   return (
     <InboxCard

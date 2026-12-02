@@ -26,7 +26,9 @@ Qabza/
 │   ├── settings.json        # Hook registration + GRAPHIFY_OUT env
 │   ├── skill-guide.md       # Every skill + guide, when to use each, and by project phase (loaded via CLAUDE.md)
 │   └── WORK_LOG.md          # Completed work, newest first (for the owner)
-├── .github/workflows/ci.yml # PRs + main: checks job (typecheck, lint, format, test) + database job (supabase start with Storage, pgTAP, integration tests, types drift)
+├── .github/workflows/
+│   ├── ci.yml               # PRs + main: checks job (typecheck, lint, format, test) + database job (supabase start with Storage, pgTAP, integration tests, types drift)
+│   └── ios-unsigned.yml     # manual: macOS runner prebuild + xcodebuild, signing off, push/Apple sign-in entitlements cut → .ipa for xtool
 ├── apps/
 │   └── mobile/              # @qabza/mobile: Expo SDK 58 dev build (Expo Router, NativeTabs), com.qabza.app
 │       ├── index.ts         #   entry: loads features/activity/recorder (defines the background task) before expo-router/entry
@@ -37,8 +39,10 @@ Qabza/
 │       ├── modules/qabza-motion/ # local Expo module: background motion samples (Android Activity Recognition receiver →
 │       │                    #   SharedPreferences; iOS CoreMotion history query); permission via expo-location
 │       ├── plugins/         #   our config plugins (applied by wrapping in app.config.ts): withAndroidDialogTheme (Alert accent +
-│       │                    #   surface per scheme), withLocalCleartext (http only when the Supabase URL is http: field-test APKs);
-│       │                    #   app.config also applies react-native-health-connect + expo-build-properties (minSdk 26)
+│       │                    #   surface per scheme), withLocalCleartext (http only when the Supabase URL is http: field-test APKs),
+│       │                    #   withoutAppleSignIn (drops the entitlement Expo adds for expo-apple-authentication unless sign-in is on);
+│       │                    #   app.config also applies react-native-health-connect + expo-build-properties (minSdk 26) and
+│       │                    #   @kingstinct/react-native-healthkit (read-only, NSHealthShareUsageDescription)
 │       ├── .env.example     #   app env names (Supabase URL + key, Mapbox public token); copy to apps/mobile/.env
 │       ├── assets/          #   icon, adaptive icon layers, splash, expo.icon (iOS): rendered by scripts/brand_icons.py;
 │       │                    #   skins/<skin>-<dark|light>[@2x|@3x].png territory skin tiles (scripts/skin_patterns.py)
@@ -85,7 +89,8 @@ Qabza/
 │           │                #   EmailSignInForm, VerifyCodeForm, OnboardingForm, AccountActions (sign out + delete),
 │           │                #   AccountHeaderButton, SessionGate
 │           │   └── navigation/ # tabItems.ts (the three tabs, both bars read it), FloatingTabBar (Android pill, hidden on pushed
-│           │                #   screens + keyboard), useTabBarInset (bottom padding that clears the bar)
+│           │                #   screens + keyboard), useTabBarInset (scroll padding that clears the bar; 0 on iOS),
+│           │                #   NativeTabInsetProbe (iOS: measures the system bar for views floating over the map)
 │           │   └── language/ #  LanguagePicker (English / اردو radio pills; Welcome + Account)
 │           │   └── legal/   #   legalDocs.ts (terms | privacy), LegalLinks (sign-up + onboarding), LegalScreen (placeholder pages)
 │           │   └── tour/    #   tourCards.ts (6 cards, qabza.tourSeen, nextStep, + test), TourScreen (Back/Next/Skip, RTL-aware slide)
@@ -108,11 +113,13 @@ Qabza/
 │           │                #   seasons.test.ts, useBadges; SeasonCard (Progress: season, time left, rank, links),
 │           │                #   CompetitionsScreen + CompetitionRow, BadgesScreen + BadgeTile + SkinOption (skin radio list)
 │           │   └── sync/    #   watch imports: workoutSource.ts (WorkoutSource interface), healthConnect.ts (the ONLY
-│           │                #   react-native-health-connect import; Zod-parsed sessions), workoutImport.ts (pure: decide,
-│           │                #   routeToPoints, importUpload, skip reasons, + test), importStore.ts (SQLite workout_imports log),
-│           │                #   syncSettings.ts (qabza.workoutSync), syncApi.ts (import_apps, + .integration.test.ts),
-│           │                #   workoutSync.ts (runner: quiet on foreground, interactive Sync now), useWorkoutAutoSync (tabs),
-│           │                #   useWorkoutSync, WatchSyncScreen + HealthConnectCard (Account → Watches and apps)
+│           │                #   react-native-health-connect import; Zod-parsed sessions), healthKit.ts (the ONLY
+│           │                #   @kingstinct/react-native-healthkit import; workouts + routes), workoutImport.ts (pure: decide,
+│           │                #   routeToPoints, importUpload, healthKitAppId, skip reasons, + test), importStore.ts (SQLite log),
+│           │                #   syncSettings.ts (qabza.workoutSync, per source), syncApi.ts (import_apps, + .integration.test.ts),
+│           │                #   workoutSync.ts (workoutSource = this phone's store; runner: quiet on foreground, interactive Sync
+│           │                #   now), useWorkoutAutoSync (tabs), useWorkoutSync, WatchSyncScreen + WorkoutSourceCard (Account →
+│           │                #   Watches and apps, both platforms)
 │           │   └── notifications/ # pushClient.ts (the ONLY expo-notifications import: permission, channels, token,
 │           │                #   tap / arrival listeners), pushData.ts (push data → kind, target route), notificationsApi.ts
 │           │                #   (my_notifications / unread / mark read / settings / push tokens, + .integration.test.ts),
@@ -221,6 +228,7 @@ Qabza/
 │   │                        #   20 feed (R3: feed_config, public.feed_settings opt-in, feed / set_feed_public definer behind
 │   │                        #      invoker, export includes feed_settings)
 │   │                        #   21 inbox stats (R3: my_inbox recreated with distance_m + moving_s)
+│   │                        #   22 healthkit source (activity_source + 'healthkit'); 23 trusted HealthKit bundle ids (+ Strava)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py
@@ -245,7 +253,6 @@ Qabza/
 
 ```
 apps/server/       # Hono API, only if capture processing outgrows Postgres functions
-.github/workflows/ # + ios-unsigned.yml (unsigned iOS build for xtool)
 ```
 
 ---

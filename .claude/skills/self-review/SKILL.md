@@ -151,6 +151,10 @@ History/profile: own data only through the invoker `my_*` RPCs (pgTAP: another p
 mounted twice (two maps) must not share a Realtime topic · a refresh on focus must not cut a paged list back to page 1 ·
 a filtered list resets (never merges) when its filter changes · bulk actions (dismiss all) send the ids on screen · styled `Pressable` navigates with `router.push` (`Link asChild` drops function styles) · stress the UI with
 `scripts/seed_history.py` (empty, 1,284 rows, 40-char name, huge totals), then `--clear`.
+iOS (step 29): new entitlements a free Apple ID can't sign are stripped in `ios-unsigned.yml` (Expo can add one just
+because a package is installed: check `npx expo config --type introspect` entitlements) · iOS tab screens: scroll views
+keep automatic content insets (`useTabBarInset` = 0), map overlays use `NativeTabInsetProbe` · per-source code reads
+`t.sync.stores[source]` and per-source settings, never a hard-coded store.
 Background runners started per session (upload queue, watch sync) stop writing after sign out (a generation check),
 so nothing lands in the next player's local data · a native health library stays behind its one wrapper file (ESLint).
 Cloud + third parties (step 27): a new SDK that sends data sits behind one file (ESLint) and is listed in game-design
@@ -204,6 +208,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-03: iOS entitlements via introspect, iOS tab insets, per-source sync code (step 29).
 - 2026-12-03: Feed privacy shape, cascade test for every player table, telling local-data pgTAP failures from bugs (R3).
 - 2026-12-02: Notifications: server-written rows, opt-in pushes without location, scoped pg_net tests, restored claims (step 28).
 - 2026-12-02: Cloud + third parties: one file per SDK, game-design §5 list, EAS config read, minimal cloud config pushes (step 27).
