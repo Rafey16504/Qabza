@@ -7,6 +7,7 @@ import { FormError } from '@/components/ui/FormError';
 import type { WaitingUpload } from '@/features/activity/uploadStore';
 import type { SkippedImport } from '@/features/sync/importStore';
 import { useStrings } from '@/i18n';
+import { useTabBarInset } from '@/features/navigation/useTabBarInset';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 import type { InboxItem } from './inboxApi';
@@ -28,7 +29,8 @@ const entryKey = (entry: Entry): string =>
       : entry.item.id;
 
 /** Profile → Inbox: uploads still on this phone, watch workouts not added, then activities that earned nothing. */
-export function InboxSegment({ header, inbox }: { header: ReactElement; inbox: Inbox }) {
+export function InboxSegment({ header, inbox }: { header?: ReactElement; inbox: Inbox }) {
+  const tabBarInset = useTabBarInset();
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useStrings();
@@ -56,7 +58,7 @@ export function InboxSegment({ header, inbox }: { header: ReactElement; inbox: I
     <SectionList
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: tabBarInset + spacing.xxl }]}
       sections={sections}
       stickySectionHeadersEnabled={false}
       keyExtractor={entryKey}

@@ -1,33 +1,33 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, type ReactElement } from 'react';
-import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import { useCallback } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { FormError } from '@/components/ui/FormError';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { ProfileStats } from '@/features/history/ProfileStats';
 import { useProfileStats } from '@/features/history/useProfileStats';
+import { useTabBarInset } from '@/features/navigation/useTabBarInset';
 import { SeasonCard } from '@/features/seasons/SeasonCard';
-import { SocialLinks } from '@/features/social/SocialLinks';
 import { useStrings } from '@/i18n';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 import { ChallengeList } from './ChallengeList';
-import { LevelCard } from './LevelCard';
+import { LevelHero } from './LevelHero';
 import { PersonalBests } from './PersonalBests';
 import { RivalList } from './RivalList';
 import type { ProgressState } from './useProgress';
 
-interface ProgressSegmentProps {
-  header: ReactElement;
-  /** Loaded by the Profile screen, which also shows the picture in the header. */
-  state: ProgressState;
-}
-
-/** Profile → Progress: level and XP, the season, totals, personal bests, getting-started challenges and rivals. */
-export function ProgressSegment({ header, state }: ProgressSegmentProps) {
+/**
+ * Me → Progress: the level hero (picture, level, land, rivals, XP), then getting-started challenges, the season,
+ * rivals and the player's history (totals and bests).
+ */
+export function ProgressSegment({ state }: { state: ProgressState }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useStrings();
+  const p = t.progress;
+  const tabBarInset = useTabBarInset();
   const { stats, failed: statsFailed, refresh: refreshStats } = useProfileStats();
   const { progress, rivals, failed, refresh, avatarBusy, chooseAvatar } = state;
 
@@ -36,14 +36,14 @@ export function ProgressSegment({ header, state }: ProgressSegmentProps) {
     refreshStats();
   }, [refresh, refreshStats]);
 
-  // Progress itself reloads on focus in ProfileScreen (the header's picture needs it on every segment).
+  // Progress itself reloads on focus in ProfileScreen (the inbox count and picture need it on every segment).
   useFocusEffect(refreshStats);
 
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={styles.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={{ paddingBottom: tabBarInset + spacing.xxl }}
       refreshControl={
         <RefreshControl
           tintColor={colors.accent}
@@ -54,16 +54,38 @@ export function ProgressSegment({ header, state }: ProgressSegmentProps) {
         />
       }
     >
-      {header}
-      <FormError message={failed || statsFailed ? t.profile.loadFailed : null} />
-      <LevelCard progress={progress} />
-      <SeasonCard />
-      <SocialLinks />
-      <ProfileStats stats={stats} />
-      <PersonalBests progress={progress} />
-      <ChallengeList progress={progress} onChooseAvatar={chooseAvatar} avatarBusy={avatarBusy} />
-      <RivalList rivals={rivals} />
-      <AppText variant="caption">{t.progress.howXp}</AppText>
+      <LevelHero state={state} rivals={rivals} />
+      <View style={styles.sections}>
+        <FormError message={failed || statsFailed ? t.profile.loadFailed : null} />
+        <ChallengeList progress={progress} onChooseAvatar={chooseAvatar} avatarBusy={avatarBusy} />
+        <View style={styles.section}>
+          <SectionHeader
+            icon={{ ios: 'trophy', android: 'trophy' }}
+            title={p.seasonTitle}
+            intro={p.seasonIntro}
+          />
+          <SeasonCard />
+        </View>
+        <View style={styles.section}>
+          <SectionHeader
+            icon={{ ios: 'figure.fencing', android: 'swords' }}
+            title={p.rivals}
+            intro={p.rivalsIntro}
+          />
+          <RivalList rivals={rivals} />
+        </View>
+        <View style={styles.section}>
+          <SectionHeader
+            icon={{ ios: 'clock.arrow.circlepath', android: 'history' }}
+            title={p.historyTitle}
+            intro={p.historyIntro}
+          />
+          <ProfileStats stats={stats} />
+          <AppText variant="overline">{p.bests}</AppText>
+          <PersonalBests progress={progress} />
+        </View>
+        <AppText variant="caption">{p.howXp}</AppText>
+      </View>
     </ScrollView>
   );
 }
@@ -71,6 +93,7 @@ export function ProgressSegment({ header, state }: ProgressSegmentProps) {
 const useStyles = makeStyles(({ colors }) =>
   StyleSheet.create({
     screen: { backgroundColor: colors.background },
-    content: { gap: spacing.xl, padding: spacing.lg, paddingBottom: spacing.xxl },
+    sections: { gap: spacing.xxl, paddingTop: spacing.xl, paddingHorizontal: spacing.lg },
+    section: { gap: spacing.md },
   }),
 );

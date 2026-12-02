@@ -35,18 +35,7 @@ export function SessionGate() {
         <Stack.Screen name="onboarding" />
       </Stack.Protected>
       <Stack.Protected guard={status === 'signedIn'}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="tour" options={{ presentation: 'fullScreenModal' }} />
-        <Stack.Screen name="routes" />
-        <Stack.Screen name="notifications" />
-        <Stack.Screen
-          name="record-options"
-          options={{
-            presentation: 'formSheet',
-            sheetAllowedDetents: 'fitToContents',
-            sheetGrabberVisible: true,
-          }}
-        />
+        <Stack.Screen name="(app)" />
       </Stack.Protected>
       {/* Terms and privacy are readable signed out (sign-up) and during onboarding alike. */}
       <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />

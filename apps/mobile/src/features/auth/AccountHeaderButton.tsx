@@ -1,42 +1,42 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { AppText } from '@/components/ui/AppText';
+import { Icon } from '@/components/ui/Icon';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { useStrings } from '@/i18n';
-import { makeStyles, spacing, touch } from '@/theme';
+import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
-/** The Profile header's way to sign out or delete the account: one tap away, as easy to find as sign-up. */
+/** Me's top-bar way to settings, sign out and account deletion: one tap away, as easy to find as sign-up. */
 export function AccountHeaderButton() {
   const styles = useStyles();
+  const { colors } = useTheme();
   const t = useStrings();
   const router = useRouter();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={t.account.title}
       accessibilityHint={t.account.headerHint}
-      hitSlop={spacing.sm}
+      hitSlop={spacing.xs}
       onPress={() => {
         router.push('/profile/account');
       }}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      style={styles.button}
     >
-      <AppText variant="bodyStrong" style={styles.label}>
-        {t.account.title}
-      </AppText>
-    </Pressable>
+      <Icon name={{ ios: 'gearshape', android: 'settings' }} size={22} tintColor={colors.text} />
+    </PressableScale>
   );
 }
 
 const useStyles = makeStyles(({ colors }) =>
   StyleSheet.create({
     button: {
-      minHeight: touch.min,
-      minWidth: touch.min,
+      width: touch.min,
+      height: touch.min,
+      borderRadius: radius.full,
+      alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: spacing.xs,
+      backgroundColor: colors.surfaceRaised,
     },
-    pressed: { opacity: 0.5 },
-    label: { color: colors.accent },
   }),
 );

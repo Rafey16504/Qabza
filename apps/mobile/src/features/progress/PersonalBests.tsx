@@ -1,6 +1,5 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/ui/AppText';
 import { StatTile } from '@/components/ui/StatTile';
 import { useStrings } from '@/i18n';
 import { formatArea } from '@/lib/formatArea';
@@ -22,9 +21,6 @@ export function PersonalBests({ progress }: { progress: Progress | null }) {
 
   return (
     <View style={styles.section}>
-      <AppText variant="heading" accessibilityRole="header">
-        {p.bests}
-      </AppText>
       <View style={styles.grid}>
         {tiles.map(({ key, label, m2 }) => (
           <StatTile

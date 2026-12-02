@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { FormError } from '@/components/ui/FormError';
 import { useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
+import { useTabBarInset } from '@/features/navigation/useTabBarInset';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 import { AddFriendForm } from './AddFriendForm';
@@ -16,10 +17,11 @@ import { FriendRow } from './FriendRow';
 import { useAvatarUrls } from './useAvatarUrls';
 import { useFriends } from './useFriends';
 
-/** Profile → Friends: your code to share, add by code, requests both ways and your friends. */
+/** Social → Friends: your code to share, add by code, requests both ways and your friends. */
 export function FriendsScreen({ inviteCode }: { inviteCode: string | undefined }) {
   const { colors } = useTheme();
   const styles = useStyles();
+  const tabBarInset = useTabBarInset();
   const t = useStrings();
   const s = t.social;
   const state = useFriends();
@@ -29,7 +31,7 @@ export function FriendsScreen({ inviteCode }: { inviteCode: string | undefined }
   const share = () => {
     if (!state.code) return;
     const shown = formatFriendCode(state.code);
-    const link = Linking.createURL('/profile/friends', { queryParams: { code: state.code } });
+    const link = Linking.createURL('/social/friends', { queryParams: { code: state.code } });
     Share.share({ message: s.shareMessage(shown, link) }).catch((error: unknown) => {
       logCode('Share invite failed', error);
     });
@@ -47,7 +49,7 @@ export function FriendsScreen({ inviteCode }: { inviteCode: string | undefined }
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       style={styles.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: tabBarInset + spacing.xl }]}
       refreshControl={
         <RefreshControl
           tintColor={colors.accent}

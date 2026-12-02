@@ -1,9 +1,11 @@
 import * as Haptics from 'expo-haptics';
+import type { SymbolViewProps } from 'expo-symbols';
 import { StyleSheet, View } from 'react-native';
 
-import { makeStyles, radius, spacing, touch } from '@/theme';
+import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
+import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
 
 export interface Segment<T extends string> {
@@ -13,6 +15,8 @@ export interface Segment<T extends string> {
   accessibilityLabel?: string;
   /** A small count shown after the label (hidden when 0). */
   badge?: number;
+  /** A symbol before the label (decorative: the label carries the meaning). */
+  icon?: SymbolViewProps['name'];
 }
 
 interface SegmentedControlProps<T extends string> {
@@ -21,6 +25,8 @@ interface SegmentedControlProps<T extends string> {
   segments: readonly Segment<T>[];
   value: T;
   onChange: (value: T) => void;
+  /** 'track' (default) sits in a bordered track; 'bar' is bare, compact pills for a TopBar (three fit beside a button). */
+  variant?: 'track' | 'bar';
 }
 
 /**
@@ -33,10 +39,16 @@ export function SegmentedControl<T extends string>({
   segments,
   value,
   onChange,
+  variant = 'track',
 }: SegmentedControlProps<T>) {
   const styles = useStyles();
+  const { colors } = useTheme();
   return (
-    <View accessibilityRole="tablist" accessibilityLabel={label} style={styles.track}>
+    <View
+      accessibilityRole="tablist"
+      accessibilityLabel={label}
+      style={variant === 'track' ? styles.track : styles.bare}
+    >
       {segments.map((segment) => {
         const selected = segment.value === value;
         return (
@@ -53,8 +65,15 @@ export function SegmentedControl<T extends string>({
             layoutStyle={styles.grow}
             style={[styles.segment, selected && styles.selected]}
           >
+            {segment.icon ? (
+              <Icon
+                name={segment.icon}
+                size={variant === 'bar' ? 16 : 18}
+                tintColor={selected ? colors.onSecondary : colors.text}
+              />
+            ) : null}
             <AppText
-              variant="button"
+              variant={variant === 'bar' ? 'labelStrong' : 'button'}
               numberOfLines={1}
               style={selected ? styles.selectedText : undefined}
             >
@@ -91,6 +110,7 @@ const useStyles = makeStyles(({ colors }) =>
       borderWidth: 1,
       borderColor: colors.border,
     },
+    bare: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
     grow: { flexGrow: 1 },
     segment: {
       minHeight: touch.min,
