@@ -1,13 +1,14 @@
 import { REALTIME_SUBSCRIBE_STATES } from '@supabase/supabase-js';
 import { z } from 'zod';
 
+import { toSkinId } from '@/features/map/skins';
 import type { MapTerritory, MapViewport } from '@/features/map/types';
 import type { QabzaClient } from '@/lib/supabase';
 
 // Territory shapes from public.territories_in_view, and a signal when one of the player's own captures finishes.
 // Plain functions that take the client, so the integration test runs them against the local stack.
 
-/** One owner's territory in the viewport: shapes, name and total area. Never cells, trails or timestamps. */
+/** One owner's territory in the viewport: shapes, name, total area and skin. Never cells, trails or timestamps. */
 export interface Territory extends MapTerritory {
   /** Null until the owner finishes onboarding. */
   ownerName: string | null;
@@ -24,6 +25,8 @@ const rowSchema = z.object({
     type: z.literal('MultiPolygon'),
     coordinates: z.array(z.array(z.array(positionSchema))),
   }),
+  // Unknown or missing skins draw plain (toSkinId), never drop the territory.
+  skin: z.unknown().optional(),
 });
 
 /** Parses RPC rows; rows that don't match are dropped (and counted in the log), never drawn half-formed. */
@@ -43,6 +46,7 @@ export function parseTerritoryRows(rows: unknown): Territory[] {
       ownerName: parsed.data.display_name,
       totalAreaM2: parsed.data.total_area_m2,
       coordinates: parsed.data.geojson.coordinates,
+      skin: toSkinId(parsed.data.skin),
     });
   });
   if (dropped > 0) console.warn('Dropped malformed territory rows', dropped);

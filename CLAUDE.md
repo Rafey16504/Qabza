@@ -14,7 +14,7 @@ claims the area a closed loop encloses. Ownership is kept internally on a fine g
 captures become contests instead of whole-polygon steals; players see smooth territory on the map. Launches in
 Pakistan first.
 
-**Status**: Steps 1–22 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
+**Status**: Steps 1–25 done: npm-workspaces monorepo (Node 26 LTS, TypeScript 6 strict, ESLint, Prettier, Vitest,
 CI), `packages/shared`, and `apps/mobile` (Expo SDK 58 dev build, Expo Router with Map / Record / Profile placeholder
 tabs, running on the Android emulator), and a local Supabase stack (`supabase/`: PostGIS, pgTAP,
 `public.profiles` with RLS + signup trigger; types generated into `packages/shared`), and step 4 auth (email OTP via
@@ -63,9 +63,10 @@ uncapped, daily streak bonus to +50 %, levels ×1.2; flagged activities earn non
 Progress segment: level + XP bar, totals, bests, challenges, rivals by name; private `avatars` bucket for the profile
 picture), and step 24 social (friends by invite code with requests; leaderboards this week / all time for everyone,
 friends or by place, places = rough city boxes in `private.regions`; pictures readable by every signed-in player;
-clubs, private games and shared routes deferred). Next: the rest of the game loop modelled on a reference app's
-features (steps 25–26: seasons, watch sync) before
-launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
+clubs, private games and shared routes deferred), and step 25 seasons (non-cash only: monthly seasons with a season
+board and no reset, automatic weekly city competitions, results recorded by cron, 12 badges, territory skins = fill
+patterns unlocked by badges and seen by everyone, under the mine/others outlines). Next: step 26 watch sync, then the
+field test (26b) and launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that

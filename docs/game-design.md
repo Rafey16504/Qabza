@@ -135,6 +135,25 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - **Deferred (not in the MVP, owner's call)**: clubs / team colours, private games with their own ownership layer,
   shared public routes.
 
+### Seasons, competitions and collectables (decided, step 25)
+
+- **Rewards are non-cash only** (owner's call, §7 q12): badges and cosmetic territory skins. Taking part is free and
+  automatic; there is nothing to buy, enter or win in money. Cash prizes or paid entry could count as a lottery or
+  gambling in Pakistan and break store rules: revisit only with legal advice.
+- **Seasons** are calendar months in Pakistan time. The season board is land gained in the month (new + taken; flagged
+  or failed activities earn nothing), shown as a third leaderboard next to this week and all time. **Nothing resets**:
+  the map, XP and levels carry on. The top 10 of each finished season earn the season badge (the winner a second).
+- **Competitions are automatic weekly city competitions** (owner's call): every city in `private.regions` has one,
+  Monday to Sunday, ranked by land gained inside the city. Everyone with land there counts (no joining); the top 3 earn
+  the city podium badge (the winner a second). No club or team competitions (clubs are deferred).
+- **Results are recorded once** per finished season / week, a day after it ends (late uploads still count), by a cron
+  job. Placing badges can be earned again each season or week; the count is shown.
+- **Badges** (12): first claim, first loop, 50 / 500 km moved, 1 ha / 25 ha held at once, level 5 / 10, city podium,
+  city champion, season top 10, season champion. Milestones are derived from activities and progress, never stored.
+- **Territory skins** are fill patterns (stripes, dots, chevrons, jaali, phool; plain by default), each unlocked by a
+  badge, chosen on Badges and skins and **shown to every player** on the owner's land. A pattern sits over the owner's
+  colour and under the outline, so mine vs others never loses its colour or outline difference.
+
 ## 4. Architecture (decided)
 
 No road data is needed: only GPS coordinates and a spatial geometry engine.
@@ -211,8 +230,9 @@ A GPS trail reveals where someone lives, works and runs every day.
     +50 %, levels ×1.2 per level; flagged activities earn none (§3 Progression).
 11. Game modes: **deferred** (step 24, owner's call: not for the MVP). Private games would need their own ownership
     layer (a separate `game_cells` table was the recommended design); clubs would share a team colour + pattern.
-12. Competitions (step 25): cash prizes may count as a lottery/gambling in Pakistan and under store rules; non-cash
-    rewards are the default until legal advice says otherwise.
+12. ~~Competitions~~ **Decided (step 25)**: non-cash rewards only (badges, skins), monthly seasons with no reset,
+    automatic weekly city competitions, skins unlocked by badges and seen by all (§3 Seasons). Cash prizes or sponsor
+    vouchers only after legal advice.
 13. Watch imports (step 26): Health Connect / HealthKit first; whether imported activities (no per-fix mocked flag)
     earn full territory.
 14. Monetisation (step 30): whether there is a Pro tier at launch; safety and privacy features are never paid.

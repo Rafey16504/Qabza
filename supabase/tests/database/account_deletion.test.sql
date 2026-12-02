@@ -1,6 +1,6 @@
 -- public.delete_account(): a player deletes their own account; nobody else's, and never anonymously.
 begin;
-select plan(25);
+select plan(26);
 
 select ok(
   (select prosecdef = false from pg_proc where oid = 'public.delete_account()'::regprocedure),
@@ -87,6 +87,11 @@ values ('11111111-1111-4111-8111-111111111111', 'Canal', 'walk', false,
 insert into public.friendships (requester_id, addressee_id)
 values ('22222222-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111111');
 insert into private.friend_codes (owner_id, code) values ('11111111-1111-4111-8111-111111111111', 'ABCDEFGH');
+insert into private.season_results (starts_at, owner_id, rank, area_m2)
+values ('2026-10-31 19:00+00', '11111111-1111-4111-8111-111111111111', 1, 100);
+insert into private.competition_results (starts_at, region_id, owner_id, rank, area_m2)
+values ('2026-11-22 19:00+00', 'lahore', '11111111-1111-4111-8111-111111111111', 1, 100);
+insert into private.territory_skins (owner_id, skin_id) values ('11111111-1111-4111-8111-111111111111', 'jaali');
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
 select lives_ok('select public.delete_account()', 'a signed-in player can delete their account');
@@ -144,6 +149,12 @@ select ok(
   not exists (select 1 from public.friendships where '11111111-1111-4111-8111-111111111111' in (requester_id, addressee_id))
     and not exists (select 1 from private.friend_codes where owner_id = '11111111-1111-4111-8111-111111111111'),
   'their friendships (both ways) and friend code are deleted by the cascade'
+);
+select ok(
+  not exists (select 1 from private.season_results where owner_id = '11111111-1111-4111-8111-111111111111')
+    and not exists (select 1 from private.competition_results where owner_id = '11111111-1111-4111-8111-111111111111')
+    and not exists (select 1 from private.territory_skins where owner_id = '11111111-1111-4111-8111-111111111111'),
+  'their season and competition placings and territory skin are deleted by the cascade'
 );
 select isnt_empty(
   $$select 1 from auth.users u join public.profiles p on p.id = u.id

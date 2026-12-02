@@ -3,11 +3,20 @@ import { z } from 'zod';
 import type { Language } from '@/i18n/language';
 import type { QabzaClient } from '@/lib/supabase';
 
-// Leaderboards (public.leaderboard, public.leaderboard_regions): players by area gained this week or held now, for
+// Leaderboards (public.leaderboard, public.leaderboard_regions): players by area gained this week or season, or held now, for
 // everyone or the player's friends, everywhere or inside one place; and the places ranked by their players' land.
 // All numbers come from the server.
 
-export type Board = 'week' | 'held';
+export const boards = ['week', 'season', 'held'] as const;
+/** Land gained since Monday, gained this season (calendar month), or held now. */
+export type Board = (typeof boards)[number];
+
+/** A board from a route param; anything else is the weekly board. */
+export function toBoard(value: unknown): Board {
+  return typeof value === 'string' && (boards as readonly string[]).includes(value)
+    ? (value as Board)
+    : 'week';
+}
 export type Scope = 'all' | 'friends';
 
 export interface LeaderboardEntry {

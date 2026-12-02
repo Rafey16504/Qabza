@@ -1,5 +1,7 @@
 // Provider-neutral map types: nothing outside QabzaMap.tsx should know which map SDK draws the map.
 
+import type { SkinId } from './skins';
+
 export interface LatLng {
   latitude: number;
   longitude: number;
@@ -29,6 +31,8 @@ export interface MapTerritory {
   key: string;
   isMine: boolean;
   coordinates: MultiPolygonCoordinates;
+  /** The owner's territory skin (a fill pattern over the colour); 'plain' draws none. */
+  skin: SkinId;
 }
 
 /** A privacy zone to draw: a circle. `draft` is the one being placed (drawn bolder). */

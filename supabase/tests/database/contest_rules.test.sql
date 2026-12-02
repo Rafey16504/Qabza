@@ -253,7 +253,8 @@ select is(pg_temp.owners('in-a'), format('0,%s,0', pg_temp.n('in-a')), 'the encl
 -- No decay: ownership only changes through captures ------------------------------------------------------------
 select is(
   (select count(*)::integer from cron.job
-    where command not like '%run_capture_worker%' and command not like '%expire_raw_trails%'),
+    where command not like '%run_capture_worker%' and command not like '%expire_raw_trails%'
+      and command not like '%finalize_contests%'),
   0,
   'no scheduled job changes ownership (territory does not decay)'
 );

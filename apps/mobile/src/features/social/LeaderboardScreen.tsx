@@ -13,33 +13,33 @@ import { makeStyles, spacing, useTheme } from '@/theme';
 import {
   fetchLeaderboard,
   fetchPlaces,
+  boards,
   type Board,
   type LeaderboardEntry,
   type Place,
 } from './leaderboardApi';
 import { LeaderboardList } from './LeaderboardList';
 import { PlaceList } from './PlaceList';
-import { useRemote } from './useRemote';
+import { useRemote } from '@/lib/useRemote';
 
 type Show = 'all' | 'friends' | 'places';
 
 type BoardData =
   { kind: 'players'; entries: LeaderboardEntry[] } | { kind: 'places'; places: Place[] };
 
-const boards: readonly Board[] = ['week', 'held'];
 const shows: readonly Show[] = ['all', 'friends', 'places'];
 
 const logLoadFailed = (error: unknown) => {
   logCode('Leaderboard fetch failed', error);
 };
 
-/** Profile → Leaderboards: this week / all time, for everyone, friends, or by place. */
-export function LeaderboardScreen() {
+/** Profile → Leaderboards: this week / this season / all time, for everyone, friends, or by place. */
+export function LeaderboardScreen({ initialBoard = 'week' }: { initialBoard?: Board }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const t = useStrings();
   const s = t.social;
-  const [board, setBoard] = useState<Board>('week');
+  const [board, setBoard] = useState<Board>(initialBoard);
   const [show, setShow] = useState<Show>('all');
 
   const load = useCallback(async (): Promise<BoardData> => {
@@ -49,7 +49,9 @@ export function LeaderboardScreen() {
   const { data, failed, refresh } = useRemote(load, logLoadFailed);
 
   const emptyText =
-    show === 'friends' ? s.emptyFriends : board === 'week' ? s.emptyWeek : s.emptyHeld;
+    show === 'friends'
+      ? s.emptyFriends
+      : { week: s.emptyWeek, season: s.emptySeason, held: s.emptyHeld }[board];
 
   return (
     <ScrollView

@@ -17,6 +17,7 @@ const row = (over: Record<string, unknown> = {}) => ({
   display_name: 'Ayesha',
   total_area_m2: 12_500,
   geojson: { type: 'MultiPolygon', coordinates: square },
+  skin: 'plain',
   ...over,
 });
 
@@ -29,9 +30,21 @@ describe('parseTerritoryRows', () => {
       ownerName: null,
       totalAreaM2: 12_500,
       coordinates: square,
+      skin: 'plain',
     });
     expect(theirs?.ownerName).toBe('Ayesha');
     expect(theirs?.key).toBe('1');
+  });
+
+  it('keeps the owner skin and draws unknown or missing skins plain', () => {
+    const [jaali, unknown, missing] = parseTerritoryRows([
+      row({ skin: 'jaali' }),
+      row({ skin: 'neon' }),
+      row({ skin: undefined }),
+    ]);
+    expect(jaali?.skin).toBe('jaali');
+    expect(unknown?.skin).toBe('plain');
+    expect(missing?.skin).toBe('plain');
   });
 
   it('drops malformed rows instead of drawing them', () => {

@@ -467,6 +467,12 @@ long names, your row outlined + "You", own row after the ⋯ gap with the seeded
 shown as ABCD-EFGH, Share invite sheet, the `qabza://profile/friends?code=…` link opening the app with the code filled
 in (cold start + running), add by code (each result sentence), accept / decline / cancel / remove (confirm), pictures
 of other players loading.
+Step 25 on-screen checks (both languages, dark + light, 2× text): Progress season card (month name in Urdu, time left,
+"You're #N" vs not ranked, three buttons), Season pill on Leaderboards and place boards, Competitions list (season first,
+your cities outlined, time left, leader line, tap → board), Badges and skins (radio list: swatch pattern visible on the
+magenta swatch, locked rows disabled with "Unlocks with", In use; badge tiles wrapping at 2× text, progress bars), and a
+chosen skin drawn on your land and another player's on both basemaps: pattern under the outlines, solid vs dashed still
+clear, tile density on a 3× screen. Time `public.competitions()` on the 715k-cell seed.
 Needs `prebuild --clean` (expo-image-picker + expo-image-manipulator are new native modules). Low memory on this PC: stop the Supabase stack and Gradle daemons
 (`gradlew --stop`) around native builds.
 ```
@@ -657,6 +663,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   all time = held now) by everyone / friends / place (rough city boxes, real outlines for v2) + pictures readable by all; clubs,
   private games, shared routes deferred. Migration 16; `features/social`; Progress → Leaderboards / Friends. Held board ~270 ms,
   places ~480 ms on the 715k-cell seed (cache totals if it grows). 26b: boards/places/friends/invite link/share, Urdu + 2× text.
+- Step 25 (seasons, 2026-12-02): owner chose non-cash only, calendar-month seasons (no reset), automatic weekly city
+  competitions, skins unlocked by badges and seen by all. Migration 17 (`gained_cells`, `season` board, `finalize_contests`
+  cron → season/competition results, `competitions()`, `my_badges`, `my_skins` / `set_territory_skin`, `territories_in_view.skin`);
+  `features/seasons`, `useRemote` → `lib/`, skin tiles via `scripts/skin_patterns.py` (map `Images` + pattern layer). 26b: season
+  card, competitions, badges/skins picker, skin patterns on both basemaps over mine/others + 2× text/Urdu; `competitions()` speed on the seed.
 
 ---
 

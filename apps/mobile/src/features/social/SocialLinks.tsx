@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { spacing } from '@/theme';
 
 import { fetchFriends } from './friendsApi';
-import { useRemote } from './useRemote';
+import { useRemote } from '@/lib/useRemote';
 
 const loadIncoming = async () =>
   (await fetchFriends(supabase)).filter((friend) => friend.state === 'incoming').length;

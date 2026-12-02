@@ -25,8 +25,8 @@ select ok(
 );
 select is(
   pg_get_function_result('public.territories_in_view(float8, float8, float8, float8, float8)'::regprocedure),
-  'TABLE(is_mine boolean, display_name text, total_area_m2 double precision, geojson json)',
-  'the viewport RPC returns shapes, names and areas only (no ids, trails or timestamps)'
+  'TABLE(is_mine boolean, display_name text, total_area_m2 double precision, geojson json, skin text)',
+  'the viewport RPC returns shapes, names, areas and skins only (no ids, trails or timestamps)'
 );
 
 -- Fixtures -----------------------------------------------------------------------------------------------------

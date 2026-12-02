@@ -329,6 +329,22 @@ export type Database = {
         Args: { label?: string; lat: number; lng: number; radius_m: number };
         Returns: string;
       };
+      competitions: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          ends_at: string;
+          kind: string;
+          leader_area_m2: number;
+          leader_name: string;
+          my_area_m2: number;
+          my_rank: number;
+          name_en: string;
+          name_ur: string;
+          players: number;
+          region_id: string;
+          starts_at: string;
+        }[];
+      };
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       dismiss_inbox: { Args: { activity_ids?: string[] }; Returns: number };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -401,6 +417,16 @@ export type Database = {
           type: Database['public']['Enums']['activity_type'];
         }[];
       };
+      my_badges: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          badge_id: string;
+          earned: boolean;
+          goal: number;
+          progress: number;
+          times: number;
+        }[];
+      };
       my_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
       my_friends: {
         Args: Record<PropertyKey, never>;
@@ -463,6 +489,15 @@ export type Database = {
           snapped: boolean;
         }[];
       };
+      my_skins: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          badge_id: string;
+          selected: boolean;
+          skin_id: string;
+          unlocked: boolean;
+        }[];
+      };
       my_stats: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -495,12 +530,14 @@ export type Database = {
         };
         Returns: string;
       };
+      set_territory_skin: { Args: { p_skin: string }; Returns: boolean };
       territories_in_view: {
         Args: { east: number; north: number; south: number; west: number; zoom: number };
         Returns: {
           display_name: string;
           geojson: Json;
           is_mine: boolean;
+          skin: string;
           total_area_m2: number;
         }[];
       };
