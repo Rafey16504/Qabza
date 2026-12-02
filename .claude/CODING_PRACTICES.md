@@ -134,6 +134,12 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save or
   Resume; nothing uploads before Save. The live big number is the local claim estimate (`claimEstimate.ts`), always
   labelled and spoken as an estimate.
+- **Planned routes** (`features/routes`, `public.routes`): owner-only, written only through `save_route` /
+  `rename_route` (definer in `private`, `auth.uid()` rows), deleted by RLS; `prepare_route` cuts zones at insert and a
+  `privacy_zones` trigger cuts saved routes. Corridor + loop maths live once in `private.line_corridor` / `line_loops`
+  (capture and `project_route_capture` both call them). Snapping goes through `RoutingProvider` (`routing.ts`); only
+  `mapboxDirections.ts` calls the Directions API. The followed route lives on the phone (`qabza.followRoute`) and is
+  cleared on sign out.
 - Each Realtime watcher gets its own channel topic (supabase-js reuses a subscribed channel for the same topic and
   throws on new callbacks).
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
@@ -169,7 +175,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - Secrets only in `.env` (gitignored). Never hardcode or print them. App env lives in `apps/mobile/.env` and is read
   only through `@/lib/env` (Zod-validated; add each new `EXPO_PUBLIC_*` name there by its literal name).
 - Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults, through
-  `lib/preferences.ts` (`readPreference` / `writePreference`): `qabza.language`, `qabza.tourSeen`.
+  `lib/preferences.ts` (`readPreference` / `writePreference`): `qabza.language`, `qabza.tourSeen`,
+  `qabza.recordOptions`, `qabza.followRoute`.
 
 ## Accessibility (WCAG 2.1 AA)
 

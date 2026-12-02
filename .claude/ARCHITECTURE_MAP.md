@@ -45,7 +45,8 @@ Qabza/
 │           │                #   (Stack.Protected per auth status) → (auth)/ welcome (initial), sign-in (?mode=join|signIn),
 │           │                #   verify · loading · account-error · onboarding · (tabs)/ index (Map), record, profile/
 │           │                #   (Stack: index, activity/[id], account, privacy, privacy-zone, battery) · tour (signed in,
-│           │                #   full-screen modal) · record-options (form sheet) · legal/[doc] (terms | privacy, any status, modal)
+│           │                #   full-screen modal) · record-options (form sheet) · routes/ (Stack: index = My routes, draw)
+│           │                #   · legal/[doc] (terms | privacy, any status, modal)
 │           ├── features/
 │           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
 │           │                #   Android foreground service); recorder.ts (engine singleton, lifecycle, launch recovery);
@@ -80,19 +81,26 @@ Qabza/
 │           │                #   useActivityHistory(filter) / useActivityFilter (debounced search) / useActivityDetail / useProfileStats,
 │           │                #   ProfileScreen (name + SegmentedControl: ProgressSegment | ActivitiesSegment | InboxSegment),
 │           │                #   ActivityFilters (search + type + When chips), ProfileStats, ActivityRow, ActivityDetailScreen
-│           │                #   (route map over today's territory, RenameActivity), ActivityDetailStats, ActivityFlagNotice
+│           │                #   (route map over today's territory, RenameField), ActivityDetailStats, ActivityFlagNotice
 │           │   └── inbox/   #   inboxApi.ts (my_inbox / dismiss_inbox, + test + .integration.test.ts), inboxReasonText.ts (+ test),
 │           │                #   useInbox (server items + phone's waiting uploads, optimistic dismiss), InboxSegment, InboxRow,
 │           │                #   WaitingUploadRow (Upload now / Remove from phone)
-│           │   └── map/     #   QabzaMap.tsx (the ONLY @rnmapbox/maps import; ESLint enforces it; trail + territory layers),
+│           │   └── map/     #   QabzaMap.tsx (the ONLY @rnmapbox/maps import; ESLint enforces it; trail, territory,
+│           │                #   zones, planned routes + waypoints layers, onPress), geoJson.ts (MultiLineString → LatLng[][]),
 │           │                #   qabzaMapStyle.ts (qabzaNightStyle + qabzaDayStyle: Mapbox style spec over Streets v8),
-│           │                #   types.ts (LatLng, Basemap, MapBounds, MapViewport, MapTerritory), mapConfig.ts,
+│           │                #   types.ts (LatLng, Basemap, MapBounds, MapViewport, MapTerritory, MapPlannedRoute), mapConfig.ts,
 │           │                #   mapBounds.ts (boundsOf, + test), circle.ts (circleRing, centerOf, + test), territoryStyle.ts (territoryStyleFor: mine/others),
-│           │                #   MapScreen (Map tab: area chip, first-visit tour), AreaChip, LocationRationale, RecenterButton,
+│           │                #   MapScreen (Map tab: area chip, first-visit tour), AreaChip, LocationRationale, RecenterButton, MapRoutesButton,
 │           │                #   useLocationAccess + locationAccess.ts (foreground permission state, + test); zones layer
 │           │   └── privacy/ #   privacyApi.ts (privacy_zones + add_privacy_zone / export_my_data, + test + .integration.test.ts),
 │           │                #   usePrivacyZones, zoneFormat.ts (+ test), shareExport.ts (expo-file-system cache file → expo-sharing),
 │           │                #   PrivacyScreen (zones, export), AddZoneScreen (place on map), RadiusPicker, ZoneRow, ExportDataButton
+│           │   └── routes/  #   routeDraft.ts (tap / undo / redo / clear, legs, distance, + test), routing.ts (RoutingProvider) +
+│           │                #   mapboxDirections.ts (Directions API, the only caller, + test), routesConfig.ts, routesApi.ts
+│           │                #   (my_routes / save_route / rename_route / delete / project_route_capture, + test + .integration.test.ts),
+│           │                #   followedRoute.ts (qabza.followRoute store), useMyRoutes, useRouteDrawing, useRouteProjection,
+│           │                #   RoutesScreen (map + list, show toggle), RouteRow (Follow / Rename / Delete), DrawRouteScreen,
+│           │                #   DrawToolbar, RouteProjectionCard, RouteBadge (Loop closed), SaveRouteForm
 │           │   └── territory/ # territoryApi.ts (territories_in_view RPC + own-capture Realtime, + test + .integration.test.ts),
 │           │                #   territoryViewport.ts (needsRefetch, + test), territoryConfig.ts, useTerritories, TerritoryCard
 │           ├── i18n/        #   strings/en.ts (every user-facing string, `Strings` type) + strings/ur.ts (typed against it);
@@ -105,7 +113,7 @@ Qabza/
 │           │                #   touch, motion), navigationTheme.ts (per scheme), contrast.ts (WCAG + CVD distance),
 │           │                #   useTheme.ts (useTheme, makeStyles: system scheme × language script); index.ts = the one entry
 │           ├── components/ui/ # generic UI: AppText, Button (pill), PressableScale, Card, StatTile, TextField, Checkbox, ChipGroup, SegmentedControl,
-│           │                #   FormError (announced), FormScreen, BulletList, Wordmark, Icon (expo-symbols, fixed size at any font scale)
+│           │                #   FormError (announced), FormScreen, RenameField, BulletList, Wordmark, Icon (expo-symbols, fixed size at any font scale)
 │           └── lib/         #   preferences.ts (qabza.* AsyncStorage prefs via Zod), formatArea.ts (+ formatAreaParts) + formatNumber.ts (+ tests), useScaledBasis.ts (tile flexBasis × font scale), logCode.ts, env.ts (reads EXPO_PUBLIC_*) + publicEnv.ts (Zod schema, + .test.ts), supabase.ts
 │                            #   (typed client, AppState auto-refresh), largeSecureStore.ts (encrypted session storage)
 │                            #   android/ ios/ are generated by `expo run:*` (CNG) and gitignored
@@ -119,6 +127,7 @@ Qabza/
 │       └── src/             #   index.ts (barrel), trailPoint.ts, trailUpload.ts, profile.ts (+ tests): activity type, GPS point,
 │                            #   trail upload (clientId, segments, maxUploadPoints, motion hints, name, note), display name,
 │                            #   activityDetails.ts (name / note limits, motion kinds), privacyZone.ts (zone input + limits),
+│                            #   route.ts (route input, path, name, limits),
 │                            #   database.types.ts (generated by `npm run db:types`; don't edit)
 ├── supabase/                # Supabase CLI v3 project (project_id "qabza")
 │   ├── config.jsonc         #   local stack config (CLI-generated; Prettier skips it)
@@ -138,6 +147,9 @@ Qabza/
 │   │                        #      phone hints were in a vehicle; my_activities / my_activity / export return name + note)
 │   │                        #   13 activities inbox (my_activities search filters, rename_activity, inbox_reason + my_inbox,
 │   │                        #      dismiss_inbox, activities.inbox_dismissed_at)
+│   │                        #   14 routes (public.routes owner-only, save_route / rename_route / my_routes, prepare_route +
+│   │                        #      privacy_zones trigger cut zones, project_route_capture; line_corridor / line_loops shared
+│   │                        #      with capture; export includes routes)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py

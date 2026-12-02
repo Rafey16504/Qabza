@@ -2,6 +2,7 @@ import { activityNameSchema, activityTypeSchema, type ActivityType } from '@qabz
 import { z } from 'zod';
 
 import { activityFlagsSchema, type ActivityFlag } from '@/features/activity/activityFlags';
+import { multiLineStringSchema, toLines } from '@/features/map/geoJson';
 import type { LatLng } from '@/features/map/types';
 import type { QabzaClient } from '@/lib/supabase';
 
@@ -147,18 +148,12 @@ export function parseActivityRows(rows: unknown): {
   return { activities, cursor };
 }
 
-const positionSchema = z.tuple([z.number(), z.number()]).rest(z.number());
 const detailRow = baseRow.extend({
   covered_m2: area.nullable(),
   too_late_m2: area.nullable(),
   loop_area_m2: area.nullable(),
   note: z.string().nullish(),
-  trail: z
-    .object({
-      type: z.literal('MultiLineString'),
-      coordinates: z.array(z.array(positionSchema)),
-    })
-    .nullable(),
+  trail: multiLineStringSchema.nullable(),
 });
 
 export function parseActivityDetail(row: unknown): ActivityDetail | null {
@@ -179,9 +174,7 @@ export function parseActivityDetail(row: unknown): ActivityDetail | null {
           loopAreaM2: d.loop_area_m2 ?? 0,
         }
       : null,
-    segments: (d.trail?.coordinates ?? []).map((line) =>
-      line.map(([longitude, latitude]) => ({ latitude, longitude })),
-    ),
+    segments: toLines(d.trail),
   };
 }
 

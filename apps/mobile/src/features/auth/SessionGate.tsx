@@ -37,6 +37,7 @@ export function SessionGate() {
       <Stack.Protected guard={status === 'signedIn'}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="tour" options={{ presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="routes" />
         <Stack.Screen
           name="record-options"
           options={{

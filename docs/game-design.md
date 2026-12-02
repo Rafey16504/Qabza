@@ -44,6 +44,19 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   its own corridor simply earns the corridor (`min_loop_area_m2` stays as a knob, 0). Enclosed area is recorded per
   activity (`activities.loop_area_m2`).
 
+### Planned routes (decided, step 21)
+- A player draws a route by tapping points on the map; each leg is a straight line, or **snapped to paths** when the
+  player turns snapping on. Snapping uses the **Mapbox Directions API** (walking / cycling profile, one request per
+  leg, the public token from the phone; owner's call over Map Matching and self-hosted OSRM / Valhalla). Free up to
+  100k requests a month, then about $2 per 1,000; it sends Mapbox the leg's two planned points, never a recorded
+  trail. It sits behind a provider-neutral `RoutingProvider`, so a self-hosted router on OSM Pakistan can replace it
+  when usage nears the free tier. A leg that can't be snapped is drawn straight and the player is told.
+- While drawing, the server projects the capture: the same corridor + loop maths on the planned line against today's
+  ownership (new / taken / already mine), zones left out, nothing written. Projections are honest estimates: the
+  real capture depends on the GPS trail actually recorded.
+- Saved routes are owner-only, cut by privacy zones like trails (at save and when a zone is added), max 200 per
+  player, ≤ 50 km. Following a route draws it under the live trail; there is no turn-by-turn.
+
 ### GPS quality
 - Low reported accuracy → **award less, never more.** Uncertain points don't widen the corridor; they are dropped or
   their segment earns nothing.
@@ -118,7 +131,7 @@ A GPS trail reveals where someone lives, works and runs every day.
 - **Privacy zones**: circles of 100–1000 m (up to 5 per player) around places the player marks. Fixes inside a zone
   are dropped on the server before the trail is stored (the line is split there), capture never claims a cell whose
   centre is inside one, and adding a zone also strips stored trails and routes and releases the player's own cells
-  inside it (other players' cells are untouched). Removing a zone restores nothing. No random offset of the centre.
+  inside it (other players' cells are untouched); saved planned routes are cut too (a route left empty is deleted). Removing a zone restores nothing. No random offset of the centre.
 - Location is recorded only while an activity is running, with a visible indicator.
 - **Store the minimum**: every activity keeps a simplified route (5 m tolerance, no fix times, zones cut out) for the
   history map until the account is deleted. The raw trail (fixes, times, accuracies) is deleted 30 days after the
@@ -150,8 +163,8 @@ A GPS trail reveals where someone lives, works and runs every day.
 7. Social layer: friends, clans/teams, leaderboards (city, neighbourhood).
 8. ~~Privacy defaults~~ **Decided (step 14)**: strict zones applied retroactively, 100–1000 m, max 5; raw trails
    30 days, simplified route kept until account deletion (§5).
-9. Planned routes (steps 21–22): snap-to-roads / routing source (Mapbox APIs vs self-hosted OSRM/Valhalla), what
-   "shared routes" means, and how a shared route's start is hidden.
+9. Planned routes (step 22): what "shared routes" means and how a shared route's start is hidden. ~~Routing source~~
+   **Decided (step 21)**: Mapbox Directions behind a provider-neutral interface (§2 "Planned routes").
 10. Progression (step 23): XP formula and level curve; flagged activities earn none.
 11. Game modes (step 24): Private games among friends need their own ownership layer; clubs share a team colour.
 12. Competitions (step 25): cash prizes may count as a lottery/gambling in Pakistan and under store rules; non-cash
@@ -164,4 +177,4 @@ A GPS trail reveals where someone lives, works and runs every day.
 
 ---
 
-**Last Updated**: 2026-12-01
+**Last Updated**: 2026-12-02

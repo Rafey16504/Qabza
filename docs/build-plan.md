@@ -377,6 +377,13 @@ shared route must never reveal where someone lives: trim it inside privacy zones
 first/last 200 m).
 Auto-build: target distance with less / more, "start near me", "prefer new land" (scores candidate loops by
 projected unclaimed + rivals' area), "new loop" to reroll, save. Uses the step 21 routing source.
+From step 21: snapping is `RoutingProvider` (`features/routes/routing.ts`; Mapbox Directions in `mapboxDirections.ts`,
+the only caller; a multi-waypoint loop request belongs there too). Score candidates with `public.project_route_capture`
+(new / taken / mine, ~0.75 s for a 20 km loop: score a few candidates, not dozens). Save through `public.save_route`
+(zones cut by `prepare_route`); limits in `private.route_config` (5,000 points, 50 km, 200 routes). Sharing needs a new
+column + a non-owner read path (today `routes` is owner-only RLS and `my_routes` filters by owner); a shared route must
+also be trimmed by the owner's zones at read time (`private.clip_route`). Draw screen = `DrawRouteScreen` +
+`useRouteDrawing` (`routeDraft.ts` history); the followed route = `followedRoute.ts`.
 ```
 
 ### Step 23: Progress: levels, challenges, rivals, personal bests (decision first)
@@ -431,7 +438,14 @@ welcome hero + claim-grid animation (and reduced motion), Join / Sign in heading
 pages, the tour on first map visit (once only; Skip, Back, Next, slide direction in Urdu) and from Account, the area
 chip (tap → Profile; clear of the compass in both directions), the language switch reloading into a mirrored layout
 (no reload loop), every screen in Urdu: Nastaliq not clipped (headers, tab labels, buttons, stat tiles, Alert
-dialogs), start/end mirroring, numbers + Urdu units reading right, the recording notification in Urdu. Step 19 on-screen checks (both languages, dark + light, 2× text): pre-start panel (type pills, route slot, options sheet, countdown + reduced motion), motion rationale → Android Activity Recognition prompt (deny = records without hints), live claim estimate labelled as an estimate, "Start moving" chip while still, hold-to-finish fill (RTL start edge, early release drains, TalkBack activate), save screen (auto name in Urdu, note, Save / Resume, kill-and-relaunch on it), summary → activity detail link (cross-tab push), a real car stretch flagged phone_vehicle and dropped, screen-awake option. Step 20 on-screen checks (both languages, dark + light, 2× text): Profile segments (Progress / Activities / Inbox, marigold selected pill, inbox badge count + TalkBack label, labels not clipped in Nastaliq), Activities search field (debounced, keyboard dismiss on drag, focus kept while results reload), type + When chips wrapping at 2× text, "No activities match" + Clear filters, paging with a filter on the 1,284-row seed, Rename on the detail (inline field, error for blank, header title updates), Inbox sections (On this phone: Upload now / Remove from phone; Earned nothing: reason sentences, Dismiss per row, Dismiss all), the inbox refreshing when an upload finishes. Low memory on this PC: stop the Supabase stack and Gradle daemons
+dialogs), start/end mirroring, numbers + Urdu units reading right, the recording notification in Urdu. Step 19 on-screen checks (both languages, dark + light, 2× text): pre-start panel (type pills, route slot, options sheet, countdown + reduced motion), motion rationale → Android Activity Recognition prompt (deny = records without hints), live claim estimate labelled as an estimate, "Start moving" chip while still, hold-to-finish fill (RTL start edge, early release drains, TalkBack activate), save screen (auto name in Urdu, note, Save / Resume, kill-and-relaunch on it), summary → activity detail link (cross-tab push), a real car stretch flagged phone_vehicle and dropped, screen-awake option. Step 20 on-screen checks (both languages, dark + light, 2× text): Profile segments (Progress / Activities / Inbox, marigold selected pill, inbox badge count + TalkBack label, labels not clipped in Nastaliq), Activities search field (debounced, keyboard dismiss on drag, focus kept while results reload), type + When chips wrapping at 2× text, "No activities match" + Clear filters, paging with a filter on the 1,284-row seed, Rename on the detail (inline field, error for blank, header title updates), Inbox sections (On this phone: Upload now / Remove from phone; Earned nothing: reason sentences, Dismiss per row, Dismiss all), the inbox refreshing when an upload finishes. Step 21 on-screen checks (both languages, dark + light, 2× text): Map →
+Routes button (under/over recenter, clear of the territory card), My routes (map framed on all routes, Show chips
+routes / territory / both, empty state, select → bolder line + Follow / Rename / Delete, delete confirm), Draw route
+(tap adds dots + dashed marigold line, snap On with a real Mapbox Directions leg on walking + cycling, snap failure
+offline → straight leg + notice, undo / redo / clear, distance, projected capture tiles over the seeded city with
+new / taken / mine, "Loop closed" badge on a square, Save → name sheet, zone error), Follow → Record tab RouteSlot
+(name, distance, Change, Stop following) and the route under the live trail, kill-and-relaunch mid-activity keeps it,
+sign out clears it. Low memory on this PC: stop the Supabase stack and Gradle daemons
 (`gradlew --stop`) around native builds.
 ```
 
@@ -602,6 +616,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   only rows in the inbox), `my_inbox` with `inbox_reason` (capture_failed, flagged, privacy_zones, too_short, too_late; kept own
   cells counts as earned), `activities.inbox_dismissed_at` (cleared by `requeue_capture`). Profile = SegmentedControl (Activities
   default; Progress = stats until step 23). `components/ui/ChipGroup` (RadiusPicker uses it). Nothing seen on screen: checks in 26b.
+- Step 21 (routes I, 2026-12-02): owner chose Mapbox Directions (per leg, behind `RoutingProvider`). Migration 14:
+  `public.routes` (owner-only; `save_route` / `rename_route` definer behind invoker, `my_routes`, RLS delete), zones cut by
+  `prepare_route` + a `privacy_zones` insert trigger, `project_route_capture` (no writes), corridor/loop maths moved into
+  `private.line_corridor` / `line_loops` (capture unchanged). App: `features/routes`, `app/routes/` (index, draw), `RenameField`
+  (was RenameActivity), `mapColors.plan`, QabzaMap `onPress` / `plannedRoutes` / `waypoints`. Nothing seen on screen: checks in 26b.
 
 ---
 

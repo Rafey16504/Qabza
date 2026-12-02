@@ -59,6 +59,8 @@ broke.
   drop the pattern rule.
 - Privacy zones are neutral (`mapColors.zone`), dashed, so they never read as anyone's territory.
 - The trail is the text colour on a casing of the background colour: readable over every fill and both territories.
+- Planned routes (`mapColors.plan`: marigold at night, deep amber `#A35400` by day) are dashed on the trail casing,
+  under the live trail; the selected or followed one is thicker. Waypoints being drawn are plan-coloured dots.
 - A new owner group (clubs, games) needs a new **pattern** as well as a colour, and rows in `colors.test.ts`.
 
 ## 3. The map: "Qabza Night" and "Qabza Day" (`features/map/qabzaMapStyle.ts`)
@@ -156,4 +158,4 @@ Noto Nastaliq Urdu Bold, the same in both languages.
 
 ---
 
-**Last Updated**: 2026-12-01
+**Last Updated**: 2026-12-02

@@ -38,3 +38,10 @@ export interface MapZone {
   radiusM: number;
   draft?: boolean;
 }
+
+/** A planned route to draw: one or more lines (privacy zones can cut it). `selected` draws it bolder. */
+export interface MapPlannedRoute {
+  key: string;
+  lines: LatLng[][];
+  selected?: boolean;
+}

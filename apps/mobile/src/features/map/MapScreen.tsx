@@ -14,6 +14,7 @@ import { readPreference } from '@/lib/preferences';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 import { AreaChip } from './AreaChip';
+import { MapRoutesButton } from './MapRoutesButton';
 import { LocationRationale } from './LocationRationale';
 import { QabzaMap } from './QabzaMap';
 import { RecenterButton, recenterButtonSizePt } from './RecenterButton';
@@ -132,6 +133,11 @@ export function MapScreen() {
           { bottom: insets.bottom + attributionRowPt + (selected ? cardClearancePt : 0) },
         ]}
       >
+        <MapRoutesButton
+          onPress={() => {
+            router.push('/routes');
+          }}
+        />
         <RecenterButton
           active={located && following}
           onPress={() => {
@@ -154,7 +160,12 @@ const useStyles = makeStyles(({ colors }) =>
       backgroundColor: colors.background,
     },
     // Start/end, not left/right: the layout mirrors in Urdu (the map itself doesn't).
-    controls: { position: 'absolute', end: buttonGapPt, width: recenterButtonSizePt },
+    controls: {
+      position: 'absolute',
+      end: buttonGapPt,
+      width: recenterButtonSizePt,
+      gap: buttonGapPt,
+    },
     card: { position: 'absolute', start: buttonGapPt, end: buttonGapPt },
     // Top start corner; the compass is in the top end corner (QabzaMap mirrors it).
     chip: {

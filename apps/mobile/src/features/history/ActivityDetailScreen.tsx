@@ -5,18 +5,19 @@ import { ActivityIndicator, ScrollView, StyleSheet, View, useWindowDimensions } 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
+import { RenameField } from '@/components/ui/RenameField';
 import { boundsOf } from '@/features/map/mapBounds';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import type { MapViewport } from '@/features/map/types';
 import { useTerritories } from '@/features/territory/useTerritories';
 import { useStrings } from '@/i18n';
+import { supabase } from '@/lib/supabase';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
 import { ActivityDetailStats } from './ActivityDetailStats';
 import { ActivityFlagNotice } from './ActivityFlagNotice';
-import type { ActivityDetail } from './historyApi';
+import { renameActivity, type ActivityDetail } from './historyApi';
 import { formatActivityDate } from './historyFormat';
-import { RenameActivity } from './RenameActivity';
 import { useActivityDetail } from './useActivityDetail';
 
 /** One activity: the route over today's territory, then its numbers and what capture made of it. */
@@ -84,7 +85,11 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
         <AppText selectable variant="label">
           {formatActivityDate(activity.startedAtMs, openedAtMs, t.dates)}
         </AppText>
-        <RenameActivity activityId={activity.id} name={title} onRenamed={setName} />
+        <RenameField
+          name={title}
+          onSave={(next) => renameActivity(supabase, activity.id, next)}
+          onRenamed={setName}
+        />
         {activity.note !== null && (
           <View accessible style={styles.note}>
             <AppText variant="overline">{t.detail.note}</AppText>
