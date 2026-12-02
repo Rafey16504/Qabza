@@ -617,8 +617,10 @@ export type Database = {
       my_inbox: {
         Args: Record<PropertyKey, never>;
         Returns: {
+          distance_m: number;
           flags: Database['public']['Enums']['activity_flag'][];
           id: string;
+          moving_s: number;
           name: string;
           reason: Database['public']['Enums']['inbox_reason'];
           started_at: string;

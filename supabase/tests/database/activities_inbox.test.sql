@@ -1,7 +1,7 @@
 -- Activities tab + inbox (step 20): search filters on my_activities, rename_activity, my_inbox reasons and
 -- dismiss_inbox (one, all, never someone else's), all owner-only.
 begin;
-select plan(28);
+select plan(29);
 
 -- Privileges ---------------------------------------------------------------------------------------------------
 select ok(
@@ -150,6 +150,10 @@ select is(
   (select flags::text from public.my_inbox() where id = 'aaaaaaaa-0000-4000-8000-000000000002'),
   '{vehicle_speed}',
   'a flagged row carries its flags'
+);
+select ok(
+  (select distance_m > 0 and moving_s >= 0 from public.my_inbox() where id = 'aaaaaaaa-0000-4000-8000-000000000003'),
+  'a row carries its distance and moving time'
 );
 
 -- Rename
