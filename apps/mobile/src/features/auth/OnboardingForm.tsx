@@ -1,12 +1,23 @@
 import { DISPLAY_NAME_MAX_LENGTH } from '@qabza/shared';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { FormError } from '@/components/ui/FormError';
 import { TextField } from '@/components/ui/TextField';
 import { LegalLinks } from '@/features/legal/LegalLinks';
+import {
+  allOff,
+  anyOn,
+  type NotificationSettings,
+} from '@/features/notifications/notificationsApi';
+import { applyNotificationSettings } from '@/features/notifications/pushRegistration';
 import { issueMessage, useStrings } from '@/i18n';
+import { logCode } from '@/lib/logCode';
+import { supabase } from '@/lib/supabase';
+import { spacing } from '@/theme';
 
 import { useAuth } from './authContext';
 import { authErrorMessage } from './errors';
@@ -21,6 +32,9 @@ export function OnboardingForm() {
   const [nameError, setNameError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Optional and unticked: nothing is turned on (and the system isn't asked) unless the player ticks a box.
+  const [notify, setNotify] = useState<NotificationSettings>(allOff);
+  const n = t.notifications;
 
   const submit = async () => {
     const parsed = onboardingSchema.safeParse({ displayName, acceptedTerms });
@@ -34,6 +48,12 @@ export function OnboardingForm() {
     setNameError(null);
     setFormError(null);
     setBusy(true);
+    if (anyOn(notify)) {
+      // Never blocks joining: a refused prompt or a failed save leaves notifications for Account → Notifications.
+      await applyNotificationSettings(supabase, notify, n.channels).catch((caught: unknown) => {
+        logCode('Onboarding notification choice failed', caught);
+      });
+    }
     try {
       // Moves the player on to the tabs via the root layout's guards.
       await saveDisplayName(parsed.data.displayName);
@@ -59,8 +79,39 @@ export function OnboardingForm() {
       {/* The terms and privacy pages are placeholders until store release (step 31). */}
       <Checkbox label={t.auth.acceptTerms} checked={acceptedTerms} onChange={setAcceptedTerms} />
       <LegalLinks />
+      <View accessibilityRole="none" style={styles.notify}>
+        <AppText variant="bodyStrong" accessibilityRole="header">
+          {n.onboardingHeading}
+        </AppText>
+        <Checkbox
+          label={n.onboardingTerritory}
+          checked={notify.territoryTaken}
+          onChange={(territoryTaken) => {
+            setNotify((current) => ({ ...current, territoryTaken }));
+          }}
+        />
+        <Checkbox
+          label={n.onboardingCapture}
+          checked={notify.captureReady}
+          onChange={(captureReady) => {
+            setNotify((current) => ({ ...current, captureReady }));
+          }}
+        />
+        <Checkbox
+          label={n.onboardingProgress}
+          checked={notify.progress}
+          onChange={(progress) => {
+            setNotify((current) => ({ ...current, progress }));
+          }}
+        />
+        <AppText variant="caption">{n.onboardingNote}</AppText>
+      </View>
       <FormError message={formError} />
       <Button label={t.auth.startPlaying} busy={busy} onPress={() => void submit()} />
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  notify: { gap: spacing.sm },
+});

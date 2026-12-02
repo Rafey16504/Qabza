@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
 import { useProfileStats } from '@/features/history/useProfileStats';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
+import { useUnreadCount } from '@/features/notifications/useNotifications';
 import { TerritoryCard } from '@/features/territory/TerritoryCard';
 import type { Territory } from '@/features/territory/territoryApi';
 import { useTerritories } from '@/features/territory/useTerritories';
@@ -46,6 +48,7 @@ export function MapScreen() {
   // A copy, so the card keeps showing what was tapped while shapes refetch.
   const [selected, setSelected] = useState<Territory | null>(null);
   const { stats, refresh: refreshStats } = useProfileStats();
+  const unread = useUnreadCount();
 
   // The area held changes with every capture: refresh it whenever the map comes back into view.
   useFocusEffect(
@@ -102,6 +105,12 @@ export function MapScreen() {
           areaHeldM2={stats?.areaHeldM2 ?? null}
           onPress={() => {
             router.navigate('/profile');
+          }}
+        />
+        <NotificationBell
+          unread={unread}
+          onPress={() => {
+            router.push('/notifications');
           }}
         />
       </View>
@@ -167,12 +176,14 @@ const useStyles = makeStyles(({ colors }) =>
       gap: buttonGapPt,
     },
     card: { position: 'absolute', start: buttonGapPt, end: buttonGapPt },
-    // Top start corner; the compass is in the top end corner (QabzaMap mirrors it).
+    // Top start corner: the area chip, then the bell; the compass is in the top end corner (QabzaMap mirrors it).
     chip: {
       position: 'absolute',
       start: buttonGapPt,
       end: compassClearPt,
-      alignItems: 'flex-start',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
     },
     // Clear of the compass on both sides, so large text wraps instead of running under it.
     noticeLane: {

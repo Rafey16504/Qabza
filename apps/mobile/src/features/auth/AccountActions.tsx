@@ -4,6 +4,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { discardLocalActivities } from '@/features/activity/recorder';
+import { forgetPushToken } from '@/features/notifications/pushRegistration';
 import { clearFollowedRoute } from '@/features/routes/followedRoute';
 import { clearSyncSettings } from '@/features/sync/syncSettings';
 import { useStrings } from '@/i18n';
@@ -23,6 +24,8 @@ export function AccountActions() {
     setError(null);
     setBusy(action);
     try {
+      // Pushes for this account stop reaching this phone (deleting the account removes its devices anyway).
+      if (action === 'signOut') await forgetPushToken(supabase);
       // On success the session ends and the root layout's guards show the sign-in screen.
       await (action === 'signOut' ? signOut(supabase) : deleteAccount(supabase));
       // Raw trails stay on this phone until uploaded; they must not outlive the account that recorded them.

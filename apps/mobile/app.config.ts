@@ -44,7 +44,7 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'qabza',
   owner: 'abdulrafey16504',
   scheme: 'qabza',
-  version: '1.0.0',
+  version: '1.1.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   // Dark + light, following the system setting (DESIGN.md §1).
@@ -65,6 +65,11 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    // Push (step 28): FCM config from the EAS file env var GOOGLE_SERVICES_JSON (never committed). Without it the
+    // build still runs; it just can't get a push token.
+    ...(process.env.GOOGLE_SERVICES_JSON
+      ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
+      : {}),
     // Watch imports (step 26): read workouts (with their routes, one prompt per workout) from Health Connect, only
     // after the player turns the source on in Account → Watches and apps.
     permissions: ['android.permission.health.READ_EXERCISE'],
@@ -80,6 +85,11 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
     ...(env.EXPO_PUBLIC_APPLE_SIGN_IN === 'on' ? ['expo-apple-authentication'] : []),
     ...googleSignInPlugin,
     sentryPlugin,
+    // Push notifications (step 28): the icon is the monochrome adaptive layer, tinted with the brand magenta.
+    [
+      'expo-notifications',
+      { icon: './assets/images/android-icon-monochrome.png', color: brand.magenta },
+    ],
     // English + Urdu (step 18). RTL stays supported; the app sets the direction itself from the chosen language
     // (I18nManager.forceRTL + reload), and supportedLocales lets iOS treat Urdu as a language the app has.
     ['expo-localization', { supportsRTL: true, supportedLocales: ['en', 'ur'] }],

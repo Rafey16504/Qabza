@@ -1,6 +1,7 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { ActivityProvider } from '@/features/activity/ActivityProvider';
+import { usePushSetup } from '@/features/notifications/usePushSetup';
 import { useWorkoutAutoSync } from '@/features/sync/useWorkoutAutoSync';
 import { useStrings } from '@/i18n';
 import { useTheme } from '@/theme';
@@ -9,6 +10,7 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const t = useStrings();
   useWorkoutAutoSync();
+  usePushSetup();
   // The recorder lives above the tabs so an unfinished activity is offered on launch, whichever tab opens.
   return (
     <ActivityProvider>
