@@ -5,26 +5,32 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Wordmark } from '@/components/ui/Wordmark';
+import { AuthSwitchLink } from '@/features/auth/AuthSwitchLink';
 import { LanguagePicker } from '@/features/language/LanguagePicker';
 import { useStrings } from '@/i18n';
 import { makeStyles, spacing } from '@/theme';
 
 import { ClaimGrid } from './ClaimGrid';
 
-/** First thing a signed-out player sees: what Qabza is, Join or Sign in, and the language. */
+/**
+ * First thing a signed-out player sees: the game in one picture and one line, one way in (Join), and the way back for
+ * players who already have an account.
+ */
 export function WelcomeScreen() {
   const styles = useStyles();
   const t = useStrings();
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Wordmark />
+        <View style={styles.brand}>
+          <Wordmark />
+        </View>
         <View style={styles.hero}>
           <ClaimGrid />
-          <AppText variant="display" accessibilityRole="header">
+          <AppText variant="display" accessibilityRole="header" style={styles.center}>
             {t.welcome.title}
           </AppText>
-          <AppText style={styles.body}>{t.welcome.body}</AppText>
+          <AppText style={[styles.body, styles.center]}>{t.welcome.body}</AppText>
         </View>
         <View style={styles.actions}>
           <Button
@@ -33,15 +39,15 @@ export function WelcomeScreen() {
               router.push({ pathname: '/sign-in', params: { mode: 'join' } });
             }}
           />
-          <Button
-            label={t.welcome.signIn}
-            variant="secondary"
+          <AuthSwitchLink
+            prompt={t.welcome.alreadyPlaying}
+            label={t.welcome.signInLink}
             onPress={() => {
               router.push({ pathname: '/sign-in', params: { mode: 'signIn' } });
             }}
           />
+          <LanguagePicker />
         </View>
-        <LanguagePicker />
       </ScrollView>
     </SafeAreaView>
   );
@@ -56,8 +62,10 @@ const useStyles = makeStyles(({ colors }) =>
       gap: spacing.xxl,
       padding: spacing.xl,
     },
-    hero: { gap: spacing.lg },
+    brand: { alignItems: 'center' },
+    hero: { gap: spacing.xl },
+    center: { textAlign: 'center' },
     body: { color: colors.textMuted },
-    actions: { gap: spacing.md },
+    actions: { gap: spacing.lg },
   }),
 );
