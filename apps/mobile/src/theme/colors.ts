@@ -93,6 +93,8 @@ const nightMap = {
   trailCasing: brand.indigo,
   /** Privacy zones: neutral, so they never read as anyone's territory. */
   zone: '#C9C3DE',
+  /** A planned route (drawn or followed): marigold, dashed, so it reads as a guide and never as anyone's land. */
+  plan: brand.marigold,
 } as const;
 
 export type MapColors = { readonly [K in keyof typeof nightMap]: string };
@@ -112,6 +114,7 @@ const dayMap: MapColors = {
   trail: light.text,
   trailCasing: '#FFFFFF',
   zone: '#57516E',
+  plan: '#A35400',
 };
 
 /** Basemap colours per scheme (features/map/qabzaMapStyle.ts). Territory outlines clear 3:1 on every fill. */

@@ -1,6 +1,7 @@
 import Mapbox, {
   Camera,
   type CameraStop,
+  CircleLayer,
   FillLayer,
   LineLayer,
   LocationPuck,
@@ -19,7 +20,15 @@ import { circleRing } from './circle';
 import { mapConfig } from './mapConfig';
 import { firstLabelLayerId, qabzaDayStyle, qabzaNightStyle } from './qabzaMapStyle';
 import { territoryStyleFor } from './territoryStyle';
-import type { Basemap, LatLng, MapBounds, MapTerritory, MapViewport, MapZone } from './types';
+import type {
+  Basemap,
+  LatLng,
+  MapBounds,
+  MapPlannedRoute,
+  MapTerritory,
+  MapViewport,
+  MapZone,
+} from './types';
 
 // The only file that imports the map SDK. Props and callbacks use plain types (types.ts), so a switch to
 // MapLibre stays inside this file.
@@ -35,6 +44,7 @@ const toPosition = ({ longitude, latitude }: LatLng): [number, number] => [longi
 
 const isMine = ['==', ['get', 'mine'], true] as const;
 const isDraft = ['==', ['get', 'draft'], true] as const;
+const isSelected = ['==', ['get', 'selected'], true] as const;
 
 // Map layer styles in the current scheme's colours, built once per scheme.
 const useLayerStyles = makeStyles(({ colors, mapColors }) => {
@@ -72,6 +82,25 @@ const useLayerStyles = makeStyles(({ colors, mapColors }) => {
       lineWidth: ['case', isDraft, 3, 2],
       lineDasharray: [2, 1] as number[],
     },
+    // Planned routes: dashed marigold on the trail casing, under the live trail; the selected one is thicker.
+    planCasing: {
+      lineColor: mapColors.trailCasing,
+      lineWidth: ['case', isSelected, 9, 6],
+      lineCap: 'round',
+      lineJoin: 'round',
+    },
+    planLine: {
+      lineColor: mapColors.plan,
+      lineWidth: ['case', isSelected, 5, 3],
+      lineDasharray: [1.5, 1] as number[],
+      lineJoin: 'round',
+    },
+    waypoint: {
+      circleRadius: 6,
+      circleColor: mapColors.plan,
+      circleStrokeColor: mapColors.trailCasing,
+      circleStrokeWidth: 2,
+    },
     puck: mapColors.trail,
   } as const;
 });
@@ -98,6 +127,28 @@ function zoneCollection(zones: MapZone[]): GeoJSON.FeatureCollection {
       geometry: { type: 'Polygon', coordinates: [circleRing(z.center, z.radiusM)] },
     })),
   };
+}
+
+function plannedCollection(routes: MapPlannedRoute[]): GeoJSON.FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: routes
+      .map((r) => ({ ...r, lines: r.lines.filter((line) => line.length >= 2) }))
+      .filter((r) => r.lines.length > 0)
+      .map((r) => ({
+        type: 'Feature',
+        id: r.key,
+        properties: { selected: r.selected === true },
+        geometry: {
+          type: 'MultiLineString',
+          coordinates: r.lines.map((line) => line.map(toPosition)),
+        },
+      })),
+  };
+}
+
+function waypointShape(points: LatLng[]): GeoJSON.MultiPoint {
+  return { type: 'MultiPoint', coordinates: points.map(toPosition) };
 }
 
 function trailLines(trail: LatLng[] | LatLng[][] | undefined): GeoJSON.MultiLineString | null {
@@ -133,6 +184,12 @@ interface QabzaMapProps {
   territories?: MapTerritory[];
   /** Privacy zones, drawn over territory and under the trail. */
   zones?: MapZone[];
+  /** Planned routes (drawn, saved or followed), dashed, over territory and zones and under the trail. */
+  plannedRoutes?: MapPlannedRoute[];
+  /** Points of the route being drawn, as dots on top. */
+  waypoints?: LatLng[];
+  /** The map was tapped somewhere (not on a territory with onTerritoryPress). */
+  onPress?: (point: LatLng) => void;
   /** A territory was tapped (its key). */
   onTerritoryPress?: (key: string) => void;
   /** The camera stopped moving for a moment (mapConfig.viewportSettleMs): what the map now shows. */
@@ -150,6 +207,9 @@ export function QabzaMap({
   fitBounds,
   territories,
   zones,
+  plannedRoutes,
+  waypoints,
+  onPress,
   onTerritoryPress,
   onViewportChange,
 }: QabzaMapProps) {
@@ -171,6 +231,14 @@ export function QabzaMap({
   const territoryShape = useMemo(() => territoryCollection(territories ?? []), [territories]);
   const trailShape = useMemo(() => trailLines(trail), [trail]);
   const zoneShape = useMemo(() => (zones ? zoneCollection(zones) : null), [zones]);
+  const plannedShape = useMemo(
+    () => (plannedRoutes ? plannedCollection(plannedRoutes) : null),
+    [plannedRoutes],
+  );
+  const waypointsShape = useMemo(
+    () => (waypoints && waypoints.length > 0 ? waypointShape(waypoints) : null),
+    [waypoints],
+  );
 
   useEffect(() => {
     if (!follow) return;
@@ -214,6 +282,11 @@ export function QabzaMap({
       attributionEnabled
       attributionPosition={{ ...ornament, left: 96 }}
       accessibilityLabel={t.tabs.map}
+      onPress={(feature) => {
+        if (!onPress) return;
+        const [longitude, latitude] = feature.geometry.coordinates;
+        if (longitude !== undefined && latitude !== undefined) onPress({ latitude, longitude });
+      }}
       onDidFinishLoadingMap={() => {
         setMapLoaded(true);
       }}
@@ -301,10 +374,21 @@ export function QabzaMap({
           <LineLayer id="qabza-zones-outline" style={layers.zoneOutline} />
         </ShapeSource>
       )}
+      {plannedShape && (
+        <ShapeSource id="qabza-planned" shape={plannedShape}>
+          <LineLayer id="qabza-planned-casing" style={layers.planCasing} />
+          <LineLayer id="qabza-planned-line" style={layers.planLine} />
+        </ShapeSource>
+      )}
       {trailShape && (
         <ShapeSource id="qabza-trail" shape={trailShape}>
           <LineLayer id="qabza-trail-casing" style={layers.trailCasing} />
           <LineLayer id="qabza-trail-line" style={layers.trailLine} />
+        </ShapeSource>
+      )}
+      {waypointsShape && (
+        <ShapeSource id="qabza-waypoints" shape={waypointsShape}>
+          <CircleLayer id="qabza-waypoints-dot" style={layers.waypoint} />
         </ShapeSource>
       )}
       {showUserLocation && (

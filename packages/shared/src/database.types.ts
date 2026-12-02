@@ -234,6 +234,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      routes: {
+        Row: {
+          activity_type: Database['public']['Enums']['activity_type'];
+          created_at: string;
+          distance_m: number;
+          id: string;
+          loop_closed: boolean;
+          name: string;
+          owner_id: string;
+          path: unknown;
+          snapped: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity_type: Database['public']['Enums']['activity_type'];
+          created_at?: string;
+          distance_m: number;
+          id?: string;
+          loop_closed: boolean;
+          name: string;
+          owner_id: string;
+          path: unknown;
+          snapped: boolean;
+        };
+        Update: {
+          activity_type?: Database['public']['Enums']['activity_type'];
+          created_at?: string;
+          distance_m?: number;
+          id?: string;
+          loop_closed?: boolean;
+          name?: string;
+          owner_id?: string;
+          path?: unknown;
+          snapped?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'routes_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -302,6 +347,19 @@ export type Database = {
           type: Database['public']['Enums']['activity_type'];
         }[];
       };
+      my_routes: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          activity_type: Database['public']['Enums']['activity_type'];
+          created_at: string;
+          distance_m: number;
+          id: string;
+          loop_closed: boolean;
+          name: string;
+          path: Json;
+          snapped: boolean;
+        }[];
+      };
       my_stats: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -310,7 +368,29 @@ export type Database = {
           distance_m: number;
         }[];
       };
+      project_route_capture: {
+        Args: { activity_type?: Database['public']['Enums']['activity_type']; path: Json };
+        Returns: {
+          covered_m2: number;
+          distance_m: number;
+          loop_area_m2: number;
+          loop_closed: boolean;
+          mine_m2: number;
+          new_m2: number;
+          taken_m2: number;
+        }[];
+      };
       rename_activity: { Args: { activity_id: string; new_name: string }; Returns: string };
+      rename_route: { Args: { new_name: string; route_id: string }; Returns: string };
+      save_route: {
+        Args: {
+          activity_type: Database['public']['Enums']['activity_type'];
+          name: string;
+          path: Json;
+          snapped: boolean;
+        };
+        Returns: string;
+      };
       territories_in_view: {
         Args: { east: number; north: number; south: number; west: number; zoom: number };
         Returns: {

@@ -85,7 +85,8 @@ storing/showing · tracking only during an activity, stopped when it ends · no 
 permission denied/"while using" paths work · purpose strings explain why.
 Zones: anything new derived from a trail (per-fix arrays, routes, cells) goes through `private.strip_zones` /
 `without_zones` and the retroactive `apply_privacy_zone` · nothing reads the raw `trail` for display or stats (it's
-nulled after 30 days; use `route`, `moving_s`) · new cron jobs are excluded in the contest "no decay" test only if they
+nulled after 30 days; use `route`, `moving_s`) · planned routes and projections cut zones too (`prepare_route`, the `privacy_zones`
+insert trigger, `project_route_capture`), and a definer that reads others' cells returns areas only, never owners · new cron jobs are excluded in the contest "no decay" test only if they
 never change ownership · clipped routes end on the zone edge, so pgTAP distance checks need a small tolerance.
 
 **D. Supabase** — new migration (merged ones untouched) · RLS on with `(select auth.uid())` checks, `using` +
@@ -96,7 +97,8 @@ checked in pgTAP with `has_*_privilege` (tests can't `set role supabase_auth_adm
 (`npm run db:types`, CI diff).
 Every new player table cascades from `auth.users`/`profiles`, and the `account_deletion` pgTAP test covers it · any
 `security definer` has a written reason, no user-id argument (acts on `auth.uid()`), lives in `private`.
-pgTAP assertions scope to the test's own rows (the local DB has real sign-ups; never count a whole table).
+pgTAP assertions scope to the test's own rows (the local DB has real sign-ups; never count a whole table), nor snapshot one: pg_cron commits
+while tests run).
 A changed RPC signature (drop + create) breaks `has_function_privilege('…(old args)')` strings in older pgTAP files: grep
 `supabase/tests` for the old signature · player edits on `activities` go through owner-only RPCs (no update grant).
 
@@ -168,6 +170,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-02: Routes: zones cut planned routes and projections; definer projections return areas only; pgTAP compares only its own cells (pg_cron) (step 21).
 - 2026-12-02: Old pgTAP signature strings after an RPC drop + create; filtered lists reset; bulk actions send visible ids (step 20).
 - 2026-12-02: Motion hints: iOS CoreMotion is change-only (repeat readings like Android's polling); pgTAP joins qualify columns a new activities column can shadow; restored DBs need `migration up` (step 19).
 - 2026-12-01: i18n/RTL checks: strings modules, start/end, sourceChecks test, typed-route regen (step 18).

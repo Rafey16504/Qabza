@@ -53,9 +53,12 @@ and step 19 recording v2 (pre-start panel with route slot + options sheet + coun
 "Start moving" chip, hold-to-finish → save screen with an auto name + private note, summary links to the detail; motion
 hints from `modules/qabza-motion` drop vehicle segments at upload with the `phone_vehicle` flag), and step 20 the Activities tab + inbox (Profile = Progress / Activities / Inbox
 segments; server-side search by name / type / period with keyset paging, rename via `rename_activity`; `my_inbox` lists
-activities that earned nothing with the reason, dismissable one by one or all, plus uploads still on the phone).
+activities that earned nothing with the reason, dismissable one by one or all, plus uploads still on the phone), and step 21 routes I (Routes from the map: draw with
+tap-to-add points, snap to paths via Mapbox Directions behind `RoutingProvider`, undo / redo / clear, live distance,
+server-projected capture (new / taken / mine) and "Loop closed"; `public.routes` owner-only with zones cut out; follow a
+saved route under the live trail from `RouteSlot`).
 Next: the rest of the game loop modelled on a reference app's features
-(steps 21–26: routes, progression, social, seasons, watch sync) before
+(steps 22–26: auto-built and shared routes, progression, social, seasons, watch sync) before
 launch prep (27–31). Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`

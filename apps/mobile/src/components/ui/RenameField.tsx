@@ -2,28 +2,27 @@ import { activityNameMaxLength, activityNameSchema } from '@qabza/shared';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/ui/Button';
-import { FormError } from '@/components/ui/FormError';
-import { TextField } from '@/components/ui/TextField';
 import { useStrings } from '@/i18n';
 import { issueMessage } from '@/i18n/validation';
 import { logCode } from '@/lib/logCode';
-import { supabase } from '@/lib/supabase';
 import { spacing } from '@/theme';
 
-import { renameActivity } from './historyApi';
+import { Button } from './Button';
+import { FormError } from './FormError';
+import { TextField } from './TextField';
 
-interface RenameActivityProps {
-  activityId: string;
-  /** The name shown now (the type's label when the activity has none). */
+interface RenameFieldProps {
+  /** The name shown now (e.g. the type's label when an activity has none). */
   name: string;
+  /** Stores the trimmed name on the server and resolves with what was stored. */
+  onSave: (name: string) => Promise<string>;
   onRenamed: (name: string) => void;
 }
 
 type RenameError = { kind: 'invalid'; message: string } | { kind: 'failed' };
 
-/** A "Rename" button that opens an inline name field; the server stores the trimmed name. */
-export function RenameActivity({ activityId, name, onRenamed }: RenameActivityProps) {
+/** A "Rename" button that opens an inline name field (activities, routes: the same 1-80 rule). */
+export function RenameField({ name, onSave, onRenamed }: RenameFieldProps) {
   const t = useStrings();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
@@ -57,14 +56,14 @@ export function RenameActivity({ activityId, name, onRenamed }: RenameActivityPr
     }
     setBusy(true);
     setError(null);
-    renameActivity(supabase, activityId, parsed.data).then(
+    onSave(parsed.data).then(
       (stored) => {
         setBusy(false);
         setEditing(false);
         onRenamed(stored);
       },
       (failure: unknown) => {
-        logCode('Activity rename failed', failure);
+        logCode('Rename failed', failure);
         setBusy(false);
         setError({ kind: 'failed' });
       },

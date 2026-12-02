@@ -46,6 +46,7 @@ describe.each(schemes)('territory over the %s map', (scheme) => {
     ['others', c.others],
     ['privacy zone', map.zone],
     ['trail', map.trail],
+    ['planned route', map.plan],
   ])('%s outline clears 3:1 on every basemap fill', (_name, line) => {
     for (const fill of mapFills(map)) expect(contrastRatio(line, fill)).toBeGreaterThanOrEqual(3);
   });

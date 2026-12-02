@@ -1,6 +1,6 @@
 -- public.delete_account(): a player deletes their own account; nobody else's, and never anonymously.
 begin;
-select plan(21);
+select plan(22);
 
 select ok(
   (select prosecdef = false from pg_proc where oid = 'public.delete_account()'::regprocedure),
@@ -77,6 +77,9 @@ select a.id, a.owner_id, 'done' from public.activities a
 select private.rebuild_territory_tiles(array[0], array[0]);
 insert into public.privacy_zones (owner_id, lat, lng, radius_m)
 values ('11111111-1111-4111-8111-111111111111', -40, 10, 100);
+insert into public.routes (owner_id, name, activity_type, snapped, path, distance_m, loop_closed)
+values ('11111111-1111-4111-8111-111111111111', 'Canal', 'walk', false,
+        'SRID=4326;MULTILINESTRING((74.3 31.5, 74.31 31.5))', 0, false);
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
 select lives_ok('select public.delete_account()', 'a signed-in player can delete their account');
@@ -112,6 +115,10 @@ select is_empty(
 select is_empty(
   $$select 1 from public.privacy_zones where owner_id = '11111111-1111-4111-8111-111111111111'$$,
   'their privacy zones are deleted by the cascade'
+);
+select is_empty(
+  $$select 1 from public.routes where owner_id = '11111111-1111-4111-8111-111111111111'$$,
+  'their planned routes are deleted by the cascade'
 );
 select is_empty(
   $$select 1 from public.capture_results where owner_id = '11111111-1111-4111-8111-111111111111'$$,

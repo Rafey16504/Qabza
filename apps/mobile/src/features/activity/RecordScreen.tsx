@@ -1,12 +1,14 @@
 import type { ActivityType } from '@qabza/shared';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LocationRationale } from '@/features/map/LocationRationale';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import { RecenterButton } from '@/features/map/RecenterButton';
+import type { MapPlannedRoute } from '@/features/map/types';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
+import { useFollowedRoute } from '@/features/routes/followedRoute';
 import { makeStyles, radius, spacing } from '@/theme';
 
 import { ActivityControls } from './ActivityControls';
@@ -40,6 +42,12 @@ export function RecordScreen() {
   const [following, setFollowing] = useState(true);
   const [showLocationRationale, setShowLocationRationale] = useState(false);
   const options = useRecordOptions();
+  const followed = useFollowedRoute();
+  // The followed route sits under the live trail: a guide, not turn-by-turn.
+  const planned = useMemo<MapPlannedRoute[] | undefined>(
+    () => (followed ? [{ key: followed.id, lines: followed.lines, selected: true }] : undefined),
+    [followed],
+  );
   const located = access === 'granted';
   const { pending, asking, setAsking, begin, cancel, continueStart } = useStartFlow(
     options.countdown,
@@ -121,6 +129,7 @@ export function RecordScreen() {
           topInset={insets.top}
           bottomInset={panelOverlapPt}
           trail={trail}
+          plannedRoutes={planned}
         />
         {recorder.gpsLost && (
           <View style={[styles.banner, { top: insets.top + edgePt }]}>
