@@ -3,6 +3,10 @@ import { Stack } from 'expo-router';
 import { useStrings } from '@/i18n';
 import { useTheme } from '@/theme';
 
+// Screens opened from another tab (summary, notifications, invite links) land with this stack's root under them, so
+// they get a back button on both platforms.
+export const unstable_settings = { anchor: 'index' };
+
 export default function ProfileLayout() {
   const { stackScreenOptions } = useTheme();
   const t = useStrings();

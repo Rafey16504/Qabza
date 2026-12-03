@@ -59,7 +59,7 @@ export function NotificationRow({ item, nowMs }: NotificationRowProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() => {
-        router.push(pushTarget(target));
+        router.push(pushTarget(target), { withAnchor: true });
       }}
       style={styles.card}
     >

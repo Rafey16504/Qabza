@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { AccountActions } from '@/features/auth/AccountActions';
 import { LanguagePicker } from '@/features/language/LanguagePicker';
 import { useStrings } from '@/i18n';
+import { canSendTestCrash, sendTestCrash } from '@/lib/telemetry';
 import { makeStyles, spacing } from '@/theme';
 
 export default function AccountRoute() {
@@ -55,6 +56,9 @@ export default function AccountRoute() {
           router.push('/profile/watch-sync');
         }}
       />
+      {canSendTestCrash && (
+        <Button label={t.account.testCrashButton} variant="secondary" onPress={sendTestCrash} />
+      )}
       <AppText style={styles.intro}>{t.account.deleteNote}</AppText>
       <AccountActions />
     </ScrollView>

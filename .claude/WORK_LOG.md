@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-03: Step 26b-3 remaining on-screen checks: iOS build compiled, Health Connect imports with routes (route permissions declared, endless paging fixed), routes drawable over territory, back buttons on cross-tab screens, themed dialogs, a recording pill that fits, and a light-mode pass.
 - 2026-12-03: Step 29b iOS extras: a recording Live Activity on the Lock Screen and Dynamic Island (claim estimate, distance, moving time) and opt-in saving of finished recordings to Apple Health with their routes.
 - 2026-12-03: Step 29 iOS parity: Apple Health (HealthKit) workout imports with Strava trusted on iOS, Watches and apps on iOS, iOS tab-bar insets, Apple sign-in entitlement only when on, clearer purpose strings, and an unsigned iOS build workflow for xtool.
 - 2026-12-03: UI rework R3: Me · Capture · Social tabs (floating Android tab bar), top bars and full-screen map layouts for recording, saving and routes, a Social feed of friends' activities with an opt-in public feed, inbox cards with distance and time, and new join / sign-in screens.

@@ -152,6 +152,7 @@ export const en = {
     privacyButton: 'Privacy zones and your data',
     batteryButton: 'Keep recording with the screen off',
     syncButton: 'Watches and apps',
+    testCrashButton: 'Send a test crash report',
     notificationsButton: 'Notifications',
     tourButton: 'How Qabza works',
     deleteNote: 'Deleting your account removes your activities, trails and territory for good.',
@@ -191,6 +192,8 @@ export const en = {
   },
   map: {
     backToRecording: 'Back to recording',
+    /** The dock pill's visible text while recording (its accessible name is backToRecording). */
+    recordingNow: 'Recording',
     startHint: 'Opens the recorder: pick walk, run or ride, then start.',
     label: 'Map',
     loading: 'Loading map',
@@ -672,6 +675,8 @@ export const en = {
     skinRow: (name: string, state: string) => `${name}, ${state}`,
     skinFailed: "Couldn't change your skin. Try again.",
     badgesFailed: "Couldn't load your badges. Pull down to try again.",
+    badgesLoading: 'Loading your badges',
+    competitionsLoading: 'Loading competitions',
   },
   activityFilter: {
     searchLabel: 'Search by name',

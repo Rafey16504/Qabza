@@ -390,10 +390,16 @@ export function QabzaMap({
       <ShapeSource
         id="qabza-territory"
         shape={territoryShape}
-        onPress={(event) => {
-          const key: unknown = event.features[0]?.properties?.key;
-          if (typeof key === 'string') onTerritoryPress?.(key);
-        }}
+        // A source with onPress swallows taps on its shapes (MapView.onPress never fires), so it listens only on
+        // screens that use territory taps; planning screens need every map tap to reach onPress.
+        onPress={
+          onTerritoryPress
+            ? (event) => {
+                const key: unknown = event.features[0]?.properties?.key;
+                if (typeof key === 'string') onTerritoryPress(key);
+              }
+            : undefined
+        }
       >
         {/* Under the labels, so street names stay readable through territory. */}
         <FillLayer

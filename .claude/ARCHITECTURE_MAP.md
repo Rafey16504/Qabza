@@ -40,6 +40,8 @@ Qabza/
 │       │                    #   (ActivityKit); QabzaRecordingAttributes.swift is duplicated in targets/live-activity
 │       ├── targets/live-activity/ # iOS WidgetKit extension (SwiftUI Live Activity: Lock Screen + Dynamic Island), added at
 │       │                    #   prebuild by @bacons/apple-targets (expo-target.config.js: dark palette colours, no entitlements)
+│       ├── modules/qabza-health-intent/ # local Android-only package: turns Health Connect's privacy-policy and
+│       │                    #   permission-usage intents into qabza://legal/privacy (ReactActivityLifecycleListener)
 │       ├── modules/qabza-motion/ # local Expo module: background motion samples (Android Activity Recognition receiver →
 │       │                    #   SharedPreferences; iOS CoreMotion history query); permission via expo-location
 │       ├── plugins/         #   our config plugins (applied by wrapping in app.config.ts): withAndroidDialogTheme (Alert accent +
@@ -90,7 +92,8 @@ Qabza/
 │           │                #   (the only qabza-live-activity binding), useLiveActivity (ActivityProvider drives it)
 │           │   └── auth/    #   api.ts (Supabase calls, client as param; signInWithGoogle / signInWithApple id tokens),
 │           │                #   googleAuth.ts (the ONLY google-signin import), appleAuth.ts (the ONLY expo-apple-authentication
-│           │                #   import, nonce), SocialSignIn (Google + Apple buttons, optional divider), AuthProvider.tsx + authContext.ts (useAuth,
+│           │                #   import, nonce), googleBrowserAuth.ts + googleRedirect.ts (iOS without an iOS client id: Supabase's Google page
+│           │                #   in the auth sheet, PKCE code, + test), SocialSignIn (Google + Apple buttons, optional divider), AuthProvider.tsx + authContext.ts (useAuth,
 │           │                #   status), schemas.ts / errors.ts (+ tests), SignInScreen (Join | Sign in layouts), AuthSwitchLink,
 │           │                #   EmailSignInForm, VerifyCodeForm, OnboardingForm, AccountActions (sign out + delete),
 │           │                #   AccountHeaderButton, SessionGate
@@ -244,7 +247,7 @@ Qabza/
 │                            #   brand_icons.py (app icon, adaptive layers, splash, iOS icon from one geometry),
 │                            #   field_report.py (field-test recording quality + capture per activity, no coordinates),
 │                            #   skin_patterns.py (territory skin tiles, dark + light ink, 1x/2x/3x),
-│                            #   eas_env_sync.py (public env → EAS environments, values never printed)
+│                            #   eas_env_sync.py (public env → EAS environments, or --github repo variables for ios-unsigned; values never printed)
 ├── package.json             # npm workspaces (apps/*, packages/*), root scripts, Node 26 pin (volta + engines)
 ├── tsconfig.base.json       # strict compiler options every workspace extends
 ├── tsconfig.json            # typechecks the root config files only
@@ -264,4 +267,4 @@ apps/server/       # Hono API, only if capture processing outgrows Postgres func
 
 ---
 
-**Last Updated**: 2026-12-03
+**Last Updated**: 2026-12-04

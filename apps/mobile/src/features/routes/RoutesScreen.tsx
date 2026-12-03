@@ -125,6 +125,7 @@ export function RoutesScreen() {
         {listOpen ? (
           <FlatList
             style={{ maxHeight: height * 0.4 }}
+            keyboardShouldPersistTaps="handled"
             data={routes}
             keyExtractor={(route) => route.id}
             contentContainerStyle={styles.list}

@@ -165,6 +165,7 @@ export const ur: Strings = {
     privacyButton: 'رازداری کے زون اور آپ کا ڈیٹا',
     batteryButton: 'سکرین بند ہونے پر بھی ریکارڈنگ',
     syncButton: 'گھڑیاں اور ایپس',
+    testCrashButton: 'آزمائشی کریش رپورٹ بھیجیں',
     notificationsButton: 'اطلاعات',
     tourButton: 'قبضہ کیسے کام کرتا ہے',
     deleteNote:
@@ -205,6 +206,7 @@ export const ur: Strings = {
   },
   map: {
     backToRecording: 'ریکارڈنگ پر واپس',
+    recordingNow: 'ریکارڈنگ',
     startHint: 'ریکارڈر کھولتا ہے: پیدل، دوڑ یا سائیکل چنیں، پھر شروع کریں۔',
     label: 'نقشہ',
     loading: 'نقشہ لوڈ ہو رہا ہے',
@@ -687,6 +689,8 @@ export const ur: Strings = {
     skinRow: (name: string, state: string) => `${name}، ${state}`,
     skinFailed: 'اسکن تبدیل نہیں ہو سکی۔ دوبارہ کوشش کریں۔',
     badgesFailed: 'آپ کے بیج لوڈ نہیں ہو سکے۔ دوبارہ کوشش کے لیے نیچے کھینچیں۔',
+    badgesLoading: 'آپ کے بیج لوڈ ہو رہے ہیں',
+    competitionsLoading: 'مقابلے لوڈ ہو رہے ہیں',
   },
   activityFilter: {
     searchLabel: 'نام سے تلاش کریں',

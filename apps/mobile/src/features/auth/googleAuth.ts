@@ -12,6 +12,13 @@ import { env } from '@/lib/env';
 
 export const googleSignInConfigured = env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID !== undefined;
 
+/**
+ * The native iOS sheet needs an iOS client id (and the URL scheme app.config.ts derives from it). Builds without one
+ * (xtool installs, whose bundle id gets a prefix) sign in through Supabase's Google page instead (googleBrowserAuth.ts).
+ */
+export const googleUsesBrowser =
+  process.env.EXPO_OS === 'ios' && env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID === undefined;
+
 let configured = false;
 
 function configureOnce(): void {

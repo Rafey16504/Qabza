@@ -75,8 +75,17 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
       ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
       : {}),
     // Watch imports (step 26): read workouts (with their routes, one prompt per workout) from Health Connect, only
-    // after the player turns the source on in Account → Watches and apps.
-    permissions: ['android.permission.health.READ_EXERCISE'],
+    // after the player turns the source on in Account → Watches and apps. Health Connect shows its per-workout route
+    // prompt only to apps that declare the route read permission (ROUTES on Android 15+, ROUTE on 14); without it every
+    // route is refused unseen. Declaring grants nothing: the player still answers each prompt.
+    permissions: [
+      'android.permission.health.READ_EXERCISE',
+      'android.permission.health.READ_EXERCISE_ROUTES',
+      'android.permission.health.READ_EXERCISE_ROUTE',
+    ],
+    // Expo's template asks for "display over other apps"; nothing in Qabza draws over other apps. Only the main manifest
+    // drops it: debug builds keep their own copy for the dev menu overlay.
+    blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
   },
   plugins: [
     'expo-router',

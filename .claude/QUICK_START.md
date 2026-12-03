@@ -41,11 +41,18 @@ Native code changes (new native package, config plugin, app.config.ts) need `npm
 need Metro. A new route needs one `npx expo start` (or `npm run dev:mobile`) in `apps/mobile` to regenerate the typed
 routes in `.expo/types/router.d.ts` before `npm run typecheck` accepts `router.push('/new-route')`. `apps/mobile/android/` is generated (gitignored) and `npm run android` does **not** re-apply new config
 plugins to an existing one: after adding a plugin run `cd apps/mobile && npx expo prebuild -p android --clean --no-install`
-first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min. The local native module
-`apps/mobile/modules/qabza-motion` (Kotlin + Swift, autolinked from `modules/`) also needs that `prebuild --clean` after
-it changes; a build without it records fine, just without motion hints. Health Connect (`react-native-health-connect`, step 26,
+first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min. The local native modules
+`apps/mobile/modules/qabza-motion` (Kotlin + Swift) and `qabza-health-intent` (Kotlin, Android only), autolinked from
+`modules/`, also need that `prebuild --clean` after they change; a build without it records fine, just without motion hints. Health Connect (`react-native-health-connect`, step 26,
 minSdk 26 via `expo-build-properties`) also needs one `prebuild -p android --clean` before the next `npm run android`;
 the emulator needs the Health Connect app (Android 14+ has it built in) to test watch sync.
+Test workouts come from the Health Connect Toolbox (`androidx.health.connect.client.devtool`, installed on the AVD):
+Insert Health Record → Activity → ExerciseSession, set times with the dialogs' keyboard mode (it saves them an hour
+earlier than shown; the default start, now − 30 min, saves as shown), Add route per point. Route points are spread
+evenly over the session, so a few points over 30 min import but earn nothing (gaps > `max_gap_s`): fine for the import
+paths, not for a capture check. Tap SAVE directly (Back with the keyboard open leaves the form unsaved). For the trusted
+path, add the Toolbox to `private.trusted_import_apps` locally only (delete the row afterwards; never in a migration).
+A loop GPX at `--speed 2` breaks walking speed limits and claims no loop: play `closed-loop.gpx` at 1× as a walk.
 
 **Release-like APK on a real phone (field tests)**: USB debugging on, phone in `adb devices`, local stack running.
 ```bash
@@ -66,7 +73,8 @@ the bundled 1.10.2 ignores long paths). Done on this PC (old one kept as `ninja.
 Repeated mechanical tasks live here as scripts (CLAUDE.md rule 5). Run with `python scripts/<name>.py --help`.
 Add a line per script.
 ```bash
-python scripts/emu_ui.py list|tap|type|screenshot|wait   # drive the emulator by accessibility label (flow checks)
+python scripts/emu_ui.py list|tap|type|screenshot|wait   # drive the emulator by accessibility label (flow checks;
+                                                     #   exits 2 while an animation keeps the screen busy: use screenshot)
 python scripts/emu_ui.py sign-in EMAIL               # LOCAL only: welcome → code from Mailpit → signed in
 python scripts/gpx_fixtures.py                      # regenerate fixtures/gpx/*.gpx (synthetic Lahore routes, 1 fix/s)
 python scripts/gpx_playback.py fixtures/gpx/<f>.gpx # play a GPX into the emulator GPS in real time (--speed, --max-s)
@@ -78,6 +86,7 @@ python scripts/brand_icons.py [--check]              # render app icon / adaptiv
 python scripts/field_report.py --email EMAIL [--last N]   # LOCAL only: gaps, accuracy, speeds vs anti-cheat, flags, capture per activity
 python scripts/skin_patterns.py [--check]           # render territory skin tiles into apps/mobile/assets/skins (docs/DESIGN.md §2)
 python scripts/eas_env_sync.py [--env NAME] [--dry-run]  # public env (cloud Supabase + apps/mobile/.env) → EAS environments
+python scripts/eas_env_sync.py --github [--dry-run]     # same EXPO_PUBLIC_* values → GitHub repo variables (ios-unsigned)
 ```
 Git Bash rewrites `/sdcard/...` paths for adb; set `MSYS_NO_PATHCONV=1` when calling adb directly.
 
@@ -94,6 +103,9 @@ npx supabase migration new <name>   # new migration (never hand-name it)
 npx supabase db advisors         # security/performance lints before committing a migration
                                  # (expected: run_capture_worker search_path warning, a committing procedure can't pin it)
 ```
+`db:start` fails with "failed to pull … postgrest:vX": `supabase link` pinned the cloud's service versions in
+`supabase/.temp/*-version`, and the cloud can run one not published as an image; move that file aside (`rest-version`
+was, 2026-12-03) and start again.
 `npx supabase status` prints the local URLs and keys (local-only demo keys; never copy them into docs).
 Capture runs by itself: pg_cron calls `private.run_capture_worker()` every 10 s (results in `public.capture_results`,
 failures in `cron.job_run_details`); re-run one with `select private.requeue_capture('<activity id>')` in Studio.
@@ -120,7 +132,9 @@ python scripts/eas_env_sync.py                   # after a key changes (Mapbox, 
 cd apps/mobile && npx eas-cli@latest build -p android --profile preview      # installable APK against the cloud
 cd apps/mobile && npx eas-cli@latest update --channel preview --environment preview --message "<what>"  # JS-only OTA
 ```
-**Push notifications (step 28)**, one-time owner setup: create a Firebase project with the Android app `com.qabza.app`,
+eas.json needs eas-cli ≥ 28 (`npx eas-cli@latest` resolves it). Sentry check: in a **preview** build, Account → "Send a
+test crash report" (shown only on the preview channel with a DSN) crashes the app; the event lands in the EU project.
+**Push notifications (step 28; delivery set up and tested in step 31)**, one-time owner setup: create a Firebase project with the Android app `com.qabza.app`,
 download `google-services.json` and add it as an EAS **file** env var `GOOGLE_SERVICES_JSON` (preview + production,
 never committed); upload the Firebase service-account key (FCM V1) with `cd apps/mobile && npx eas-cli@latest credentials
 -p android`; create an Expo access token (expo.dev → Access tokens, with "Enhanced push security" on) and store it in
@@ -154,9 +168,8 @@ app's SQLite file `qabza-activity.db` (`adb exec-out run-as com.qabza.app ...` t
 `.github/workflows/ios-unsigned.yml` builds an unsigned .ipa on a macOS runner (manual; each minute costs 10 free
 minutes); xtool in WSL signs it with a free Apple ID. `/ios-sync` checks iOS parity and Apple's rules, `/ios-install`
 gives the exact install steps. The build reads public env from repository variables (the owner sets them once, values
-from `apps/mobile/.env` but the cloud Supabase URL + key): `gh variable set EXPO_PUBLIC_SUPABASE_URL --body <url>`, likewise
-`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MAPBOX_TOKEN` (required), `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`,
-`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_SENTRY_DSN` (optional).
+from `apps/mobile/.env` but the cloud Supabase URL + key): `python scripts/eas_env_sync.py --github` (set 2026-12-03;
+rerun after a key changes). Required: Supabase URL + key, Mapbox token; optional: Google web / iOS client ids, Sentry DSN.
 ```bash
 gh workflow run ios-unsigned.yml -f configuration=Release [-f healthkit=false] [-f live_activity=false]   # drop what xtool can't sign
 gh run download <run id> -n qabza-ios-unsigned -D .ios-build                    # .ios-build/ is gitignored

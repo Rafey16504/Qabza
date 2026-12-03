@@ -575,11 +575,10 @@ From step 27 (sign-in screen): Google button + "Or use your email" divider in da
 account picker, cancel (no error), a Google account outside the consent screen's test users (error sentence), sign-in
 → onboarding → tabs, sign out then Google again (picker shows); email code arrives from the Gmail sender as 6 digits.
 Sentry: one forced crash in a preview build reaches the EU project with a readable stack and no coordinates.
-From step 28 (needs a preview build with FCM): onboarding's three unticked boxes → system prompt only after a tick; Account
-→ Notifications switches (blocked → Open settings, no-FCM build → "can't receive"); the bell + unread count beside the area
-chip (1× / 2× text, dark / light, clear of the compass); the list (unread dot, Show older, empty state); a real push of each
-kind from a second account (taken batched, capture ready opens the activity, badge → Badges, level → Profile, cold start
-from a tapped push); quiet hours; sign out stops pushes to that phone; uninstall removes the token (DeviceNotRegistered).
+From step 28 (no FCM needed; real push delivery moved to step 31, owner 2026-12-03): onboarding's three unticked boxes →
+system prompt only after a tick; Account → Notifications switches (blocked → Open settings, no-FCM build → "can't
+receive"); the bell + unread count beside the area chip (1× / 2× text, dark / light, clear of the compass); the list (unread
+dot, Show older, empty state), rows created by real captures between two local accounts.
 From step 29 (iPhone, `ios-unsigned` build + `/ios-install`; set the repo variables first): the native tab bar (Me ·
 Capture · Social, Liquid Glass on iOS 26, minimises on scroll) with tab content, TopBars and the Capture dock clear of the
 bar, the Dynamic Island and the home indicator (`NativeTabInsetProbe` measures the bar for the map dock; scroll views get
@@ -634,6 +633,13 @@ Skills: expo:eas-app-stores.
 Store listings (Qabza: Claim Your City, English + Urdu), privacy labels / data safety form matching what we actually
 collect (now including motion data, health imports, profile pictures), screenshots, account deletion link,
 trademark check reminder (game-design.md §6), internal testing tracks.
+Push delivery (moved from 26b-3, owner 2026-12-03; Android pushes need FCM): owner creates a Firebase project with the
+Android app com.qabza.app (FCM only, no Firebase SDKs), `GOOGLE_SERVICES_JSON` as an EAS file env var (preview +
+production), the FCM V1 key via `eas credentials -p android`, the Expo access token in Supabase Vault
+(`expo_push_access_token`), APNs key on the paid Apple account; cloud `db push` of migration 19+. Then on a preview build:
+a real push of each kind from a second account (taken batched, capture ready opens the activity, badge → Badges, level →
+Profile, cold start from a tapped push); quiet hours; sign out stops pushes to that phone; uninstall removes the token
+(DeviceNotRegistered); the same on iPhone with APNs.
 ```
 
 ---
@@ -823,6 +829,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   test keeps them equal). Health write: opt-in `saveToHealth` in `qabza.workoutSync`, written once at Save
   (`healthExport.ts`), own bundle id skipped on import. App 1.3.0; workflow input `live_activity`. The
   `ios-unsigned` run failed at config (no repo variables set yet), so the Swift is uncompiled: 26b-3 starts there.
+- Step 26b-3 (remaining checks, 2026-12-03): emulator done. iOS run 47008684203 green. Fixed: HC route permissions + null pageToken loop,
+  territory taps swallowed map taps (routes), back on cross-tab pushes (`withAnchor`), keyboard taps, AppCompat dialog surface,
+  dock pill overflow (`layoutStyle`). Seen: HC trusted / overlap / untrusted, GPX loop claimed (1×; 2× breaks walk speed), offline
+  Upload now, notification switches, light mode. Owner-only, still open: iPhone install + 29/29b checks, step 27 Google sign-in +
+  Gmail code, Sentry crash (preview build); step 31: Play HC declaration lists exercise routes. Next: 26b-2 field test.
 
 ---
 
