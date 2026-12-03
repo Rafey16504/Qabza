@@ -16,6 +16,8 @@ export const supabase: QabzaClient = createClient<Database>(
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
+      // PKCE: the iOS browser sign-in gets a one-time code back, never tokens in the URL.
+      flowType: 'pkce',
     },
   },
 );

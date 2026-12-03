@@ -214,7 +214,9 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **Sign-in providers** (step 27): Google and Apple go through `signInWithIdToken` in `features/auth/api.ts`; only
   `googleAuth.ts` / `appleAuth.ts` import their SDKs (ESLint). Apple uses a SHA-256 nonce; Google can't (Skip nonce
   check on the provider). Each button shows only when its env is set (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`,
-  `EXPO_PUBLIC_APPLE_SIGN_IN=on`, iOS); every provider lands in the same onboarding (display name) via SessionGate.
+  `EXPO_PUBLIC_APPLE_SIGN_IN=on`, iOS); every provider lands in the same onboarding (display name) via SessionGate. An
+  iOS build without `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (xtool installs) signs in to Google through Supabase's page in the
+  auth sheet (`googleBrowserAuth.ts`, PKCE, redirect `qabza://auth-callback`, which must be in Supabase's Redirect URLs).
 - **Crash reports** go only through `lib/telemetry.ts` (Sentry, ESLint-enforced): off in dev and without a DSN; no PII,
   screenshots, view trees, console breadcrumbs, request bodies or traces; every event and breadcrumb passes
   `telemetryScrub.ts` (coordinates, fractional numbers, URL queries). `logCode` adds a code-only breadcrumb. New data
@@ -286,4 +288,4 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 
 ---
 
-**Last Updated**: 2026-12-03
+**Last Updated**: 2026-12-04

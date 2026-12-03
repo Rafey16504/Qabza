@@ -92,7 +92,8 @@ Qabza/
 │           │                #   (the only qabza-live-activity binding), useLiveActivity (ActivityProvider drives it)
 │           │   └── auth/    #   api.ts (Supabase calls, client as param; signInWithGoogle / signInWithApple id tokens),
 │           │                #   googleAuth.ts (the ONLY google-signin import), appleAuth.ts (the ONLY expo-apple-authentication
-│           │                #   import, nonce), SocialSignIn (Google + Apple buttons, optional divider), AuthProvider.tsx + authContext.ts (useAuth,
+│           │                #   import, nonce), googleBrowserAuth.ts + googleRedirect.ts (iOS without an iOS client id: Supabase's Google page
+│           │                #   in the auth sheet, PKCE code, + test), SocialSignIn (Google + Apple buttons, optional divider), AuthProvider.tsx + authContext.ts (useAuth,
 │           │                #   status), schemas.ts / errors.ts (+ tests), SignInScreen (Join | Sign in layouts), AuthSwitchLink,
 │           │                #   EmailSignInForm, VerifyCodeForm, OnboardingForm, AccountActions (sign out + delete),
 │           │                #   AccountHeaderButton, SessionGate
@@ -266,4 +267,4 @@ apps/server/       # Hono API, only if capture processing outgrows Postgres func
 
 ---
 
-**Last Updated**: 2026-12-03
+**Last Updated**: 2026-12-04

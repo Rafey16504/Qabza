@@ -25,6 +25,22 @@ export async function signInWithGoogle(client: QabzaClient, idToken: string): Pr
   if (error) throw error;
 }
 
+/** Google in a browser sheet (googleBrowserAuth.ts): the Supabase-hosted consent URL, returning to `redirectTo`. */
+export async function googleSignInUrl(client: QabzaClient, redirectTo: string): Promise<string> {
+  const { data, error } = await client.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo, skipBrowserRedirect: true },
+  });
+  if (error) throw error;
+  return data.url;
+}
+
+/** Turns the PKCE code from the redirect into a session (the verifier waits in the client's storage). */
+export async function finishGoogleRedirect(client: QabzaClient, code: string): Promise<void> {
+  const { error } = await client.auth.exchangeCodeForSession(code);
+  if (error) throw error;
+}
+
 /** Apple: Apple signed the SHA-256 of `rawNonce`; Supabase checks it against the raw value (appleAuth.ts). */
 export async function signInWithApple(
   client: QabzaClient,

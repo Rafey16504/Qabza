@@ -17,7 +17,8 @@ import {
   requestAppleIdToken,
 } from './appleAuth';
 import { authErrorKey, type AuthErrorKey } from './errors';
-import { googleSignInConfigured, requestGoogleIdToken } from './googleAuth';
+import { googleSignInConfigured, googleUsesBrowser, requestGoogleIdToken } from './googleAuth';
+import { signInWithGoogleBrowser } from './googleBrowserAuth';
 
 /**
  * Google + Apple buttons, with an "Or" on the side that faces the email form. Each shows only when its build is
@@ -49,7 +50,10 @@ export function SocialSignIn({ divider }: { divider: 'before' | 'after' }) {
     setError(null);
     setBusy(provider);
     try {
-      if (provider === 'google') {
+      if (provider === 'google' && googleUsesBrowser) {
+        const outcome = await signInWithGoogleBrowser(supabase);
+        if (outcome === 'failed') setError('socialFailed');
+      } else if (provider === 'google') {
         const result = await requestGoogleIdToken();
         if (result.kind === 'token') await signInWithGoogle(supabase, result.idToken);
         else if (result.kind === 'error') {
