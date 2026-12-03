@@ -185,6 +185,7 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   per-fix mock flag, so the server list of trusted watch / fitness apps (`private.trusted_import_apps`; Health Connect
   vouches for which app wrote a workout) is their mock-location check; other apps' workouts aren't added. No import flag.
   A watch fix with no accuracy is stored at `capture_config.import_unknown_accuracy_m` (10 m) so it can count.
+- **Saving to Apple Health** (step 29b): opt-in, the player's own finished recordings only, with their routes (§5).
 - **Only new workouts** (no backfill): those that start after the player turns the source on. Nothing is read before
   that. A workout overlapping an activity the player already has (on the phone or the server) is skipped as "already
   recorded", so nothing counts twice. Skipped workouts land in the inbox with the reason (kept on the phone only).
@@ -245,7 +246,13 @@ A GPS trail reveals where someone lives, works and runs every day.
   id. Never a location, route or place. Only players who turned a type on get pushes.
 - **Health stores (steps 26, 29)**: Health Connect (Android) and Apple Health (iOS) are read on the phone only, after
   the player turns them on; nothing goes to Google or Apple. A trusted workout's route is uploaded to Qabza's server like
-  a recording (same zones, retention and checks); Qabza never writes to either store.
+  a recording (same zones, retention and checks). Writing (step 29b; owner chose it, zones left out as noted): only Apple Health, only when the
+  player turns on "Save my recordings to Apple Health", only their own finished Qabza recordings, with the full route as
+  recorded on the phone (privacy zones are a Qabza-server rule, not applied to the player's own health store); workouts
+  that came from Health are never written back, and Qabza's own saved workouts are never imported. Nothing goes to Apple's
+  servers from Qabza (Health's own iCloud sync is the player's setting). Never written to Health Connect.
+- **Live Activity (step 29b, iOS)**: while recording, the Lock Screen / Dynamic Island show the claim estimate (labelled),
+  distance and moving time, formatted on the phone and handed to the system locally (no push): never a place or route.
 
 ## 6. Name and brand checks
 

@@ -9,6 +9,7 @@ import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 import { makeStyles, spacing } from '@/theme';
 
+import { SaveToHealthCard } from './SaveToHealthCard';
 import { fetchImportApps } from './syncApi';
 import { useWorkoutSync } from './useWorkoutSync';
 import { WorkoutSourceCard } from './WorkoutSourceCard';
@@ -51,6 +52,7 @@ export function WatchSyncScreen() {
         />
       </View>
       <WorkoutSourceCard sync={sync} source={source} />
+      <SaveToHealthCard />
     </ScrollView>
   );
 }

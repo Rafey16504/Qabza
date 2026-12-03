@@ -34,6 +34,14 @@ export type WorkoutDecision =
 // so the trusted list can name it.
 const appleWatchPrefix = 'com.apple.health.';
 
+// The app's own bundle id (app.config.ts BUNDLE_ID): Qabza's recordings saved to Apple Health come back with it.
+const qabzaBundleId = 'com.qabza.app';
+
+/** True for a workout Qabza itself saved to the health store: never imported, so nothing loops. */
+export function isQabzaWorkout(bundleId: string): boolean {
+  return bundleId === qabzaBundleId;
+}
+
 /** A HealthKit source's bundle id as the trusted list names it. */
 export function healthKitAppId(bundleId: string): string {
   return bundleId.startsWith(appleWatchPrefix) ? 'com.apple.health' : bundleId;

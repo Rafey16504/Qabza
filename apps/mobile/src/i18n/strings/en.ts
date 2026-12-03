@@ -722,6 +722,13 @@ export const en = {
         checkFailed: "Couldn't check Apple Health. Try again.",
       },
     },
+    saveToHealth: {
+      label: 'Save my recordings to Apple Health',
+      body: 'Finished walks, runs and rides you record in Qabza go to Apple Health as workouts, with their routes.',
+      notAllowed:
+        "Apple Health didn't allow Qabza to save workouts. Turn on Workouts and Workout Routes in Health → your profile → Apps → Qabza.",
+      note: 'Only recordings you save after turning this on. Workouts that came in from Apple Health are never saved back. Turning it off keeps what was already saved in Apple Health.',
+    },
     rulesTitle: 'What comes in',
     newOnly: 'Only workouts that start after you turn this on.',
     apps: (names: string) => `Only workouts with a GPS route, from ${names}.`,

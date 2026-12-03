@@ -547,7 +547,7 @@ From R3: iOS uses the system tab bar (`NativeTabs`, Me · Capture · Social, Liq
 cloud, `npx supabase db push --remote --dry-run` (migrations 20 feed, 21 inbox stats), then push.
 ```
 
-### Step 29b: iOS-only extras (decision first; owner 2026-12-03: "after this is done, in a new chat")
+### Step 29b: iOS-only extras (done 2026-12-03: Live Activity + Apple Health write; home-screen widget deferred, App Groups)
 ```
 Ask me first which to build (each is unverified on a free Apple ID / xtool build; check before promising): a Live
 Activity on the Lock Screen / Dynamic Island while recording (distance, moving time, the claim estimate, labelled as one;
@@ -590,6 +590,15 @@ imported, one overlapping a recording skipped into the inbox, an untrusted app's
 `healthkit` rows of `private.trusted_import_apps` (fix any that differ); whether xtool signs the HealthKit entitlement
 (workflow input `healthkit: false` if not); Account → Notifications shows "can't receive" on the free-ID build; Dynamic
 Type at the largest size; dark / light. Paid-account checks (APNs push, Sign in with Apple) wait for step 31.
+From step 29b: first set the repo variables and run `ios-unsigned` (its 29b run stopped at config for lack of them, so
+the Live Activity Swift and the HealthKit write have never compiled: fix any build errors first). Then on the iPhone: whether xtool signs the Live Activity extension (`Qabza.app/PlugIns/QabzaLiveActivity.appex`, no
+entitlements; workflow input `live_activity: false` if not); the Live Activity on the Lock Screen and Dynamic Island while
+recording (estimate labelled, distance updates every ~10 s, moving time counts by itself, Paused while paused, gone after
+Save, after sign out and after a relaunch with nothing unfinished; tapping opens the app; VoiceOver reads "Claim estimate
+… The server decides"; Reduce Motion stops the number roll); Account → Watches and apps → "Save my recordings to Apple
+Health": the Health sheet asks to write Workouts + Workout Routes, a saved recording appears in Health → Workouts with
+its route map and distance, refusing shows the sentence + Open Apple Health, and the saved workout never comes back as
+an import (no inbox row).
 ```
 
 ### Step 26b-2: Field test on a real Android phone (moved to the end, owner 2026-12-02)
@@ -808,6 +817,12 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   (trusted bundle ids; owner added Strava on iOS), per-source sync settings + strings, Watches and apps on iOS. Fixed: Apple
   sign-in entitlement was always added (`withoutAppleSignIn`), generic Face ID / Always-location strings, iOS tab inset
   (0 + `NativeTabInsetProbe` for the map dock). New `ios-unsigned.yml`; app 1.2.0. Next: 29b iOS extras (new chat).
+- Step 29b (iOS extras, 2026-12-03): owner chose Live Activity + Apple Health write (home widget skipped: App Groups). Live
+  Activity is native SwiftUI (`targets/live-activity` via `@bacons/apple-targets`, no entitlements; `expo-widgets` needs an
+  App Group) driven by `modules/qabza-live-activity` from `useLiveActivity` in ActivityProvider (attributes duplicated, a
+  test keeps them equal). Health write: opt-in `saveToHealth` in `qabza.workoutSync`, written once at Save
+  (`healthExport.ts`), own bundle id skipped on import. App 1.3.0; workflow input `live_activity`. The
+  `ios-unsigned` run failed at config (no repo variables set yet), so the Swift is uncompiled: 26b-3 starts there.
 
 ---
 

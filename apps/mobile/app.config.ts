@@ -45,7 +45,7 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'qabza',
   owner: 'abdulrafey16504',
   scheme: 'qabza',
-  version: '1.2.0',
+  version: '1.3.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   // Dark + light, following the system setting (DESIGN.md §1).
@@ -56,6 +56,9 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
     // Sign in with Apple (step 27) needs a paid Apple developer account; off until EXPO_PUBLIC_APPLE_SIGN_IN=on.
     usesAppleSignIn: env.EXPO_PUBLIC_APPLE_SIGN_IN === 'on',
     supportsTablet: false,
+    // Recording Live Activity (step 29b): Lock Screen + Dynamic Island while an activity records, updated by the app
+    // (no push). Its widget extension is targets/live-activity, added by @bacons/apple-targets.
+    infoPlist: { NSSupportsLiveActivities: true },
   },
   android: {
     package: BUNDLE_ID,
@@ -84,17 +87,21 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
     // Health Connect (step 26) needs Android 8+; its plugin adds the permission-rationale intent and alias.
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
     'react-native-health-connect',
-    // Watch imports on iOS (step 29): read-only HealthKit (workouts + their routes), asked only when the player turns
-    // Apple Health on in Account → Watches and apps. No write string, no background delivery (syncs in the foreground).
+    // Apple Health (steps 29, 29b): reads watch workouts (with routes) when the player turns Apple Health on, and
+    // saves their finished Qabza recordings (with routes) only when they turn that on; both in Account → Watches and
+    // apps. No background delivery (syncs in the foreground).
     [
       '@kingstinct/react-native-healthkit',
       {
         NSHealthShareUsageDescription:
           'Qabza reads the walks, runs and rides your watch saves in Apple Health, with their routes, so they can claim territory. Only workouts after you turn this on.',
-        NSHealthUpdateUsageDescription: false,
+        NSHealthUpdateUsageDescription:
+          'Qabza saves the walks, runs and rides you record in Qabza to Apple Health as workouts, with their routes, when you turn this on.',
         background: false,
       },
     ],
+    // iOS app extensions from targets/ (step 29b: the recording Live Activity).
+    '@bacons/apple-targets',
     ...(env.EXPO_PUBLIC_APPLE_SIGN_IN === 'on' ? ['expo-apple-authentication'] : []),
     ...googleSignInPlugin,
     sentryPlugin,

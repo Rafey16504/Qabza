@@ -1,9 +1,12 @@
 import {
   AuthorizationRequestStatus,
+  AuthorizationStatus,
+  authorizationStatusFor,
   getRequestStatusForAuthorization,
   isHealthDataAvailable,
   queryWorkoutSamples,
   requestAuthorization,
+  saveWorkoutSample,
   WorkoutActivityType,
   type WorkoutProxyTyped,
 } from '@kingstinct/react-native-healthkit';
@@ -13,13 +16,24 @@ import { z } from 'zod';
 
 import { logCode } from '@/lib/logCode';
 
-import { healthKitAppId } from './workoutImport';
+import { canWriteToHealth, type HealthWorkout } from './healthWorkout';
+import { healthKitAppId, isQabzaWorkout } from './workoutImport';
 import type { RouteFix, SourceStatus, Workout, WorkoutRoute, WorkoutSource } from './workoutSource';
 
 // The only file that imports @kingstinct/react-native-healthkit (ESLint enforces it). HealthKit is iOS-only (the
-// library is a stub elsewhere); healthKitSource is null off iOS. Read-only: Qabza never writes to Apple Health.
+// library is a stub elsewhere); healthKitSource / healthKitWriter are null off iOS. Reading imports watch workouts;
+// writing (opt-in, step 29b) saves the player's own finished recordings, never one that came from Health.
 
 const access = { toRead: ['HKWorkoutTypeIdentifier', 'HKWorkoutRouteTypeIdentifier'] } as const;
+const writeAccess = {
+  toShare: ['HKWorkoutTypeIdentifier', 'HKWorkoutRouteTypeIdentifier'],
+} as const;
+
+const workoutTypes: Record<ActivityType, WorkoutActivityType> = {
+  walk: WorkoutActivityType.walking,
+  run: WorkoutActivityType.running,
+  cycle: WorkoutActivityType.cycling,
+};
 
 const activityTypes: Partial<Record<WorkoutActivityType, ActivityType>> = {
   [WorkoutActivityType.walking]: 'walk',
@@ -99,6 +113,8 @@ async function workouts(
   });
   const result: Workout[] = [];
   for (const workout of found) {
+    // Qabza's own recordings saved to Health are already on the server: skipping them here closes the loop.
+    if (isQabzaWorkout(workout.sourceRevision.source.bundleIdentifier)) continue;
     try {
       result.push(await toWorkout(workout, !done.has(workout.uuid)));
     } catch (error) {
@@ -107,6 +123,59 @@ async function workouts(
   }
   return result;
 }
+
+/** Whether Qabza may save workouts (unlike reading, Apple does tell apps this). */
+function canWrite(): boolean {
+  return (
+    authorizationStatusFor('HKWorkoutTypeIdentifier') === AuthorizationStatus.sharingAuthorized &&
+    authorizationStatusFor('HKWorkoutRouteTypeIdentifier') === AuthorizationStatus.sharingAuthorized
+  );
+}
+
+async function requestWrite(): Promise<boolean> {
+  if (!isHealthDataAvailable()) return false;
+  await requestAuthorization(writeAccess);
+  return canWrite();
+}
+
+async function saveWorkout(workout: HealthWorkout): Promise<void> {
+  if (!canWriteToHealth(workout)) throw new Error('Only recorded activities go to Apple Health');
+  const saved = await saveWorkoutSample(
+    workoutTypes[workout.type],
+    [],
+    new Date(workout.startedAtMs),
+    new Date(workout.endedAtMs),
+    { distance: workout.distanceM },
+    { HKExternalUUID: workout.clientId },
+  );
+  // Core Location's convention: a negative value means "not known" (Qabza stores no altitude or course).
+  await saved.saveWorkoutRoute(
+    workout.route.map((fix) => ({
+      date: new Date(fix.tsMs),
+      latitude: fix.lat,
+      longitude: fix.lng,
+      horizontalAccuracy: fix.accuracyM ?? -1,
+      speed: fix.speedMps ?? -1,
+      altitude: 0,
+      verticalAccuracy: -1,
+      course: -1,
+    })),
+  );
+}
+
+/** Saves finished Qabza recordings to Apple Health (opt-in in Account → Watches and apps). */
+export interface HealthWriter {
+  available: () => boolean;
+  canWrite: () => boolean;
+  /** Shows Apple's sheet; true when saving workouts and routes is allowed afterwards. */
+  requestWrite: () => Promise<boolean>;
+  saveWorkout: (workout: HealthWorkout) => Promise<void>;
+}
+
+export const healthKitWriter: HealthWriter | null =
+  process.env.EXPO_OS === 'ios'
+    ? { available: isHealthDataAvailable, canWrite, requestWrite, saveWorkout }
+    : null;
 
 export const healthKitSource: WorkoutSource | null =
   process.env.EXPO_OS === 'ios'

@@ -158,10 +158,12 @@ from `apps/mobile/.env` but the cloud Supabase URL + key): `gh variable set EXPO
 `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MAPBOX_TOKEN` (required), `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`,
 `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_SENTRY_DSN` (optional).
 ```bash
-gh workflow run ios-unsigned.yml -f configuration=Release [-f healthkit=false]   # healthkit=false if xtool can't sign it
+gh workflow run ios-unsigned.yml -f configuration=Release [-f healthkit=false] [-f live_activity=false]   # drop what xtool can't sign
 gh run download <run id> -n qabza-ios-unsigned -D .ios-build                    # .ios-build/ is gitignored
 ```
-Apple Health (step 29) needs the `@kingstinct/react-native-healthkit` native module: Android builds also need one
+iOS app extensions live in `apps/mobile/targets/` (`@bacons/apple-targets`, step 29b: the Live Activity); Windows
+can't prebuild iOS, so the workflow's macOS run is the check (`npx expo config --type introspect` still shows the main
+app's entitlements here). Apple Health (step 29) needs the `@kingstinct/react-native-healthkit` native module: Android builds also need one
 `npx expo prebuild -p android --clean --no-install` for its Nitro dependency before the next `npm run android`.
 
 ---

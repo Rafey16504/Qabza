@@ -14,6 +14,10 @@ on:
         description: Keep the HealthKit entitlement (turn off if xtool can't sign it with a free Apple ID)
         type: boolean
         default: true
+      live_activity:
+        description: Keep the recording Live Activity extension (turn off if xtool can't sign an app extension)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -66,6 +70,9 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R "build/Build/Products/${CONFIGURATION}-iphoneos/Qabza.app" Payload/
+          if [ "${{ inputs.live_activity }}" != "true" ]; then rm -rf Payload/Qabza.app/PlugIns; fi
+          # Each extension needs its own App ID when signed (a free Apple ID gets 10 a week); none has entitlements.
+          echo "Extensions:"; ls Payload/Qabza.app/PlugIns 2>/dev/null || echo "(none)"
           zip -qry "Qabza-${CONFIGURATION}-unsigned.ipa" Payload
       - uses: actions/upload-artifact@v7
         with:
