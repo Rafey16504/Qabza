@@ -590,7 +590,8 @@ imported, one overlapping a recording skipped into the inbox, an untrusted app's
 `healthkit` rows of `private.trusted_import_apps` (fix any that differ); whether xtool signs the HealthKit entitlement
 (workflow input `healthkit: false` if not); Account → Notifications shows "can't receive" on the free-ID build; Dynamic
 Type at the largest size; dark / light. Paid-account checks (APNs push, Sign in with Apple) wait for step 31.
-From step 29b (iPhone): whether xtool signs the Live Activity extension (`Qabza.app/PlugIns/QabzaLiveActivity.appex`, no
+From step 29b: first set the repo variables and run `ios-unsigned` (its 29b run stopped at config for lack of them, so
+the Live Activity Swift and the HealthKit write have never compiled: fix any build errors first). Then on the iPhone: whether xtool signs the Live Activity extension (`Qabza.app/PlugIns/QabzaLiveActivity.appex`, no
 entitlements; workflow input `live_activity: false` if not); the Live Activity on the Lock Screen and Dynamic Island while
 recording (estimate labelled, distance updates every ~10 s, moving time counts by itself, Paused while paused, gone after
 Save, after sign out and after a relaunch with nothing unfinished; tapping opens the app; VoiceOver reads "Claim estimate
@@ -820,7 +821,8 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   Activity is native SwiftUI (`targets/live-activity` via `@bacons/apple-targets`, no entitlements; `expo-widgets` needs an
   App Group) driven by `modules/qabza-live-activity` from `useLiveActivity` in ActivityProvider (attributes duplicated, a
   test keeps them equal). Health write: opt-in `saveToHealth` in `qabza.workoutSync`, written once at Save
-  (`healthExport.ts`), own bundle id skipped on import. App 1.3.0; workflow input `live_activity`. Signing: see 26b-3.
+  (`healthExport.ts`), own bundle id skipped on import. App 1.3.0; workflow input `live_activity`. The
+  `ios-unsigned` run failed at config (no repo variables set yet), so the Swift is uncompiled: 26b-3 starts there.
 
 ---
 
