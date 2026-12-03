@@ -123,7 +123,8 @@ def hexc(rgb: RGB) -> str:
 
 
 TICK_PATH = " ".join(f"M{a[0]:g} {a[1]:g}L{b[0]:g} {b[1]:g}" for a, b in TICKS)
-SVG = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+# Icon Composer places a layer at its own size on the 1024 pt canvas: without width/height it drew 100 pt (tiny).
+SVG = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
   <path d="{TICK_PATH}" stroke="{hexc(MARIGOLD)}" stroke-width="{TICK_W:g}" stroke-linecap="round"/>
   <circle cx="{C[0]:g}" cy="{C[1]:g}" r="{RING_R:g}" fill="none" stroke="{hexc(MAGENTA)}" stroke-width="{RING_W:g}"/>
   <polygon points="{' '.join(f'{x:g},{y:g}' for x, y in NEEDLE)}" fill="{hexc(TURQUOISE)}"/>
