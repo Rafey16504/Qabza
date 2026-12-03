@@ -40,6 +40,8 @@ Qabza/
 │       │                    #   (ActivityKit); QabzaRecordingAttributes.swift is duplicated in targets/live-activity
 │       ├── targets/live-activity/ # iOS WidgetKit extension (SwiftUI Live Activity: Lock Screen + Dynamic Island), added at
 │       │                    #   prebuild by @bacons/apple-targets (expo-target.config.js: dark palette colours, no entitlements)
+│       ├── modules/qabza-health-intent/ # local Android-only package: turns Health Connect's privacy-policy and
+│       │                    #   permission-usage intents into qabza://legal/privacy (ReactActivityLifecycleListener)
 │       ├── modules/qabza-motion/ # local Expo module: background motion samples (Android Activity Recognition receiver →
 │       │                    #   SharedPreferences; iOS CoreMotion history query); permission via expo-location
 │       ├── plugins/         #   our config plugins (applied by wrapping in app.config.ts): withAndroidDialogTheme (Alert accent +
@@ -244,7 +246,7 @@ Qabza/
 │                            #   brand_icons.py (app icon, adaptive layers, splash, iOS icon from one geometry),
 │                            #   field_report.py (field-test recording quality + capture per activity, no coordinates),
 │                            #   skin_patterns.py (territory skin tiles, dark + light ink, 1x/2x/3x),
-│                            #   eas_env_sync.py (public env → EAS environments, values never printed)
+│                            #   eas_env_sync.py (public env → EAS environments, or --github repo variables for ios-unsigned; values never printed)
 ├── package.json             # npm workspaces (apps/*, packages/*), root scripts, Node 26 pin (volta + engines)
 ├── tsconfig.base.json       # strict compiler options every workspace extends
 ├── tsconfig.json            # typechecks the root config files only

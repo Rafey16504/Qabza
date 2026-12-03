@@ -1,5 +1,5 @@
 Pod::Spec.new do |s|
-  s.name           = 'QabzaLiveActivity'
+  s.name           = 'QabzaLiveActivityBridge'  # not the widget target's name: two Swift modules can't share one
   s.version        = '1.0.0'
   s.summary        = 'Recording Live Activity for Qabza'
   s.description    = 'Starts, updates and ends the Lock Screen / Dynamic Island Live Activity while an activity records.'

@@ -672,6 +672,8 @@ export const en = {
     skinRow: (name: string, state: string) => `${name}, ${state}`,
     skinFailed: "Couldn't change your skin. Try again.",
     badgesFailed: "Couldn't load your badges. Pull down to try again.",
+    badgesLoading: 'Loading your badges',
+    competitionsLoading: 'Loading competitions',
   },
   activityFilter: {
     searchLabel: 'Search by name',

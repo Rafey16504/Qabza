@@ -687,6 +687,8 @@ export const ur: Strings = {
     skinRow: (name: string, state: string) => `${name}، ${state}`,
     skinFailed: 'اسکن تبدیل نہیں ہو سکی۔ دوبارہ کوشش کریں۔',
     badgesFailed: 'آپ کے بیج لوڈ نہیں ہو سکے۔ دوبارہ کوشش کے لیے نیچے کھینچیں۔',
+    badgesLoading: 'آپ کے بیج لوڈ ہو رہے ہیں',
+    competitionsLoading: 'مقابلے لوڈ ہو رہے ہیں',
   },
   activityFilter: {
     searchLabel: 'نام سے تلاش کریں',

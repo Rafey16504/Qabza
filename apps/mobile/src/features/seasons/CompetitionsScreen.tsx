@@ -1,4 +1,4 @@
-import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { FormError } from '@/components/ui/FormError';
@@ -46,6 +46,9 @@ export function CompetitionsScreen() {
     >
       <AppText variant="caption">{s.competitionsIntro}</AppText>
       <FormError message={failed ? s.loadFailed : null} />
+      {!data && !failed && (
+        <ActivityIndicator color={colors.accent} accessibilityLabel={s.competitionsLoading} />
+      )}
       {data?.competitions.map((competition) => (
         <CompetitionRow
           key={competition.placeId ?? competition.kind}

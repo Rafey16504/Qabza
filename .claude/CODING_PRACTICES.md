@@ -181,6 +181,7 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   overlaps with the player's activities (23P01). Never read a source the player hasn't turned on (`qabza.workoutSync`),
   only workouts that start after `enabledAtMs`. The phone's `workout_imports` log holds times and app ids, never
   routes; skipped workouts show in the inbox with a `t.sync.skipReasons` sentence. A new skip reason adds a sentence.
+  Health Connect's privacy-policy link opens `/legal/privacy` (`modules/qabza-health-intent` rewrites its intents).
 - **Apple Health write** (step 29b, iOS, opt-in): only finished Qabza recordings, written once at Save
   (`healthExport.ts`, points read before the save so the upload can't delete them) through `healthKitWriter`;
   `canWriteToHealth` refuses anything but `origin: 'recorder'` and imports skip Qabza's own bundle id (`isQabzaWorkout`),

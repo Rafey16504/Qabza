@@ -1,4 +1,5 @@
-"""Copy the app's public env values into the EAS environments (development / preview / production).
+"""Copy the app's public env values into the EAS environments (development / preview / production), or into the
+GitHub repository variables the `ios-unsigned` workflow reads (`--github`).
 
 Sources: the linked cloud Supabase project (URL + publishable key, via the Supabase CLI) and apps/mobile/.env for the
 other EXPO_PUBLIC_* names (the Mapbox pk.* token, Google client ids, Sentry DSN). Only public values are synced, as
@@ -8,6 +9,7 @@ never printed: the output names variables only.
 Usage (repo root; Supabase linked, `eas login` done):
     python scripts/eas_env_sync.py                       # all environments
     python scripts/eas_env_sync.py --env production --dry-run
+    python scripts/eas_env_sync.py --github [--dry-run]  # repo variables for ios-unsigned (`gh auth login` done)
 """
 
 from __future__ import annotations
@@ -41,8 +43,8 @@ def npx() -> str:
     return found
 
 
-def run(args: list[str], cwd: Path) -> str:
-    result = subprocess.run(args, cwd=cwd, capture_output=True, text=True, encoding="utf-8")
+def run(args: list[str], cwd: Path, stdin: str | None = None) -> str:
+    result = subprocess.run(args, cwd=cwd, input=stdin, capture_output=True, text=True, encoding="utf-8")
     if result.returncode != 0:
         # stderr can echo a value in a usage error; show only its last line, trimmed.
         last = (result.stderr.strip().splitlines() or ["(no output)"])[-1][:200]
@@ -79,9 +81,22 @@ def supabase_values() -> dict[str, str]:
     }
 
 
+def sync_github(values: dict[str, str], dry_run: bool) -> None:
+    gh = shutil.which("gh")
+    if not gh:
+        sys.exit("gh not found on PATH")
+    public = {name: value for name, value in values.items() if name.startswith("EXPO_PUBLIC_")}
+    public.pop("EXPO_PUBLIC_APPLE_SIGN_IN", None)  # the workflow pins it off (free Apple ID)
+    for name, value in public.items():
+        if not dry_run:
+            run([gh, "variable", "set", name], ROOT, stdin=value)  # value via stdin, never in argv
+    print(f"github: {'would set' if dry_run else 'set'} {', '.join(sorted(public))}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--env", choices=ENVIRONMENTS, action="append", help="limit to one environment (repeatable)")
+    parser.add_argument("--github", action="store_true", help="set GitHub repo variables (EXPO_PUBLIC_* only)")
     parser.add_argument("--dry-run", action="store_true", help="list what would be set, change nothing")
     args = parser.parse_args()
 
@@ -92,6 +107,9 @@ def main() -> None:
     if not values.get("EXPO_PUBLIC_MAPBOX_TOKEN", "").startswith("pk."):
         sys.exit("EXPO_PUBLIC_MAPBOX_TOKEN in apps/mobile/.env must be a public pk.* token")
 
+    if args.github:
+        sync_github(values, args.dry_run)
+        return
     environments = args.env or list(ENVIRONMENTS)
     for env in environments:
         for name, value in values.items():

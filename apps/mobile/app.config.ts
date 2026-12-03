@@ -77,6 +77,9 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
     // Watch imports (step 26): read workouts (with their routes, one prompt per workout) from Health Connect, only
     // after the player turns the source on in Account → Watches and apps.
     permissions: ['android.permission.health.READ_EXERCISE'],
+    // Expo's template asks for "display over other apps"; nothing in Qabza draws over other apps. Only the main manifest
+    // drops it: debug builds keep their own copy for the dev menu overlay.
+    blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
   },
   plugins: [
     'expo-router',

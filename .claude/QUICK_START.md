@@ -41,9 +41,9 @@ Native code changes (new native package, config plugin, app.config.ts) need `npm
 need Metro. A new route needs one `npx expo start` (or `npm run dev:mobile`) in `apps/mobile` to regenerate the typed
 routes in `.expo/types/router.d.ts` before `npm run typecheck` accepts `router.push('/new-route')`. `apps/mobile/android/` is generated (gitignored) and `npm run android` does **not** re-apply new config
 plugins to an existing one: after adding a plugin run `cd apps/mobile && npx expo prebuild -p android --clean --no-install`
-first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min. The local native module
-`apps/mobile/modules/qabza-motion` (Kotlin + Swift, autolinked from `modules/`) also needs that `prebuild --clean` after
-it changes; a build without it records fine, just without motion hints. Health Connect (`react-native-health-connect`, step 26,
+first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min. The local native modules
+`apps/mobile/modules/qabza-motion` (Kotlin + Swift) and `qabza-health-intent` (Kotlin, Android only), autolinked from
+`modules/`, also need that `prebuild --clean` after they change; a build without it records fine, just without motion hints. Health Connect (`react-native-health-connect`, step 26,
 minSdk 26 via `expo-build-properties`) also needs one `prebuild -p android --clean` before the next `npm run android`;
 the emulator needs the Health Connect app (Android 14+ has it built in) to test watch sync.
 
@@ -78,6 +78,7 @@ python scripts/brand_icons.py [--check]              # render app icon / adaptiv
 python scripts/field_report.py --email EMAIL [--last N]   # LOCAL only: gaps, accuracy, speeds vs anti-cheat, flags, capture per activity
 python scripts/skin_patterns.py [--check]           # render territory skin tiles into apps/mobile/assets/skins (docs/DESIGN.md §2)
 python scripts/eas_env_sync.py [--env NAME] [--dry-run]  # public env (cloud Supabase + apps/mobile/.env) → EAS environments
+python scripts/eas_env_sync.py --github [--dry-run]     # same EXPO_PUBLIC_* values → GitHub repo variables (ios-unsigned)
 ```
 Git Bash rewrites `/sdcard/...` paths for adb; set `MSYS_NO_PATHCONV=1` when calling adb directly.
 
@@ -154,9 +155,8 @@ app's SQLite file `qabza-activity.db` (`adb exec-out run-as com.qabza.app ...` t
 `.github/workflows/ios-unsigned.yml` builds an unsigned .ipa on a macOS runner (manual; each minute costs 10 free
 minutes); xtool in WSL signs it with a free Apple ID. `/ios-sync` checks iOS parity and Apple's rules, `/ios-install`
 gives the exact install steps. The build reads public env from repository variables (the owner sets them once, values
-from `apps/mobile/.env` but the cloud Supabase URL + key): `gh variable set EXPO_PUBLIC_SUPABASE_URL --body <url>`, likewise
-`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MAPBOX_TOKEN` (required), `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`,
-`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_SENTRY_DSN` (optional).
+from `apps/mobile/.env` but the cloud Supabase URL + key): `python scripts/eas_env_sync.py --github` (set 2026-12-03;
+rerun after a key changes). Required: Supabase URL + key, Mapbox token; optional: Google web / iOS client ids, Sentry DSN.
 ```bash
 gh workflow run ios-unsigned.yml -f configuration=Release [-f healthkit=false] [-f live_activity=false]   # drop what xtool can't sign
 gh run download <run id> -n qabza-ios-unsigned -D .ios-build                    # .ios-build/ is gitignored

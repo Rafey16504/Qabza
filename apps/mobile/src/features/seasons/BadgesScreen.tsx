@@ -1,4 +1,4 @@
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { FormError } from '@/components/ui/FormError';
@@ -33,6 +33,9 @@ export function BadgesScreen() {
       }
     >
       <FormError message={failed ? s.badgesFailed : null} />
+      {!skins && !failed && (
+        <ActivityIndicator color={colors.accent} accessibilityLabel={s.badgesLoading} />
+      )}
       <View style={styles.section}>
         <AppText variant="heading" accessibilityRole="header">
           {s.skins}
