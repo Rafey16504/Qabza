@@ -95,6 +95,9 @@ npx supabase migration new <name>   # new migration (never hand-name it)
 npx supabase db advisors         # security/performance lints before committing a migration
                                  # (expected: run_capture_worker search_path warning, a committing procedure can't pin it)
 ```
+`db:start` fails with "failed to pull … postgrest:vX": `supabase link` pinned the cloud's service versions in
+`supabase/.temp/*-version`, and the cloud can run one not published as an image; move that file aside (`rest-version`
+was, 2026-12-03) and start again.
 `npx supabase status` prints the local URLs and keys (local-only demo keys; never copy them into docs).
 Capture runs by itself: pg_cron calls `private.run_capture_worker()` every 10 s (results in `public.capture_results`,
 failures in `cron.job_run_details`); re-run one with `select private.requeue_capture('<activity id>')` in Studio.
@@ -121,7 +124,7 @@ python scripts/eas_env_sync.py                   # after a key changes (Mapbox, 
 cd apps/mobile && npx eas-cli@latest build -p android --profile preview      # installable APK against the cloud
 cd apps/mobile && npx eas-cli@latest update --channel preview --environment preview --message "<what>"  # JS-only OTA
 ```
-**Push notifications (step 28)**, one-time owner setup: create a Firebase project with the Android app `com.qabza.app`,
+**Push notifications (step 28; delivery set up and tested in step 31)**, one-time owner setup: create a Firebase project with the Android app `com.qabza.app`,
 download `google-services.json` and add it as an EAS **file** env var `GOOGLE_SERVICES_JSON` (preview + production,
 never committed); upload the Firebase service-account key (FCM V1) with `cd apps/mobile && npx eas-cli@latest credentials
 -p android`; create an Expo access token (expo.dev → Access tokens, with "Enhanced push security" on) and store it in
