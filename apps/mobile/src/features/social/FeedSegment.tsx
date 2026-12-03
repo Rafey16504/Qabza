@@ -37,6 +37,7 @@ export function FeedSegment() {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       style={styles.screen}

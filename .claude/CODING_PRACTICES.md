@@ -54,8 +54,10 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `secondaryText`); magenta stays for primary actions and "yours". Tile rows use `useScaledBasis` so large text stacks.
 - Navigate from a styled `Pressable` with `router.push`, not `<Link asChild>`: the Link slot drops a function `style`
   (card background, 44pt min size).
-- **Navigation (R3)**: tabs are listed once in `features/navigation/tabItems.ts`. Tab screens pad their bottom with
-  `useTabBarInset()` (Android's floating bar overlays content). Main screens start with a `TopBar` and hide the stack
+- **Navigation (R3)**: tabs are listed once in `features/navigation/tabItems.ts`. Tab screens pad their scroll content with
+  `useTabBarInset()` (Android's floating bar overlays content; 0 on iOS, where the tab's scroll view gets automatic
+  insets: keep `contentInsetAdjustmentBehavior="automatic"`). Views floating over a tab's map use
+  `NativeTabInsetProbe` on iOS for the system bar's height. Main screens start with a `TopBar` and hide the stack
   header; screens over a full-screen map use `TopBar` + `MapPanel` (status in a `StatusChip`, map controls as
   `RoundButton`s) and pad the map camera by both. Back on those screens is `BackButton`, the one place a directional
   arrow is allowed.
@@ -171,8 +173,10 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   (milestones) + those results; each badge id has a name and a `badgeHow` in the strings and a `badgeMeasure`. Skins
   are written only by `set_territory_skin` (refuses locked ones); a new skin = a `private.skins` row, a pattern in
   `scripts/skin_patterns.py`, `skinIds` + `skinTiles`, and a name. Patterns draw under the territory outlines.
-- **Watch imports** (`features/sync`, migration 18): only `healthConnect.ts` imports `react-native-health-connect`
-  (ESLint); everything else uses the `WorkoutSource` interface (HealthKit joins in step 29). Imports upload through
+- **Watch imports** (`features/sync`, migrations 18, 22–23): only `healthConnect.ts` imports `react-native-health-connect`
+  and only `healthKit.ts` imports `@kingstinct/react-native-healthkit` (ESLint); everything else uses `workoutSource`
+  (`workoutSync.ts`: this phone's store) and per-source settings / strings (`t.sync.stores[source]`). HealthKit is
+  read-only (no write string, no background delivery); Apple Watch sources map to `com.apple.health` (`healthKitAppId`). Imports upload through
   `upload_activity` with `source` + `source_app`; the server refuses apps off `private.trusted_import_apps` (22023) and
   overlaps with the player's activities (23P01). Never read a source the player hasn't turned on (`qabza.workoutSync`),
   only workouts that start after `enabledAtMs`. The phone's `workout_imports` log holds times and app ids, never
@@ -185,6 +189,9 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   carries the kind and, for capture ready, the player's own activity id. Batching, quiet hours and retention live in
   `private.notification_config`. Sign out calls `forgetPushToken` first; a new kind adds an enum value, a row text, a
   push text and a target in `pushData.ts`.
+- **iOS entitlements**: only what a feature needs. Expo adds Sign in with Apple whenever expo-apple-authentication is
+  installed, so `plugins/withoutAppleSignIn.ts` removes it unless `EXPO_PUBLIC_APPLE_SIGN_IN=on`; the `ios-unsigned`
+  workflow also strips push (and HealthKit on request) for free Apple ID / xtool installs. Every purpose string says why.
 - **Sign-in providers** (step 27): Google and Apple go through `signInWithIdToken` in `features/auth/api.ts`; only
   `googleAuth.ts` / `appleAuth.ts` import their SDKs (ESLint). Apple uses a SHA-256 nonce; Google can't (Skip nonce
   check on the provider). Each button shows only when its env is set (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`,

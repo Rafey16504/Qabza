@@ -77,7 +77,9 @@ taken batched ≤5/day, quiet hours; sent by pg_cron + pg_net to Expo, no locati
 `FloatingTabBar` cleared with `useTabBarInset`; `TopBar` on main screens; recorder, save, routes and planning screens are
 full-screen maps with a `MapPanel`; Me opens on a `LevelHero`; Social = Feed (friends' finished activities, or
 "Everyone" = players who opted in, off by default; migration 20) / Boards / Friends; inbox cards with distance + time
-(migration 21); new Join / Sign in layouts). Next: 29 iOS; then device testing last (26b-3 remaining checks, 26b-2 field test); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
+(migration 21); new Join / Sign in layouts), and step 29 iOS parity (HealthKit as a second `WorkoutSource`, read-only,
+Strava trusted on iOS, migrations 22–23; Watches and apps on iOS; Apple sign-in entitlement only when on; iOS tab-bar
+insets; `ios-unsigned` workflow for xtool installs). Next: 29b iOS extras; then device testing last (26b-3 remaining checks, 26b-2 field test); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that

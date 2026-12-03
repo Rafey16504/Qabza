@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { readPreference, writePreference } from '@/lib/preferences';
 
+import type { SourceId } from './workoutSource';
+
 // Which sources the player turned on, and when (`qabza.workoutSync`). Only workouts that start after enabledAtMs
 // are imported (owner's call: no backfill). Cleared on sign out.
 
@@ -13,17 +15,28 @@ const sourceSettingsSchema = z.object({
 });
 export type SourceSettings = z.infer<typeof sourceSettingsSchema>;
 
-const settingsSchema = z.object({ healthConnect: sourceSettingsSchema.nullable() });
-export type SyncSettings = z.infer<typeof settingsSchema>;
+// One entry per source (a phone has one of them: Health Connect on Android, HealthKit on iOS).
+const settingsSchema = z.object({
+  healthConnect: sourceSettingsSchema.nullable(),
+  healthKit: sourceSettingsSchema.nullable().default(null),
+});
+type SyncSettings = z.infer<typeof settingsSchema>;
 
-const off: SyncSettings = { healthConnect: null };
+const off: SyncSettings = { healthConnect: null, healthKit: null };
+const fields = { health_connect: 'healthConnect', healthkit: 'healthKit' } as const;
 
-export function readSyncSettings(): Promise<SyncSettings> {
-  return readPreference(key, settingsSchema, off);
+/** The source's settings, null while the player hasn't turned it on. */
+export async function readSourceSettings(source: SourceId): Promise<SourceSettings | null> {
+  const settings = await readPreference(key, settingsSchema, off);
+  return settings[fields[source]];
 }
 
-export function writeSyncSettings(settings: SyncSettings): Promise<void> {
-  return writePreference(key, settings);
+export async function writeSourceSettings(
+  source: SourceId,
+  value: SourceSettings | null,
+): Promise<void> {
+  const settings = await readPreference(key, settingsSchema, off);
+  await writePreference(key, { ...settings, [fields[source]]: value });
 }
 
 export function clearSyncSettings(): Promise<void> {

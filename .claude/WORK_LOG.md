@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-03: Step 29 iOS parity: Apple Health (HealthKit) workout imports with Strava trusted on iOS, Watches and apps on iOS, iOS tab-bar insets, Apple sign-in entitlement only when on, clearer purpose strings, and an unsigned iOS build workflow for xtool.
 - 2026-12-03: UI rework R3: Me · Capture · Social tabs (floating Android tab bar), top bars and full-screen map layouts for recording, saving and routes, a Social feed of friends' activities with an opt-in public feed, inbox cards with distance and time, and new join / sign-in screens.
 - 2026-12-02: Step 28 notifications: in-app list behind a bell on the map, opt-in pushes per type (territory taken batched with quiet hours, capture ready, badges and levels) chosen in onboarding and Account, sent server-side through Expo.
 - 2026-12-02: Step 27 cloud plumbing: cloud Supabase project with all migrations, Google + Apple sign-in, Sentry crash reports with coordinate scrubbing, EAS build profiles, update channels and env per profile.

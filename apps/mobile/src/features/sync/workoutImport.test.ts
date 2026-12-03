@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   decideWorkout,
+  healthKitAppId,
   importName,
   importUpload,
   overlaps,
@@ -128,6 +129,19 @@ describe('importUpload', () => {
     expect(upload?.motion).toBeUndefined();
   });
 
+  it('builds a HealthKit upload under its own source', () => {
+    const decision = decideWorkout(workout(), trusted, []);
+    if (decision.kind !== 'upload') throw new Error('expected an upload');
+    const upload = importUpload(
+      { ...workout(), appId: 'com.strava.stravaride' },
+      decision,
+      '0b8f3c2e-5d1a-4c3b-9f6e-2a7d8e9f0a1b',
+      'healthkit',
+      'Morning Run',
+    );
+    expect(upload?.source).toEqual({ kind: 'healthkit', app: 'com.strava.stravaride' });
+  });
+
   it('returns null for a workout the shared rules refuse', () => {
     const decision = decideWorkout(workout(), trusted, []);
     if (decision.kind !== 'upload') throw new Error('expected an upload');
@@ -149,5 +163,15 @@ describe('skipReasonForError', () => {
     expect(skipReasonForError({ code: '23P01' })).toBe('already_recorded');
     expect(skipReasonForError({ code: '22023' })).toBe('invalid');
     expect(skipReasonForError(new TypeError('Network request failed'))).toBeNull();
+  });
+});
+
+describe('healthKitAppId', () => {
+  it('names every Apple Watch as one app and keeps other bundle ids', () => {
+    expect(healthKitAppId('com.apple.health.6B1D2C4A-0E5F-4A8B-9C7D-1E2F3A4B5C6D')).toBe(
+      'com.apple.health',
+    );
+    expect(healthKitAppId('com.garmin.connect.mobile')).toBe('com.garmin.connect.mobile');
+    expect(healthKitAppId('com.apple.healthy')).toBe('com.apple.healthy');
   });
 });

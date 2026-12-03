@@ -764,7 +764,7 @@ export type Database = {
     Enums: {
       activity_flag:
         'mock_location' | 'vehicle_speed' | 'impossible_acceleration' | 'phone_vehicle';
-      activity_source: 'phone' | 'health_connect';
+      activity_source: 'phone' | 'health_connect' | 'healthkit';
       activity_status: 'pending' | 'processing' | 'done' | 'rejected' | 'failed';
       activity_type: 'walk' | 'run' | 'cycle';
       inbox_reason: 'capture_failed' | 'flagged' | 'privacy_zones' | 'too_short' | 'too_late';
@@ -881,7 +881,7 @@ export const Constants = {
   public: {
     Enums: {
       activity_flag: ['mock_location', 'vehicle_speed', 'impossible_acceleration', 'phone_vehicle'],
-      activity_source: ['phone', 'health_connect'],
+      activity_source: ['phone', 'health_connect', 'healthkit'],
       activity_status: ['pending', 'processing', 'done', 'rejected', 'failed'],
       activity_type: ['walk', 'run', 'cycle'],
       inbox_reason: ['capture_failed', 'flagged', 'privacy_zones', 'too_short', 'too_late'],

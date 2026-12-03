@@ -173,8 +173,13 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 
 ### Watch imports (decided, step 26)
 
-- **Health Connect first (Android)**; HealthKit joins in step 29 behind the same `WorkoutSource` interface. No partner
+- **Health Connect (Android) and HealthKit (iOS, step 29)** behind the same `WorkoutSource` interface. No partner
   deals: direct Garmin / Strava / COROS APIs would need approval and a server.
+- **Trusted HealthKit apps** (owner's call, step 29): the watch makers' apps as on Android (Apple Watch, Garmin Connect,
+  Polar, Suunto, COROS, Huawei Health, Zepp, Withings) **plus Strava**, accepting that Strava can record on the phone,
+  where a faked location could reach capture (the vehicle and acceleration checks still apply). Android's Health Connect
+  list stays watch makers only. HealthKit read access is private (Apple never says whether reading was allowed), and it
+  hands routes over with the workout, so there is no per-workout route prompt on iOS.
 - **Full territory, from trusted apps only** (owner's call): imported walks, runs and rides go through
   `upload_activity` with the same zones, vehicle / acceleration checks, capture, XP, seasons and badges. Imports have no
   per-fix mock flag, so the server list of trusted watch / fitness apps (`private.trusted_import_apps`; Health Connect
@@ -238,6 +243,9 @@ A GPS trail reveals where someone lives, works and runs every day.
 - **Push (step 28)**: Expo's push service, then Google FCM (Android) / Apple APNs (iOS), receive the device's push token
   and each push's text: a player name, an area, a level or "new badge", and for capture ready the player's own activity
   id. Never a location, route or place. Only players who turned a type on get pushes.
+- **Health stores (steps 26, 29)**: Health Connect (Android) and Apple Health (iOS) are read on the phone only, after
+  the player turns them on; nothing goes to Google or Apple. A trusted workout's route is uploaded to Qabza's server like
+  a recording (same zones, retention and checks); Qabza never writes to either store.
 
 ## 6. Name and brand checks
 
@@ -276,7 +284,7 @@ A GPS trail reveals where someone lives, works and runs every day.
     automatic weekly city competitions, skins unlocked by badges and seen by all (§3 Seasons). Cash prizes or sponsor
     vouchers only after legal advice.
 13. ~~Watch imports~~ **Decided (step 26)**: Health Connect first, full territory from trusted apps only, new
-    workouts only, overlaps skipped (§3 Watch imports).
+    workouts only, overlaps skipped (§3 Watch imports). Step 29: HealthKit with the same rules; Strava trusted on iOS.
 14. Monetisation (step 30): whether there is a Pro tier at launch; safety and privacy features are never paid.
 15. Visual identity: **decided 2026-12-01**, "Truck Art" palette (indigo, magenta, marigold, turquoise) and the
     "Compass Q" mark (`docs/redesign-prompts.md`); the owner chose dark + light following the system setting (R1).

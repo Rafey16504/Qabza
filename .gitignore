@@ -30,3 +30,6 @@ example/
 
 # Python bytecode from scripts/
 __pycache__/
+
+# iPhone builds downloaded from the ios-unsigned workflow (xtool installs them)
+.ios-build/

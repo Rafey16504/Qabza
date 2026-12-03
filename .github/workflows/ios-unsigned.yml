@@ -1,0 +1,75 @@
+# Unsigned iOS build for the owner's iPhone (no Mac, no paid Apple account): xtool in WSL signs the .ipa with a free
+# Apple ID and installs it (.claude/skills/ios-install). Manual only: each macOS minute costs 10 of the free minutes.
+name: iOS unsigned
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Release bundles the JS (runs anywhere); Debug is the dev client and loads JS from Metro
+        type: choice
+        options: [Release, Debug]
+        default: Release
+      healthkit:
+        description: Keep the HealthKit entitlement (turn off if xtool can't sign it with a free Apple ID)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      # Public app config (repository variables, not secrets: they ship inside the app anyway).
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      EXPO_PUBLIC_MAPBOX_TOKEN: ${{ vars.EXPO_PUBLIC_MAPBOX_TOKEN }}
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+      EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID }}
+      EXPO_PUBLIC_SENTRY_DSN: ${{ vars.EXPO_PUBLIC_SENTRY_DSN }}
+      # Sign in with Apple stays off: a free Apple ID can't sign its entitlement.
+      EXPO_PUBLIC_APPLE_SIGN_IN: ''
+      CONFIGURATION: ${{ inputs.configuration }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Prebuild (CNG) + pods
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform ios --clean
+      - name: Drop entitlements a free Apple ID can't sign
+        working-directory: apps/mobile/ios
+        run: |
+          file=$(ls */*.entitlements | head -1)
+          /usr/libexec/PlistBuddy -c 'Delete :aps-environment' "$file" || true
+          /usr/libexec/PlistBuddy -c 'Delete :com.apple.developer.applesignin' "$file" || true
+          if [ "${{ inputs.healthkit }}" != "true" ]; then
+            /usr/libexec/PlistBuddy -c 'Delete :com.apple.developer.healthkit' "$file" || true
+            /usr/libexec/PlistBuddy -c 'Delete :com.apple.developer.healthkit.access' "$file" || true
+          fi
+          echo "Entitlements left:"; /usr/libexec/PlistBuddy -c 'Print' "$file"
+      - name: Build (signing off)
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Qabza.xcworkspace -scheme Qabza -configuration "$CONFIGURATION" \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' | tail -n 200
+      - name: Package the .ipa
+        working-directory: apps/mobile/ios
+        run: |
+          mkdir -p Payload
+          cp -R "build/Build/Products/${CONFIGURATION}-iphoneos/Qabza.app" Payload/
+          zip -qry "Qabza-${CONFIGURATION}-unsigned.ipa" Payload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qabza-ios-unsigned
+          path: apps/mobile/ios/Qabza-${{ inputs.configuration }}-unsigned.ipa
+          retention-days: 7
+          if-no-files-found: error

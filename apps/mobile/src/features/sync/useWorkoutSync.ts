@@ -4,16 +4,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getActivityDb } from '@/features/activity/activityDb';
 import { logCode } from '@/lib/logCode';
 
-import { healthConnectSource } from './healthConnect';
 import { countWaitingRoutes } from './importStore';
-import { readSyncSettings, writeSyncSettings, type SourceSettings } from './syncSettings';
-import type { SourceStatus } from './workoutSource';
-import { subscribeWorkoutSync, syncWorkouts, type SyncOutcome } from './workoutSync';
+import { readSourceSettings, writeSourceSettings, type SourceSettings } from './syncSettings';
+import type { SourceId, SourceStatus } from './workoutSource';
+import { subscribeWorkoutSync, syncWorkouts, workoutSource, type SyncOutcome } from './workoutSync';
 
 export type SyncMessage = SyncOutcome | { kind: 'denied' } | { kind: 'checkFailed' };
 
 export interface WorkoutSyncState {
-  /** Null while checking (or on iOS, where there's no source yet). */
+  /** This phone's store (Health Connect / HealthKit); null where there's none. */
+  sourceId: SourceId | null;
+  /** Null while checking. */
   status: SourceStatus | null;
   /** Null when the player hasn't turned the source on. */
   settings: SourceSettings | null;
@@ -28,7 +29,7 @@ export interface WorkoutSyncState {
 
 /** The Watches and apps screen: the source's state on this phone, turning it on / off, and Sync now. */
 export function useWorkoutSync(): WorkoutSyncState {
-  const source = healthConnectSource;
+  const source = workoutSource;
   const [status, setStatus] = useState<SourceStatus | null>(null);
   const [settings, setSettings] = useState<SourceSettings | null>(null);
   const [waitingRoutes, setWaitingRoutes] = useState(0);
@@ -41,13 +42,13 @@ export function useWorkoutSync(): WorkoutSyncState {
     const request = ++requestRef.current;
     Promise.all([
       source.status(),
-      readSyncSettings(),
+      readSourceSettings(source.id),
       getActivityDb().then(countWaitingRoutes),
     ]).then(
       ([nextStatus, nextSettings, waiting]) => {
         if (request !== requestRef.current) return;
         setStatus(nextStatus);
-        setSettings(nextSettings.healthConnect);
+        setSettings(nextSettings);
         setWaitingRoutes(waiting);
       },
       (error: unknown) => {
@@ -78,13 +79,15 @@ export function useWorkoutSync(): WorkoutSyncState {
           setMessage({ kind: 'denied' });
           return;
         }
-        const current = await readSyncSettings();
+        const current = await readSourceSettings(source.id);
         // Kept if already on (e.g. access was given back): the "only new workouts" line doesn't move.
-        const enabled = current.healthConnect ?? { enabledAtMs: Date.now(), lastSyncAtMs: null };
-        await writeSyncSettings({ ...current, healthConnect: enabled });
+        await writeSourceSettings(
+          source.id,
+          current ?? { enabledAtMs: Date.now(), lastSyncAtMs: null },
+        );
         reload();
       } catch (error) {
-        logCode('Turning on Health Connect failed', error);
+        logCode('Turning on workout sync failed', error);
         setMessage({ kind: 'checkFailed' });
       } finally {
         setBusy(false);
@@ -93,13 +96,13 @@ export function useWorkoutSync(): WorkoutSyncState {
   }, [reload, source]);
 
   const turnOff = useCallback(() => {
+    if (!source) return;
     setMessage(null);
-    void readSyncSettings()
-      .then((current) => writeSyncSettings({ ...current, healthConnect: null }))
-      .then(reload);
-  }, [reload]);
+    void writeSourceSettings(source.id, null).then(reload);
+  }, [reload, source]);
 
   return {
+    sourceId: source?.id ?? null,
     status,
     settings,
     waitingRoutes,

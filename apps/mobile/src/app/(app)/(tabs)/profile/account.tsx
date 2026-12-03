@@ -48,15 +48,13 @@ export default function AccountRoute() {
           }}
         />
       )}
-      {process.env.EXPO_OS === 'android' && (
-        <Button
-          label={t.account.syncButton}
-          variant="secondary"
-          onPress={() => {
-            router.push('/profile/watch-sync');
-          }}
-        />
-      )}
+      <Button
+        label={t.account.syncButton}
+        variant="secondary"
+        onPress={() => {
+          router.push('/profile/watch-sync');
+        }}
+      />
       <AppText style={styles.intro}>{t.account.deleteNote}</AppText>
       <AccountActions />
     </ScrollView>
