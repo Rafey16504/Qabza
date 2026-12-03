@@ -165,6 +165,7 @@ export const ur: Strings = {
     privacyButton: 'رازداری کے زون اور آپ کا ڈیٹا',
     batteryButton: 'سکرین بند ہونے پر بھی ریکارڈنگ',
     syncButton: 'گھڑیاں اور ایپس',
+    testCrashButton: 'آزمائشی کریش رپورٹ بھیجیں',
     notificationsButton: 'اطلاعات',
     tourButton: 'قبضہ کیسے کام کرتا ہے',
     deleteNote:

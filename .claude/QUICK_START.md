@@ -132,6 +132,8 @@ python scripts/eas_env_sync.py                   # after a key changes (Mapbox, 
 cd apps/mobile && npx eas-cli@latest build -p android --profile preview      # installable APK against the cloud
 cd apps/mobile && npx eas-cli@latest update --channel preview --environment preview --message "<what>"  # JS-only OTA
 ```
+eas.json needs eas-cli ≥ 28 (`npx eas-cli@latest` resolves it). Sentry check: in a **preview** build, Account → "Send a
+test crash report" (shown only on the preview channel with a DSN) crashes the app; the event lands in the EU project.
 **Push notifications (step 28; delivery set up and tested in step 31)**, one-time owner setup: create a Firebase project with the Android app `com.qabza.app`,
 download `google-services.json` and add it as an EAS **file** env var `GOOGLE_SERVICES_JSON` (preview + production,
 never committed); upload the Firebase service-account key (FCM V1) with `cd apps/mobile && npx eas-cli@latest credentials

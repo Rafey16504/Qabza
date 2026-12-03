@@ -152,6 +152,7 @@ export const en = {
     privacyButton: 'Privacy zones and your data',
     batteryButton: 'Keep recording with the screen off',
     syncButton: 'Watches and apps',
+    testCrashButton: 'Send a test crash report',
     notificationsButton: 'Notifications',
     tourButton: 'How Qabza works',
     deleteNote: 'Deleting your account removes your activities, trails and territory for good.',

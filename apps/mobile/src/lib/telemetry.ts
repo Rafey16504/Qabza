@@ -41,6 +41,14 @@ if (telemetryEnabled) {
   setFailureSink(noteFailure);
 }
 
+/** Preview builds only: lets the owner check that a crash reaches Sentry with a readable stack (step 26b-3). */
+export const canSendTestCrash = telemetryEnabled && Updates.channel === 'preview';
+
+/** Throws from an event handler, so the report takes the same path as a real uncaught crash. */
+export function sendTestCrash(): never {
+  throw new Error('Qabza test crash (preview build)');
+}
+
 /** Wraps the root component (error boundary + touch breadcrumbs) only when reports are on. */
 export function withTelemetry<P extends Record<string, unknown>>(
   Root: ComponentType<P>,
