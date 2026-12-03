@@ -205,6 +205,7 @@ export const ur: Strings = {
   },
   map: {
     backToRecording: 'ریکارڈنگ پر واپس',
+    recordingNow: 'ریکارڈنگ',
     startHint: 'ریکارڈر کھولتا ہے: پیدل، دوڑ یا سائیکل چنیں، پھر شروع کریں۔',
     label: 'نقشہ',
     loading: 'نقشہ لوڈ ہو رہا ہے',

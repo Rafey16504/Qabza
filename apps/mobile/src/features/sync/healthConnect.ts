@@ -130,8 +130,10 @@ async function workouts(fromMs: number, toMs: number): Promise<Workout[]> {
       const workout = toWorkout(record);
       if (workout) found.push(workout);
     }
-    // The last page has no token, or an empty one.
-    pageToken = page.pageToken === '' ? undefined : page.pageToken;
+    // The last page's token is missing, empty or null (Android sends null, despite the type): stop on any of them,
+    // or the next request starts over at the first page and the sync never ends.
+    const next: unknown = page.pageToken;
+    pageToken = typeof next === 'string' && next !== '' ? next : undefined;
   } while (pageToken !== undefined);
   return found;
 }

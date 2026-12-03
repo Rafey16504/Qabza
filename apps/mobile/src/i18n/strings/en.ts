@@ -191,6 +191,8 @@ export const en = {
   },
   map: {
     backToRecording: 'Back to recording',
+    /** The dock pill's visible text while recording (its accessible name is backToRecording). */
+    recordingNow: 'Recording',
     startHint: 'Opens the recorder: pick walk, run or ride, then start.',
     label: 'Map',
     loading: 'Loading map',

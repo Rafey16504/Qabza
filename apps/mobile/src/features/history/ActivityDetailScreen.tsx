@@ -81,7 +81,11 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
           </View>
         )}
       </View>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         <AppText selectable variant="label">
           {formatActivityDate(activity.startedAtMs, openedAtMs, t.dates)}
         </AppText>

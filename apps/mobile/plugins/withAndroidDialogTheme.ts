@@ -48,6 +48,8 @@ export const withAndroidDialogTheme: ConfigPlugin<DialogThemeProps> = (config, {
     const parent = AndroidConfig.Styles.getAppThemeGroup();
     for (const [name, value] of [
       ['colorAccent', `@color/${accentName}`],
+      // AppCompat's dialog theme reads its own (unprefixed) attr; the framework one covers non-AppCompat dialogs.
+      ['colorBackgroundFloating', `@color/${surfaceName}`],
       ['android:colorBackgroundFloating', `@color/${surfaceName}`],
     ] as const) {
       mod.modResults = AndroidConfig.Styles.assignStylesValue(mod.modResults, {

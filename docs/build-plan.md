@@ -829,6 +829,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   test keeps them equal). Health write: opt-in `saveToHealth` in `qabza.workoutSync`, written once at Save
   (`healthExport.ts`), own bundle id skipped on import. App 1.3.0; workflow input `live_activity`. The
   `ios-unsigned` run failed at config (no repo variables set yet), so the Swift is uncompiled: 26b-3 starts there.
+- Step 26b-3 (remaining checks, 2026-12-03): emulator done. iOS run 47008684203 green. Fixed: HC route permissions + null pageToken loop,
+  territory taps swallowed map taps (routes), back on cross-tab pushes (`withAnchor`), keyboard taps, AppCompat dialog surface,
+  dock pill overflow (`layoutStyle`). Seen: HC trusted / overlap / untrusted, GPX loop claimed (1×; 2× breaks walk speed), offline
+  Upload now, notification switches, light mode. Owner-only, still open: iPhone install + 29/29b checks, step 27 Google sign-in +
+  Gmail code, Sentry crash (preview build); step 31: Play HC declaration lists exercise routes. Next: 26b-2 field test.
 
 ---
 

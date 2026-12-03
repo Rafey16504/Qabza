@@ -30,9 +30,22 @@ def adb(*args: str) -> bytes:
     return subprocess.run(["adb", *args], check=True, capture_output=True).stdout
 
 
+def dump_xml() -> str:
+    # uiautomator answers "could not get idle state" while something animates (the recording puck) and leaves the
+    # previous file in place, so delete it first and never read a stale screen.
+    for _ in range(3):
+        adb("shell", "rm", "-f", "/sdcard/qabza_ui.xml")
+        subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/qabza_ui.xml"], capture_output=True)
+        xml = adb("exec-out", "cat", "/sdcard/qabza_ui.xml").decode("utf-8", "replace")
+        if xml.startswith("<?xml"):
+            return xml
+        time.sleep(1)
+    print("screen never went idle (an animation is running): use `screenshot` instead")
+    sys.exit(2)
+
+
 def elements() -> list[tuple[str, int, int]]:
-    adb("shell", "uiautomator", "dump", "/sdcard/qabza_ui.xml")
-    xml = adb("exec-out", "cat", "/sdcard/qabza_ui.xml").decode("utf-8", "replace")
+    xml = dump_xml()
     found: list[tuple[str, int, int]] = []
     for pattern in (NODE, NODE_ALT):
         for m in pattern.finditer(xml):

@@ -53,7 +53,10 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   Android glyph grows with the font scale and clipped). Selected chips are marigold (`secondary`, edge
   `secondaryText`); magenta stays for primary actions and "yours". Tile rows use `useScaledBasis` so large text stacks.
 - Navigate from a styled `Pressable` with `router.push`, not `<Link asChild>`: the Link slot drops a function `style`
-  (card background, 44pt min size).
+  (card background, 44pt min size). A push into another tab's stack (summary → activity, notification taps) passes
+  `{ withAnchor: true }` and that stack's layout sets `unstable_settings = { anchor: 'index' }`, so the screen gets a back
+  button. Scroll views holding a text field set `keyboardShouldPersistTaps="handled"` (else the first tap only closes the
+  keyboard).
 - **Navigation (R3)**: tabs are listed once in `features/navigation/tabItems.ts`. Tab screens pad their scroll content with
   `useTabBarInset()` (Android's floating bar overlays content; 0 on iOS, where the tab's scroll view gets automatic
   insets: keep `contentInsetAdjustmentBehavior="automatic"`). Views floating over a tab's map use
@@ -61,6 +64,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   header; screens over a full-screen map use `TopBar` + `MapPanel` (status in a `StatusChip`, map controls as
   `RoundButton`s) and pad the map camera by both. Back on those screens is `BackButton`, the one place a directional
   arrow is allowed.
+- A `PressableScale` in a row takes its flex / shrink in `layoutStyle` (the Pressable the parent lays out); `style` is
+  the inner surface, so a shrink there never stops a long label from pushing the button off screen.
 - Shape reusable components with props and composition (`children`, slots), not piles of boolean flags.
 - Define each type and Zod schema once and import it everywhere.
 
@@ -119,7 +124,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **Map viewport changes come from `onCameraChanged` + a settle timer**, not `onMapIdle` (the pulsing puck keeps the map
   from ever going idle). Mine (magenta, solid) vs others (turquoise, dashed) differ by outline pattern too, never colour alone.
   The basemap is our `qabzaNightStyle` / `qabzaDayStyle` (`qabzaMapStyle.ts`, style JSON in the repo, picked by
-  scheme); app layers go under `firstLabelLayerId`.
+  scheme); app layers go under `firstLabelLayerId`. A `ShapeSource` with `onPress` swallows taps on its shapes (the
+  map's `onPress` never fires), so a source listens only when its screen passes a handler for it.
 - **The player's own history reads through invoker RPCs** (`public.my_activities` keyset-paged, `my_activity`,
   `my_stats`): RLS decides the rows, the stored simplified `route` goes out as GeoJSON (no fix times; null when zones hid
   it all), area held = own cells × cell area. Times shown are the stored `moving_s` (each segment's first to last fix),
@@ -182,6 +188,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   only workouts that start after `enabledAtMs`. The phone's `workout_imports` log holds times and app ids, never
   routes; skipped workouts show in the inbox with a `t.sync.skipReasons` sentence. A new skip reason adds a sentence.
   Health Connect's privacy-policy link opens `/legal/privacy` (`modules/qabza-health-intent` rewrites its intents).
+  The manifest declares `READ_EXERCISE_ROUTES` + `READ_EXERCISE_ROUTE` (never requested up front): without them Health
+  Connect refuses every per-workout route prompt unseen. Paged reads stop on a missing, empty or null `pageToken`.
 - **Apple Health write** (step 29b, iOS, opt-in): only finished Qabza recordings, written once at Save
   (`healthExport.ts`, points read before the save so the upload can't delete them) through `healthKitWriter`;
   `canWriteToHealth` refuses anything but `origin: 'recorder'` and imports skip Qabza's own bundle id (`isQabzaWorkout`),

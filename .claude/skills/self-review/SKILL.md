@@ -159,6 +159,9 @@ iOS extras (step 29b): an app extension or library that needs an App Group can't
 library's storage before adopting it) · a Live Activity carries words/numbers only and its attributes file stays equal in
 module + target (test) · anything written to a health store is the player's own recording only, and imports skip Qabza's
 own bundle id, so nothing loops · Windows can't prebuild iOS: the `ios-unsigned` run is the build check.
+A `PressableScale` in a row shrinks through `layoutStyle` (flex in `style` never reaches the row): screenshot docks and
+button rows in their longest state (recording, large text) · a `ShapeSource` with `onPress` swallows map taps, so it
+listens only when its screen passes a handler.
 Background runners started per session (upload queue, watch sync) stop writing after sign out (a generation check),
 so nothing lands in the next player's local data · a native health library stays behind its one wrapper file (ESLint).
 Cloud + third parties (step 27): a new SDK that sends data sits behind one file (ESLint) and is listed in game-design
@@ -212,6 +215,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-03: PressableScale layoutStyle for row shrink, ShapeSource onPress swallowing map taps (step 26b-3).
 - 2026-12-03: iOS extras: App Groups vs free Apple ID, Live Activity content + twin attributes, Health write loop (step 29b).
 - 2026-12-03: iOS entitlements via introspect, iOS tab insets, per-source sync code (step 29).
 - 2026-12-03: Feed privacy shape, cascade test for every player table, telling local-data pgTAP failures from bugs (R3).

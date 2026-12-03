@@ -46,7 +46,10 @@ export function ActivitySummary() {
           label={t.summary.viewActivity}
           variant="secondary"
           onPress={() => {
-            router.push({ pathname: '/profile/activity/[id]', params: { id: serverId } });
+            router.push(
+              { pathname: '/profile/activity/[id]', params: { id: serverId } },
+              { withAnchor: true },
+            );
           }}
         />
       )}

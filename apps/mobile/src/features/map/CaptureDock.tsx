@@ -39,6 +39,7 @@ export function CaptureDock({ recording, onRoutes, onStart }: CaptureDockProps) 
         accessibilityLabel={recording ? t.map.backToRecording : t.record.start}
         accessibilityHint={recording ? undefined : t.map.startHint}
         onPress={onStart}
+        layoutStyle={styles.startSlot}
         style={[styles.pill, styles.start]}
       >
         {recording ? (
@@ -51,7 +52,7 @@ export function CaptureDock({ recording, onRoutes, onStart }: CaptureDockProps) 
           />
         )}
         <AppText variant="buttonLarge" numberOfLines={1} style={styles.startText}>
-          {recording ? t.map.backToRecording : t.record.start}
+          {recording ? t.map.recordingNow : t.record.start}
         </AppText>
       </PressableScale>
     </View>
@@ -81,6 +82,8 @@ const useStyles = makeStyles(({ colors }) =>
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.border,
     },
+    // Both the Pressable (the row's child) and its surface shrink, so a long label truncates instead of overflowing.
+    startSlot: { flexShrink: 1 },
     // Magenta: the one primary action on the map.
     start: { backgroundColor: colors.accent, flexShrink: 1 },
     startText: { color: colors.onAccent, flexShrink: 1 },

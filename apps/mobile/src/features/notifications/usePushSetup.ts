@@ -20,7 +20,7 @@ export function usePushSetup(): void {
   useEffect(() => {
     showPushesInForeground();
     return onPushOpened((data) => {
-      router.push(pushTarget(data));
+      router.push(pushTarget(data), { withAnchor: true });
     });
   }, []);
 }

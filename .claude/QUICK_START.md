@@ -46,6 +46,13 @@ first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 mi
 `modules/`, also need that `prebuild --clean` after they change; a build without it records fine, just without motion hints. Health Connect (`react-native-health-connect`, step 26,
 minSdk 26 via `expo-build-properties`) also needs one `prebuild -p android --clean` before the next `npm run android`;
 the emulator needs the Health Connect app (Android 14+ has it built in) to test watch sync.
+Test workouts come from the Health Connect Toolbox (`androidx.health.connect.client.devtool`, installed on the AVD):
+Insert Health Record → Activity → ExerciseSession, set times with the dialogs' keyboard mode (it saves them an hour
+earlier than shown; the default start, now − 30 min, saves as shown), Add route per point. Route points are spread
+evenly over the session, so a few points over 30 min import but earn nothing (gaps > `max_gap_s`): fine for the import
+paths, not for a capture check. Tap SAVE directly (Back with the keyboard open leaves the form unsaved). For the trusted
+path, add the Toolbox to `private.trusted_import_apps` locally only (delete the row afterwards; never in a migration).
+A loop GPX at `--speed 2` breaks walking speed limits and claims no loop: play `closed-loop.gpx` at 1× as a walk.
 
 **Release-like APK on a real phone (field tests)**: USB debugging on, phone in `adb devices`, local stack running.
 ```bash
@@ -66,7 +73,8 @@ the bundled 1.10.2 ignores long paths). Done on this PC (old one kept as `ninja.
 Repeated mechanical tasks live here as scripts (CLAUDE.md rule 5). Run with `python scripts/<name>.py --help`.
 Add a line per script.
 ```bash
-python scripts/emu_ui.py list|tap|type|screenshot|wait   # drive the emulator by accessibility label (flow checks)
+python scripts/emu_ui.py list|tap|type|screenshot|wait   # drive the emulator by accessibility label (flow checks;
+                                                     #   exits 2 while an animation keeps the screen busy: use screenshot)
 python scripts/emu_ui.py sign-in EMAIL               # LOCAL only: welcome → code from Mailpit → signed in
 python scripts/gpx_fixtures.py                      # regenerate fixtures/gpx/*.gpx (synthetic Lahore routes, 1 fix/s)
 python scripts/gpx_playback.py fixtures/gpx/<f>.gpx # play a GPX into the emulator GPS in real time (--speed, --max-s)
