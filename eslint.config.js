@@ -22,6 +22,8 @@ export default defineConfig(
     'apps/mobile/ios/',
     // CommonJS config read only by Metro (Sentry's wrapper); outside every tsconfig.
     'apps/mobile/metro.config.js',
+    // CommonJS target config read only by @bacons/apple-targets at prebuild (iOS app extensions).
+    'apps/mobile/targets/*/expo-target.config.js',
     'apps/mobile/expo-env.d.ts',
   ]),
   js.configs.recommended,

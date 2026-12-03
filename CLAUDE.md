@@ -79,7 +79,10 @@ full-screen maps with a `MapPanel`; Me opens on a `LevelHero`; Social = Feed (fr
 "Everyone" = players who opted in, off by default; migration 20) / Boards / Friends; inbox cards with distance + time
 (migration 21); new Join / Sign in layouts), and step 29 iOS parity (HealthKit as a second `WorkoutSource`, read-only,
 Strava trusted on iOS, migrations 22–23; Watches and apps on iOS; Apple sign-in entitlement only when on; iOS tab-bar
-insets; `ios-unsigned` workflow for xtool installs). Next: 29b iOS extras; then device testing last (26b-3 remaining checks, 26b-2 field test); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
+insets; `ios-unsigned` workflow for xtool installs), and step 29b iOS extras (a recording Live Activity on the Lock
+Screen / Dynamic Island: native SwiftUI widget extension in `targets/live-activity` via `@bacons/apple-targets`, driven by
+`modules/qabza-live-activity`; opt-in saving of finished recordings to Apple Health with their routes; home widget
+deferred, it needs App Groups). Next: device testing last (26b-3 remaining checks, 26b-2 field test); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan.md`; its "Progress" section says which step is next. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that

@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Alert } from 'react-native';
 
+import { pointsForHealth, saveToHealth } from '@/features/sync/healthExport';
 import { useStrings } from '@/i18n';
 
 import { ActivityContext, type ActivityState, type RecorderPhase } from './activityContext';
@@ -17,6 +18,7 @@ import { isStationary } from './stationary';
 import { activeElapsedMs, trailDistanceM } from './stats';
 import type { LocalActivity } from './types';
 import { kickUploads, startUploadQueue } from './uploadQueue';
+import { useLiveActivity } from './useLiveActivity';
 import { useLiveTrail } from './useLiveTrail';
 
 /** Recorder state for the tabs: recovers an unfinished activity at launch and runs the live screen's data. */
@@ -116,12 +118,22 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     }
   }, [gpsLost]);
 
+  const distanceM = activity ? trailDistanceM(trail.points, activity.type) : 0;
+  const elapsedMs = activity ? activeElapsedMs(activity, trail.nowMs) : 0;
+  useLiveActivity({
+    phase,
+    activity,
+    distanceM,
+    elapsedMs,
+    claimEstimateM2: trail.claimEstimateM2,
+  });
+
   const value: ActivityState = {
     phase,
     activity,
     points: trail.points,
-    distanceM: activity ? trailDistanceM(trail.points, activity.type) : 0,
-    elapsedMs: activity ? activeElapsedMs(activity, trail.nowMs) : 0,
+    distanceM,
+    elapsedMs,
     claimEstimateM2: trail.claimEstimateM2,
     stationary:
       phase === 'active' &&
@@ -152,8 +164,11 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     save: (details) =>
       run('finish', async () => {
         if (!activity) return;
-        enter(await saveRecording(activity, details));
+        const healthPoints = await pointsForHealth(activity).catch(() => null);
+        const finished = await saveRecording(activity, details);
+        enter(finished);
         kickUploads();
+        void saveToHealth(finished, healthPoints);
       }),
     dismissSummary: () => {
       setActivity(null);

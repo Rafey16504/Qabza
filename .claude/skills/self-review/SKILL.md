@@ -155,6 +155,10 @@ iOS (step 29): new entitlements a free Apple ID can't sign are stripped in `ios-
 because a package is installed: check `npx expo config --type introspect` entitlements) · iOS tab screens: scroll views
 keep automatic content insets (`useTabBarInset` = 0), map overlays use `NativeTabInsetProbe` · per-source code reads
 `t.sync.stores[source]` and per-source settings, never a hard-coded store.
+iOS extras (step 29b): an app extension or library that needs an App Group can't run on a free Apple ID (check the
+library's storage before adopting it) · a Live Activity carries words/numbers only and its attributes file stays equal in
+module + target (test) · anything written to a health store is the player's own recording only, and imports skip Qabza's
+own bundle id, so nothing loops · Windows can't prebuild iOS: the `ios-unsigned` run is the build check.
 Background runners started per session (upload queue, watch sync) stop writing after sign out (a generation check),
 so nothing lands in the next player's local data · a native health library stays behind its one wrapper file (ESLint).
 Cloud + third parties (step 27): a new SDK that sends data sits behind one file (ESLint) and is listed in game-design
@@ -208,6 +212,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-03: iOS extras: App Groups vs free Apple ID, Live Activity content + twin attributes, Health write loop (step 29b).
 - 2026-12-03: iOS entitlements via introspect, iOS tab insets, per-source sync code (step 29).
 - 2026-12-03: Feed privacy shape, cascade test for every player table, telling local-data pgTAP failures from bugs (R3).
 - 2026-12-02: Notifications: server-written rows, opt-in pushes without location, scoped pg_net tests, restored claims (step 28).

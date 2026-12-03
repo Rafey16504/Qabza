@@ -181,6 +181,16 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   overlaps with the player's activities (23P01). Never read a source the player hasn't turned on (`qabza.workoutSync`),
   only workouts that start after `enabledAtMs`. The phone's `workout_imports` log holds times and app ids, never
   routes; skipped workouts show in the inbox with a `t.sync.skipReasons` sentence. A new skip reason adds a sentence.
+- **Apple Health write** (step 29b, iOS, opt-in): only finished Qabza recordings, written once at Save
+  (`healthExport.ts`, points read before the save so the upload can't delete them) through `healthKitWriter`;
+  `canWriteToHealth` refuses anything but `origin: 'recorder'` and imports skip Qabza's own bundle id (`isQabzaWorkout`),
+  so nothing loops. A failed write is logged, never fails the save.
+- **Live Activity** (step 29b, iOS): the SwiftUI widget lives in `targets/live-activity` (added at prebuild by
+  `@bacons/apple-targets`, no entitlements, no App Group: a free Apple ID can sign it); only `features/activity/liveActivity.ts`
+  calls `modules/qabza-live-activity`, driven by `useLiveActivity` in ActivityProvider. `QabzaRecordingAttributes.swift`
+  exists twice (module + target) and a test keeps them equal. Content is formatted words and numbers only (never a
+  place), the estimate always labelled; the clock counts natively (`timerStart`), other updates ≥ `liveActivityMinUpdateMs`
+  apart. Strings come from `en.ts` through the attributes; Swift holds no UI text.
 - **Notifications** (`features/notifications`, migration 19): rows in `public.notifications` are written only by the server
   (capture trigger, `check_progress`), read through `my_notifications` (definer: the taker's name, never their activity,
   cells or places), marked read with the ids on screen. Pushes are opt-in per type (`notification_settings`, written by
@@ -239,7 +249,7 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   only through `@/lib/env` (Zod-validated; add each new `EXPO_PUBLIC_*` name there by its literal name).
 - Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults, through
   `lib/preferences.ts` (`readPreference` / `writePreference`): `qabza.language`, `qabza.tourSeen`,
-  `qabza.recordOptions`, `qabza.followRoute`, `qabza.workoutSync`, `qabza.pushToken`.
+  `qabza.recordOptions`, `qabza.followRoute`, `qabza.workoutSync` (+ `saveToHealth`), `qabza.pushToken`.
 - Server data loaded on focus goes through `lib/useRemote` (newest answer only, null while a new `load` runs).
 
 ## Accessibility (WCAG 2.1 AA)

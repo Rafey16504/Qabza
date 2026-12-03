@@ -36,6 +36,10 @@ Qabza/
 │       │                    #   the EAS CLI's own reads); EAS projectId + owner, updates url, runtimeVersion appVersion
 │       ├── eas.json         #   EAS build profiles development / preview (APK) / production, each with its channel + environment
 │       ├── metro.config.js  #   Sentry's Metro config (debug ids for source maps)
+│       ├── modules/qabza-live-activity/ # local Expo module (iOS): start / update / end the recording Live Activity
+│       │                    #   (ActivityKit); QabzaRecordingAttributes.swift is duplicated in targets/live-activity
+│       ├── targets/live-activity/ # iOS WidgetKit extension (SwiftUI Live Activity: Lock Screen + Dynamic Island), added at
+│       │                    #   prebuild by @bacons/apple-targets (expo-target.config.js: dark palette colours, no entitlements)
 │       ├── modules/qabza-motion/ # local Expo module: background motion samples (Android Activity Recognition receiver →
 │       │                    #   SharedPreferences; iOS CoreMotion history query); permission via expo-location
 │       ├── plugins/         #   our config plugins (applied by wrapping in app.config.ts): withAndroidDialogTheme (Alert accent +
@@ -81,7 +85,9 @@ Qabza/
 │           │                #   RecordOptionsScreen + OptionToggleRow + recordOptions.ts (qabza.recordOptions, qabza.motionAsked),
 │           │                #   KeepScreenAwake; claimEstimate.ts (live corridor cells), motionSensor.ts (qabza-motion binding,
 │           │                #   expo-location permission) + motionHints.ts (samples → spans → per-segment hints) +
-│           │                #   MotionRationale + useMotionAccess (all pure modules with tests)
+│           │                #   MotionRationale + useMotionAccess (all pure modules with tests); Live Activity (iOS):
+│           │                #   liveActivityContent.ts (pure: show / labels / content / throttle, + test), liveActivity.ts
+│           │                #   (the only qabza-live-activity binding), useLiveActivity (ActivityProvider drives it)
 │           │   └── auth/    #   api.ts (Supabase calls, client as param; signInWithGoogle / signInWithApple id tokens),
 │           │                #   googleAuth.ts (the ONLY google-signin import), appleAuth.ts (the ONLY expo-apple-authentication
 │           │                #   import, nonce), SocialSignIn (Google + Apple buttons, optional divider), AuthProvider.tsx + authContext.ts (useAuth,
@@ -119,7 +125,8 @@ Qabza/
 │           │                #   syncSettings.ts (qabza.workoutSync, per source), syncApi.ts (import_apps, + .integration.test.ts),
 │           │                #   workoutSync.ts (workoutSource = this phone's store; runner: quiet on foreground, interactive Sync
 │           │                #   now), useWorkoutAutoSync (tabs), useWorkoutSync, WatchSyncScreen + WorkoutSourceCard (Account →
-│           │                #   Watches and apps, both platforms)
+│           │                #   Watches and apps, both platforms); Health write (29b, iOS): healthWorkout.ts (pure: recording →
+│           │                #   workout, canWriteToHealth, + test), healthExport.ts (at Save), useSaveToHealth + SaveToHealthCard
 │           │   └── notifications/ # pushClient.ts (the ONLY expo-notifications import: permission, channels, token,
 │           │                #   tap / arrival listeners), pushData.ts (push data → kind, target route), notificationsApi.ts
 │           │                #   (my_notifications / unread / mark read / settings / push tokens, + .integration.test.ts),
