@@ -107,12 +107,14 @@ npx supabase db advisors         # security/performance lints before committing 
 `supabase/.temp/*-version`, and the cloud can run one not published as an image; move that file aside (`rest-version`
 was, 2026-12-03) and start again.
 `npx supabase status` prints the local URLs and keys (local-only demo keys; never copy them into docs).
-Capture runs by itself: pg_cron calls `private.run_capture_worker()` every 10 s (results in `public.capture_results`,
+Capture runs by itself: one pg_cron job calls `private.run_capture_worker()` every 10 s (one job, not two: each cron
+run costs disk writes, and the Free instance ran out of Disk IO budget with two; add `capture-worker-2` back under real load) (results in `public.capture_results`,
 failures in `cron.job_run_details`); re-run one with `select private.requeue_capture('<activity id>')` in Studio.
 Notifications: pg_cron `notifications` runs `private.run_notifications()` every minute (badge/level checks, then due
 pushes posted to Expo with pg_net; answers in `net._http_response`); `expire-notifications` drops rows after 90 days.
 Pushes go out only for players with a registered device, so locally nothing is sent unless a dev build registered one.
-Raw trails older than 30 days are deleted hourly by `private.expire_raw_trails()` (pg_cron `expire-raw-trails`);
+pg_cron's own run history (`cron.job_run_details`) is pruned nightly by `private.prune_cron_history()` (`prune-cron-history`,
+keeps `private.cron_config.keep_history`, 2 days). Raw trails older than 30 days are deleted hourly by `private.expire_raw_trails()` (pg_cron `expire-raw-trails`);
 activities keep their simplified `route`. Finished seasons and city weeks are recorded hourly by `private.finalize_contests()` (pg_cron
 `finalize-contests`, a day after each ends); run it by hand in Studio to record them early in a local test. Territory shapes rebuild with each capture; after a bulk change or a `private.territory_config` tweak run
 `select private.rebuild_all_territories()` (~18 s for the 200-player seed).
@@ -203,4 +205,4 @@ app's entitlements here). Apple Health (step 29) needs the `@kingstinct/react-na
 
 ---
 
-**Last Updated**: 2026-12-06
+**Last Updated**: 2026-12-07
