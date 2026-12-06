@@ -121,6 +121,9 @@ Notifications: rows written only by the server, read through definer RPCs that r
 player's activity id); pushes opt-in per type with no location in text or data, timing tested with a `p_now`; pgTAP that
 sends checks only its own tokens/requests (pg_net queues are shared) and a new cron job joins the "no decay" exclusions;
 a new definer that switches `request.jwt.claims` to reuse an auth.uid() function restores them (tested).
+Cron cost (Free instance Disk IO): every pg_cron run writes `cron.job_run_details` ~5 times in separate commits, so a
+new job runs no more often than it must (sub-minute only with a stated reason), and an idle pass writes nothing (check
+for work before temp tables or updates); `prune-cron-history` keeps the run history short.
 Feed (R3): rows carry names, type, day, distance, time and land only (no route, place, time, note, id); "everyone" =
 opted-in players only; offset paging capped in config; name search only within rows already visible · a new player table
 joins `account_deletion.test.sql` even when its own file tests the cascade · board/feed pgTAP that asserts exact rows
@@ -215,6 +218,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-07: Cron cost on the Free instance: run frequency, idle passes write nothing (cloud Disk IO budget ran out).
 - 2026-12-03: PressableScale layoutStyle for row shrink, ShapeSource onPress swallowing map taps (step 26b-3).
 - 2026-12-03: iOS extras: App Groups vs free Apple ID, Live Activity content + twin attributes, Health write loop (step 29b).
 - 2026-12-03: iOS entitlements via introspect, iOS tab insets, per-source sync code (step 29).

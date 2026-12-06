@@ -29,11 +29,8 @@ select ok(
 select is(
   (select array_agg(jobname || ' ' || schedule || ' ' || command order by jobname) from cron.job
     where jobname like 'capture-worker-%'),
-  array[
-    'capture-worker-1 10 seconds call private.run_capture_worker()',
-    'capture-worker-2 10 seconds call private.run_capture_worker()'
-  ],
-  'two pg_cron workers run the capture worker every 10 seconds'
+  array['capture-worker-1 10 seconds call private.run_capture_worker()'],
+  'one pg_cron worker runs the capture worker every 10 seconds (disk IO; a second waits for real load)'
 );
 select ok(
   exists (select 1 from pg_publication_tables

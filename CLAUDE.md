@@ -27,8 +27,8 @@ GiST-indexed `MultiLineStringM` trail, `upload_activity` RPC validates + compute
 app SQLite upload queue with backoff, local trail deleted once uploaded), and step 8 corridor capture (10 m EPSG:6933 grid, `public.cells`,
 `private.capture_corridor`: trail cleaning, geography buffer, cells), and step 9 loop capture (`private.trail_loops`:
 areas enclosed where the route returns within 20 m of itself; `private.capture_activity` = corridor + loops, records
-`activities.loop_area_m2`), and step 10 the capture worker (`private.capture_jobs` queue claimed with SKIP LOCKED by two
-pg_cron workers in `ended_at` order, region advisory locks, retries; results in `public.capture_results`, which the
+`activities.loop_area_m2`), and step 10 the capture worker (`private.capture_jobs` queue claimed with SKIP LOCKED by a pg_cron
+worker (one since the disk-IO fix; a second can be re-added under load) in `ended_at` order, region advisory locks, retries; results in `public.capture_results`, which the
 activity summary hears over Realtime), and step 11 the contest rules (most recent claim wins per cell, no decay; one
 function per rule; `capture_results` reports new / taken / too-late area), and step 12 the territory layer (per-tile smoothed
 shapes in `private.territories` rebuilt by each capture; `public.territories_in_view` RPC; Map tab draws mine (solid)
@@ -173,4 +173,4 @@ Do the updates in the same turn the work is completed, without waiting to be ask
 
 ---
 
-**Last Updated**: 2026-12-03
+**Last Updated**: 2026-12-07
