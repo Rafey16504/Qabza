@@ -256,6 +256,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **No third-party SDKs without review.** Note what data it sends (especially location) and where before adding it.
 - **Only licensed assets.** Fonts, icons, images and map styles need a licence that allows commercial use; keep the
   map provider's required attribution visible.
+- **Builds never call `*.supabase.co` directly** (Jazz blocks it): `EXPO_PUBLIC_SUPABASE_URL` is the Cloudflare Worker
+  (`cloudflare/api-proxy/`). Every Supabase request has a timeout (`lib/fetchWithTimeout.ts`, 30 s).
 - Secrets only in `.env` (gitignored). Never hardcode or print them. App env lives in `apps/mobile/.env` and is read
   only through `@/lib/env` (Zod-validated; add each new `EXPO_PUBLIC_*` name there by its literal name).
 - Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults, through
@@ -288,4 +290,4 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 
 ---
 
-**Last Updated**: 2026-12-04
+**Last Updated**: 2026-12-06

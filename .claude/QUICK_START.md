@@ -143,6 +143,11 @@ never committed); upload the Firebase service-account key (FCM V1) with `cd apps
 Supabase Vault as `expo_push_access_token` (dashboard → Vault, or `select vault.create_secret('<token>',
 'expo_push_access_token')` in the SQL editor). Push tokens differ per build: test on a preview build.
 
+**API proxy (Jazz blocks `*.supabase.co`, tested 2026-12-06)**: cloud builds use `https://qabza.abdulrafey16504.workers.dev`
+(`API_PROXY_URL` in `scripts/eas_env_sync.py`), a Cloudflare Worker forwarding everything to Supabase. Its source is
+`cloudflare/api-proxy/worker.js`, deployed by pasting it into the Cloudflare dashboard (free: 100k requests/day).
+An OTA update must never need a native module the installed build lacks: bump `version` with every native change.
+
 Never `supabase config push` the repo's `config.jsonc` to the cloud: it holds dev-only values (1 s resend, localhost
 site URL, MFA off). Push only the auth keys you mean from a minimal config in a scratch folder (`supabase config push
 --remote=<ref>` there). Cloud auth: email code 6 digits / 10 min, Gmail SMTP (custom SMTP is needed for the code
@@ -164,6 +169,23 @@ back a GPX/KML route (Routes tab > Import GPX > `fixtures/gpx/*.gpx`, then play)
 capture. Offline test: `adb shell cmd connectivity airplane-mode enable` (and `disable`); Metro's adb reverse keeps
 working. Screen off: `adb shell input keyevent KEYCODE_SLEEP` (wake: `KEYCODE_WAKEUP`). Recorded points live in the
 app's SQLite file `qabza-activity.db` (`adb exec-out run-as com.qabza.app ...` to inspect; never paste coordinates).
+
+**Alternative: a real phone over USB** (the owner's Samsung S22, Android 16; set up 2026-12-04). It is a clean
+development phone with no personal data: Claude may accept any prompt it shows and change any setting on it
+(permissions, battery, location, accounts in the app) without asking. One-time: Settings →
+About phone → Software information → tap Build number 7×; Developer options → USB debugging on; plug in a data cable,
+tick "Always allow from this computer". Close the emulator so adb has one device (or `export ANDROID_SERIAL=<id>`).
+```bash
+adb devices -l                   # phone listed as "device" (not "unauthorized": re-tap Allow on the phone)
+scrcpy --stay-awake --no-audio   # mirror + control the phone in a PC window (winget install Genymobile.scrcpy)
+python scripts/emu_ui.py list    # emu_ui.py works on the phone too (taps system permission dialogs as well)
+npm run android                  # dev build on the phone (Metro over USB via adb reverse); or install a preview APK:
+adb install -r <preview>.apk     # preview build talks to the cloud: recordings upload over mobile data, no cable needed
+```
+A dev build against the local stack needs `adb reverse tcp:54321 tcp:54321` and `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`
+(not `10.0.2.2`, which is emulator-only). `adb emu geo fix` and `gpx_playback.py` are emulator-only: on the phone, real
+walks only (a mock-location app works, but anti-cheat drops mocked fixes by design: use it once to check that).
+`adb shell input keyevent KEYCODE_SLEEP` / `KEYCODE_WAKEUP` lock and wake it.
 
 ## iPhone (no Mac)
 
