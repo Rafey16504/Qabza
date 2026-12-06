@@ -46,6 +46,10 @@ export default defineConfig(
     },
   },
   {
+    files: ['cloudflare/api-proxy/worker.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
     // React Native app: React + Hooks rules (DOM rules off: there is no DOM in React Native).
     files: ['apps/mobile/src/**/*.{ts,tsx}'],
     extends: [
