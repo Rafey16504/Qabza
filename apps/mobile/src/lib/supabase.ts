@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
 import { env } from './env';
+import { fetchWithTimeout, requestTimeoutMs } from './fetchWithTimeout';
 import { largeSecureStore } from './largeSecureStore';
 
 export type QabzaClient = SupabaseClient<Database>;
@@ -19,6 +20,7 @@ export const supabase: QabzaClient = createClient<Database>(
       // PKCE: the iOS browser sign-in gets a one-time code back, never tokens in the URL.
       flowType: 'pkce',
     },
+    global: { fetch: fetchWithTimeout(fetch, requestTimeoutMs) },
   },
 );
 

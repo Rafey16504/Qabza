@@ -1,7 +1,8 @@
 """Copy the app's public env values into the EAS environments (development / preview / production), or into the
 GitHub repository variables the `ios-unsigned` workflow reads (`--github`).
 
-Sources: the linked cloud Supabase project (URL + publishable key, via the Supabase CLI) and apps/mobile/.env for the
+Sources: the linked cloud Supabase project (publishable key, via the Supabase CLI), the API proxy URL below, and
+apps/mobile/.env for the
 other EXPO_PUBLIC_* names (the Mapbox pk.* token, Google client ids, Sentry DSN). Only public values are synced, as
 plain text; secrets (SENTRY_AUTH_TOKEN) are set by the owner with `eas env:create --visibility secret`. Values are
 never printed: the output names variables only.
@@ -24,6 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MOBILE = ROOT / "apps" / "mobile"
 ENVIRONMENTS = ("development", "preview", "production")
+# Builds reach Supabase only through this Cloudflare Worker (cloudflare/api-proxy/worker.js): Jazz blocks *.supabase.co.
+API_PROXY_URL = "https://qabza.abdulrafey16504.workers.dev"
 # Taken from apps/mobile/.env when set there (blank = feature off, so the variable is skipped).
 FROM_DOTENV = (
     "EXPO_PUBLIC_MAPBOX_TOKEN",
@@ -76,7 +79,7 @@ def supabase_values() -> dict[str, str]:
     if not publishable or not publishable.get("api_key"):
         sys.exit("no publishable key found on the linked project")
     return {
-        "EXPO_PUBLIC_SUPABASE_URL": f"https://{ref}.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_URL": API_PROXY_URL,
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": publishable["api_key"],
     }
 

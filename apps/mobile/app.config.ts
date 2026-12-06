@@ -45,7 +45,7 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'qabza',
   owner: 'abdulrafey16504',
   scheme: 'qabza',
-  version: '1.3.0',
+  version: '1.3.1',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   // Dark + light, following the system setting (DESIGN.md §1).
