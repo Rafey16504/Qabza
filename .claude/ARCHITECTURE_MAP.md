@@ -241,6 +241,8 @@ Qabza/
 │   │                        #   22 healthkit source (activity_source + 'healthkit'); 23 trusted HealthKit bundle ids (+ Strava)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
+├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +
+│                            #   posts/NN-*.md (+ .txt to paste) + media/<post>/ (carousel script, out/ slides)
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py
 ├── scripts/                 # Python (stdlib) scripts for repeated chores (CLAUDE.md rule 5): emu_ui.py, gpx_fixtures.py, gpx_playback.py,
 │                            #   seed_territories.py (local fake city), seed_history.py (Profile worst-case data),
@@ -267,4 +269,4 @@ apps/server/       # Hono API, only if capture processing outgrows Postgres func
 
 ---
 
-**Last Updated**: 2026-12-04
+**Last Updated**: 2026-12-06
