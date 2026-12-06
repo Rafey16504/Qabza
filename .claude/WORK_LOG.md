@@ -6,6 +6,7 @@ Format: `- YYYY-MM-DD: what was done`
 ---
 
 ## 2026-12
+- 2026-12-06: Marketing folder on GitHub: LinkedIn posts 1–2 and a matching Instagram folder (posts 1–2 captions, alt text, a 6-slide carousel for post 1).
 
 - 2026-12-03: Step 26b-3 remaining on-screen checks: iOS build compiled, Health Connect imports with routes (route permissions declared, endless paging fixed), routes drawable over territory, back buttons on cross-tab screens, themed dialogs, a recording pill that fits, and a light-mode pass.
 - 2026-12-03: Step 29b iOS extras: a recording Live Activity on the Lock Screen and Dynamic Island (claim estimate, distance, moving time) and opt-in saving of finished recordings to Apple Health with their routes.
