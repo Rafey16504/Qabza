@@ -10,22 +10,21 @@ progress on purpose, so there's always something left for the next update.
 | # | File | Status | Covers the build up to | Posted |
 |---|---|---|---|---|
 | 1 | `posts/01-the-idea.md` | Posted | The idea, before much code | 2 Dec 2026 |
-| 2 | `posts/02-the-thinking.md` | Draft | The design decisions (no screens); carousel in `media/02-architecture/` | — |
-| 3 | (next) | Idea | Screens: what steps 1–20 look like (commit `2cf931d`) | — |
+| 2 | `posts/02-the-thinking.md` | Posted | The design decisions (no screens); carousel in `media/02-architecture/` | date not noted |
+| 3 | `posts/03-first-look.md` | Ready to post | First screens: one walk from Start to the claim; PDF in `media/03-first-look/` | — |
 
 After posting, set the date, paste the final text into the post's file, and add likes / comments / useful replies under
 "How it did" so the next post can build on what worked.
 
-## What post 3 will show (steps 1–20, screens)
+## What post 3 shows
 
-- Recording: phone GPS, every point saved on the phone first, uploads when there's signal.
-- Capture on the server (PostGIS): the trail becomes a corridor; a closed loop claims everything inside it.
-- The city is a grid of 10 m cells; overlaps become contests, the newest claim wins.
-- Territory map: mine vs others, told apart by outline pattern as well as colour.
-- Privacy: privacy zones, raw GPS deleted after 30 days, data export.
-- Anti-cheat: fake GPS and vehicle speeds are dropped and the player is told why.
-- The "Truck Art" look.
-- Activity history and an inbox that explains why an activity earned nothing.
+One simulated walk on the emulator among sample players: Start, the live claim estimate, hold to finish, the claim, and
+your territory next to other people's. Both platforms' slides come from
+`../instagram/media/03-first-look/make_carousel.py` (screens in `screens/`, walk from `make_walk.py`, map labels hidden
+with a local, uncommitted style edit).
+
+Not shown yet, free for later posts: saving offline, the server's grid and contests on screen, privacy zones and data
+export, anti-cheat messages, activity history and inbox.
 
 ## Held back for later posts (already built)
 
@@ -58,4 +57,4 @@ Pick 2–3 per post, in roughly this order:
 
 ---
 
-**Last Updated**: 2026-12-04
+**Last Updated**: 2026-12-09
