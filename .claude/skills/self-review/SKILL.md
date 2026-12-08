@@ -23,6 +23,7 @@ git branch --show-current
 ```
 
 - One branch per step from the latest `main`: `step-<N>-<slug>` for build-plan steps, else `fix/…`, `docs/…`, `chore/…`.
+- Exceptions: all marketing work stays on `marketing` and all graphify work on `graphify`; neither is deleted on merge.
 - A `package-lock.json` change must come with the `package.json` change that caused it (CI runs `npm ci`).
 - Stray files: screenshots, scratch scripts, debug output, recorded GPX of the owner's real routes, `.ios-build/`,
   generated `android/`/`ios/`. Any `.env*` other than `.env.example` staged is 🔴.
@@ -218,6 +219,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-09: Long-lived `marketing` and `graphify` branches.
 - 2026-12-07: Cron cost on the Free instance: run frequency, idle passes write nothing (cloud Disk IO budget ran out).
 - 2026-12-03: PressableScale layoutStyle for row shrink, ShapeSource onPress swallowing map taps (step 26b-3).
 - 2026-12-03: iOS extras: App Groups vs free Apple ID, Live Activity content + twin attributes, Health write loop (step 29b).
