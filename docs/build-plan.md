@@ -617,6 +617,208 @@ Fitbit…) imported once with its territory; check the package names in `private
 real `dataOrigin` (COROS especially) and fix them in a new migration. Skin tile density on a 3× screen.
 ```
 
+### Step 26b-4: Improvements found on the real phone (list grows during 26b-2, owner 2026-12-04)
+```
+Improvements the owner asked for while using the preview build on a real phone (Samsung S22). Build each one,
+keeping the project rules (theme tokens, strings in en.ts, RTL-safe, reduced motion, a11y labels, tests):
+1. Game tour (features/tour/TourScreen): swipe between cards both ways (left/right, RTL-aware), and make the
+   progress dots tappable to jump to that card (each dot a labelled button, 44pt target, "Card 3 of 6").
+2. Device location switched off: granting the permission doesn't turn the phone's Location on, and nothing checks it
+   (no `hasServicesEnabledAsync` anywhere). Check it on the map (after the rationale) and before Start; on Android
+   offer the system "Turn on location" dialog (`Location.enableNetworkProviderAsync`), on iOS a short explanation +
+   open Settings. Show a clear state ("Location is off": map, pre-start panel), re-check on app foreground, and
+   never start a recording with it off. Goes through `locationAccess.ts` / `useLocationAccess` (+ tests).
+3. Push notifications fail on the preview build: every toggle in Notification settings shows red "This version of the
+   app can't receive notifications yet" (log: `Push registration failed`, `E_REGISTRATION_FAILED` from the Expo push
+   token = no FCM config in the build). Fix the cause: the owner's Firebase setup in QUICK_START "Push notifications"
+   (google-services.json as EAS file env `GOOGLE_SERVICES_JSON`, FCM V1 key, Expo token in Vault), rebuild, confirm a
+   token lands in `push_tokens`. Fix the UX too: (a) turning a type OFF re-registers and shows the same error, it
+   shouldn't try; (b) onboarding failed the same way silently (all types on, no notice), so tell the player there too;
+   (c) don't re-attempt and re-error on every toggle once it failed this session.
+4. Android system navigation bar (3-button) is light grey over the dark app after the first launch / onboarding, with
+   map labels showing through it; after an app restart it is dark. Make it follow the theme (dark scheme → dark bar,
+   light → light) from the first screen on, and keep the map's content out from under it.
+5. The map compass shows all the time, even pointing north (`compassEnabled` in QabzaMap without fading). Show it only
+   when the map is rotated (`compassFadeWhenNorth`), so it doesn't clutter the top end corner.
+6. Keyboard hides text fields on Android (edge-to-edge, Android 16): Draw route → Save route (name field + Save /
+   Cancel) and My routes → Rename are fully under the keyboard. `PlanningLayout`, `FormScreen`, `SaveActivityScreen`
+   (and `SignInScreen`, `AddZoneScreen`) use `KeyboardAvoidingView behavior={ios ? 'padding' : undefined}`, which
+   relies on adjustResize, gone under edge-to-edge. Fix once for every screen (e.g. react-native-keyboard-controller's
+   `KeyboardAvoidingView`/`KeyboardAwareScrollView`, or `behavior="padding"` on Android too) and check each text field:
+   route name, route rename, save activity name + note, activity rename, sign-in email + code, onboarding name, add
+   friend code, feed search, activity search.
+7. My routes card: Rename and Delete stack in a column at different widths under Follow (looks broken); put them side
+   by side (or Rename / Delete as a row of equal buttons). The card shows the distance twice when the name is the
+   auto name ("Route 2.35 km" then "2.35 km"). When a route is selected the map strip doesn't fit the route to view.
+8. "Loop closed" shows for a drawn route whose capture adds no loop area (2.35 km route → 4.72 ha ≈ the 20 m corridor
+   only): a tiny self-overlap at a snapped leg's start counts as a loop. Only say "Loop closed" when the loop adds area
+   (≥ the minimum loop area), in `project_route_capture` / save_route's `loop_closed`.
+9. Toggle rows (`ToggleRow`, "Snap to paths", Routes' "My routes" / "Territory"): tapping the label does nothing, only
+   the small switch toggles. Make the whole row the touch target (one accessible switch).
+10. **Standing still claims land (game-breaking)**: a 1:41 recording without moving (distance 0 m) was captured as
+    +400 m² (100 new, 300 taken from two other accounts). GPS jitter of a few metres becomes a 20 m corridor. Server:
+    drop stationary jitter in `clean_trail` (e.g. fixes within the accuracy radius of the last kept fix don't extend
+    the trail) and give no territory below a minimum moved distance (a `capture_config` value, e.g. 50 m, with a
+    flag/inbox reason "too short"). Phone: the claim estimate showed ≈ 300 m² at 0 m; show 0 until the player has
+    moved that minimum. Add pgTAP + fixture (stationary jitter).
+11. Activity summary sheet: after the capture result arrives the panel grows so tall the map is a ~60 px strip (Mapbox
+    logo under the top bar, compass hidden behind the panel). Cap the panel (scroll inside it) so the route map stays
+    visible. Before the result, the summary map zoomed out to city level with the route off-centre: fit the camera to
+    the recorded trail (or a sensible zoom around the position when the trail is a point).
+12. Save activity screen has no way to discard a recording (only Save or Resume): add "Discard" with a confirm, so a
+    test or accidental recording never uploads. Recording options sheet: the "Turn on" button (Motion check) sits
+    half under the Android navigation bar; pad the sheet by the bottom inset. "Hold to finish" wraps onto two lines
+    on a 1080 px phone; shorten or size the button so it stays on one.
+13. Activity detail: (a) stat tiles break their labels mid-word ("DISTANC / E", "AVG PACE" cut to "AVG", "--:--" and
+    "/km" on separate lines) on a 1080 px S22 at default font size: the overline letter-spacing + three tiles don't
+    fit; let labels shrink/wrap on word boundaries or stack tiles (`useScaledBasis`). (b) The scroll content runs
+    under the Android navigation bar ("Taken from other players" behind the buttons): pad by the bottom inset.
+    (c) The map shows no territory for the 400 m² this activity captured (only the start dot): check that
+    `territories_in_view` / smoothing doesn't drop small shapes, or say why it's not shown. (d) Distance is 0 m on
+    the summary but 10 m on the detail (phone vs server): use one source, or explain the difference.
+14. Me tab: the Progress / Activities / Inbox segmented control doesn't fit next to the Account gear on a 1080 px
+    phone, so "Inbox" wraps onto a second full-width row. Keep the three segments on one row (icons smaller, gear
+    outside the control, or segments that shrink) at default and large font sizes.
+15. Account: "Delete account" sits half under the Android navigation bar and can't scroll clear of it (scroll content
+    lacks the bottom inset). Same check for every scroll screen's last item (Notifications settings, Privacy, Badges).
+16. Battery guide: no Samsung section, so a Galaxy (the most common phone here) lands on "Other phones". Add Samsung
+    (One UI): Settings › Apps › Qabza › Battery › Unrestricted (checked on an S22, One UI / Android 16) and Settings ›
+    Battery › Background usage limits: keep Qabza out of "Sleeping apps" / "Deep sleeping apps" (add to "Never
+    sleeping apps"); put the detected maker's card first.
+17. Auto-build loop: the "Less" / "More" buttons break mid-word ("Le / ss", "Mo / re"): give them icons (− / +) with
+    the words as labels, or room for the word. The floating "New loop" button sits over the middle of the map, on top
+    of the loop, and the camera doesn't fit the whole loop (its bottom is hidden under the button / panel): fit the
+    route with the panel + button as padding, and move "New loop" into the panel or a corner. The top bar's
+    accessibility label still says "Add two points to see what this route would capture" on this screen. The loop
+    starts at home inside a privacy zone and the projection counts it as 28 ha new: check `project_route_capture`
+    subtracts the player's zones like capture does (or say the zone part won't count).
+18. Add privacy zone: the screen opens zoomed out and off-centre with "Add zone here" greyed out and no reason shown
+    (it waits for a location fix). Centre on the player at street zoom straight away, show the radius circle at once,
+    and say "Finding your location…" while the button waits.
+19. A JS crash (the preview "Send a test crash report") leaves a blank grey screen with the process still alive
+    (`ReactHost.handleHostException`, React instance gone): the player is stuck until they swipe the app away. Show a
+    "Something went wrong, restart" screen (Sentry ErrorBoundary fallback → `reloadAppAsync`) or let the process end.
+    Also set `replaysSessionSampleRate: 0` / `replaysOnErrorSampleRate: 0` explicitly in `telemetry.ts`: the
+    native ReplayIntegration loads and only the SDK default keeps it off (privacy rule: no screen recordings).
+20. Disk IO was being used a lot in supabase. Make sure something like that never happens again, not just with the disk io but with other things as well.
+```
+
+## Phase 10: Owner ideas (2026-12-06; release + pricing stay on hold)
+
+### Step 32: Reference study of INTVL on the S22 (research only, no code)
+```
+Install INTVL from the Play Store on the dev phone (S22, full access: [[dev-phone-full-access]]) and walk through it
+with scrcpy / emu_ui.py screenshots: onboarding, map, territory look at every zoom, recording, route drawing, colours /
+customisation, social, progress. Write what's worth borrowing (patterns, not their art, names or look) as a short
+note in docs/ (what, why it fits Qabza, which later step uses it) and amend steps 33–36 with it. Screenshots stay out
+of git. Don't build a copy of INTVL: take ideas, keep Qabza's own identity (docs/DESIGN.md).
+```
+
+### Step 33: Player territory colours (decision first)
+```
+Territory colour stops being part of the app theme: each player owns a colour, shown in dark and light themes alike.
+Owner's rules (2026-12-06): new players pick from a starter set; any other colour can be claimed, but if another
+player holds it you take it by out-capturing them that week (land gained this week > theirs); premium colours unlock
+at a total-area milestone, the first player to reach it gets the colour, and later challengers must beat that
+holder's weekly record. Decide with me first: colour granularity (a curated palette of N distinct hues, not millions:
+neighbours on the map must stay tellable apart, incl. colour-blind, so mine vs others keeps an outline difference),
+what "beat" means exactly (week board = `gained_cells`), what the loser gets (auto-picked free colour + notification),
+tie rules, and how this fits skins. Server-owned: `player_colours` written only by definer RPCs, recomputed by the
+weekly `finalize_contests`; `territories_in_view` returns each owner's colour; contrast check of every palette colour
+over both basemaps in colors.test.ts. Update docs/game-design.md + DESIGN.md (tell me what changed).
+```
+
+### Step 34: Territory at every zoom + globe
+```
+Every player's territory stays visible at every zoom, and zooming all the way out shows the globe (Mapbox
+`projection: 'globe'` in both qabza styles). Today `territories_in_view` is bounded (viewport size, owner count), so
+far zoom shows nothing. Add zoom-level summaries: per zoom band, precomputed coarse shapes (e.g. per 10 km / 100 km
+tile, simplified, rebuilt by the territory rebuild or a cron) or Mapbox vector tiles served from Postgres
+(`ST_AsMVT`) so the payload stays small at any zoom. Check plans with EXPLAIN as authenticated and the payload size at
+world zoom with the 200-player seed. Privacy unchanged: shapes only.
+```
+
+### Step 35: Free-hand route drawing + walking-aware snapping
+```
+Drawing a route for walk / run currently snaps like a car: a point on the far side of a road makes a long detour to
+a U-turn. (a) Snap walk/run with the Mapbox Directions `walking` profile (check `mapboxDirections.ts` uses the
+activity type, not `driving`/`cycling`, for walk/run) and allow crossing roads. (b) Add a "Draw" mode: drag a finger
+to draw a line or loop free-hand (simplified on the phone, then projected with `project_route_capture` like any
+route), switchable with Tap / Snap in DrawToolbar; map panning stays possible (two-finger pan or a mode toggle). Tests
+for the freehand simplification and the profile choice.
+```
+
+### Step 36: Works offline, saves when back online
+```
+Recording already works without internet (fixes go to SQLite, uploads queue). Make the whole app usable offline:
+(a) opening the app with no connection must not end at the "account error" screen: keep the last profile on the
+phone and treat network failures as "offline", not as a profile error; (b) the Capture map and Start work offline
+(Mapbox offline cache for the area around the player; recording never waits for the network); (c) a clear "Offline:
+your activity will be saved when you're back online" state on the save screen and summary, and an offline banner;
+(d) the upload queue retries on reconnect (NetInfo) instead of only on backoff; (e) every screen that loads server
+data shows a cached copy or an offline state instead of spinning. Test in airplane mode on the phone.
+```
+
+### Step 37: Territory card per patch + other players' profiles (decision first)
+```
+Tapping a territory today shows the owner and their *total* area (`territories_in_view` returns one total per owner),
+not the patch that was tapped. Owner's ask (2026-12-06): (a) the card shows the area of the tapped territory first,
+then the owner's total area as a second line; (b) tapping the owner's name opens their player profile, which lists
+the territories they hold (area of each, largest first; tap one → map flies to it). Decide with me first:
+- What "one territory" is: a connected patch of the owner's cells. Shapes are stored per 1 km tile
+  (`private.territories`), so a patch can span tiles: compute patches server-side (cell connectivity, or merge the
+  owner's tile shapes that touch), either derived at rebuild time or on tap via an RPC like
+  `territory_at(lng, lat)` → patch area + owner total. Bounded: a cap on patch size scanned / a precomputed patch id.
+- What the profile shows: name, picture, level, total area, patch list (area only, or also a rough place name from
+  `private.regions`?), friend button. Privacy: shapes are already public on the map, but a list of someone's patches
+  in one place makes their usual areas easy to find; never activities, routes, times or cells. Who can open it
+  (everyone vs friends), and whether privacy-zone cuts already keep homes out (they do for capture; check patches).
+- Data path: definer in `private` behind an invoker `public` RPC, never ids of activities; the owner key the card
+  uses must not be a raw user id if we can avoid it (leaderboards don't expose ids: reuse their approach).
+- One profile everywhere (owner, 2026-12-06): tapping a player anywhere (territory card, leaderboard rows, feed rows,
+  friends list, rivals) opens the same player profile, which also lists their activities. Which activities, and what
+  each shows, is the owner's later decision: e.g. a per-activity public / private option (and a default), or reuse
+  the feed rules (friends see finished unflagged ones; "everyone" only if `feed_settings.public` is on). Either way
+  rows carry what the feed carries (type, name, day, distance, moving time, land claimed), never a route, place,
+  exact time or note, unless the owner decides public activities may show a route (then privacy zones + start/end
+  hiding first). Ask me before building this part; until then the profile shows territories + stats only.
+Then build: RPC(s) + pgTAP, TerritoryCard (patch area big, owner total small, owner name as a link), a
+`social/player/[key]` screen opened from every place above, strings in en.ts, a11y labels. Update
+docs/game-design.md (tell me what changed).
+```
+
+### Step 38: Area units: km² by default, hectares as an option
+```
+Hectares are rarely used here. Today `formatAreaParts` (lib/formatArea.ts) shows m² under 1 ha, ha under 1 km², then
+km². Change: a device preference `qabza.areaUnit` (`km2` | `ha`, default `km2`, through lib/preferences.ts) and an
+"Area units" choice in Account (km² / hectares, radio pills like LanguagePicker). km² mode: m² for small areas (pick a
+threshold with me, e.g. under 0.01 km²), then km² with enough decimals that small claims aren't "0.00 km²"; ha mode:
+today's behaviour. Every area on screen goes through formatArea with the unit (summary claim, live estimate,
+territory card, profile, leaderboards, feed, inbox, route projection, badges' `badgeMeasure` "1 ha / 25 ha", season
+board), so a provider/hook supplies it instead of each caller choosing. Server stays in m² (XP rule stays per
+hectare internally); push texts built in SQL that name ha switch to km² wording or a unit-free sentence. Spoken
+labels (a11y) say "square kilometres" / "hectares", not the symbol. Tests for both modes and the thresholds.
+```
+
+### Step 39: Pins for my territories when zoomed out (owner idea, 2026-12-07)
+```
+Zoomed out, the player's own territory is too small to see (or not drawn at all, see step 34), so they can't find
+it. Owner's ask: below a zoom threshold, show a pin / marker on each of *my* territories; tapping one flies the
+camera in to that territory (fit its bounds, padded by TopBar + tab bar). Above the threshold the pins fade out and
+the shapes show as today. Shape of it:
+- Data: one marker per patch of my cells (same "patch" as step 37: build after it, or share its patch derivation),
+  with a point inside the patch (`ST_PointOnSurface`, not the centroid, which can fall outside a ring), its bounds
+  and area. Owner-only: an invoker RPC like `my_territory_markers()` reading `auth.uid()` rows, bounded (cap the
+  count; precomputed at territory rebuild rather than on every call). Other players' territories get no pins:
+  a pin per patch for everyone would point at people's usual areas.
+- Map: a new `QabzaMap` prop (markers + `onMarkerPress`), drawn as a clustered ShapeSource (Mapbox `cluster`) so many
+  patches merge into one pin with a count; tapping a cluster zooms to its expansion zoom, tapping a single pin fits
+  that patch. Pin in the "mine" colour (magenta / the player's colour after step 33) with a non-colour cue (icon) too.
+- Reduced motion: jump instead of fly. A11y: each pin is labelled with its area ("Your territory, 2.4 km²").
+- Optional: an "all my territory" button that fits every patch. Pairs with step 34 (territory at every zoom + globe).
+Tests: pgTAP for the RPC (owner-only, cap), unit tests for the zoom-threshold / cluster-tap logic.
+```
+
 ## Deferred (not planned for now)
 
 ### Step 30: Pro tier (decision first, optional; deferred by the owner, 2026-12-02)
@@ -837,4 +1039,4 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
 
 ---
 
-**Last Updated**: 2026-12-03
+**Last Updated**: 2026-12-07
