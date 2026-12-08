@@ -252,7 +252,9 @@ Qabza/
 │                            #   brand_icons.py (app icon, adaptive layers, splash, iOS icon from one geometry),
 │                            #   field_report.py (field-test recording quality + capture per activity, no coordinates),
 │                            #   skin_patterns.py (territory skin tiles, dark + light ink, 1x/2x/3x),
-│                            #   eas_env_sync.py (public env → EAS environments, or --github repo variables for ios-unsigned; values never printed)
+│                            #   eas_env_sync.py (public env → EAS environments, or --github repo variables for ios-unsigned; values never printed),
+│                            #   graphify_fix.py (repairs docs/graphify after a graphify run)
+├── .graphifyignore          # kept out of the knowledge graph: .claude/skills/
 ├── package.json             # npm workspaces (apps/*, packages/*), root scripts, Node 26 pin (volta + engines)
 ├── tsconfig.base.json       # strict compiler options every workspace extends
 ├── tsconfig.json            # typechecks the root config files only
