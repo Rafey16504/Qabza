@@ -1,6 +1,6 @@
 # Post 3: the first look
 
-**Status**: Draft · **Media**: PDF carousel `../media/03-first-look/out/qabza-post-3-carousel.pdf` (upload as a document; title it "Go for a walk. Here's what becomes yours.")
+**Status**: Draft · **Media**: PDF carousel `../media/03-first-look/out/qabza-post-3-carousel.pdf` (upload as a document; title it "Go for a walk. Here's what becomes yours."). The same slides are there as `slide-01.png` … `slide-07.png`.
 
 ## Text
 

@@ -1,5 +1,5 @@
-"""Render the post 3 carousel (the first look): 7 slides, 1080x1350 (4:5), as Instagram PNGs and a LinkedIn
-PDF. Same look as the post 2 carousel, whose styles and drawings it reuses.
+"""Render the post 3 carousel (the first look): 7 slides, 1080x1350 (4:5), as Instagram PNGs, plus the same PNGs and a PDF for
+LinkedIn. Same look as the post 2 carousel, whose styles and drawings it reuses.
 
 The screenshots in screens/ are 1080x2400 emulator captures of a simulated walk among sample players. Only the row
 ranges listed here are shown, which cuts the status bar, tab bar and route card. Uses headless Chrome.
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import shutil
 import sys
 from pathlib import Path
 
@@ -95,12 +96,14 @@ def main():
         f = build / f"slide{i + 1}.html"
         f.write_text(page(slide_html(i, s, SHOT_H)), encoding="utf-8")
         post2.chrome(f"--screenshot={png_out / f'slide-{i + 1:02d}.png'}", "--window-size=1080,1350", f.as_uri())
+    for png in sorted(png_out.glob("slide-*.png")):
+        shutil.copy(png, pdf_out / png.name)
     allf = build / "all.html"
     allf.write_text(page("".join(slide_html(i, s, SHOT_H) for i, s in enumerate(SLIDES))),
                     encoding="utf-8")
     pdf = pdf_out / "qabza-post-3-carousel.pdf"
     post2.chrome(f"--print-to-pdf={pdf}", "--no-pdf-header-footer", allf.as_uri())
-    print(f"{len(SLIDES)} PNGs in {png_out.relative_to(ROOT)}, PDF in {pdf_out.relative_to(ROOT)}")
+    print(f"{len(SLIDES)} PNGs in {png_out.relative_to(ROOT)}, PNGs + PDF in {pdf_out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
