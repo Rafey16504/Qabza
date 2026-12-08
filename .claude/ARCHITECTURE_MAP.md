@@ -192,7 +192,8 @@ Qabza/
 ├── docs/
 │   ├── game-design.md       # Plan of record: capture mechanics, ownership, PostGIS, privacy, open questions
 │   ├── DESIGN.md            # Visual identity + design system: palette, territory colours, map style, type, motion
-│   ├── build-plan.md        # Step-by-step build prompts (one chat per step) + Progress handoffs
+│   ├── build-plan.md        # Finished steps 1–29b: prompts + Progress handoffs
+│   ├── build-plan-2.md      # Open steps in order (one chat per step) + Progress handoffs
 │   └── redesign-prompts.md  # "Truck Art" redesign: decided colours/logo + ready-to-paste prompts for chats R1, R2
 ├── packages/
 │   └── shared/              # @qabza/shared: Zod schemas + types for app and server (exports TS source)

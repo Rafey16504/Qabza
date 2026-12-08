@@ -6,6 +6,7 @@ Format: `- YYYY-MM-DD: what was done`
 ---
 
 ## 2026-12
+- 2026-12-09: Build plan 2: fixes and features from real use plus the unfinished steps, in running order.
 - 2026-12-09: Knowledge graph repair script (markdown heading nodes, shared-import placeholders), run after every `/update-graphify`; skill guides kept out of the graph.
 - 2026-12-09: Build-in-public post 3 (first look) ready to post: emulator screens of a simulated walk, 7 Instagram slides and a LinkedIn PDF, captions with alt text.
 - 2026-12-07: Cloud Disk IO fix: one capture worker instead of two, pg_cron run history pruned nightly, idle notification passes skip the push steps (the Free instance ran out of IO budget with 8 players).
