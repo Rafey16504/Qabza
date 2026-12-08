@@ -1,5 +1,5 @@
-"""Render the post 3 carousel (the first look): 7 slides as Instagram PNGs (1080x1920, content in the middle
-1080x1440) and a LinkedIn PDF (1080x1350). Same look as the post 2 carousel, whose styles and drawings it reuses.
+"""Render the post 3 carousel (the first look): 7 slides, 1080x1350 (4:5), as Instagram PNGs and a LinkedIn
+PDF. Same look as the post 2 carousel, whose styles and drawings it reuses.
 
 The screenshots in screens/ are 1080x2400 emulator captures of a simulated walk among sample players. Only the row
 ranges listed here are shown, which cuts the status bar, tab bar and route card. Uses headless Chrome.
@@ -26,12 +26,13 @@ spec.loader.exec_module(post2)
 
 NOTE = "Test build · simulated walk · sample players"
 SHOT_W = 1080  # screenshot width in px
+SHOT_H = 890  # tallest a screenshot is drawn on a slide
 
-# (overline, title, body, art, footer). Art is a drawing from post 2, or (screenshot, [(top, bottom) rows]).
+# (overline, title, body, art, footer). Art is a function (the cover and end slides) or (screenshot, [(top, bottom) rows]).
 SLIDES = [
     ("QABZA · BUILDING IN PUBLIC", "Go for a walk. Here's what becomes yours.",
      "Walk, run or ride, and the ground you cover is claimed. Here's one walk, start to finish.",
-     post2.d_cover, "swipe →"),
+     lambda: shot("4-claim", [(830, 1340)], 520), "swipe → · test build, simulated walk"),
     ("01 · START", "Press start", "Walk, run or ride. Wherever you go counts.",
      ("1-start", [(450, 1760), (2095, 2335)]), NOTE),
     ("02 · ON THE MOVE", "Watch it add up", "A live estimate of what you're claiming while you move.",
@@ -69,10 +70,9 @@ def slide_html(i, slide, shot_h):
             f'<div class="f"><b>{footer}</b><span>{i + 1} / {len(SLIDES)}</span></div></section>')
 
 
-def page(sections, height, pad_top, pad_bottom):
+def page(sections):
     css = post2.CSS + f"""
-@page{{size:1080px {height}px;margin:0}}
-.s{{height:{height}px;padding:{pad_top}px 60px {pad_bottom}px}}
+.s{{padding:70px 60px 44px}}
 .screen h1{{font-size:88px;margin:14px 0 14px}}
 .screen p{{font-size:32px}}
 .screen .d{{margin:auto 0}}
@@ -93,11 +93,10 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
     for i, s in enumerate(SLIDES):
         f = build / f"slide{i + 1}.html"
-        # 240px above and below keeps everything inside the feed's 3:4 crop.
-        f.write_text(page(slide_html(i, s, 980), 1920, 280, 270), encoding="utf-8")
-        post2.chrome(f"--screenshot={png_out / f'slide-{i + 1:02d}.png'}", "--window-size=1080,1920", f.as_uri())
+        f.write_text(page(slide_html(i, s, SHOT_H)), encoding="utf-8")
+        post2.chrome(f"--screenshot={png_out / f'slide-{i + 1:02d}.png'}", "--window-size=1080,1350", f.as_uri())
     allf = build / "all.html"
-    allf.write_text(page("".join(slide_html(i, s, 890) for i, s in enumerate(SLIDES)), 1350, 70, 44),
+    allf.write_text(page("".join(slide_html(i, s, SHOT_H) for i, s in enumerate(SLIDES))),
                     encoding="utf-8")
     pdf = pdf_out / "qabza-post-3-carousel.pdf"
     post2.chrome(f"--print-to-pdf={pdf}", "--no-pdf-header-footer", allf.as_uri())

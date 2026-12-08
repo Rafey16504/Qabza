@@ -21,9 +21,9 @@ After posting, set the date, paste the final caption into the post's file, and a
 
 - **Each post has a `.txt` next to its `.md`**: open it in Notepad, select all, copy, paste into Instagram. Plain text
   only: no `**markdown**` and no Unicode bold (screen readers spell it out letter by letter).
-- **Every post needs media.** Slides are 1080x1920 (9:16, phone shape), drawn by a script in `media/<post>/` with the
-  same look as the LinkedIn carousels (reuse their drawings and wording, re-rendered tall). Keep text and drawings in the
-  middle 1080x1440: the feed crops carousels to 3:4.
+- **Every post needs media.** Slides are 1080x1350 (4:5, the tallest every upload path keeps whole), drawn by a script in `media/<post>/` with the
+  same look as the LinkedIn carousels (reuse their drawings and wording, same size). In Instagram, tap the crop button so
+  the whole slide shows (not square). The profile grid trims about 34px off each side, so keep a 60px margin.
 - **Alt text for every slide**, written in the post's `.md` (Advanced settings → Accessibility).
 - Links in captions don't work on Instagram: point to the bio instead.
 - Same content rules as LinkedIn: no real locations or recognisable streets, no made-up numbers, screenshots that
