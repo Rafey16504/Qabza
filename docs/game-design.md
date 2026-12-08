@@ -295,7 +295,10 @@ A GPS trail reveals where someone lives, works and runs every day.
 14. Monetisation (step 30): whether there is a Pro tier at launch; safety and privacy features are never paid.
 15. Visual identity: **decided 2026-12-01**, "Truck Art" palette (indigo, magenta, marigold, turquoise) and the
     "Compass Q" mark (`docs/redesign-prompts.md`); the owner chose dark + light following the system setting (R1).
+16. Player profiles (step 37, owner 2026-12-06): tapping a player anywhere opens their profile (territories, stats,
+    activities). **Open**: which of their activities others see: a per-activity public / private option (and its
+    default) vs the feed's rules, and whether a public activity may ever show its route.
 
 ---
 
-**Last Updated**: 2026-12-03
+**Last Updated**: 2026-12-06

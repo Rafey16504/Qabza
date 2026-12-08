@@ -247,7 +247,7 @@ Qabza/
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +
 │                            #   posts/NN-*.md (+ .txt to paste) + media/<post>/ (carousel script, out/ slides)
 ├── fixtures/gpx/            # synthetic Lahore routes (straight line, closed loop, figure-eight), from scripts/gpx_fixtures.py
-├── scripts/                 # Python (stdlib) scripts for repeated chores (CLAUDE.md rule 5): emu_ui.py, gpx_fixtures.py, gpx_playback.py,
+├── scripts/                 # Python (stdlib) scripts for repeated chores (CLAUDE.md rule 5): emu_ui.py, gpx_fixtures.py, gpx_playback.py, phone_mock.py,
 │                            #   seed_territories.py (local fake city), seed_history.py (Profile worst-case data),
 │                            #   brand_icons.py (app icon, adaptive layers, splash, iOS icon from one geometry),
 │                            #   field_report.py (field-test recording quality + capture per activity, no coordinates),
@@ -272,4 +272,4 @@ apps/server/       # Hono API, only if capture processing outgrows Postgres func
 
 ---
 
-**Last Updated**: 2026-12-07
+**Last Updated**: 2026-12-09

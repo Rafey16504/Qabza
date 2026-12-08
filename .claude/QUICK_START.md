@@ -77,7 +77,9 @@ python scripts/emu_ui.py list|tap|type|screenshot|wait   # drive the emulator by
                                                      #   exits 2 while an animation keeps the screen busy: use screenshot)
 python scripts/emu_ui.py sign-in EMAIL               # LOCAL only: welcome → code from Mailpit → signed in
 python scripts/gpx_fixtures.py                      # regenerate fixtures/gpx/*.gpx (synthetic Lahore routes, 1 fix/s)
-python scripts/gpx_playback.py fixtures/gpx/<f>.gpx # play a GPX into the emulator GPS in real time (--speed, --max-s)
+python scripts/gpx_playback.py fixtures/gpx/<f>.gpx # play a GPX into the emulator GPS in real time (--speed, --max-s;
+                                                     #   --phone [--keep-mock] for a USB phone)
+python scripts/phone_mock.py prep|restore            # USB phone mock setup / cleanup (not reliable for recordings, see below)
 python scripts/seed_territories.py [--me EMAIL]      # LOCAL only: fake Lahore city (200 players) + territory rebuild
 python scripts/seed_territories.py --clear          # remove seeded players (do this before test:db / test:integration)
 python scripts/seed_history.py --email EMAIL [--long-name --cells N]  # LOCAL only: worst-case Profile data (1,284 activities)
@@ -183,8 +185,13 @@ npm run android                  # dev build on the phone (Metro over USB via ad
 adb install -r <preview>.apk     # preview build talks to the cloud: recordings upload over mobile data, no cable needed
 ```
 A dev build against the local stack needs `adb reverse tcp:54321 tcp:54321` and `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`
-(not `10.0.2.2`, which is emulator-only). `adb emu geo fix` and `gpx_playback.py` are emulator-only: on the phone, real
-walks only (a mock-location app works, but anti-cheat drops mocked fixes by design: use it once to check that).
+(not `10.0.2.2`, which is emulator-only). `adb emu geo fix` is emulator-only; on the phone use the method below
+(anti-cheat drops mocked fixes by design).
+
+**Don't test recordings with mock GPS on the phone** (tried 2026-12-09): even with all three providers mocked, airplane
+mode and Location toggled off and on, the real position still reached the trail a few minutes in. With Location off for the whole run, mocked fixes are
+blocked too ("GPS lost", 0 m). Use the emulator for
+simulated routes and the phone for real walks only. `phone_mock.py restore` cleans up the phone after an attempt.
 `adb shell input keyevent KEYCODE_SLEEP` / `KEYCODE_WAKEUP` lock and wake it.
 
 ## iPhone (no Mac)
@@ -205,4 +212,4 @@ app's entitlements here). Apple Health (step 29) needs the `@kingstinct/react-na
 
 ---
 
-**Last Updated**: 2026-12-07
+**Last Updated**: 2026-12-09
