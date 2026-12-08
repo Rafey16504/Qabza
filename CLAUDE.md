@@ -144,8 +144,9 @@ Do the updates in the same turn the work is completed, without waiting to be ask
 ### 3. Git
 
 - Claude may commit, push, open PRs and merge them when the user asks for it: one branch per
-  step from the latest `main`, a `docs/graphify` refresh (when the owner runs one) as its own commit, and only files the
-  step changed (never the user's unrelated files).
+  step from the latest `main`, and only files the step changed (never the user's unrelated files).
+- Graphify changes (`docs/graphify`, its scripts and skill) all go on the one `graphify` branch, the graph as its own
+  commit.
 - Never force-push, rewrite pushed history, or skip hooks.
 - Do merge commits instead of squash merging.
 
@@ -173,4 +174,4 @@ Do the updates in the same turn the work is completed, without waiting to be ask
 
 ---
 
-**Last Updated**: 2026-12-07
+**Last Updated**: 2026-12-09

@@ -33,3 +33,7 @@ __pycache__/
 
 # iPhone builds downloaded from the ios-unsigned workflow (xtool installs them)
 .ios-build/
+
+# graphify: local cache and dated backups (the graph itself is committed)
+docs/graphify/cache/
+docs/graphify/20*/

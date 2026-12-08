@@ -10,17 +10,25 @@ tokens and runs only when the user asks for it by name).
 
 ## Steps
 
-1. Check the branch with `git status --short`. Never commit the graph on `main`: if you're on `main`, ask whether to
-   refresh on the current step's branch or on a new `chore/graphify-refresh` branch from the latest `main`.
+1. Switch to the one dedicated `graphify` branch and merge the latest `main` into it (`git fetch`, `git switch
+   graphify`, `git merge origin/main`), so the graph matches today's code. Every graphify change (graph, repair
+   script, this skill) is committed there: never on `main`, a step branch or a new branch. If uncommitted work blocks
+   the switch, ask first. Don't delete the branch when its PR is merged.
 2. Run the update from the repo root (it takes up to ~3 minutes):
    ```bash
    GRAPHIFY_OUT=docs/graphify graphify update . --force
    ```
    `--force` saves the graph even when it shrinks (code was deleted).
-3. Run `git status --short docs/graphify`. If nothing changed, say the graph is already current and stop.
-4. Commit only `docs/graphify/` as its own commit (`chore: refresh knowledge graph`, ending with the Co-Authored-By
+3. Always follow it with the repair script (no LLM), which restores markdown heading nodes and removes the
+   placeholder nodes left by `@qabza/shared` imports:
+   ```bash
+   python scripts/graphify_fix.py
+   ```
+   It exits non-zero if a shared symbol can't be matched to its definition: tell the user which.
+4. Run `git status --short docs/graphify`. If nothing changed, say the graph is already current and stop.
+5. Commit only `docs/graphify/` as its own commit (`chore: refresh knowledge graph`, ending with the Co-Authored-By
    line). Never mix it into a feature commit or stage other files with it.
-5. Tell the user what changed (the node and edge counts from `docs/graphify/GRAPH_REPORT.md`), and whether the
+6. Tell the user what changed (the node and edge counts the repair script printed), and whether the
    branch still needs a push or PR.
 
 ## When to suggest it

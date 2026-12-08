@@ -86,6 +86,7 @@ python scripts/seed_history.py --email EMAIL [--long-name --cells N]  # LOCAL on
 python scripts/seed_history.py --email EMAIL --clear [--name NAME]     # remove it (and restore the display name)
 python scripts/brand_icons.py [--check]              # render app icon / adaptive layers / splash / iOS icon (docs/DESIGN.md §8)
 python scripts/field_report.py --email EMAIL [--last N]   # LOCAL only: gaps, accuracy, speeds vs anti-cheat, flags, capture per activity
+python scripts/graphify_fix.py [--check]            # after any graphify run: markdown heading nodes + drop @qabza/shared placeholders
 python scripts/skin_patterns.py [--check]           # render territory skin tiles into apps/mobile/assets/skins (docs/DESIGN.md §2)
 python scripts/eas_env_sync.py [--env NAME] [--dry-run]  # public env (cloud Supabase + apps/mobile/.env) → EAS environments
 python scripts/eas_env_sync.py --github [--dry-run]     # same EXPO_PUBLIC_* values → GitHub repo variables (ios-unsigned)
