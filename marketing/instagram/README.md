@@ -10,9 +10,9 @@ shorter and lead with the running and walking side.
 
 | # | File | Status | Media | Posted |
 |---|---|---|---|---|
-| 1 | `posts/01-the-idea.md` | Draft | 6-slide carousel, `media/01-the-idea/out/` | — |
-| 2 | `posts/02-the-thinking.md` | Draft | 9-slide carousel, the LinkedIn post 2 slides | — |
-| 3 | (next) | Idea | Screens, see `../linkedin/README.md` "What post 3 will show" | — |
+| 1 | `posts/01-the-idea.md` | Posted | 6-slide carousel, `media/01-the-idea/out/` | date not noted |
+| 2 | `posts/02-the-thinking.md` | Posted | 9-slide carousel, the LinkedIn post 2 slides | date not noted |
+| 3 | `posts/03-first-look.md` | Ready to post | 7-slide carousel, `media/03-first-look/out/` | — |
 
 After posting, set the date, paste the final caption into the post's file, and add likes / comments / saves under
 "How it did". What's held back for later posts is listed once, in `../linkedin/README.md`.
@@ -21,8 +21,9 @@ After posting, set the date, paste the final caption into the post's file, and a
 
 - **Each post has a `.txt` next to its `.md`**: open it in Notepad, select all, copy, paste into Instagram. Plain text
   only: no `**markdown**` and no Unicode bold (screen readers spell it out letter by letter).
-- **Every post needs media.** Slides are 1080x1350 (4:5), drawn by a script in `media/<post>/` with the same look as
-  the LinkedIn carousels; reuse a LinkedIn carousel's PNGs when it already exists (upload PNGs, not the PDF).
+- **Every post needs media.** Slides are 1080x1920 (9:16, phone shape), drawn by a script in `media/<post>/` with the
+  same look as the LinkedIn carousels (reuse their drawings and wording, re-rendered tall). Keep text and drawings in the
+  middle 1080x1440: the feed crops carousels to 3:4.
 - **Alt text for every slide**, written in the post's `.md` (Advanced settings → Accessibility).
 - Links in captions don't work on Instagram: point to the bio instead.
 - Same content rules as LinkedIn: no real locations or recognisable streets, no made-up numbers, screenshots that
@@ -30,4 +31,4 @@ After posting, set the date, paste the final caption into the post's file, and a
 
 ---
 
-**Last Updated**: 2026-12-06
+**Last Updated**: 2026-12-09

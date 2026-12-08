@@ -1,6 +1,6 @@
 # Post 2: the thinking behind it
 
-**Status**: Draft · **Media**: carousel `../media/02-architecture/out/qabza-post-2-carousel.pdf` (upload as a document;
+**Status**: Posted (the text was edited when posting; the copy below is the draft) · **Media**: carousel `../media/02-architecture/out/qabza-post-2-carousel.pdf` (upload as a document;
 title it "How do you turn a walk into a game?"). Screens wait for post 3.
 
 ## Text

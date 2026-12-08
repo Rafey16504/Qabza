@@ -1,4 +1,4 @@
-"""Render the Instagram post 1 carousel (the idea behind Qabza): 6 slides, 1080x1350 (4:5), as PNGs.
+"""Render the Instagram post 1 carousel (the idea behind Qabza): 6 slides, 1080x1920 (9:16, phone), as PNGs.
 
 Reuses the drawing helpers and look of the LinkedIn post 2 carousel. No app screenshots and no real places.
 Uses headless Chrome for rendering.
@@ -20,6 +20,9 @@ _SRC = ROOT / "marketing/linkedin/media/02-architecture/make_carousel.py"
 _spec = importlib.util.spec_from_file_location("li_carousel", _SRC)
 li = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(li)
+
+# Phone shape (9:16). Content sits in the middle 1080x1440 so the feed's 3:4 crop cuts no text or drawing.
+li.CSS += "@page{size:1080px 1920px}.s{height:1920px;padding:300px 60px 300px}"
 
 MINE, OTHERS, GOLD, MUTED = li.MINE, li.OTHERS, li.GOLD, li.MUTED
 
@@ -70,7 +73,7 @@ def d_take_back():
 
 SLIDES = [
     ("QABZA · BUILDING IN PUBLIC", "What if your run won you land?",
-     "I'm building a game played on real streets.", li.d_cover, "swipe →"),
+     "I'm building an app that puts real streets up for grabs.", li.d_cover, "swipe →"),
     ("THE PROBLEM", "Motivation doesn't last",
      "Streaks break. Step goals get boring. After a few weeks, most fitness apps are a log of numbers.",
      d_streak, ""),
@@ -80,7 +83,7 @@ SLIDES = [
      "Run a lap around a park and everything inside it is yours too.", d_loop, ""),
     ("THE CATCH", "Others want it too",
      "If someone runs through your ground after you, it's theirs. Then it's your move.", d_take_back, ""),
-    ("COMING SOON", "Pakistan first",
+    ("WHAT'S NEXT", "Coming soon",
      "I'll share the whole build here, and test it on my own runs once it's ready.", li.d_end,
      "QABZA · Claim your city"),
 ]
@@ -103,7 +106,7 @@ def main():
     for i, s in enumerate(SLIDES):
         f = build / f"slide{i + 1}.html"
         f.write_text(li.page(slide_html(i, s)), encoding="utf-8")
-        li.chrome(f"--screenshot={out / f'slide-{i + 1:02d}.png'}", "--window-size=1080,1350", f.as_uri())
+        li.chrome(f"--screenshot={out / f'slide-{i + 1:02d}.png'}", "--window-size=1080,1920", f.as_uri())
     print(f"{len(SLIDES)} PNGs in {out.relative_to(ROOT)}")
 
 

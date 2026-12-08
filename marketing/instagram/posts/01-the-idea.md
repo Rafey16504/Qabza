@@ -1,6 +1,6 @@
 # Post 1: the idea
 
-**Status**: Draft · **Media**: carousel, 6 slides `../media/01-the-idea/out/slide-01.png` … `slide-06.png` (4:5, upload in
+**Status**: Posted · **Media**: carousel, 6 slides `../media/01-the-idea/out/slide-01.png` … `slide-06.png` (9:16, upload in
 order). Same story as LinkedIn post 1, which was text only; Instagram needs pictures, so the idea is drawn as slides.
 
 ## Caption
@@ -20,13 +20,13 @@ You go out and move, and the ground you cover on the real map becomes yours. Clo
 
 The catch: other people are out there claiming the same streets. If someone runs through your area after you, it's theirs. Then it's your move.
 
-I'm building it for Pakistan first. I'll share the whole journey here, and once it's ready you'll see me out there testing it on my own runs.
+I'll share the whole journey here, and once it's ready you'll see me out there testing it on my own runs.
 
 Swipe through for the idea 👉
 
 Would you play this? Tell me below 👇
 
-#Qabza #BuildInPublic #Fitness #Running #Walking #Cycling #FitnessMotivation #Pakistan #GameDev #AppDevelopment
+#Qabza #BuildInPublic #Fitness #Running #Walking #Cycling #FitnessMotivation #FitnessApp #RunningCommunity #AppDevelopment
 ```
 
 ## Alt text (Advanced settings → Accessibility, per slide)
@@ -36,7 +36,7 @@ Would you play this? Tell me below 👇
 3. "Move, and the ground is yours": a grid with the squares along a winding path filled in pink.
 4. "Close a loop, claim the inside": a loop of pink squares with everything inside it filled.
 5. "Others want it too": a pink strip you claimed, then another player's teal line cutting across it.
-6. "Pakistan first": coming soon, Qabza, claim your city.
+6. "Coming soon": Qabza, claim your city.
 
 ## How it did
 
