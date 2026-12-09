@@ -25,7 +25,7 @@ Travel along any path, even without closing a loop. The recorded GPS trail is **
 corridor becomes your territory. A 2 km straight walk captures a continuous 2 km strip (option A, chosen over
 capturing separate zones with gaps).
 
-- Corridor width: **20 m total (10 m each side)** to start. Test 30 m and 40 m as alternatives.
+- Corridor width: **20 m total (10 m each side)** today; the owner plans a narrower one (10 or 5 m, step 54).
 - Not wider by default: two people on opposite sides of a building must not overlap by accident. Reward real
   exploration, not accidental acquisition.
 - Rewards exploring new places.
@@ -36,15 +36,21 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - The backend detects closed loops anywhere in the route (not only start = end), validates the polygon (handles
   self-intersections and GPS drift) and measures its area.
 - Several loops in one activity give several areas; adjoining ones merge into one territory.
-- The parts of the route outside any loop still earn corridor territory.
+- **A loop earns the area it encloses, without the corridor's padding (step 41, owner 2026-12-09)**: the trail along
+  a loop earns no strip outside it. Trail that belongs to no loop (the way to and from it, spurs) keeps its full
+  corridor; "belongs to a loop" = within the corridor's half-width (10 m) of it, so a tail's corridor stops where it
+  meets the loop. Any loop counts, however small (owner's call, even when its plain corridor would have been bigger).
+  Laps of the same track claim the area once; GPS drift between laps only trims the loop's inner edge (it follows the
+  innermost lap), never grows it. One function (`private.capture_area`) gives the area for capture and for planned
+  routes; territory captured before step 41 keeps its strip.
 - Rewards enclosing large areas. **No cap** on loop size or capture time (step 10, owner's call): a huge loop just
   takes the worker longer, the app shows the activity as saved meanwhile.
 - **Decided (step 9)**: a loop closes where the cleaned route comes back within **20 m** of itself (or crosses
   itself). **Pauses and gaps (step 40, owner 2026-12-09)**: a pause or a signal gap is bridged with a straight line
   when the player resumes within **30 m** (`pause_join_distance_m`) of where they stopped, so a loop with a pause in it
   still closes; resumed farther away, nothing is bridged. Never bridged across fixes dropped as cheating (vehicle
-  stretch, impossible step, mocked fix, phone_vehicle segment). **No minimum loop size**: a loop too small to enclose anything beyond
-  its own corridor simply earns the corridor (`min_loop_area_m2` stays as a knob, 0). Enclosed area is recorded per
+  stretch, impossible step, mocked fix, phone_vehicle segment). **No minimum loop size** (`min_loop_area_m2` stays as
+  a knob, 0): a loop is found when its 20 m closing band leaves a hole, and then counts with its own area only. Enclosed area is recorded per
   activity (`activities.loop_area_m2`).
 - **Standing still earns nothing (step 26b-4 item 10, 2026-12-09)**: inside each cleaned piece, a fix within its
   accuracy radius (clamped to **5–15 m**, `jitter_min_radius_m` / `jitter_max_radius_m`) of the last kept fix is jitter
@@ -58,7 +64,7 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   100k requests a month, then about $2 per 1,000; it sends Mapbox the leg's two planned points, never a recorded
   trail. It sits behind a provider-neutral `RoutingProvider`, so a self-hosted router on OSM Pakistan can replace it
   when usage nears the free tier. A leg that can't be snapped is drawn straight and the player is told.
-- While drawing, the server projects the capture: the same corridor + loop maths on the planned line against today's
+- While drawing, the server projects the capture: the same area rule (and 50 m minimum) on the planned line against today's
   ownership (new / taken / already mine), zones left out, nothing written. Projections are honest estimates: the
   real capture depends on the GPS trail actually recorded.
 - Saved routes are owner-only, cut by privacy zones like trails (at save and when a zone is added), max 200 per
@@ -278,8 +284,8 @@ A GPS trail reveals where someone lives, works and runs every day.
 3. ~~Internal grid~~ **Decided (step 8)**: no `h3` on Supabase, so a square grid of **10 m cells in EPSG:6933**
    (global equal-area metres, true scale at 30°N), keyed by integer `(cx, cy)`; a cell is covered when its centre
    lies in the captured area.
-4. Final corridor width after field tests (20 / 30 / 40 m). Loop closure starts at 20 m with no minimum loop area
-   (step 9); revisit both after field tests.
+4. Corridor width: the owner plans to make it **narrower** than 20 m (e.g. 10 or 5 m; step 54, decision first).
+   Loop closure starts at 20 m with no minimum loop area (step 9, confirmed in step 41).
 5. Activity types: are cycling captures weighted differently from walking and running?
 6. Mapbox street coverage on Pakistani streets (field check); when to move to MapLibre if MAU grows.
 7. ~~Social layer~~ **Decided (step 24)**: friends by invite code, weekly + all-time boards by everyone / friends /

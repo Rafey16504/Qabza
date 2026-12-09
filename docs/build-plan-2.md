@@ -15,18 +15,19 @@ them, they show real streets).
 | 2 | 52 | Android shows no recording notification (bug) | |
 | 3 | 26b-4 item 10 | Standing still claims land (game-breaking) | |
 | 4 | 41 | A closed loop earns the loop, not the strip outside it; laps count once | loose ends |
-| 5 | 42 | Live number includes loops; haptic + notification when one closes | |
-| 6 | 43 | Territory borders overlap; stale area chip | |
-| 7 | 46 | Ask for screen-off recording once; territory on the recording map | |
-| 8 | 53 | Push notifications don't arrive (Android + iOS) | paid Apple account |
-| 9 | 51 | Rival count is wrong; rivals screen | what it shows |
-| 10 | 36 | Offline use and "something is wrong" screens | |
-| 11 | 47 | Walk + run mode; sprints aren't vehicles | yes |
-| 12 | 44 | Close a loop with a second activity | yes |
-| 13 | 45 | Removing a privacy zone gives the territory back | yes |
-| 14 | 49, 48, 50 | Pace on lock screen / notification; step count; voice directions | some |
-| 15 | 37, 39, 38 | Player profiles and patches; pins; area units | some |
-| 16 | 33, 34, 35, 32 | Colours; globe; free-hand routes; INTVL study | some |
+| 5 | 54 | Narrower trail corridor (10 or 5 m?) | width |
+| 6 | 42 | Live number includes loops; haptic + notification when one closes | |
+| 7 | 43 | Territory borders overlap; stale area chip | |
+| 8 | 46 | Ask for screen-off recording once; territory on the recording map | |
+| 9 | 53 | Push notifications don't arrive (Android + iOS) | paid Apple account |
+| 10 | 51 | Rival count is wrong; rivals screen | what it shows |
+| 11 | 36 | Offline use and "something is wrong" screens | |
+| 12 | 47 | Walk + run mode; sprints aren't vehicles | yes |
+| 13 | 44 | Close a loop with a second activity | yes |
+| 14 | 45 | Removing a privacy zone gives the territory back | yes |
+| 15 | 49, 48, 50 | Pace on lock screen / notification; step count; voice directions | some |
+| 16 | 37, 39, 38 | Player profiles and patches; pins; area units | some |
+| 17 | 33, 34, 35, 32 | Colours; globe; free-hand routes; INTVL study | some |
 | Any time | 26b-2, 26b-3, 26b-4 (rest) | Field test, owner-only checks, phone fixes | |
 | Deferred | 30, 31 | Pro tier, store release | |
 
@@ -122,12 +123,27 @@ Also: the minimum a loop must enclose (`min_loop_area_m2` is 0; 26b-4 item 8 sho
 - Update docs/game-design.md §2 (tell me what changed).
 ```
 
+### Step 54: Narrower trail corridor (decision first)
+```
+Owner (2026-12-09, from step 41): the trail corridor is 20 m (10 m each side, capture_config.corridor_half_width_m);
+make it narrower, e.g. 10 m or 5 m total. Decide with me first: the width (per activity type or one for all), and
+what it does with GPS accuracy (5 m total is about one 10 m cell wide: a cell counts by its centre, so a thin corridor
+claims a broken line of cells unless the grid or the cell rule changes). Show me what a 1 km walk, a 1 km run along a
+road and one loop with a tail would claim at 20 / 10 / 5 m (pgTAP fixtures, numbers only), then build:
+- One config value (`corridor_half_width_m`); step 41's tail rule uses the same half-width ("within the half-width of
+  a loop" = on the loop), so check tails still meet the loop.
+- `claimEstimate.ts` reads the same width (`recorderConfig`); `project_route_capture` follows automatically.
+- Territory already captured stays as it is. Update docs/game-design.md §2 and open question 4.
+```
+
 ### Step 42: Live number includes loops; haptic and notification when a loop closes
 ```
 While recording, finishing a loop doesn't change the number: it showed about 2 ha, then 4–5 ha after saving. The live
 estimate (`claimEstimate.ts`) counts only the corridor. Needs steps 40 and 41 (same rules on the phone).
 - Detect closed loops on the phone with the server's rules (closing distance, minimum area, pause joining) and add the
-  enclosed cells to the estimate. Still labelled an estimate; the server decides. Privacy zones: subtract the player's
+  enclosed cells to the estimate. Step 41's area rule too (`private.capture_area`): a loop earns only what it encloses,
+  trail within the corridor half-width of a loop earns no corridor, other trail keeps its corridor; drifting laps count
+  once (the loop follows the innermost lap). Mirror it and test it against the same fixtures. Still labelled an estimate; the server decides. Privacy zones: subtract the player's
   own zones so the number doesn't promise land they can't get.
 - Cheap enough for a long activity: incremental, not recomputed from all points each second; works with the screen off
   (the background task), not only while the record screen is open.
@@ -196,6 +212,10 @@ export, docs/game-design.md §5.
   two apart every second: the live estimate stays 0 m², and after Save the summary shows nothing claimed and the inbox
   says "too short". Then a short real walk (≥ 50 m, e.g. `straight-line.gpx` at 1×): the estimate turns on after ~50 m
   and the capture claims the corridor; a walk with a 2-minute wait at one spot claims no more than without it.
+
+- Step 41: on the emulator, record `closed-loop.gpx` at 1× as a walk: the summary's claimed area is about the loop's
+  area (no ~10 m strip outside it on the map); a walk with a tail to the loop still shows the tail's corridor. On the
+  Routes screen, a drawn square loop projects about its enclosed area, and a route under 50 m projects nothing.
 
 ## Phase B: Recording
 
@@ -500,7 +520,9 @@ keeping the project rules (theme tokens, strings in en.ts, RTL-safe, reduced mot
    auto name ("Route 2.35 km" then "2.35 km"). When a route is selected the map strip doesn't fit the route to view.
 8. "Loop closed" shows for a drawn route whose capture adds no loop area (2.35 km route → 4.72 ha ≈ the 20 m corridor
    only): a tiny self-overlap at a snapped leg's start counts as a loop. Only say "Loop closed" when the loop adds area
-   (≥ the minimum loop area), in `project_route_capture` / save_route's `loop_closed`.
+   (≥ the minimum loop area), in `project_route_capture` / save_route's `loop_closed`. (Step 41: the owner chose that
+   any loop counts with its own area and no outer strip, so a found loop now always changes the projection; recheck
+   whether this route still shows a spurious loop after step 54.)
 9. Toggle rows (`ToggleRow`, "Snap to paths", Routes' "My routes" / "Territory"): tapping the label does nothing, only
    the small switch toggles. Make the whole row the touch target (one accessible switch).
 10. **Standing still claims land (game-breaking)**: a 1:41 recording without moving (distance 0 m) was captured as
@@ -593,6 +615,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   (`private.jitter_kept`: fix within its accuracy, clamped 5–15 m, of the last kept one) and returns nothing under
   `capture_config.min_capture_distance_m` (50 m) → inbox `too_short` (existing reason, no new enum). Phone mirror in
   `claimEstimate.ts`. Migration 26 needs `db push`; older pgTAP fixtures were lengthened past 50 m. JS-only on the app.
+- Step 41 (2026-12-09): capture area = `private.capture_area(lines, loops, half-width)`: loops (any size, no outer strip)
+  + corridor of trail farther than the half-width from any loop; zones cut after. Used by `capture_cells` (through
+  `trail_capture`, one `clean_trail` run) and `project_route_capture` (which now also projects nothing under 50 m).
+  Drifting laps: loop = innermost lap. Migration 27 needs `db push`; old territory unchanged. App unchanged (the
+  estimate is corridor-only until step 42, amended). New step 54: narrower corridor (decision first).
 
 ---
 

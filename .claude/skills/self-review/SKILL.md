@@ -69,8 +69,10 @@ and the phone's `trailJoin.ts` mirrors that rule. Jitter (within the accuracy ra
 inside each piece after joins, and under `min_capture_distance_m` of cleaned trail nothing is captured; capture test
 fixtures must walk ≥ 50 m, and `claimEstimate.ts` mirrors both.
 Capture SQL that walks every fix: time it on a six-hour trail (21,600 fixes) against the previous version; never
-subscript a geometry array per row in SQL (`arr[k]` on a varlena array is O(n) each: 2 s became 2 min). Loops are unioned with the corridor before
-`area_cells`, and `activities.loop_area_m2` is rewritten identically on re-runs; area assertions allow for the
+subscript a geometry array per row in SQL (`arr[k]` on a varlena array is O(n) each: 2 s became 2 min). The capture area comes only from
+`private.capture_area` (loops with no outer strip + corridor of trail farther than the half-width from any loop; zones cut
+after, never before), shared with `project_route_capture` (same 50 m minimum); laps are tested with drift (the loop
+follows the innermost lap, no ring outside); `activities.loop_area_m2` is rewritten identically on re-runs; area assertions allow for the
 half-cell edge bias of centre sampling on grid-aligned fixtures.
 Capture worker: jobs run in `ended_at` order and defer (try-locks, never wait) on earlier nearby jobs or held
 regions; status changes only in the worker; pgTAP scopes cells/jobs to its own activities, since pg_cron commits
@@ -227,6 +229,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-09: Capture area = `capture_area` (no strip outside loops), shared with projection; drifting laps (step 41).
 - 2026-12-09: Jitter + minimum distance in clean_trail, fixtures ≥ 50 m, worst-case timing of per-fix SQL (26b-4 item 10).
 - 2026-12-09: Android recording notice: channel importance is fixed at creation, public lock-screen text, permission before Start (step 52).
 - 2026-12-09: Pause/gap joins: what may and may not be bridged, phone mirror of the rule (step 40).

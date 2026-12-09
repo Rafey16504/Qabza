@@ -109,8 +109,9 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   Log error codes only, never payloads.
 - **The grid is 10 m squares in EPSG:6933** (`private.grid_srid()` / `grid_cell_size_m()`), keyed by integer
   `(cx, cy)`; a cell is covered when its centre is inside the area. Turn any area into cells with
-  `private.area_cells`, and change ownership only through `private.capture_activity` (corridor + loops, one cell set per
-  activity), which applies one function per contest rule: `claim_unclaimed_cells`, `keep_own_cells`, `contest_cells`.
+  `private.area_cells`, and change ownership only through `private.capture_activity` (one cell set per activity, its area
+  from `private.capture_area`: loops without an outer strip + the corridor of trail farther than the half-width from
+  any loop; zones cut after), which applies one function per contest rule: `claim_unclaimed_cells`, `keep_own_cells`, `contest_cells`.
   A pause or gap joins only through `private.clean_trail` (resumed within `pause_join_distance_m`, nothing dropped as
   cheating between; upload records dropped runs in `activities.trail_cuts_ms`); the phone mirrors it in `trailJoin.ts`.
   After joins, `clean_trail` drops standing jitter (`private.jitter_kept`) and returns nothing under
@@ -159,8 +160,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   labelled and spoken as an estimate.
 - **Planned routes** (`features/routes`, `public.routes`): owner-only, written only through `save_route` /
   `rename_route` (definer in `private`, `auth.uid()` rows), deleted by RLS; `prepare_route` cuts zones at insert and a
-  `privacy_zones` trigger cuts saved routes. Corridor + loop maths live once in `private.line_corridor` / `line_loops`
-  (capture and `project_route_capture` both call them). Snapping goes through `RoutingProvider` (`routing.ts`); only
+  `privacy_zones` trigger cuts saved routes. Corridor + loop maths live once in `private.line_corridor` / `line_loops` /
+  `capture_area` (capture and `project_route_capture` both call them; the projection applies the 50 m minimum too). Snapping goes through `RoutingProvider` (`routing.ts`); only
   `mapboxDirections.ts` calls the Directions API. The followed route lives on the phone (`qabza.followRoute`) and is
   cleared on sign out. Auto-built loops (`autoLoop.ts`, pure, injected `path` / `project`) route a few candidates through
   `RoutingProvider.path` (tuning in `autoLoopConfig`) and score only those with `project_route_capture`: never dozens.
