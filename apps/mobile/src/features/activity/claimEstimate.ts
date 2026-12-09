@@ -2,6 +2,7 @@ import type { ActivityType } from '@qabza/shared';
 
 import { recorderConfig } from './recorderConfig';
 import type { StatPoint } from './stats';
+import { continuesTrail } from './trailJoin';
 
 // The live "claim estimate": roughly what the corridor alone would cover, counted on the same kind of grid the server
 // uses (10 m cells in EPSG:6933, a cell counts when its centre is inside the corridor). It is only an estimate, shown
@@ -40,14 +41,13 @@ export interface ClaimEstimator {
 }
 
 /**
- * Counts grid cells whose centre lies within the corridor half-width of the trail. Like the live distance, it skips
- * inaccurate fixes, never bridges a pause (segment change) and draws no line across an impossible jump.
+ * Counts grid cells whose centre lies within the corridor half-width of the trail. It skips inaccurate fixes, bridges a
+ * pause or gap only when resumed close by (trailJoin.ts) and draws no line across an impossible jump.
  */
 export function createClaimEstimator(type: ActivityType): ClaimEstimator {
   const cells = new Set<string>();
   const cell = recorderConfig.estimateCellSizeM;
   const half = recorderConfig.estimateCorridorHalfWidthM;
-  const maxSpeedMps = recorderConfig.maxPlausibleSpeedMps[type];
   let anchor: (StatPoint & { x: number; y: number }) | null = null;
 
   const cover = (a: { x: number; y: number }, b: { x: number; y: number }) => {
@@ -70,10 +70,11 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
         if (point.accuracyM === null || point.accuracyM > recorderConfig.displayAccuracyCutoffM)
           continue;
         const projected = { ...point, ...project(point) };
-        if (anchor?.segment === point.segment) {
+        if (anchor) {
           const dtS = (point.tsMs - anchor.tsMs) / 1000;
           const stepM = Math.hypot(projected.x - anchor.x, projected.y - anchor.y);
-          if (dtS > 0 && stepM / dtS <= maxSpeedMps) cover(anchor, projected);
+          if (continuesTrail(stepM, dtS, anchor.segment === point.segment, type))
+            cover(anchor, projected);
         }
         anchor = projected;
       }

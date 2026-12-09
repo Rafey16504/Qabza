@@ -32,6 +32,11 @@ them, they show real streets).
 
 32 is research that amends 33–36: run it before them if you want its ideas.
 
+**Device pass per phase (owner, 2026-12-09)**: steps don't start the emulator or the phone; once a phase's last step is
+merged, one device pass checks every item in that phase's "Device check" list (each step adds its items there). Capture
+checks run on the emulator (`scripts/gpx_playback.py`): phone mock fixes are flagged `mocked` and dropped by design. The
+S22 suits UI, notifications, permissions and the recording flow; mocking with the owner's real position is fine.
+
 ---
 
 ## Session rules (paste at the top of every step)
@@ -51,6 +56,7 @@ failing test first. Tests must pass. Run /self-review and fix every 🔴/🟡. U
 WORK_LOG line, and append a ≤5-line handoff to "Progress". Commit on the step branch (never on main), push, open a PR,
 and merge it yourself once CI is green and /self-review is clean.
 A step marked "decision first": stop and ask me with options (and your recommendation) before building.
+No device test inside a step: add what to check on a device to the phase's "Device check" list.
 A new native module or native change bumps the app `version`. A server change needs `db push` to the cloud: tell me.
 Finish the chat with the ready-to-paste prompt for the next step in the "Order" table: one code block holding this
 Session rules block (with <N> filled in) followed by that step's prompt, including any amendments this step made.
@@ -154,6 +160,13 @@ Questions for me: the time window, whether walk and run mix (and cycle), and how
 (a "loop open: finish it within 24 h" line in the summary and on the recording map, showing the gap).
 Then: server rule + pgTAP (order independence, re-runs, privacy zones, one activity closing two open ones), the live
 estimate, docs/game-design.md.
+Owner addition (2026-12-09): also close against my existing territory, not only an earlier trail. If a new activity
+starts and ends on (or within the join distance of) land I already hold and, together with that land, fences off an
+area, the area inside is enclosed and claimed by the new activity. Decide with me: whether "my territory" means cells
+I hold now (so land another player took breaks the fence) or only cells from my recent activities, any limit on the
+enclosed size, and whether other players' cells inside are taken (most recent claim wins) or left alone. pgTAP: fence
+made of old territory + new trail encloses; a fence with a gap doesn't; taken land in the fence; zones.
+Ask me what to do before implementing anything (timing and feasibility of all mentioned in this step)
 ```
 
 ### Step 45: Removing a privacy zone gives the territory back (decision first)
@@ -166,6 +179,12 @@ the add and remove confirmations. Territory already removed before this step can
 Then: migration + pgTAP (restore, taken by another meanwhile, overlapping zones, account deletion), territory rebuild,
 export, docs/game-design.md §5.
 ```
+
+### Phase A device check (after its last step)
+- Step 40: on the emulator, record `closed-loop.gpx` at 1× as a walk, Pause about halfway, wait a minute, Resume at the
+  same spot, play the rest: the summary shows loop area (not only the ~20 m corridor), the live estimate doesn't drop
+  at the resume, the drawn trail is one line. Repeat resuming ~100 m further on (`adb emu geo fix`): no loop, the
+  trail is two lines.
 
 ## Phase B: Recording
 
@@ -549,6 +568,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
 
 - Plan 2 (2026-12-09): written from the owner's real-use notes. Carried over: push fails on the preview build (26b-4
   item 3), step 31's Play Health Connect declaration must list exercise routes, cloud Disk IO fix is in (migration 24).
+- Step 40 (2026-12-09): `clean_trail` joins a pause/gap resumed within `capture_config.pause_join_distance_m` (30 m),
+  never across motion/step drops or upload cuts (`activities.trail_cuts_ms`, new; pre-step-40 rows with mock or
+  phone_vehicle flags never join). Phone mirror: `trailJoin.ts` (estimate + drawn trail). Migration 25 needs `db push`;
+  then the owner's paused walk can be re-run with `private.requeue_capture` (ask first). Step 44 got an owner addition:
+  close a loop against existing territory.
 
 ---
 

@@ -25,6 +25,7 @@ export type Database = {
           started_at: string;
           status: Database['public']['Enums']['activity_status'];
           trail: unknown;
+          trail_cuts_ms: number[] | null;
           type: Database['public']['Enums']['activity_type'];
         };
         ComputedFields: never;
@@ -49,6 +50,7 @@ export type Database = {
           started_at: string;
           status?: Database['public']['Enums']['activity_status'];
           trail?: unknown;
+          trail_cuts_ms?: number[] | null;
           type: Database['public']['Enums']['activity_type'];
         };
         Update: {
@@ -72,6 +74,7 @@ export type Database = {
           started_at?: string;
           status?: Database['public']['Enums']['activity_status'];
           trail?: unknown;
+          trail_cuts_ms?: number[] | null;
           type?: Database['public']['Enums']['activity_type'];
         };
         Relationships: [

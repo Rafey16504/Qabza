@@ -31,6 +31,7 @@ import { useRecordOptions, writeMotionAsked } from './recordOptions';
 import { SaveActivityScreen } from './SaveActivityScreen';
 import { StartCountdown } from './StartCountdown';
 import { StartMovingChip } from './StartMovingChip';
+import { trailLines } from './trailJoin';
 import { useStartFlow } from './useStartFlow';
 
 const edgePt = spacing.lg;
@@ -147,7 +148,7 @@ export function RecordScreen() {
     );
   }
 
-  const trail = recorder.points.map((p) => ({ latitude: p.lat, longitude: p.lng }));
+  const trail = trailLines(recorder.points);
   const recording = recorder.phase === 'active' && recorder.activity?.status === 'recording';
   const idle = recorder.phase === 'idle' || recorder.phase === 'loading';
   const banner = recorder.gpsLost ? (

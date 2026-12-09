@@ -40,7 +40,10 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - Rewards enclosing large areas. **No cap** on loop size or capture time (step 10, owner's call): a huge loop just
   takes the worker longer, the app shows the activity as saved meanwhile.
 - **Decided (step 9)**: a loop closes where the cleaned route comes back within **20 m** of itself (or crosses
-  itself), never across a pause or signal gap. **No minimum loop size**: a loop too small to enclose anything beyond
+  itself). **Pauses and gaps (step 40, owner 2026-12-09)**: a pause or a signal gap is bridged with a straight line
+  when the player resumes within **30 m** (`pause_join_distance_m`) of where they stopped, so a loop with a pause in it
+  still closes; resumed farther away, nothing is bridged. Never bridged across fixes dropped as cheating (vehicle
+  stretch, impossible step, mocked fix, phone_vehicle segment). **No minimum loop size**: a loop too small to enclose anything beyond
   its own corridor simply earns the corridor (`min_loop_area_m2` stays as a knob, 0). Enclosed area is recorded per
   activity (`activities.loop_area_m2`).
 
@@ -301,4 +304,4 @@ A GPS trail reveals where someone lives, works and runs every day.
 
 ---
 
-**Last Updated**: 2026-12-06
+**Last Updated**: 2026-12-09

@@ -82,7 +82,8 @@ Strava trusted on iOS, migrations 22–23; Watches and apps on iOS; Apple sign-i
 insets; `ios-unsigned` workflow for xtool installs), and step 29b iOS extras (a recording Live Activity on the Lock
 Screen / Dynamic Island: native SwiftUI widget extension in `targets/live-activity` via `@bacons/apple-targets`, driven by
 `modules/qabza-live-activity`; opt-in saving of finished recordings to Apple Health with their routes; home widget
-deferred, it needs App Groups). Step 26b-3 (remaining on-screen checks, emulator) done; owner-only iPhone, Google sign-in and Sentry checks stay open. Next: step 40 (build plan 2); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
+deferred, it needs App Groups), and step 40 (a pause or GPS gap resumed within 30 m joins the trail, so loops close
+across it; never across anti-cheat drops; migration 25). Step 26b-3 (remaining on-screen checks, emulator) done; owner-only iPhone, Google sign-in and Sentry checks stay open. Next: step 52 (build plan 2); 30–31 deferred. Git repo on GitHub (`main`). Build order with one prompt per step is in
 `docs/build-plan-2.md` (its "Order" table says which step is next); `docs/build-plan.md` keeps the finished steps. The design is in
 `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills were carried over from an earlier Expo + Supabase project (MacroFix) and adapted; anything there that
