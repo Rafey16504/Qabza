@@ -185,6 +185,11 @@ export, docs/game-design.md §5.
   same spot, play the rest: the summary shows loop area (not only the ~20 m corridor), the live estimate doesn't drop
   at the resume, the drawn trail is one line. Repeat resuming ~100 m further on (`adb emu geo fix`): no loop, the
   trail is two lines.
+- Step 52: a fresh install of 1.4.0 on One UI (S22): the first Start asks for notifications once (not again on the next
+  Start). Allowed: while recording, "Qabza is recording" shows in the shade and on the lock screen (screen off, app in
+  the background), with no sound or vibration; tapping it from another tab or app opens the recorder; it is gone at the
+  save screen (Pause too), after Save and after sign out mid-recording; Settings → Notifications lists a "Recording"
+  channel. Refused: recording still works, no notification, the rationale doesn't return. (There is no Discard action.)
 
 ## Phase B: Recording
 
@@ -573,6 +578,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   phone_vehicle flags never join). Phone mirror: `trailJoin.ts` (estimate + drawn trail). Migration 25 needs `db push`;
   then the owner's paused walk can be re-run with `private.requeue_capture` (ask first). Step 44 got an owner addition:
   close a loop against existing territory.
+- Step 52 (2026-12-09): cause from the code: notification permission never asked before recording, and expo-location's
+  channel is silent (IMPORTANCE_LOW, private on the lock screen) with a plain launch intent. Now: rationale once in the
+  start flow (Android, `qabza.notificationsAsked`); `modules/qabza-recording-notice` re-posts the service notification on
+  channel `qabza-recording` (no sound, lock screen public, tap → `qabza://record`). App 1.4.0: needs `prebuild --clean`
+  + a new build; no server change. Step 49 should update the notice through `recordingNotice.ts`.
 
 ---
 

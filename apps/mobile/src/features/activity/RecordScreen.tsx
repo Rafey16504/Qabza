@@ -16,6 +16,7 @@ import { QabzaMap } from '@/features/map/QabzaMap';
 import { RecenterButton } from '@/features/map/RecenterButton';
 import type { MapPlannedRoute } from '@/features/map/types';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
+import { requestPushPermission } from '@/features/notifications/pushClient';
 import { useFollowedRoute } from '@/features/routes/followedRoute';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
@@ -25,9 +26,10 @@ import { BackgroundRationale } from './BackgroundRationale';
 import { GpsLostBanner } from './GpsLostBanner';
 import { KeepScreenAwake } from './KeepScreenAwake';
 import { MotionRationale } from './MotionRationale';
+import { NotificationRationale } from './NotificationRationale';
 import { requestMotionAccess } from './motionSensor';
 import { recorderEngine } from './recorder';
-import { useRecordOptions, writeMotionAsked } from './recordOptions';
+import { useRecordOptions, writeMotionAsked, writeNotificationsAsked } from './recordOptions';
 import { SaveActivityScreen } from './SaveActivityScreen';
 import { StartCountdown } from './StartCountdown';
 import { StartMovingChip } from './StartMovingChip';
@@ -44,8 +46,8 @@ function closeRecorder() {
 
 /**
  * The full-screen recorder, opened from the map's Start: live map with the trail on top, glanceable stats and big
- * controls below. Start runs location → the one-time background and motion rationales → the optional countdown →
- * recording; the save screen replaces it. Done on the summary closes it.
+ * controls below. Start runs location → the one-time background, notification and motion rationales → the optional
+ * countdown → recording; the save screen replaces it. Done on the summary closes it.
  */
 export function RecordScreen() {
   const styles = useStyles();
@@ -111,6 +113,29 @@ export function RecordScreen() {
             });
         }}
         onNotNow={() => void continueStart(pending.type, 'background')}
+      />
+    );
+  }
+
+  if (pending?.step === 'notifications') {
+    // The answer is remembered either way; the system prompt shows at most once from here.
+    const next = () => void continueStart(pending.type, 'notifications');
+    return (
+      <NotificationRationale
+        busy={asking}
+        onContinue={() => {
+          setAsking(true);
+          void writeNotificationsAsked()
+            .then(requestPushPermission)
+            .catch(() => 'blocked' as const)
+            .finally(() => {
+              setAsking(false);
+              next();
+            });
+        }}
+        onNotNow={() => {
+          void writeNotificationsAsked().finally(next);
+        }}
       />
     );
   }

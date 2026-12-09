@@ -301,7 +301,13 @@ export const ur: Strings = {
     allowAlwaysIos: 'Always',
     allowAlwaysAndroid: 'Allow all the time',
     notificationTitle: 'قبضہ ریکارڈ کر رہا ہے',
-    notificationBody: 'آپ کا راستہ ریکارڈ ہو رہا ہے۔ وقفے یا ختم کرنے کے لیے قبضہ کھولیں۔',
+    notificationBody: 'آپ کا راستہ ریکارڈ ہو رہا ہے۔ وقفے یا ختم کرنے کے لیے ٹیپ کریں۔',
+    notificationChannel: 'ریکارڈنگ',
+    notificationsTitle: 'ریکارڈنگ کا نوٹس دکھائیں؟',
+    notificationsPoints: [
+      'اینڈرائیڈ نوٹیفکیشن شیڈ اور لاک اسکرین پر ایک خاموش "قبضہ ریکارڈ کر رہا ہے" نوٹس دکھاتا ہے، تاکہ آپ ایک نظر میں اپنی سرگرمی دیکھ اور کھول سکیں۔',
+      'آپ انکار کر سکتے ہیں: ریکارڈنگ ویسے ہی چلے گی۔ بعد میں آن کرنے کے لیے سیٹنگز ← ایپس ← قبضہ ← نوٹیفکیشنز کھولیں۔',
+    ],
   },
   recordOptions: {
     title: 'ریکارڈنگ کے اختیارات',

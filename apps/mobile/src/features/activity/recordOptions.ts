@@ -69,3 +69,14 @@ export function readMotionAsked(): Promise<boolean> {
 export function writeMotionAsked(): Promise<void> {
   return writePreference(motionAskedKey, true);
 }
+
+/** Whether the notification rationale was shown before (Android: once, ahead of the first Start that needs it). */
+const notificationsAskedKey = 'qabza.notificationsAsked';
+
+export function readNotificationsAsked(): Promise<boolean> {
+  return readPreference(notificationsAskedKey, z.boolean(), false);
+}
+
+export function writeNotificationsAsked(): Promise<void> {
+  return writePreference(notificationsAskedKey, true);
+}

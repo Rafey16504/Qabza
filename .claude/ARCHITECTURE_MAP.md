@@ -42,6 +42,8 @@ Qabza/
 │       │                    #   prebuild by @bacons/apple-targets (expo-target.config.js: dark palette colours, no entitlements)
 │       ├── modules/qabza-health-intent/ # local Android-only package: turns Health Connect's privacy-policy and
 │       │                    #   permission-usage intents into qabza://legal/privacy (ReactActivityLifecycleListener)
+│       ├── modules/qabza-recording-notice/ # local Expo module (Android): re-posts expo-location's recording notification
+│       │                    #   on our quiet channel (shade + lock screen, no sound), tap → qabza://record
 │       ├── modules/qabza-motion/ # local Expo module: background motion samples (Android Activity Recognition receiver →
 │       │                    #   SharedPreferences; iOS CoreMotion history query); permission via expo-location
 │       ├── plugins/         #   our config plugins (applied by wrapping in app.config.ts): withAndroidDialogTheme (Alert accent +
@@ -69,7 +71,8 @@ Qabza/
 │           │                #   · legal/[doc] (terms | privacy, any status, modal)
 │           ├── features/
 │           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
-│           │                #   Android foreground service); recorder.ts (engine singleton, lifecycle, launch recovery);
+│           │                #   Android foreground service) + engine/recordingNotice.ts (the only qabza-recording-notice binding);
+│           │                #   startSteps.ts (start-flow order, + test), NotificationRationale (Android, once); recorder.ts (engine singleton, lifecycle, launch recovery);
 │           │                #   activityDb.ts + activityStore.ts (expo-sqlite: activities, points); recorderConfig.ts (tuning);
 │           │                #   stats / gapDetector / format (+ tests); ActivityProvider + activityContext (useActivity),
 │           │                #   useLiveTrail; RecordScreen, ActivityControls, LiveStats, ActivityTypePicker, GpsLostBanner,

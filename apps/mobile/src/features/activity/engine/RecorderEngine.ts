@@ -15,6 +15,9 @@ export interface RecorderEngine {
   start(options: { activityType: ActivityType }): Promise<void>;
   stop(): Promise<void>;
   isRunning(): Promise<boolean>;
+  /** Puts the engine's "recording" notice back as the app styles it (start does this itself; a launch that finds
+   * the engine running, restarted by the system, calls it). */
+  showNotice(): void;
   /** "Always" location. Not required to record (a foreground service / iOS background mode is enough), but it
    * keeps recording alive through more OEM battery savers, so it is asked once, at the first activity. */
   getBackgroundAccess(): Promise<BackgroundAccess>;

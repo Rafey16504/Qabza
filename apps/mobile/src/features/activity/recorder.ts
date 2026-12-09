@@ -121,7 +121,10 @@ export async function recoverActivity(): Promise<Recovery> {
     { runStartedAtMs: activity.runStartedAtMs, ...handover },
     Date.now(),
   );
-  if (running && stoppedAtMs === null) return { kind: 'running', activity };
+  if (running && stoppedAtMs === null) {
+    recorderEngine.showNotice();
+    return { kind: 'running', activity };
+  }
 
   // Interrupted: stop the engine (expo may have restarted it at launch), drop what it wrote before the player chose
   // to resume, and bank time only up to the last fix before the silence.

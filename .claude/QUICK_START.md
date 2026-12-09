@@ -42,7 +42,8 @@ need Metro. A new route needs one `npx expo start` (or `npm run dev:mobile`) in 
 routes in `.expo/types/router.d.ts` before `npm run typecheck` accepts `router.push('/new-route')`. `apps/mobile/android/` is generated (gitignored) and `npm run android` does **not** re-apply new config
 plugins to an existing one: after adding a plugin run `cd apps/mobile && npx expo prebuild -p android --clean --no-install`
 first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min. The local native modules
-`apps/mobile/modules/qabza-motion` (Kotlin + Swift) and `qabza-health-intent` (Kotlin, Android only), autolinked from
+`apps/mobile/modules/qabza-motion` (Kotlin + Swift), `qabza-health-intent` and `qabza-recording-notice` (Kotlin, Android
+only), autolinked from
 `modules/`, also need that `prebuild --clean` after they change; a build without it records fine, just without motion hints. Health Connect (`react-native-health-connect`, step 26,
 minSdk 26 via `expo-build-properties`) also needs one `prebuild -p android --clean` before the next `npm run android`;
 the emulator needs the Health Connect app (Android 14+ has it built in) to test watch sync.
