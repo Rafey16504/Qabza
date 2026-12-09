@@ -72,10 +72,10 @@ create function pg_temp.at(p_lat double precision, p_lng double precision, p_eas
 returns extensions.geography
 language sql
 as $$
-  select extensions.st_project(extensions.st_point(p_lng, p_lat, 4326)::extensions.geography, p_east_m, radians(90));
+  select extensions.st_project(extensions.st_point(p_lng, p_lat, 4326)::extensions.geography, p_east_m, radians(60));
 $$;
 
--- An activity walking east `p_steps` fixes of 1.4 m, one a second, ending `p_ago` before now.
+-- An activity walking east-north-east (off the grid's rows, so its area follows its length: step 54) `p_steps` fixes of 1.4 m, one a second, ending `p_ago` before now.
 create function pg_temp.walk(p_name text, p_owner uuid, p_lat double precision, p_lng double precision,
                              p_steps integer, p_ago interval)
 returns uuid

@@ -6,6 +6,7 @@ Format: `- YYYY-MM-DD: what was done`
 ---
 
 ## 2026-12
+- 2026-12-09: The trail corridor is now about 10 m wide (5.5 m each side, was 20 m) for every activity type, so a 1 km walk claims about 1.1 ha; tails still reach their loop, drifting laps still count once, the live estimate and tour text match.
 - 2026-12-09: A closed loop now earns only the area it encloses (no 10 m strip outside it); the way to and from a loop keeps its corridor, laps count once, and drawn routes project the same way (nothing under 50 m).
 - 2026-12-09: Standing still no longer claims land: GPS jitter is ignored and an activity under 50 m of movement claims nothing ("too short" in the inbox); the live estimate stays 0 until then.
 - 2026-12-09: Android recording notification fixed: notification permission asked once before the first recording, and the notice is quiet, shows on the lock screen and opens the recorder when tapped.

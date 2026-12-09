@@ -16,6 +16,16 @@ const walk = (n: number, segment = 0, from = 0, accuracyM: number | null = 5): S
     accuracyM,
   }));
 
+/** A fix every second heading north-east from Lahore at 1.5 m/s (across the grid's rows and columns). */
+const diagonal = (n: number): StatPoint[] =>
+  Array.from({ length: n }, (_, i) => ({
+    segment: 0,
+    tsMs: t0 + i * 1000,
+    lat: 31.5 + (i * 1.5 * Math.SQRT1_2) / metresPerDegLat,
+    lng: 74.3 + (i * 1.5 * Math.SQRT1_2) / (metresPerDegLat * Math.cos((31.5 * Math.PI) / 180)),
+    accuracyM: 5,
+  }));
+
 /** n fixes after `at`, one a second, each up to `rM` from it in a spread of directions (standing jitter). */
 const stand = (at: StatPoint, n: number, rM: number, accuracyM: number): StatPoint[] =>
   Array.from({ length: n }, (_, i) => {
@@ -35,12 +45,19 @@ const stand = (at: StatPoint, n: number, rM: number, accuracyM: number): StatPoi
 const shift = (s: number) => (point: StatPoint) => ({ ...point, tsMs: point.tsMs + s * 1000 });
 
 describe('createClaimEstimator', () => {
-  it('covers about a 20 m wide corridor along a straight walk', () => {
+  it('covers about an 11 m wide corridor along a straight walk off the grid lines', () => {
     const estimate = createClaimEstimator('walk');
-    estimate.add(walk(668)); // ~1 km
-    // 1 km × 20 m = 20,000 m², give or take the grid and the round ends.
-    expect(estimate.areaM2()).toBeGreaterThan(18_000);
-    expect(estimate.areaM2()).toBeLessThan(22_500);
+    estimate.add(diagonal(668)); // ~1 km
+    // 1 km × 11 m = 11,000 m², give or take the grid and the round ends (the server's 5.5 m half-width, step 54).
+    expect(estimate.areaM2()).toBeGreaterThan(10_000);
+    expect(estimate.areaM2()).toBeLessThan(12_500);
+  });
+
+  it('claims one or two whole columns along a grid line, never a broken line', () => {
+    const estimate = createClaimEstimator('walk');
+    estimate.add(walk(668));
+    expect(estimate.areaM2()).toBeGreaterThanOrEqual(9_500); // ≥ one 10 m cell per 10 m walked
+    expect(estimate.areaM2()).toBeLessThan(21_000);
   });
 
   it('gives the same answer fed all at once or a few fixes at a time', () => {

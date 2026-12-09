@@ -166,7 +166,7 @@ export const en = {
     cards: {
       trail: {
         title: 'Claim by moving',
-        body: 'Walk, run or ride and a 20 m wide band along your route becomes your territory.',
+        body: 'Walk, run or ride and a 10 m wide band along your route becomes your territory.',
       },
       loops: {
         title: 'Close a loop',
