@@ -146,7 +146,9 @@ colors + colorsNight, styles, manifest), then an emulator test after `expo prebu
 `android/` silently lacks it); a plugin that loosens security (cleartext) applies only under its stated condition · location prompts foreground-only until step 6.
 Recorder: only `engine/expoLocationEngine.ts` touches expo-location's task; each fix hits SQLite before anything
 reads it · every lifecycle path (start/pause/resume/finish, and an *interrupted* activity: expo restarts the task
-at launch in a separate headless runtime, so `isRunning()` is not proof it survived) banks time and bumps the segment correctly · emulator check with
+at launch in a separate headless runtime, so `isRunning()` is not proof it survived) banks time and bumps the segment correctly · Android notices: a channel's importance can't be raised once created (use a new channel id), a lock-screen-public notice
+holds no place, the notification permission is asked before the first recording needs it, and the notice goes when
+recording stops (no late re-post) · emulator check with
 `scripts/gpx_playback.py`, app backgrounded and screen off (`KEYCODE_SLEEP`) · local trails wiped on sign out.
 Uploads: trails reach the server only via the `upload_activity` RPC (no client insert grant), idempotent per client
 id; the queue retries transient errors and stops on validation codes; logs carry error codes, never payloads; local
@@ -221,6 +223,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-09: Android recording notice: channel importance is fixed at creation, public lock-screen text, permission before Start (step 52).
 - 2026-12-09: Pause/gap joins: what may and may not be bridged, phone mirror of the rule (step 40).
 - 2026-12-09: Long-lived `marketing` and `graphify` branches.
 - 2026-12-07: Cron cost on the Free instance: run frequency, idle passes write nothing (cloud Disk IO budget ran out).

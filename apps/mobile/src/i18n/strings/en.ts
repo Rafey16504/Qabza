@@ -288,7 +288,14 @@ export const en = {
     allowAlwaysIos: 'Always',
     allowAlwaysAndroid: 'Allow all the time',
     notificationTitle: 'Qabza is recording',
-    notificationBody: 'Your route is being recorded. Open Qabza to pause or finish.',
+    notificationBody: 'Your route is being recorded. Tap to pause or finish.',
+    /** Android's name for the recording notification's channel (system Settings → Notifications). */
+    notificationChannel: 'Recording',
+    notificationsTitle: 'Show that you are recording?',
+    notificationsPoints: [
+      'Android shows a quiet "Qabza is recording" notice in the notification shade and on the lock screen, so you can see and reach your activity at a glance.',
+      'You can say no: recording works the same. To turn it on later, open Settings → Apps → Qabza → Notifications.',
+    ],
   },
   recordOptions: {
     title: 'Recording options',

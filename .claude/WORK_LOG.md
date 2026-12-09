@@ -6,6 +6,7 @@ Format: `- YYYY-MM-DD: what was done`
 ---
 
 ## 2026-12
+- 2026-12-09: Android recording notification fixed: notification permission asked once before the first recording, and the notice is quiet, shows on the lock screen and opens the recorder when tapped.
 - 2026-12-09: A pause or GPS gap no longer breaks a loop: resumed within 30 m the trail joins (server capture, live estimate and drawn trail), never across anti-cheat drops.
 - 2026-12-09: Build plan 2: fixes and features from real use plus the unfinished steps, in running order.
 - 2026-12-09: Knowledge graph repair script (markdown heading nodes, shared-import placeholders), run after every `/update-graphify`; skill guides kept out of the graph.

@@ -9,6 +9,7 @@ import { brand } from '@/theme/colors';
 
 import { recorderConfig } from '../recorderConfig';
 
+import { hideRecordingNotice, showRecordingNotice } from './recordingNotice';
 import type { BackgroundAccess, PointSink, RecorderEngine } from './RecorderEngine';
 
 const taskName = 'qabza-activity-location';
@@ -26,6 +27,20 @@ function toTrailPoint(location: Location.LocationObject): TrailPoint {
     speedMps: known(location.coords.speed),
     mocked: location.mocked === true,
   };
+}
+
+// Android: the foreground service's notification, restyled by recordingNotice.ts (shade + lock screen, no sound,
+// a tap opens the recorder). Shown only with the notification permission (asked once in the start flow).
+function showNotice() {
+  const t = currentStrings().record;
+  showRecordingNotice({
+    taskName,
+    title: t.notificationTitle,
+    body: t.notificationBody,
+    channelName: t.notificationChannel,
+    color: brand.magenta,
+    deepLink: 'qabza://record',
+  });
 }
 
 function toBackgroundAccess(response: Location.LocationPermissionResponse): BackgroundAccess {
@@ -67,6 +82,7 @@ export function createExpoLocationEngine(sink: PointSink): RecorderEngine {
           killServiceOnDestroy: false,
         },
       });
+      showNotice();
     },
     async stop() {
       if (!(await Location.hasStartedLocationUpdatesAsync(taskName))) return;
@@ -76,7 +92,9 @@ export function createExpoLocationEngine(sink: PointSink): RecorderEngine {
         // Two callers can race to stop (the sink and a screen); only fail if it's still running.
         if (await Location.hasStartedLocationUpdatesAsync(taskName)) throw error;
       }
+      hideRecordingNotice();
     },
+    showNotice,
     isRunning: () => Location.hasStartedLocationUpdatesAsync(taskName),
     getBackgroundAccess: async () =>
       toBackgroundAccess(await Location.getBackgroundPermissionsAsync()),

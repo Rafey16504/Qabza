@@ -146,6 +146,12 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   reason comes from the server (`private.inbox_reason`, enum `public.inbox_reason`); each value has a sentence in
   `t.inbox.reasons` (flagged rows show their flag sentences). "Earned" = new + taken + own cells kept. Dismiss sends the
   ids on screen, never "all" blindly. Filters on `my_activities` are optional args; keyset paging stays the cursor.
+- **Recording notice (Android, step 52)**: expo-location's foreground-service notification is re-posted (same id) by
+  `modules/qabza-recording-notice` through `engine/recordingNotice.ts` only, from `expoLocationEngine` start / stop (and
+  `recoverActivity` when the engine is found running): channel `qabza-recording`, default importance, no sound or
+  vibration, public on the lock screen (so never a place in it), tap → `qabza://record`. The notification permission is
+  asked once in the start flow (`startSteps.ts`: background → notifications → motion → countdown, `qabza.notificationsAsked`);
+  a no never blocks recording. Step 49 updates this notice, step 42 reuses the permission.
 - **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save or
   Resume; nothing uploads before Save. The live big number is the local claim estimate (`claimEstimate.ts`), always
   labelled and spoken as an estimate.
@@ -264,7 +270,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   only through `@/lib/env` (Zod-validated; add each new `EXPO_PUBLIC_*` name there by its literal name).
 - Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults, through
   `lib/preferences.ts` (`readPreference` / `writePreference`): `qabza.language`, `qabza.tourSeen`,
-  `qabza.recordOptions`, `qabza.followRoute`, `qabza.workoutSync` (+ `saveToHealth`), `qabza.pushToken`.
+  `qabza.recordOptions`, `qabza.followRoute`, `qabza.workoutSync` (+ `saveToHealth`), `qabza.pushToken`,
+  `qabza.motionAsked`, `qabza.notificationsAsked`.
 - Server data loaded on focus goes through `lib/useRemote` (newest answer only, null while a new `load` runs).
 
 ## Accessibility (WCAG 2.1 AA)
