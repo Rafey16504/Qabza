@@ -11,10 +11,12 @@ const key = 'qabza.recordOptions';
 const recordOptionsSchema = z.object({
   countdown: z.boolean().catch(false),
   keepAwake: z.boolean().catch(false),
+  /** Step 42: a buzz + message when a loop closes, a notification with the screen off. */
+  loopAlerts: z.boolean().catch(true),
 });
 export type RecordOptions = z.infer<typeof recordOptionsSchema>;
 
-const defaults: RecordOptions = { countdown: false, keepAwake: false };
+const defaults: RecordOptions = { countdown: false, keepAwake: false, loopAlerts: true };
 
 let current = defaults;
 let loading: Promise<void> | null = null;
@@ -32,6 +34,12 @@ function load() {
     if (!changed) emit(stored);
   });
   return loading;
+}
+
+/** The options outside React (the background task's loop alerts). */
+export async function readRecordOptions(): Promise<RecordOptions> {
+  await load();
+  return current;
 }
 
 export function setRecordOption<K extends keyof RecordOptions>(

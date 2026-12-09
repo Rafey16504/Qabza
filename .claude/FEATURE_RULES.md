@@ -30,7 +30,9 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   asked once in the start flow (`startSteps.ts`: background → notifications → motion → countdown, `qabza.notificationsAsked`);
   a no never blocks recording. Step 49 updates this notice, step 42 reuses the permission.
 - **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save or
-  Resume; nothing uploads before Save. The live big number is the local claim estimate (`claimEstimate.ts`), always
+  Resume; nothing uploads before Save. The live big number is the local claim estimate (`claimEstimate.ts`: corridor +
+  loops by the server's rules on the same grid, own privacy zones out, loop search only on a revisit and throttled; fed
+  once per runtime by `liveClaim.ts` from the recorder sink and the screen), always
   labelled and spoken as an estimate.
 - **Planned routes** (`features/routes`, `public.routes`): owner-only, written only through `save_route` /
   `rename_route` (definer in `private`, `auth.uid()` rows), deleted by RLS; `prepare_route` cuts zones at insert and a
@@ -92,7 +94,10 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   imports expo-notifications (ESLint). Push text is built in SQL (`due_pushes`), English, never with a location; data
   carries the kind and, for capture ready, the player's own activity id. Batching, quiet hours and retention live in
   `private.notification_config`. Sign out calls `forgetPushToken` first; a new kind adds an enum value, a row text, a
-  push text and a target in `pushData.ts`.
+  push text and a target in `pushData.ts`. The one local notification is the recorder's "loop closed" notice
+  (`showLoopNotice`, channel `qabza-loops`, vibrates, words + area only, data `loop_closed` → `/record`), posted by
+  `liveClaim.ts` only when the app isn't in front and the `loopAlerts` record option is on; in front it's one Success
+  haptic + `LoopClosedChip`. Laps don't repeat it (a loop is announced only if it shares no cell with an earlier one).
 - **iOS entitlements**: only what a feature needs. Expo adds Sign in with Apple whenever expo-apple-authentication is
   installed, so `plugins/withoutAppleSignIn.ts` removes it unless `EXPO_PUBLIC_APPLE_SIGN_IN=on`; the `ios-unsigned`
   workflow also strips push (and HealthKit on request) for free Apple ID / xtool installs. Every purpose string says why.

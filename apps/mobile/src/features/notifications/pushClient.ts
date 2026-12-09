@@ -7,7 +7,8 @@ import type { Strings } from '@/i18n/strings/en';
 import { parsePushData, type PushData } from './pushData';
 
 // The only expo-notifications import (ESLint). Permission, Android channels, this build's Expo push token and the
-// tap / arrival listeners. Pushes are sent by the server (migration 19); nothing here schedules local notifications.
+// tap / arrival listeners. Pushes are sent by the server (migration 19); the one local notification is the recorder's
+// "loop closed" notice (step 42).
 
 // app.config.ts puts the EAS project id here; the token is tied to it.
 const projectIdSchema = z.object({ eas: z.object({ projectId: z.string() }) });
@@ -89,4 +90,33 @@ export function onPushReceived(listener: () => void): () => void {
   return () => {
     subscription.remove();
   };
+}
+
+/** Android channel of the loop notice: it buzzes (the recording notice on `qabza-recording` stays silent). */
+const loopChannelId = 'qabza-loops';
+
+/**
+ * The recorder's "loop closed" notice, shown at once with a vibration. Words and an area only, never a place (it can
+ * show on the lock screen). Skipped without the notification permission (asked in the start flow on Android).
+ */
+export async function showLoopNotice(text: {
+  title: string;
+  body: string;
+  channelName: string;
+}): Promise<void> {
+  if (!(await Notifications.getPermissionsAsync()).granted) return;
+  if (process.env.EXPO_OS === 'android') {
+    await Notifications.setNotificationChannelAsync(loopChannelId, {
+      name: text.channelName,
+      importance: Notifications.AndroidImportance.HIGH,
+      enableVibrate: true,
+      vibrationPattern: [0, 250, 150, 250],
+      sound: null,
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+    });
+  }
+  await Notifications.scheduleNotificationAsync({
+    content: { title: text.title, body: text.body, data: { kind: 'loop_closed' } },
+    trigger: process.env.EXPO_OS === 'android' ? { channelId: loopChannelId } : null,
+  });
 }

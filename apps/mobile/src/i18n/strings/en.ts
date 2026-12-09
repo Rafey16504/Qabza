@@ -241,7 +241,7 @@ export const en = {
     estimateSpoken: (area: string) => `Claim estimate ${area}. The server decides what you claim.`,
     startMoving: 'Start moving',
     options: 'Options',
-    optionsHint: 'Countdown, screen and motion check',
+    optionsHint: 'Countdown, screen, loop alerts and motion check',
     routeTitle: 'Route',
     routeNone: 'Free route',
     routeNoneBody: 'Go wherever you like, or pick one of your routes.',
@@ -291,6 +291,14 @@ export const en = {
     notificationBody: 'Your route is being recorded. Tap to pause or finish.',
     /** Android's name for the recording notification's channel (system Settings → Notifications). */
     notificationChannel: 'Recording',
+    /** Step 42: a loop closed while recording (estimate, never a place). */
+    loopClosed: (area: string) => `Loop closed · ≈ ${area}`,
+    loopClosedSpoken: (area: string) => `Loop closed, about ${area}. An estimate.`,
+    loopNoticeTitle: 'Loop closed',
+    loopNoticeBody: (area: string) =>
+      `About ${area} enclosed. An estimate: the server decides what you claim.`,
+    /** Android's name for the loop notice's channel. */
+    loopNoticeChannel: 'Loop closed',
     notificationsTitle: 'Show that you are recording?',
     notificationsPoints: [
       'Android shows a quiet "Qabza is recording" notice in the notification shade and on the lock screen, so you can see and reach your activity at a glance.',
@@ -303,6 +311,9 @@ export const en = {
     countdownBody: (seconds: string) => `A ${seconds}-second countdown before recording begins.`,
     keepAwake: 'Keep the screen on',
     keepAwakeBody: 'While Qabza is open and recording. Uses more battery.',
+    loopAlerts: 'Loop alerts',
+    loopAlertsBody:
+      'A buzz and a message when you close a loop, or a notification when the screen is off.',
     motion: 'Motion check',
     motionOn: 'On. Stretches in a vehicle are left out automatically.',
     motionOff: 'Off. Turn it on so a vehicle trip never claims territory by mistake.',

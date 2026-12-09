@@ -10,7 +10,7 @@ import { OptionToggleRow } from './OptionToggleRow';
 import { useRecordOptions } from './recordOptions';
 import { useMotionAccess } from './useMotionAccess';
 
-/** The Record tab's options sheet: countdown, keep the screen on, and the motion check's state. */
+/** The Record tab's options sheet: countdown, keep the screen on, loop alerts, and the motion check's state. */
 export function RecordOptionsScreen() {
   const styles = useStyles();
   const t = useStrings();
@@ -40,6 +40,12 @@ export function RecordOptionsScreen() {
         option="keepAwake"
         label={t.recordOptions.keepAwake}
         body={t.recordOptions.keepAwakeBody}
+        options={options}
+      />
+      <OptionToggleRow
+        option="loopAlerts"
+        label={t.recordOptions.loopAlerts}
+        body={t.recordOptions.loopAlertsBody}
         options={options}
       />
       <View style={styles.row}>
