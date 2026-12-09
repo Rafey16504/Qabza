@@ -113,6 +113,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   activity), which applies one function per contest rule: `claim_unclaimed_cells`, `keep_own_cells`, `contest_cells`.
   A pause or gap joins only through `private.clean_trail` (resumed within `pause_join_distance_m`, nothing dropped as
   cheating between; upload records dropped runs in `activities.trail_cuts_ms`); the phone mirrors it in `trailJoin.ts`.
+  After joins, `clean_trail` drops standing jitter (`private.jitter_kept`) and returns nothing under
+  `min_capture_distance_m`; `claimEstimate.ts` mirrors both (`recorderConfig.jitter*RadiusM`, `minClaimDistanceM`).
   A cell's claim is `(captured_at, activity_id)` and the newer claim always wins (`private.claim_is_newer`), so results
   don't depend on processing order; re-runs keep an activity's recorded outcomes.
 - **Capture runs only in the worker** (`private.run_capture_worker`, pg_cron): uploads enqueue a `private.capture_jobs`

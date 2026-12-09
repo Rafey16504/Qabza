@@ -293,7 +293,7 @@ select is_empty(
 delete from private.push_log where owner_id in (select id from players);
 
 -- A second taker batches into one push.
-select pg_temp.walk('carol', '33333333-3333-4333-8333-333333333333', 31.45, 74.3016, 30, '30 seconds');
+select pg_temp.walk('carol', '33333333-3333-4333-8333-333333333333', 31.45, 74.3016, 50, '30 seconds');
 select pg_temp.capture('carol');
 select results_eq(
   $$ select cardinality(notification_ids), body like '% and 1 other player took % of your land.'

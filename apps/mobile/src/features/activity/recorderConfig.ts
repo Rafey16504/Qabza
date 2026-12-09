@@ -49,6 +49,12 @@ export const recorderConfig = {
   /** The live claim estimate: half the corridor width the server starts with (game-design.md §2), and its grid. */
   estimateCorridorHalfWidthM: 10,
   estimateCellSizeM: 10,
+  /** A fix within its accuracy (clamped to these) of the last counted fix is standing jitter and adds no ground: the
+   * server's capture_config.jitter_min_radius_m / jitter_max_radius_m (step 26b-4 item 10). */
+  jitterMinRadiusM: 5,
+  jitterMaxRadiusM: 15,
+  /** The estimate stays 0 until the counted trail is this long: the server's capture_config.min_capture_distance_m. */
+  minClaimDistanceM: 50,
   /** Finish needs a hold this long (no accidental stops mid-run). */
   holdToFinishMs: 1_200,
   /** The optional countdown before recording starts. */

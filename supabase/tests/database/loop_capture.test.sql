@@ -223,8 +223,10 @@ select ok(
   'a route that ends 30 m from its start encloses nothing'
 );
 
--- Tiny loop: a 14 m square sits inside its own corridor, so it earns the same cells with no loop area ---------------
+-- Tiny loop: a 14 m square (walked twice, to pass the 50 m minimum) sits inside its own corridor, so it earns the
+-- same cells with no loop area ---------------
 select pg_temp.track('tiny', 31.64, 74.3, 90, 1);
+select pg_temp.square('tiny', 10, 0);
 select pg_temp.square('tiny', 10, 0);
 insert into acts select 'tiny', pg_temp.store('tiny');
 select private.capture_activity(pg_temp.id('tiny'));
