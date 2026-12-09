@@ -18,10 +18,10 @@
     "semantic_hash": "e4b002a5243db2fce45618702db15276"
   },
   "apps/mobile/app.config.ts": {
-    "mtime": 1796596002.2931755,
-    "seen": 1796766007.7790403,
-    "ast_hash": "639705c719d44df8c707b5f035133f8c",
-    "semantic_hash": "639705c719d44df8c707b5f035133f8c"
+    "mtime": 1796813943.5713055,
+    "seen": 1796813990.5874217,
+    "ast_hash": "6c164ac7f7d368638d58b8c3b846b3f9",
+    "semantic_hash": ""
   },
   "apps/mobile/assets/expo.icon/icon.json": {
     "mtime": 1796129753.8006654,
@@ -540,10 +540,10 @@
     "semantic_hash": "e1705b5d00efe35141f56d7314faf860"
   },
   "apps/mobile/src/features/activity/ActivityProvider.tsx": {
-    "mtime": 1796258085.471292,
-    "seen": 1796766007.7790403,
-    "ast_hash": "997761fbd3b79ade439fd55d8c784be9",
-    "semantic_hash": "997761fbd3b79ade439fd55d8c784be9"
+    "mtime": 1796813943.5761478,
+    "seen": 1796813990.58842,
+    "ast_hash": "69cd76b1d51ac7aa734601702eb27b06",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/ActivitySummary.tsx": {
     "mtime": 1796341022.1442053,
@@ -630,16 +630,16 @@
     "semantic_hash": "88e7546145c5aa15a8e1872e2fec9a02"
   },
   "apps/mobile/src/features/activity/RecordOptionsScreen.tsx": {
-    "mtime": 1796152237.4813454,
-    "seen": 1796766007.7790403,
-    "ast_hash": "ddd02199549ecca0c12a2b18890b63cd",
-    "semantic_hash": "ddd02199549ecca0c12a2b18890b63cd"
+    "mtime": 1796813943.5791638,
+    "seen": 1796813990.58842,
+    "ast_hash": "733dac13cef70c4b07e9e0adb3f60ddb",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/RecordScreen.tsx": {
-    "mtime": 1796248467.280727,
-    "seen": 1796766007.7790403,
-    "ast_hash": "60ad8cbf537207375a606e9625b03a83",
-    "semantic_hash": "60ad8cbf537207375a606e9625b03a83"
+    "mtime": 1796813943.5801647,
+    "seen": 1796813990.58842,
+    "ast_hash": "2f6b7084ae02ae76387656b79371ca1f",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/RecordingPanel.tsx": {
     "mtime": 1796152237.4828522,
@@ -654,10 +654,10 @@
     "semantic_hash": "d9533ab899fe465ae403eea0a016ba92"
   },
   "apps/mobile/src/features/activity/SaveActivityScreen.tsx": {
-    "mtime": 1796248467.2835214,
-    "seen": 1796766007.7790403,
-    "ast_hash": "45ac4645cacf29126e5d85fffc61b6ab",
-    "semantic_hash": "45ac4645cacf29126e5d85fffc61b6ab"
+    "mtime": 1796813943.581167,
+    "seen": 1796813990.58842,
+    "ast_hash": "c41ca00c385d7fbf79a76ca20f94dea6",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/StartCountdown.tsx": {
     "mtime": 1796152237.4848604,
@@ -690,10 +690,10 @@
     "semantic_hash": "b0ca4b3d9d506fcf37e6cd3a5e88cdd4"
   },
   "apps/mobile/src/features/activity/activityContext.ts": {
-    "mtime": 1796152237.4884677,
-    "seen": 1796766007.7790403,
-    "ast_hash": "14fd8e92e57b31583d8b4d98552c4ba4",
-    "semantic_hash": "14fd8e92e57b31583d8b4d98552c4ba4"
+    "mtime": 1796813943.5824966,
+    "seen": 1796813990.58842,
+    "ast_hash": "8586b2d79b32630d6d0b1388b42fcc85",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/activityDb.ts": {
     "mtime": 1796256029.5773385,
@@ -762,28 +762,28 @@
     "semantic_hash": "e690a9553119fe0018ea95fcca00e6e1"
   },
   "apps/mobile/src/features/activity/claimEstimate.test.ts": {
-    "mtime": 1796152237.4931388,
-    "seen": 1796766007.7790403,
-    "ast_hash": "7d881ff8d52eda55f5ace9edfecfc18c",
-    "semantic_hash": "7d881ff8d52eda55f5ace9edfecfc18c"
+    "mtime": 1796813943.584076,
+    "seen": 1796813990.58842,
+    "ast_hash": "a17fddf1efcb86b8924d2e646f990265",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/claimEstimate.ts": {
-    "mtime": 1796152237.4931388,
-    "seen": 1796766007.7790403,
-    "ast_hash": "b2d3bca13e4f7635d3f69bc8d34c7131",
-    "semantic_hash": "b2d3bca13e4f7635d3f69bc8d34c7131"
+    "mtime": 1796813943.585099,
+    "seen": 1796813990.58842,
+    "ast_hash": "ef8ec3adb1952e7205b61143fc5d6191",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/engine/RecorderEngine.ts": {
-    "mtime": 1796073127.4281282,
-    "seen": 1796766007.7790403,
-    "ast_hash": "9cb6a228b514024a2e85ec032a715f13",
-    "semantic_hash": "9cb6a228b514024a2e85ec032a715f13"
+    "mtime": 1796813943.5886295,
+    "seen": 1796813990.58842,
+    "ast_hash": "b068a788e695a517c0d804081f3f5cdb",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/engine/expoLocationEngine.ts": {
-    "mtime": 1796148655.702122,
-    "seen": 1796766007.7790403,
-    "ast_hash": "82d0445bc6713ff27e1bb58c113c4724",
-    "semantic_hash": "82d0445bc6713ff27e1bb58c113c4724"
+    "mtime": 1796813943.58967,
+    "seen": 1796813990.58842,
+    "ast_hash": "6bdf849aea771a6f7e7618de7f1fd408",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/format.test.ts": {
     "mtime": 1796148655.703266,
@@ -846,22 +846,22 @@
     "semantic_hash": "4eb28c22dc79436d2fedc01450e3f3f3"
   },
   "apps/mobile/src/features/activity/recordOptions.ts": {
-    "mtime": 1796152237.4957213,
-    "seen": 1796766007.7790403,
-    "ast_hash": "363459666ba19dba3379815648ac18fe",
-    "semantic_hash": "363459666ba19dba3379815648ac18fe"
+    "mtime": 1796813943.593095,
+    "seen": 1796813990.58842,
+    "ast_hash": "f385e514105327bbadd467f757b7950c",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/recorder.ts": {
-    "mtime": 1796152237.4967208,
-    "seen": 1796766007.7790403,
-    "ast_hash": "e53145d1e650681f7b49fedb0d93bde1",
-    "semantic_hash": "e53145d1e650681f7b49fedb0d93bde1"
+    "mtime": 1796813943.5940938,
+    "seen": 1796813990.58842,
+    "ast_hash": "4c40946976cb959a0231f2c2aba2c59a",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/recorderConfig.ts": {
-    "mtime": 1796258085.4757557,
-    "seen": 1796766007.7790403,
-    "ast_hash": "ca013b072610083d2b7e35f0eea2709d",
-    "semantic_hash": "ca013b072610083d2b7e35f0eea2709d"
+    "mtime": 1796813943.5950935,
+    "seen": 1796813990.58842,
+    "ast_hash": "74eb6b90e95d98ec1932ba66bd8392f9",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/stationary.test.ts": {
     "mtime": 1796152237.4977207,
@@ -936,10 +936,10 @@
     "semantic_hash": "f2cf51fbe794ccfef0a8214d159c4dc7"
   },
   "apps/mobile/src/features/activity/useLiveTrail.ts": {
-    "mtime": 1796152237.503088,
-    "seen": 1796766007.7790403,
-    "ast_hash": "9f2c00ad7026e11b3956ea984248f48d",
-    "semantic_hash": "9f2c00ad7026e11b3956ea984248f48d"
+    "mtime": 1796813943.6001468,
+    "seen": 1796813990.58842,
+    "ast_hash": "881f29628497d1f1af979f107a8b41a5",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/useMotionAccess.ts": {
     "mtime": 1796152237.5036287,
@@ -948,10 +948,10 @@
     "semantic_hash": "f5ff964ded7bf8c50835f154b60dcd2b"
   },
   "apps/mobile/src/features/activity/useStartFlow.ts": {
-    "mtime": 1796152237.5047174,
-    "seen": 1796766007.7790403,
-    "ast_hash": "3d4ccd912fd19df70cf192ebbc14025d",
-    "semantic_hash": "3d4ccd912fd19df70cf192ebbc14025d"
+    "mtime": 1796813943.6031384,
+    "seen": 1796813990.58842,
+    "ast_hash": "ebbc14788b0eb73d9ec4745f2e0ee13b",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/activity/useUploadStatus.ts": {
     "mtime": 1796074977.8473089,
@@ -1494,10 +1494,10 @@
     "semantic_hash": "7ffae74b8321394f4cc85582af727fb7"
   },
   "apps/mobile/src/features/notifications/notifications.test.ts": {
-    "mtime": 1796238775.1891513,
-    "seen": 1796766007.7790403,
-    "ast_hash": "b7e820743606db201fa1a71430942fae",
-    "semantic_hash": "b7e820743606db201fa1a71430942fae"
+    "mtime": 1796813943.604143,
+    "seen": 1796813990.5894208,
+    "ast_hash": "587d0941103993bc5d4fae7ee6de70a2",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/notifications/notificationsApi.integration.test.ts": {
     "mtime": 1796238775.1901467,
@@ -1512,16 +1512,16 @@
     "semantic_hash": "ead046a23bd191287c40a6bec6112081"
   },
   "apps/mobile/src/features/notifications/pushClient.ts": {
-    "mtime": 1796238775.1921942,
-    "seen": 1796766007.7790403,
-    "ast_hash": "8ded783933d384a513c0e790cf92a49e",
-    "semantic_hash": "8ded783933d384a513c0e790cf92a49e"
+    "mtime": 1796813943.604143,
+    "seen": 1796813990.5894208,
+    "ast_hash": "ab0ef1102e0a90a89ad0873a9a3ad9cb",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/notifications/pushData.ts": {
-    "mtime": 1796238775.1932025,
-    "seen": 1796766007.7790403,
-    "ast_hash": "39fd293cf5067dc898b09865ec182c05",
-    "semantic_hash": "39fd293cf5067dc898b09865ec182c05"
+    "mtime": 1796813943.6056113,
+    "seen": 1796813990.5894208,
+    "ast_hash": "7b38d5a02f819a190c37fb0777e45608",
+    "semantic_hash": ""
   },
   "apps/mobile/src/features/notifications/pushRegistration.ts": {
     "mtime": 1796238775.194213,
@@ -2334,16 +2334,16 @@
     "semantic_hash": "7a6a71a592df6f2a252e0d3acdb17670"
   },
   "apps/mobile/src/i18n/strings/en.ts": {
-    "mtime": 1796341022.166649,
-    "seen": 1796766007.7800412,
-    "ast_hash": "b70e9b9724a37ac7361d857effeabc36",
-    "semantic_hash": "b70e9b9724a37ac7361d857effeabc36"
+    "mtime": 1796813943.6071162,
+    "seen": 1796813990.5909324,
+    "ast_hash": "fc7e789bfabb66747b58148069892da2",
+    "semantic_hash": ""
   },
   "apps/mobile/src/i18n/strings/ur.ts": {
-    "mtime": 1796341022.1678815,
-    "seen": 1796766007.7800412,
-    "ast_hash": "ffcc7426d0f300d18ec7e67204b70b23",
-    "semantic_hash": "ffcc7426d0f300d18ec7e67204b70b23"
+    "mtime": 1796813943.609138,
+    "seen": 1796813990.5909324,
+    "ast_hash": "ee6e83b7a3fdce9df275905fb1820c35",
+    "semantic_hash": ""
   },
   "apps/mobile/src/i18n/validation.ts": {
     "mtime": 1796164828.143783,
@@ -2556,20 +2556,20 @@
     "semantic_hash": "a594c303b4037e5b9fed252e437813c9"
   },
   "marketing/instagram/media/00-profile-banner/make_banner.py": {
-    "mtime": 1796765237.9667149,
-    "seen": 1796766007.7800412,
+    "mtime": 1796775310.9707377,
+    "seen": 1796813990.5909324,
     "ast_hash": "c47ecdadf24f8f011ad2a24753a0ba77",
     "semantic_hash": "c47ecdadf24f8f011ad2a24753a0ba77"
   },
   "marketing/instagram/media/01-the-idea/make_carousel.py": {
-    "mtime": 1796765237.9828856,
-    "seen": 1796766007.7800412,
+    "mtime": 1796775310.9926147,
+    "seen": 1796813990.5909324,
     "ast_hash": "64de066efbc025a8fe6ba6ffcf3864cb",
     "semantic_hash": "64de066efbc025a8fe6ba6ffcf3864cb"
   },
   "marketing/instagram/media/02-the-thinking/make_carousel.py": {
-    "mtime": 1796765238.0036137,
-    "seen": 1796766007.7800412,
+    "mtime": 1796775311.0132773,
+    "seen": 1796813990.5909324,
     "ast_hash": "14c0a8eaeed51957ff66a260d82a44b4",
     "semantic_hash": "14c0a8eaeed51957ff66a260d82a44b4"
   },
@@ -2598,10 +2598,10 @@
     "semantic_hash": "06f3147196ee3b3fbd339ea8089ebac0"
   },
   "packages/shared/src/database.types.ts": {
-    "mtime": 1796593097.2478285,
-    "seen": 1796766007.7800412,
-    "ast_hash": "7a2e6c9231875951fc7cef748e56df01",
-    "semantic_hash": "7a2e6c9231875951fc7cef748e56df01"
+    "mtime": 1796813943.6167407,
+    "seen": 1796813990.5909324,
+    "ast_hash": "8e38bae262cbeaa79ff0201a7e7fa241",
+    "semantic_hash": ""
   },
   "packages/shared/src/friendCode.test.ts": {
     "mtime": 1796180427.8644805,
@@ -2730,8 +2730,8 @@
     "semantic_hash": "84ed11441660888c19cf34c1941d8992"
   },
   "scripts/gpx_playback.py": {
-    "mtime": 1796765238.187016,
-    "seen": 1796766007.7800412,
+    "mtime": 1796769311.883121,
+    "seen": 1796813990.5909324,
     "ast_hash": "911c5e8e1f6fa6c9dbd339a020cb1677",
     "semantic_hash": "911c5e8e1f6fa6c9dbd339a020cb1677"
   },
@@ -2772,22 +2772,22 @@
     "semantic_hash": "a4f3cba09bef03bf0f9e6fa733d9f2bd"
   },
   ".claude/ARCHITECTURE_MAP.md": {
-    "mtime": 1796765237.9384,
-    "seen": 1796766007.7800412,
-    "ast_hash": "67e9d25b68be7c508f6aedcd8fc19047",
-    "semantic_hash": "67e9d25b68be7c508f6aedcd8fc19047"
+    "mtime": 1796813943.5566988,
+    "seen": 1796813990.5909324,
+    "ast_hash": "91c5f1c926c297b9e83905115c9ef433",
+    "semantic_hash": ""
   },
   ".claude/CODING_PRACTICES.md": {
-    "mtime": 1796596002.2864416,
-    "seen": 1796766007.7800412,
-    "ast_hash": "b08e5be54b8f8152a4e71a819808e8e0",
-    "semantic_hash": "b08e5be54b8f8152a4e71a819808e8e0"
+    "mtime": 1796813943.5592213,
+    "seen": 1796813990.5909324,
+    "ast_hash": "99e8a6b07548dc6eb57f59602de32502",
+    "semantic_hash": ""
   },
   ".claude/QUICK_START.md": {
-    "mtime": 1796765237.9438431,
-    "seen": 1796766007.7800412,
-    "ast_hash": "eb136f0762a3e53cbafdaccdf1c7661c",
-    "semantic_hash": "eb136f0762a3e53cbafdaccdf1c7661c"
+    "mtime": 1796813943.5643015,
+    "seen": 1796813990.5909324,
+    "ast_hash": "1b11ee801b8517176579512e5bd20e3f",
+    "semantic_hash": ""
   },
   ".claude/skill-guide.md": {
     "mtime": 1796172556.2111225,
@@ -2808,10 +2808,10 @@
     "semantic_hash": "f4adf364808f9821c3d1120fe7b1de56"
   },
   "CLAUDE.md": {
-    "mtime": 1796594376.2249985,
-    "seen": 1796766007.7800412,
-    "ast_hash": "1daed3070523c17788796f777eabb7bc",
-    "semantic_hash": "1daed3070523c17788796f777eabb7bc"
+    "mtime": 1796813943.5692894,
+    "seen": 1796813990.5909324,
+    "ast_hash": "ca4d40a1da5a8d101acd65e9f63256a6",
+    "semantic_hash": ""
   },
   "README.md": {
     "mtime": 1796056554.710356,
@@ -2826,16 +2826,16 @@
     "semantic_hash": "bb8f73ec1dd19fab746098be6e7ea6c1"
   },
   "docs/build-plan.md": {
-    "mtime": 1796765237.9586453,
-    "seen": 1796766007.7800412,
-    "ast_hash": "0ed402f37a762bb857e308788f0f5ecc",
-    "semantic_hash": "0ed402f37a762bb857e308788f0f5ecc"
+    "mtime": 1796813943.6131337,
+    "seen": 1796813990.5909324,
+    "ast_hash": "299f8545d84d2fa5326791bded76251b",
+    "semantic_hash": ""
   },
   "docs/game-design.md": {
-    "mtime": 1796765237.9614236,
-    "seen": 1796766007.7800412,
-    "ast_hash": "8d84c043b6ebe24e48b123e66e66334f",
-    "semantic_hash": "8d84c043b6ebe24e48b123e66e66334f"
+    "mtime": 1796813943.6147275,
+    "seen": 1796813990.5909324,
+    "ast_hash": "d7e70e68fd3841d4933083cdabf6d352",
+    "semantic_hash": ""
   },
   "docs/redesign-prompts.md": {
     "mtime": 1796143286.228443,
@@ -2844,38 +2844,38 @@
     "semantic_hash": "e4a6d5bdd7066933f957e7f66223f36a"
   },
   "marketing/instagram/README.md": {
-    "mtime": 1796765237.965212,
-    "seen": 1796766007.7800412,
+    "mtime": 1796775310.968677,
+    "seen": 1796813990.5909324,
     "ast_hash": "e873df6e0e692d610bb5b03eefa60bd2",
     "semantic_hash": "e873df6e0e692d610bb5b03eefa60bd2"
   },
   "marketing/instagram/posts/00-profile-banner.md": {
-    "mtime": 1796765238.1264496,
-    "seen": 1796766007.7800412,
+    "mtime": 1796775311.0777242,
+    "seen": 1796813990.5909324,
     "ast_hash": "f482bc3215b2aa56e2447730d1c51f24",
     "semantic_hash": "f482bc3215b2aa56e2447730d1c51f24"
   },
   "marketing/instagram/posts/01-the-idea.md": {
-    "mtime": 1796765238.128245,
-    "seen": 1796766007.7800412,
+    "mtime": 1796775311.07881,
+    "seen": 1796813990.5909324,
     "ast_hash": "e4c59d6425f139ed05d6bb9c96134b5f",
     "semantic_hash": "e4c59d6425f139ed05d6bb9c96134b5f"
   },
   "marketing/instagram/posts/01-the-idea.txt": {
-    "mtime": 1796587133.1350563,
-    "seen": 1796670261.1415608,
+    "mtime": 1796765238.1294188,
+    "seen": 1796813990.5909324,
     "ast_hash": "2b85068eca8508a4813f5a98eab8dd41",
     "semantic_hash": ""
   },
   "marketing/instagram/posts/02-the-thinking.md": {
-    "mtime": 1796765238.1320856,
-    "seen": 1796766007.7800412,
+    "mtime": 1796775311.0798087,
+    "seen": 1796813990.5909324,
     "ast_hash": "a286d287e97f1d7d4783406597caa870",
     "semantic_hash": "a286d287e97f1d7d4783406597caa870"
   },
   "marketing/instagram/posts/02-the-thinking.txt": {
-    "mtime": 1796587178.0891979,
-    "seen": 1796670261.1415608,
+    "mtime": 1796765238.1333392,
+    "seen": 1796813990.5909324,
     "ast_hash": "aabd7ebb05fa769ee6ee9eb80661007d",
     "semantic_hash": ""
   },
@@ -3084,10 +3084,10 @@
     "semantic_hash": "f2fcdce9f88ae80d5413d3d5a0781ec2"
   },
   "supabase/tests/database/anti_cheat.test.sql": {
-    "mtime": 1796094148.6365154,
-    "seen": 1796766007.7800412,
-    "ast_hash": "d5acc352f84d690b8611eb3aac174a26",
-    "semantic_hash": "d5acc352f84d690b8611eb3aac174a26"
+    "mtime": 1796813943.6203501,
+    "seen": 1796813990.5909324,
+    "ast_hash": "acbe04727dfaab1ac3b0862dd2ab9a14",
+    "semantic_hash": ""
   },
   "supabase/tests/database/capture_worker.test.sql": {
     "mtime": 1796594376.2270067,
@@ -3096,16 +3096,16 @@
     "semantic_hash": "84182632a6e67d1c635e749cf9221e98"
   },
   "supabase/tests/database/contest_rules.test.sql": {
-    "mtime": 1796594376.228513,
-    "seen": 1796766007.7800412,
-    "ast_hash": "bf0c396d953d5f92e014f8e8936970ac",
-    "semantic_hash": "bf0c396d953d5f92e014f8e8936970ac"
+    "mtime": 1796813943.622791,
+    "seen": 1796813990.5909324,
+    "ast_hash": "3ab2902cef15441d15e57905b84f5cef",
+    "semantic_hash": ""
   },
   "supabase/tests/database/corridor_capture.test.sql": {
-    "mtime": 1796081966.3113742,
-    "seen": 1796766007.7800412,
-    "ast_hash": "660e189089c465d77ba7e084edc0e840",
-    "semantic_hash": "660e189089c465d77ba7e084edc0e840"
+    "mtime": 1796813943.6237948,
+    "seen": 1796813990.5909324,
+    "ast_hash": "f43d1fb1a1bbd5244a116ed21444269c",
+    "semantic_hash": ""
   },
   "supabase/tests/database/disk_io.test.sql": {
     "mtime": 1796594376.2295496,
@@ -3126,16 +3126,16 @@
     "semantic_hash": "bba082ddae08e0e09844f0b66eff7b9a"
   },
   "supabase/tests/database/loop_capture.test.sql": {
-    "mtime": 1796081966.3133762,
-    "seen": 1796766007.7800412,
-    "ast_hash": "8a9fd185cf670ce1790d8279accb922c",
-    "semantic_hash": "8a9fd185cf670ce1790d8279accb922c"
+    "mtime": 1796813943.6237948,
+    "seen": 1796813990.5909324,
+    "ast_hash": "c2f00819c1db96a3a0dca9a8df4b82da",
+    "semantic_hash": ""
   },
   "supabase/tests/database/notifications.test.sql": {
-    "mtime": 1796238775.2208445,
-    "seen": 1796766007.7800412,
-    "ast_hash": "577b4c42cfb6824bc1a755b314b5d6a8",
-    "semantic_hash": "577b4c42cfb6824bc1a755b314b5d6a8"
+    "mtime": 1796813943.6274073,
+    "seen": 1796813990.5909324,
+    "ast_hash": "080adf5e6850594133aebe46ffaf4601",
+    "semantic_hash": ""
   },
   "supabase/tests/database/privacy_zones.test.sql": {
     "mtime": 1796152237.5253122,
@@ -3162,10 +3162,10 @@
     "semantic_hash": "6c7ca5e8e8991f10e941c0f4c8d1750f"
   },
   "supabase/tests/database/routes.test.sql": {
-    "mtime": 1796172279.62037,
-    "seen": 1796766007.7800412,
-    "ast_hash": "49ae2fed22ad2df4c6ceadb0b0e097a7",
-    "semantic_hash": "49ae2fed22ad2df4c6ceadb0b0e097a7"
+    "mtime": 1796813943.629989,
+    "seen": 1796813990.5909324,
+    "ast_hash": "2350236c6c352a8081e93ffb967448a0",
+    "semantic_hash": ""
   },
   "supabase/tests/database/seasons.test.sql": {
     "mtime": 1796196599.4363608,
@@ -3174,10 +3174,10 @@
     "semantic_hash": "f74ddfaaf05ff08f176f5f96147ee129"
   },
   "supabase/tests/database/social.test.sql": {
-    "mtime": 1796180427.8729148,
-    "seen": 1796766007.7800412,
-    "ast_hash": "e6ab4fc8a84206ab55c299417d29bcab",
-    "semantic_hash": "e6ab4fc8a84206ab55c299417d29bcab"
+    "mtime": 1796813943.6310346,
+    "seen": 1796813990.5909324,
+    "ast_hash": "7e1ac01e5ad0bb735f176b2d7d1b9a63",
+    "semantic_hash": ""
   },
   "supabase/tests/database/territories.test.sql": {
     "mtime": 1796196599.4382064,
@@ -3192,8 +3192,8 @@
     "semantic_hash": "9c5dffdb1609c733ebe5e9c8f50f8e4c"
   },
   "marketing/instagram/media/03-first-look/make_carousel.py": {
-    "mtime": 1796765238.039578,
-    "seen": 1796766007.7800412,
+    "mtime": 1796775311.0432217,
+    "seen": 1796813990.5909324,
     "ast_hash": "05a0d5f14dd65bd80d34a95d9a79c70a",
     "semantic_hash": "05a0d5f14dd65bd80d34a95d9a79c70a"
   },
@@ -3204,27 +3204,657 @@
     "semantic_hash": "d54f058172eefad4b661e3fef70eb596"
   },
   "scripts/phone_mock.py": {
-    "mtime": 1796765238.1880264,
-    "seen": 1796766007.7800412,
+    "mtime": 1796769311.8888242,
+    "seen": 1796813990.5909324,
     "ast_hash": "0fff5244b4543fe0dc403505e8d17c15",
     "semantic_hash": "0fff5244b4543fe0dc403505e8d17c15"
   },
   "marketing/instagram/posts/03-first-look.md": {
-    "mtime": 1796765238.1343398,
-    "seen": 1796766007.7800412,
+    "mtime": 1796775311.1000352,
+    "seen": 1796813990.5909324,
     "ast_hash": "fefb3b50414dbc7f4690fe0456f7270e",
     "semantic_hash": "fefb3b50414dbc7f4690fe0456f7270e"
   },
   "marketing/linkedin/posts/03-first-look.md": {
-    "mtime": 1796765238.1819828,
-    "seen": 1796766007.7800412,
+    "mtime": 1796775311.1190407,
+    "seen": 1796813990.5909324,
     "ast_hash": "dbe5092f6dbe7d669ba44fe4f04aa384",
     "semantic_hash": "dbe5092f6dbe7d669ba44fe4f04aa384"
   },
   "marketing/linkedin/media/03-first-look/out/qabza-post-3-carousel.pdf": {
-    "mtime": 1796765238.1764016,
-    "seen": 1796766007.7800412,
+    "mtime": 1796775311.1167872,
+    "seen": 1796813990.5919483,
     "ast_hash": "e60679ef08fcd6ffa6fb7834b31d0264",
     "semantic_hash": "e60679ef08fcd6ffa6fb7834b31d0264"
+  },
+  ".claude/settings.local.json": {
+    "mtime": 1796811493.0326128,
+    "seen": 1796813990.5874217,
+    "ast_hash": "235282cf5578ee472b421a537d14be8e",
+    "semantic_hash": ""
+  },
+  "apps/mobile/modules/qabza-recording-notice/android/build.gradle": {
+    "mtime": 1796813943.5718136,
+    "seen": 1796813990.58842,
+    "ast_hash": "1705941d1eb87eb3dc659931d10a0c8a",
+    "semantic_hash": ""
+  },
+  "apps/mobile/modules/qabza-recording-notice/android/src/main/java/com/qabza/recordingnotice/QabzaRecordingNoticeModule.kt": {
+    "mtime": 1796813943.5741284,
+    "seen": 1796813990.58842,
+    "ast_hash": "e75da307300d5ed627080f47010ee243",
+    "semantic_hash": ""
+  },
+  "apps/mobile/modules/qabza-recording-notice/expo-module.config.json": {
+    "mtime": 1796813943.5751395,
+    "seen": 1796813990.58842,
+    "ast_hash": "63c3e64d91b5ac30f01717c8f6563cbe",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/LoopClosedChip.tsx": {
+    "mtime": 1796813943.5771635,
+    "seen": 1796813990.58842,
+    "ast_hash": "dd59c3ea5e2756f514b0be37a5a10961",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/NotificationRationale.tsx": {
+    "mtime": 1796813943.5781648,
+    "seen": 1796813990.58842,
+    "ast_hash": "5ca11f37121d52f4c8e3585c5bdb0e7b",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/claimEstimateLoops.test.ts": {
+    "mtime": 1796813943.5861115,
+    "seen": 1796813990.58842,
+    "ast_hash": "24ea2d9158823240c34af6060f406403",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/claimGrid.ts": {
+    "mtime": 1796813943.5876205,
+    "seen": 1796813990.58842,
+    "ast_hash": "db7d4a77b1ba7629695e723debc0de04",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/engine/recordingNotice.ts": {
+    "mtime": 1796813943.5908144,
+    "seen": 1796813990.58842,
+    "ast_hash": "fbc7c4d938ed167281dcd085898f6611",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/liveClaim.ts": {
+    "mtime": 1796813943.592091,
+    "seen": 1796813990.58842,
+    "ast_hash": "c7decc92bfa692b0221dfced22ed05cb",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/loopDetect.ts": {
+    "mtime": 1796813943.592091,
+    "seen": 1796813990.58842,
+    "ast_hash": "52afe669e30d9b97570b9440bbd4f4ec",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/startSteps.test.ts": {
+    "mtime": 1796813943.5960922,
+    "seen": 1796813990.58842,
+    "ast_hash": "e30aef6345de6f8389c59abfcc094168",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/startSteps.ts": {
+    "mtime": 1796813943.597093,
+    "seen": 1796813990.58842,
+    "ast_hash": "294f1af92a0821a6d0fc24c2de58c684",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/trailJoin.test.ts": {
+    "mtime": 1796813943.598119,
+    "seen": 1796813990.58842,
+    "ast_hash": "6ac67b66aaa90e8bc7a2fc1f89622bd1",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/trailJoin.ts": {
+    "mtime": 1796813943.5991404,
+    "seen": 1796813990.58842,
+    "ast_hash": "6b5cc4e8043c021a4f5e433224a15e56",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/activity/useRecentLoop.ts": {
+    "mtime": 1796813943.6011376,
+    "seen": 1796813990.58842,
+    "ast_hash": "8bbcabf668ef7d41c2f4711870b8afde",
+    "semantic_hash": ""
+  },
+  "scripts/graphify_fix.py": {
+    "mtime": 1796769311.8853052,
+    "seen": 1796813990.5909324,
+    "ast_hash": "7ae14bb7e8cb5b1b02d98cdbe4350d3a",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261209002053_pause_joins.sql": {
+    "mtime": 1796813943.6167407,
+    "seen": 1796813990.5909324,
+    "ast_hash": "1ea70752809395edaf1398a479a73aa5",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261209010427_stationary_jitter.sql": {
+    "mtime": 1796813943.617738,
+    "seen": 1796813990.5909324,
+    "ast_hash": "14168cfe5ec001e4a856adb3743f3516",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261209020312_loop_without_padding.sql": {
+    "mtime": 1796813943.618743,
+    "seen": 1796813990.5909324,
+    "ast_hash": "d0e041736962d6f2d67b586182811340",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261209094312_narrow_corridor.sql": {
+    "mtime": 1796813943.6203501,
+    "seen": 1796813990.5909324,
+    "ast_hash": "4799cfafc591b42f1a591c81aa14d62c",
+    "semantic_hash": ""
+  },
+  "supabase/tests/database/narrow_corridor.test.sql": {
+    "mtime": 1796813943.6253014,
+    "seen": 1796813990.5909324,
+    "ast_hash": "58fd0ec69f0cc924de1f7de827b154d8",
+    "semantic_hash": ""
+  },
+  "supabase/tests/database/pause_joins.test.sql": {
+    "mtime": 1796813943.6284103,
+    "seen": 1796813990.5909324,
+    "ast_hash": "e3f376fc6e13546807ba9196826e851e",
+    "semantic_hash": ""
+  },
+  "supabase/tests/database/stationary_jitter.test.sql": {
+    "mtime": 1796813943.6320348,
+    "seen": 1796813990.5909324,
+    "ast_hash": "d933b84e123be06772948e01b57d1b03",
+    "semantic_hash": ""
+  },
+  ".claude/FEATURE_RULES.md": {
+    "mtime": 1796813943.5623128,
+    "seen": 1796813990.5909324,
+    "ast_hash": "29c3bf4f5f2fe9da680f3d76293c0c9a",
+    "semantic_hash": ""
+  },
+  ".claude/WORK_LOG.md": {
+    "mtime": 1796813943.566194,
+    "seen": 1796813990.5909324,
+    "ast_hash": "3581053324a4a2ae88b971b02183a452",
+    "semantic_hash": ""
+  },
+  "docs/build-plan-2.md": {
+    "mtime": 1796813943.611134,
+    "seen": 1796813990.5909324,
+    "ast_hash": "82a4b8537875f470b8562a4a41236f39",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/posts/03-first-look.txt": {
+    "mtime": 1796765238.136855,
+    "seen": 1796813990.5909324,
+    "ast_hash": "3af012fc78c93be807a6f6cfcc1ed17b",
+    "semantic_hash": ""
+  },
+  "marketing/linkedin/posts/03-first-look.txt": {
+    "mtime": 1796765238.1834984,
+    "seen": 1796813990.5909324,
+    "ast_hash": "1f4328a9fd3853c871e19b3ea29e0b7c",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/expo.icon/Assets/qabza-mark.svg": {
+    "mtime": 1796341022.128718,
+    "seen": 1796813990.5919483,
+    "ast_hash": "99d07c3a1b2fa11a09a4afb5dfc0f405",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/images/android-icon-background.png": {
+    "mtime": 1796129753.8017356,
+    "seen": 1796813990.5919483,
+    "ast_hash": "654f4bfe4e91e9c1fe3d74ef0a078bc2",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/images/android-icon-foreground.png": {
+    "mtime": 1796129753.8033438,
+    "seen": 1796813990.5919483,
+    "ast_hash": "076ca7245241f1e8e20dccecfb067637",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/images/android-icon-monochrome.png": {
+    "mtime": 1796129753.804408,
+    "seen": 1796813990.5919483,
+    "ast_hash": "18303fdb162f279cfc67dc9ac4f4b000",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/images/icon.png": {
+    "mtime": 1796129753.808529,
+    "seen": 1796813990.5919483,
+    "ast_hash": "99cee1a425b6854d6a20860d665cbc6c",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/images/splash-icon.png": {
+    "mtime": 1796129753.810071,
+    "seen": 1796813990.5919483,
+    "ast_hash": "4cabaf4bb5bc85cd99ffb452cc324c62",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/chevrons-dark.png": {
+    "mtime": 1796196599.373357,
+    "seen": 1796813990.5919483,
+    "ast_hash": "99882dbe0d6f470af05c41ecf30ab644",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/chevrons-dark@2x.png": {
+    "mtime": 1796196599.373357,
+    "seen": 1796813990.5919483,
+    "ast_hash": "569f1480f0336c62a88eaa95026175f3",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/chevrons-dark@3x.png": {
+    "mtime": 1796196599.3743582,
+    "seen": 1796813990.5919483,
+    "ast_hash": "ae367855d3b7690707a6739d39294054",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/chevrons-light.png": {
+    "mtime": 1796196599.375358,
+    "seen": 1796813990.5919483,
+    "ast_hash": "4ddb5dc58f658965324d4c2e8617330a",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/chevrons-light@2x.png": {
+    "mtime": 1796196599.376051,
+    "seen": 1796813990.5919483,
+    "ast_hash": "88694d158992607a1141a3b5fb5371b6",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/chevrons-light@3x.png": {
+    "mtime": 1796196599.377509,
+    "seen": 1796813990.5919483,
+    "ast_hash": "8d19fe29abc59e0c1bae05475a2aadd9",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/dots-dark.png": {
+    "mtime": 1796196599.3785062,
+    "seen": 1796813990.5919483,
+    "ast_hash": "c8d02d5191e648f135b06a794a2c5bc4",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/dots-dark@2x.png": {
+    "mtime": 1796196599.3785062,
+    "seen": 1796813990.5919483,
+    "ast_hash": "12d6c40937f57673dc6bf723fb5a0665",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/dots-dark@3x.png": {
+    "mtime": 1796196599.379821,
+    "seen": 1796813990.5919483,
+    "ast_hash": "2f235bedf8c5db8790e479fbf8266e08",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/dots-light.png": {
+    "mtime": 1796196599.379821,
+    "seen": 1796813990.5919483,
+    "ast_hash": "043accdb3b34bbc7b0d7ca7e1b81488f",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/dots-light@2x.png": {
+    "mtime": 1796196599.3813248,
+    "seen": 1796813990.5919483,
+    "ast_hash": "9933b35b530050ceb991b91c33092a45",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/dots-light@3x.png": {
+    "mtime": 1796196599.3813248,
+    "seen": 1796813990.5919483,
+    "ast_hash": "dc4c04b1511f83848512c9d3680fa199",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/jaali-dark.png": {
+    "mtime": 1796196599.3823516,
+    "seen": 1796813990.5919483,
+    "ast_hash": "b2adc8b5acc53c8729010038d3b88f20",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/jaali-dark@2x.png": {
+    "mtime": 1796196599.3833532,
+    "seen": 1796813990.5919483,
+    "ast_hash": "aa4901cc043fa50caa209474d3a5c812",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/jaali-dark@3x.png": {
+    "mtime": 1796196599.3833532,
+    "seen": 1796813990.5919483,
+    "ast_hash": "0840945f1efc93d3a89d120ac8816486",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/jaali-light.png": {
+    "mtime": 1796196599.3847582,
+    "seen": 1796813990.5919483,
+    "ast_hash": "9a10c70079ee4144ccbc6dad4458b1f6",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/jaali-light@2x.png": {
+    "mtime": 1796196599.3858044,
+    "seen": 1796813990.5919483,
+    "ast_hash": "e09fcf83c93067db22db8941c70183fc",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/jaali-light@3x.png": {
+    "mtime": 1796196599.3858044,
+    "seen": 1796813990.5919483,
+    "ast_hash": "83b2a1a9b6d67ba6c53fc1ff15a8c382",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/phool-dark.png": {
+    "mtime": 1796196599.3871734,
+    "seen": 1796813990.5919483,
+    "ast_hash": "483e74c4e66970015ac687e2c60594de",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/phool-dark@2x.png": {
+    "mtime": 1796196599.3871734,
+    "seen": 1796813990.5919483,
+    "ast_hash": "09f92f997d581f9ecdfb8f5a394f54d0",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/phool-dark@3x.png": {
+    "mtime": 1796196599.3881736,
+    "seen": 1796813990.5919483,
+    "ast_hash": "9da2805919c9302de7333c261cb6c81e",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/phool-light.png": {
+    "mtime": 1796196599.388678,
+    "seen": 1796813990.5919483,
+    "ast_hash": "37b1a46d285477a1cefcfce11202fc13",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/phool-light@2x.png": {
+    "mtime": 1796196599.3896933,
+    "seen": 1796813990.5919483,
+    "ast_hash": "c74fddfc03b5f3bd75e7e98dd785f076",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/phool-light@3x.png": {
+    "mtime": 1796196599.3896933,
+    "seen": 1796813990.5919483,
+    "ast_hash": "5f32eed5b553979a32ee143803c91b7a",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/stripes-dark.png": {
+    "mtime": 1796196599.390702,
+    "seen": 1796813990.5919483,
+    "ast_hash": "44edae22148e9a6849af47711c5e412f",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/stripes-dark@2x.png": {
+    "mtime": 1796196599.392012,
+    "seen": 1796813990.5919483,
+    "ast_hash": "7d3737b2fc5ab7c3218621dbfc9327c5",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/stripes-dark@3x.png": {
+    "mtime": 1796196599.392012,
+    "seen": 1796813990.5919483,
+    "ast_hash": "fdffb9e7d9b30616e6423a75fa11fbd0",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/stripes-light.png": {
+    "mtime": 1796196599.393211,
+    "seen": 1796813990.5919483,
+    "ast_hash": "04f664369579ea0477cec91ac00eb93d",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/stripes-light@2x.png": {
+    "mtime": 1796196599.393211,
+    "seen": 1796813990.5919483,
+    "ast_hash": "c1dffd2f4eb48fc119495b4ea63537af",
+    "semantic_hash": ""
+  },
+  "apps/mobile/assets/skins/stripes-light@3x.png": {
+    "mtime": 1796196599.393211,
+    "seen": 1796813990.5919483,
+    "ast_hash": "4e59a63f27644365e111083c83f9de12",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/00-profile-banner/out/banner-preview.png": {
+    "mtime": 1796775310.9774208,
+    "seen": 1796813990.5919483,
+    "ast_hash": "a5a8d979bfa82c048a712417801bab4c",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/00-profile-banner/out/tile-1-left.png": {
+    "mtime": 1796775310.9823086,
+    "seen": 1796813990.5919483,
+    "ast_hash": "4f719742f10d8b82fe2bd338824edd24",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/00-profile-banner/out/tile-2-middle.png": {
+    "mtime": 1796775310.9856975,
+    "seen": 1796813990.5919483,
+    "ast_hash": "ce482db58f158c8f33263d2cf74ddf04",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/00-profile-banner/out/tile-3-right.png": {
+    "mtime": 1796775310.9897473,
+    "seen": 1796813990.5919483,
+    "ast_hash": "62b8b49513172f2c60c216c17a82ef28",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/01-the-idea/out/slide-01.png": {
+    "mtime": 1796775310.9954076,
+    "seen": 1796813990.5919483,
+    "ast_hash": "63e328c3ba3caa3f79bcbe97934214bd",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/01-the-idea/out/slide-02.png": {
+    "mtime": 1796775311.0000432,
+    "seen": 1796813990.5919483,
+    "ast_hash": "08ee44546341c2e4f7826cebbe1010f5",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/01-the-idea/out/slide-03.png": {
+    "mtime": 1796775311.0025702,
+    "seen": 1796813990.5919483,
+    "ast_hash": "224623a6c31ae37821728e94f8500e51",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/01-the-idea/out/slide-04.png": {
+    "mtime": 1796775311.0052767,
+    "seen": 1796813990.5919483,
+    "ast_hash": "9824ff37979c3edc327595438b9f0a3c",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/01-the-idea/out/slide-05.png": {
+    "mtime": 1796775311.0088222,
+    "seen": 1796813990.5919483,
+    "ast_hash": "00352223fea23835f8fc600d14742874",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/01-the-idea/out/slide-06.png": {
+    "mtime": 1796775311.010823,
+    "seen": 1796813990.5919483,
+    "ast_hash": "11df95ae0428642b566e598ea116d538",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/02-the-thinking/out/slide-01.png": {
+    "mtime": 1796775311.0161498,
+    "seen": 1796813990.5919483,
+    "ast_hash": "66c6d53a4263625d74d15e256a936b2a",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/02-the-thinking/out/slide-02.png": {
+    "mtime": 1796775311.018683,
+    "seen": 1796813990.5919483,
+    "ast_hash": "9930e1f4f6072442d5929c118fd23ad8",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/02-the-thinking/out/slide-03.png": {
+    "mtime": 1796775311.0212357,
+    "seen": 1796813990.5919483,
+    "ast_hash": "c5d0b0eae7c5d04a3b91a09ddcd49b3c",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/02-the-thinking/out/slide-04.png": {
+    "mtime": 1796775311.0238953,
+    "seen": 1796813990.5919483,
+    "ast_hash": "e2d93b45d37cfba5d0cd9075ac8eef34",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/02-the-thinking/out/slide-05.png": {
+    "mtime": 1796775311.0290534,
+    "seen": 1796813990.5919483,
+    "ast_hash": "80f5f8f1d91fbe9d1cd7f1d251aa2244",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/02-the-thinking/out/slide-06.png": {
+    "mtime": 1796775311.031386,
+    "seen": 1796813990.5919483,
+    "ast_hash": "8ad85c4e7d5d008c463c6d076ad9abf7",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/02-the-thinking/out/slide-07.png": {
+    "mtime": 1796775311.0359695,
+    "seen": 1796813990.5919483,
+    "ast_hash": "58fe1f58a43888d2c6fa90aba0e6132c",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/02-the-thinking/out/slide-08.png": {
+    "mtime": 1796775311.0374777,
+    "seen": 1796813990.5919483,
+    "ast_hash": "2960be57f22e808adb01b7984da9f6df",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/02-the-thinking/out/slide-09.png": {
+    "mtime": 1796775311.041198,
+    "seen": 1796813990.5919483,
+    "ast_hash": "b2659dbeb73eae46ad820796e73d6c9b",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/out/slide-01.png": {
+    "mtime": 1796775311.0456579,
+    "seen": 1796813990.5919483,
+    "ast_hash": "7bf3c43b0723004976d2fea075bb5133",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/out/slide-02.png": {
+    "mtime": 1796775311.051798,
+    "seen": 1796813990.5919483,
+    "ast_hash": "3aa064a786870937bc6a85cf59cdb545",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/out/slide-03.png": {
+    "mtime": 1796775311.0559845,
+    "seen": 1796813990.5919483,
+    "ast_hash": "2c00476a523e6bf958f090000c2d00df",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/out/slide-04.png": {
+    "mtime": 1796775311.0616243,
+    "seen": 1796813990.5919483,
+    "ast_hash": "f736a610776f159bb5ca2b080f96186f",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/out/slide-05.png": {
+    "mtime": 1796775311.0661435,
+    "seen": 1796813990.5919483,
+    "ast_hash": "f6fc99688fe60c2ed44e2e73fc3d38c8",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/out/slide-06.png": {
+    "mtime": 1796775311.074056,
+    "seen": 1796813990.5919483,
+    "ast_hash": "32c7689a25c06c31123d468ab7e8ccac",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/out/slide-07.png": {
+    "mtime": 1796775311.0767105,
+    "seen": 1796813990.5919483,
+    "ast_hash": "e132cb8eed3c9e8f8a88ef4a27c04062",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/screens/1-start.png": {
+    "mtime": 1796765238.094029,
+    "seen": 1796813990.5919483,
+    "ast_hash": "7a496332008e93572d60bf4989585812",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/screens/2-recording.png": {
+    "mtime": 1796765238.1000898,
+    "seen": 1796813990.5919483,
+    "ast_hash": "b5b985f54b5b840acec4248d32cb4be7",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/screens/3-finish.png": {
+    "mtime": 1796765238.1077816,
+    "seen": 1796813990.5919483,
+    "ast_hash": "e5063bdc6d9ef77759cc0b87735b70d1",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/screens/4-claim.png": {
+    "mtime": 1796765238.1143942,
+    "seen": 1796813990.5919483,
+    "ast_hash": "fd74a2538eac780c658ecb284a4a0bfe",
+    "semantic_hash": ""
+  },
+  "marketing/instagram/media/03-first-look/screens/5-territory.png": {
+    "mtime": 1796765238.124113,
+    "seen": 1796813990.5919483,
+    "ast_hash": "2694959076c8c01f98ea0ca1e32f319e",
+    "semantic_hash": ""
+  },
+  "marketing/linkedin/media/02-architecture/out/slide-01.png": {
+    "mtime": 1796586031.1054852,
+    "seen": 1796813990.5919483,
+    "ast_hash": "f7d31faf89471c663e36256a485d81b6",
+    "semantic_hash": ""
+  },
+  "marketing/linkedin/media/02-architecture/out/slide-02.png": {
+    "mtime": 1796586033.9282453,
+    "seen": 1796813990.5919483,
+    "ast_hash": "5b3d889f1ef6bf8117e10bd6aa8416e8",
+    "semantic_hash": ""
+  },
+  "marketing/linkedin/media/02-architecture/out/slide-03.png": {
+    "mtime": 1796586037.1345844,
+    "seen": 1796813990.5919483,
+    "ast_hash": "cd6f9fd00b7b71adb5f2d6ce4da96402",
+    "semantic_hash": ""
+  },
+  "marketing/linkedin/media/02-architecture/out/slide-04.png": {
+    "mtime": 1796586039.3273613,
+    "seen": 1796813990.5919483,
+    "ast_hash": "697400440b10e3e86aca310111dbe708",
+    "semantic_hash": ""
+  },
+  "marketing/linkedin/media/02-architecture/out/slide-05.png": {
+    "mtime": 1796586042.432236,
+    "seen": 1796813990.5919483,
+    "ast_hash": "b5f041e4864a0a6651b00e6cc4c4ccf5",
+    "semantic_hash": ""
+  },
+  "marketing/linkedin/media/02-architecture/out/slide-06.png": {
+    "mtime": 1796587133.0081706,
+    "seen": 1796813990.5919483,
+    "ast_hash": "601597021e4872cd597b70027a68338c",
+    "semantic_hash": ""
+  },
+  "marketing/linkedin/media/02-architecture/out/slide-07.png": {
+    "mtime": 1796586048.077242,
+    "seen": 1796813990.5919483,
+    "ast_hash": "c60eed05220bfef79d3eebbea64cad3a",
+    "semantic_hash": ""
+  },
+  "marketing/linkedin/media/02-architecture/out/slide-08.png": {
+    "mtime": 1796586051.1711948,
+    "seen": 1796813990.5919483,
+    "ast_hash": "cd6027d2b8d46bcc15c0c3b9bc5c31d9",
+    "semantic_hash": ""
+  },
+  "marketing/linkedin/media/02-architecture/out/slide-09.png": {
+    "mtime": 1796586053.3920338,
+    "seen": 1796813990.5919483,
+    "ast_hash": "91666280d8fe13da642ac3579c1c5173",
+    "semantic_hash": ""
   }
 }
