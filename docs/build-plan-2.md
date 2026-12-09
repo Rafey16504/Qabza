@@ -32,6 +32,11 @@ them, they show real streets).
 
 32 is research that amends 33–36: run it before them if you want its ideas.
 
+**Device pass per phase (owner, 2026-12-09)**: steps don't start the emulator or the phone; once a phase's last step is
+merged, one device pass checks every item in that phase's "Device check" list (each step adds its items there). Capture
+checks run on the emulator (`scripts/gpx_playback.py`): phone mock fixes are flagged `mocked` and dropped by design. The
+S22 suits UI, notifications, permissions and the recording flow; mocking with the owner's real position is fine.
+
 ---
 
 ## Session rules (paste at the top of every step)
@@ -51,6 +56,7 @@ failing test first. Tests must pass. Run /self-review and fix every 🔴/🟡. U
 WORK_LOG line, and append a ≤5-line handoff to "Progress". Commit on the step branch (never on main), push, open a PR,
 and merge it yourself once CI is green and /self-review is clean.
 A step marked "decision first": stop and ask me with options (and your recommendation) before building.
+No device test inside a step: add what to check on a device to the phase's "Device check" list.
 A new native module or native change bumps the app `version`. A server change needs `db push` to the cloud: tell me.
 Finish the chat with the ready-to-paste prompt for the next step in the "Order" table: one code block holding this
 Session rules block (with <N> filled in) followed by that step's prompt, including any amendments this step made.
@@ -173,6 +179,12 @@ the add and remove confirmations. Territory already removed before this step can
 Then: migration + pgTAP (restore, taken by another meanwhile, overlapping zones, account deletion), territory rebuild,
 export, docs/game-design.md §5.
 ```
+
+### Phase A device check (after its last step)
+- Step 40: on the emulator, record `closed-loop.gpx` at 1× as a walk, Pause about halfway, wait a minute, Resume at the
+  same spot, play the rest: the summary shows loop area (not only the ~20 m corridor), the live estimate doesn't drop
+  at the resume, the drawn trail is one line. Repeat resuming ~100 m further on (`adb emu geo fix`): no loop, the
+  trail is two lines.
 
 ## Phase B: Recording
 
