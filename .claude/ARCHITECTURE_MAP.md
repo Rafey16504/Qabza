@@ -251,6 +251,8 @@ Qabza/
 │   │                        #      set at upload, clean_trail joins a pause/gap resumed close by, expire clears cuts)
 │   │                        #   26 stationary jitter (26b-4 item 10: capture_config.jitter_min/max_radius_m +
 │   │                        #      min_capture_distance_m, jitter_kept; clean_trail drops jitter, nothing under 50 m)
+│   │                        #   27 loop without padding (step 41: capture_area = loops + corridor of trail off any loop,
+│   │                        #      trail_capture, capture_cells + project_route_capture use it; projection 50 m minimum)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +

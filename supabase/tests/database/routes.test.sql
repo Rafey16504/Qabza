@@ -1,7 +1,7 @@
 -- Planned routes (step 21): save / rename / list / delete owner-only, input limits, privacy zones cut routes (at save
 -- and retroactively), and the projected capture (new / taken / mine, loops, zones, no writes).
 begin;
-select plan(37);
+select plan(39);
 
 -- Privileges ---------------------------------------------------------------------------------------------------
 select ok(
@@ -149,6 +149,14 @@ select ok(
   (select loop_closed and loop_area_m2 > 30000 and covered_m2 >= loop_area_m2
      from public.project_route_capture(pg_temp.square(), 'run')),
   'a closed loop projects its enclosed area too'
+);
+select ok(
+  (select covered_m2 < loop_area_m2 * 1.05 from public.project_route_capture(pg_temp.square(), 'run')),
+  'a closed loop projects its enclosed area without the strip outside it (step 41, as capture does)'
+);
+select ok(
+  (select distance_m < 50 and covered_m2 = 0 and not loop_closed from public.project_route_capture(pg_temp.short())),
+  'a route under min_capture_distance_m projects nothing, like a recording that short'
 );
 reset role;
 select set_eq(

@@ -6,6 +6,7 @@ Format: `- YYYY-MM-DD: what was done`
 ---
 
 ## 2026-12
+- 2026-12-09: A closed loop now earns only the area it encloses (no 10 m strip outside it); the way to and from a loop keeps its corridor, laps count once, and drawn routes project the same way (nothing under 50 m).
 - 2026-12-09: Standing still no longer claims land: GPS jitter is ignored and an activity under 50 m of movement claims nothing ("too short" in the inbox); the live estimate stays 0 until then.
 - 2026-12-09: Android recording notification fixed: notification permission asked once before the first recording, and the notice is quiet, shows on the lock screen and opens the recorder when tapped.
 - 2026-12-09: A pause or GPS gap no longer breaks a loop: resumed within 30 m the trail joins (server capture, live estimate and drawn trail), never across anti-cheat drops.
