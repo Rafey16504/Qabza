@@ -46,8 +46,9 @@ export const recorderConfig = {
   /** A pause or a gap (gpsLostAfterMs) is bridged when the player resumes within this distance of where they stopped:
    * the server's capture_config.pause_join_distance_m (step 40), so a loop with a pause in it still closes. */
   pauseJoinDistanceM: 30,
-  /** The live claim estimate: half the corridor width the server starts with (game-design.md §2), and its grid. */
-  estimateCorridorHalfWidthM: 10,
+  /** The live claim estimate: the server's capture_config.corridor_half_width_m (5.5 m, step 54: an ~11 m corridor, the
+   * narrowest that never breaks on the 10 m grid; game-design.md §2), and its grid. */
+  estimateCorridorHalfWidthM: 5.5,
   estimateCellSizeM: 10,
   /** A fix within its accuracy (clamped to these) of the last counted fix is standing jitter and adds no ground: the
    * server's capture_config.jitter_min_radius_m / jitter_max_radius_m (step 26b-4 item 10). */

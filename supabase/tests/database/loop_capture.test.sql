@@ -15,7 +15,7 @@ select ok(
     and not has_function_privilege('anon', 'private.capture_activity(uuid)', 'execute')
     and not has_function_privilege('authenticated', 'private.trail_capture(uuid)', 'execute')
     and not has_function_privilege('authenticated',
-      'private.capture_area(extensions.geometry, extensions.geometry, double precision)', 'execute'),
+      'private.capture_area(extensions.geometry, extensions.geometry, double precision, double precision)', 'execute'),
   'clients cannot run loop capture'
 );
 select ok(
@@ -257,9 +257,9 @@ select ok(
   'the tail keeps its corridor and nothing beside it'
 );
 select ok(
-  pg_temp.covers(pg_temp.id('tail'), pg_temp.at(31.65, 74.3, 75, -8))
+  (select bool_and(pg_temp.covers(pg_temp.id('tail'), pg_temp.at(31.65, 74.3, x, 0))) from unnest(array[75, 120, 140, 150]) x)
     and not pg_temp.covers(pg_temp.id('tail'), pg_temp.at(31.65, 74.3, 250, -8)),
-  'the tail''s corridor reaches both sides, the loop''s edge only inwards'
+  'the tail''s corridor runs all the way to the loop (step 54), the loop''s edge earns only inwards'
 );
 
 -- A pause resumed in place no longer breaks a loop (step 40): the last side is a new segment ----------------------
@@ -309,7 +309,7 @@ select ok(
 -- capture_area on its own: no loops = the corridor; loops alone = the loops ---------------------------------------
 select ok(
   extensions.st_equals(
-    private.capture_area(private.route_line('[[74.30, 31.50], [74.31, 31.50]]'::jsonb), null, 10),
+    private.capture_area(private.route_line('[[74.30, 31.50], [74.31, 31.50]]'::jsonb), null, 10, 10),
     private.line_corridor(private.route_line('[[74.30, 31.50], [74.31, 31.50]]'::jsonb), 10)
   ),
   'with no loop, the capture area is the corridor'

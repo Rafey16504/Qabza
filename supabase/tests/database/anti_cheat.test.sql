@@ -101,7 +101,7 @@ select is(
   'a jittery walk and a 4 m/s run raise no flag'
 );
 insert into results select 'walk', * from private.capture_activity((select id from acts where name = 'walk'));
-select cmp_ok((select captured from results where name = 'walk'), '>', 150, 'the honest walk captures its corridor');
+select cmp_ok((select captured from results where name = 'walk'), '>', 75, 'the honest walk captures its corridor (840 m, at least one row of cells)');
 
 -- Car trip: 5 minutes at 15 m/s recorded as a bike ride (each step is under cycling's 20 m/s step limit) -----------
 select pg_temp.route('car', 300, 'i * 15.0');

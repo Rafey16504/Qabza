@@ -176,7 +176,8 @@ select is(
 );
 select is(pg_temp.owners('late-a'), format('0,0,%s', pg_temp.n('late-c')), 'a late upload leaves newer claims alone');
 select is(
-  pg_temp.owners('late-c'), pg_temp.owners('ord-c'),
+  pg_temp.owners('late-c') || ' / ' || pg_temp.owners('ord-c'),
+  format('0,0,%s / 0,0,%s', pg_temp.n('late-c'), pg_temp.n('ord-c')),
   'the most recent activity owns the street whichever was processed first'
 );
 select is(pg_temp.result('ord-c'), format('(0,0,%s,0)', pg_temp.n('ord-c')), 'processed in order, it takes the street');
@@ -230,7 +231,7 @@ select pg_temp.capture('x-b');
 select ok(
   (select taken between 2 and 6 and captured = pg_temp.n('x-b') - taken and kept = 0 and too_late = 0
      from results where name = 'x-b'),
-  'a crossing street takes only the ~20 × 20 m where the corridors overlap'
+  'a crossing street takes only the ~11 × 11 m where the corridors overlap'
 );
 select is(
   pg_temp.owners('x-a'),

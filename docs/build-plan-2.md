@@ -15,7 +15,7 @@ them, they show real streets).
 | 2 | 52 | Android shows no recording notification (bug) | |
 | 3 | 26b-4 item 10 | Standing still claims land (game-breaking) | |
 | 4 | 41 | A closed loop earns the loop, not the strip outside it; laps count once | loose ends |
-| 5 | 54 | Narrower trail corridor (10 or 5 m?) | width |
+| 5 | 54 | ~~Narrower trail corridor~~ done: ~10 m (5.5 m each side) | width |
 | 6 | 42 | Live number includes loops; haptic + notification when one closes | |
 | 7 | 43 | Territory borders overlap; stale area chip | |
 | 8 | 46 | Ask for screen-off recording once; territory on the recording map | |
@@ -142,7 +142,8 @@ While recording, finishing a loop doesn't change the number: it showed about 2 h
 estimate (`claimEstimate.ts`) counts only the corridor. Needs steps 40 and 41 (same rules on the phone).
 - Detect closed loops on the phone with the server's rules (closing distance, minimum area, pause joining) and add the
   enclosed cells to the estimate. Step 41's area rule too (`private.capture_area`): a loop earns only what it encloses,
-  trail within the corridor half-width of a loop earns no corridor, other trail keeps its corridor; drifting laps count
+  trail within half the loop closing distance (10 m) of a loop earns no corridor, other trail keeps its 5.5 m-half-width
+  corridor and each tail end at that 10 m edge is linked to the loop by its shortest line (step 54); drifting laps count
   once (the loop follows the innermost lap). Mirror it and test it against the same fixtures. Still labelled an estimate; the server decides. Privacy zones: subtract the player's
   own zones so the number doesn't promise land they can't get.
 - Cheap enough for a long activity: incremental, not recomputed from all points each second; works with the screen off
@@ -216,6 +217,10 @@ export, docs/game-design.md §5.
 - Step 41: on the emulator, record `closed-loop.gpx` at 1× as a walk: the summary's claimed area is about the loop's
   area (no ~10 m strip outside it on the map); a walk with a tail to the loop still shows the tail's corridor. On the
   Routes screen, a drawn square loop projects about its enclosed area, and a route under 50 m projects nothing.
+- Step 54: on the emulator, record `straight-line.gpx` at 1× as a walk: the live estimate and the claimed area are about
+  half of a pre-54 walk of the same length (~1.1 ha per km); the map shows one unbroken thin strip (also after zooming
+  in), and older territory keeps its 20 m width. Walk `closed-loop.gpx` with a tail: the tail's strip reaches the loop.
+  The game tour's corridor card says 10 m.
 
 ## Phase B: Recording
 
@@ -620,6 +625,10 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   `trail_capture`, one `clean_trail` run) and `project_route_capture` (which now also projects nothing under 50 m).
   Drifting laps: loop = innermost lap. Migration 27 needs `db push`; old territory unchanged. App unchanged (the
   estimate is corridor-only until step 42, amended). New step 54: narrower corridor (decision first).
+- Step 54 (2026-12-09): owner chose ~10 m, one width for all: `corridor_half_width_m` = 5.5 (exactly 5 broke along grid
+  rows). "On a loop" is now its own distance, `loop_close_distance_m / 2` (10 m, new `capture_area` arg), else drifting
+  laps grew a ring; tail ends at that edge get a shortest-line link to the loop. Phone estimate 5.5; tour text 10 m.
+  Migration 28 needs `db push`; old territory unchanged. Leaderboard / contest tests now walk off the grid rows.
 
 ---
 

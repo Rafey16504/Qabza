@@ -25,7 +25,12 @@ Travel along any path, even without closing a loop. The recorded GPS trail is **
 corridor becomes your territory. A 2 km straight walk captures a continuous 2 km strip (option A, chosen over
 capturing separate zones with gaps).
 
-- Corridor width: **20 m total (10 m each side)** today; the owner plans a narrower one (10 or 5 m, step 54).
+- Corridor width (**decided, step 54, owner 2026-12-09**): **about 10 m: 5.5 m each side**, the same for every activity
+  type (it was 20 m). On the 10 m grid a cell counts by its centre; a band of exactly 10 m along a grid row can fall
+  between two rows of centres and claim a broken line, an 11 m band never does. A 1 km walk claims about 1.1 ha (was
+  about 2). Narrower (5 m) would break into separate cells unless the grid shrank (rejected: 4× the cells). GPS error
+  (3–10 m) is now as big as the half-width, so two walks down one street claim slightly different cells; nothing is
+  widened to make up for it. Territory captured before step 54 keeps its width.
 - Not wider by default: two people on opposite sides of a building must not overlap by accident. Reward real
   exploration, not accidental acquisition.
 - Rewards exploring new places.
@@ -38,8 +43,9 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - Several loops in one activity give several areas; adjoining ones merge into one territory.
 - **A loop earns the area it encloses, without the corridor's padding (step 41, owner 2026-12-09)**: the trail along
   a loop earns no strip outside it. Trail that belongs to no loop (the way to and from it, spurs) keeps its full
-  corridor; "belongs to a loop" = within the corridor's half-width (10 m) of it, so a tail's corridor stops where it
-  meets the loop. Any loop counts, however small (owner's call, even when its plain corridor would have been bigger).
+  corridor; "belongs to a loop" = within **10 m** of it (half the loop closing distance; it was the corridor half-width
+  until step 54 narrowed that), and each tail end at that edge is joined to the loop by its shortest line, so a tail's
+  corridor runs right up to the loop. Any loop counts, however small (owner's call, even when its plain corridor would have been bigger).
   Laps of the same track claim the area once; GPS drift between laps only trims the loop's inner edge (it follows the
   innermost lap), never grows it. One function (`private.capture_area`) gives the area for capture and for planned
   routes; territory captured before step 41 keeps its strip.
@@ -284,7 +290,7 @@ A GPS trail reveals where someone lives, works and runs every day.
 3. ~~Internal grid~~ **Decided (step 8)**: no `h3` on Supabase, so a square grid of **10 m cells in EPSG:6933**
    (global equal-area metres, true scale at 30°N), keyed by integer `(cx, cy)`; a cell is covered when its centre
    lies in the captured area.
-4. Corridor width: the owner plans to make it **narrower** than 20 m (e.g. 10 or 5 m; step 54, decision first).
+4. ~~Corridor width~~ **Decided (step 54)**: about 10 m (5.5 m each side), one width for all activity types (§2).
    Loop closure starts at 20 m with no minimum loop area (step 9, confirmed in step 41).
 5. Activity types: are cycling captures weighted differently from walking and running?
 6. Mapbox street coverage on Pakistani streets (field check); when to move to MapLibre if MAU grows.

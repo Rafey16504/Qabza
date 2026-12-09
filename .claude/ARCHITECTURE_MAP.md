@@ -253,6 +253,8 @@ Qabza/
 │   │                        #      min_capture_distance_m, jitter_kept; clean_trail drops jitter, nothing under 50 m)
 │   │                        #   27 loop without padding (step 41: capture_area = loops + corridor of trail off any loop,
 │   │                        #      trail_capture, capture_cells + project_route_capture use it; projection 50 m minimum)
+│   │                        #   28 narrow corridor (step 54: corridor_half_width_m 5.5; capture_area gains p_on_loop_m =
+│   │                        #      loop_close_distance_m / 2 and links tail ends to the loop)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +
