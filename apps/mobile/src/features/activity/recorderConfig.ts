@@ -50,6 +50,15 @@ export const recorderConfig = {
    * narrowest that never breaks on the 10 m grid; game-design.md §2), and its grid. */
   estimateCorridorHalfWidthM: 5.5,
   estimateCellSizeM: 10,
+  /** Loops in the estimate (step 42): the server's capture_config.loop_close_distance_m. A loop closes where the
+   * trail comes back within this of itself; trail within half of it of a loop is "on" the loop (no corridor). */
+  estimateLoopCloseDistanceM: 20,
+  /** Loops are searched for only after the trail comes back near ground it covered at least this much trail earlier,
+   * and at most once per this many seconds of fixes, so a long activity stays cheap. */
+  estimateLoopRevisitGapM: 60,
+  estimateLoopCheckEveryS: 5,
+  /** How long the "Loop closed" message stays on the recorder. */
+  loopMessageMs: 5_000,
   /** A fix within its accuracy (clamped to these) of the last counted fix is standing jitter and adds no ground: the
    * server's capture_config.jitter_min_radius_m / jitter_max_radius_m (step 26b-4 item 10). */
   jitterMinRadiusM: 5,

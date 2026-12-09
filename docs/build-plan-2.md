@@ -16,7 +16,7 @@ them, they show real streets).
 | 3 | 26b-4 item 10 | Standing still claims land (game-breaking) | |
 | 4 | 41 | A closed loop earns the loop, not the strip outside it; laps count once | loose ends |
 | 5 | 54 | ~~Narrower trail corridor~~ done: ~10 m (5.5 m each side) | width |
-| 6 | 42 | Live number includes loops; haptic + notification when one closes | |
+| 6 | 42 | ~~Live number includes loops; haptic + notification when one closes~~ done | |
 | 7 | 43 | Territory borders overlap; stale area chip | |
 | 8 | 46 | Ask for screen-off recording once; territory on the recording map | |
 | 9 | 53 | Push notifications don't arrive (Android + iOS) | paid Apple account |
@@ -221,6 +221,14 @@ export, docs/game-design.md §5.
   half of a pre-54 walk of the same length (~1.1 ha per km); the map shows one unbroken thin strip (also after zooming
   in), and older territory keeps its 20 m width. Walk `closed-loop.gpx` with a tail: the tail's strip reaches the loop.
   The game tour's corridor card says 10 m.
+- Step 42 (app 1.4.0 dev build or OTA; JS only): on the emulator, record `closed-loop.gpx` at 1× as a run with the
+  record screen open: when the loop closes the big number jumps to about the loop's area (≈ 28 ha), one buzz and a
+  "Loop closed · ≈ … ha" chip for ~5 s; the saved result is within a few % of it. Repeat with the screen off
+  (`KEYCODE_SLEEP`) and with another app in front: a "Loop closed" notification that vibrates, no place in it, tap →
+  recorder. `figure-eight.gpx` as a walk: two alerts. Play the loop twice: one alert. Options → Loop alerts off: no
+  buzz, chip or notification, the number still grows. With a privacy zone inside the loop, the estimate leaves it out.
+  S22: notification shows on the lock screen and its channel is listed as "Loop closed". iPhone: buzz + chip; the
+  notification only if notifications were already allowed (iOS isn't asked in the start flow).
 
 ## Phase B: Recording
 
@@ -629,6 +637,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   rows). "On a loop" is now its own distance, `loop_close_distance_m / 2` (10 m, new `capture_area` arg), else drifting
   laps grew a ring; tail ends at that edge get a shortest-line link to the loop. Phone estimate 5.5; tour text 10 m.
   Migration 28 needs `db push`; old territory unchanged. Leaderboard / contest tests now walk off the grid rows.
+- Step 42 (2026-12-09): the estimate mirrors capture_area on the phone's grid (`loopDetect.ts`: band holes; tails off
+  any loop + links; own zones out), within ~6 % of the server on fixtures/gpx; 3 h of laps cost 0.4 s. `liveClaim.ts`
+  is the one estimate per runtime, fed by the recorder sink (screen off) and the screen; first read in a runtime only
+  catches up (no repeat alerts after a restart). Alerts: haptic + `LoopClosedChip`, else `showLoopNotice` (local,
+  channel `qabza-loops`); `loopAlerts` option. JS only, no server change. iOS isn't asked for notification permission.
 
 ---
 

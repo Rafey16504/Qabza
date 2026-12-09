@@ -157,6 +157,9 @@ at launch in a separate headless runtime, so `isRunning()` is not proof it survi
 holds no place, the notification permission is asked before the first recording needs it, and the notice goes when
 recording stops (no late re-post) · emulator check with
 `scripts/gpx_playback.py`, app backgrounded and screen off (`KEYCODE_SLEEP`) · local trails wiped on sign out.
+Live estimate (step 42): one estimator per JS runtime (`liveClaim.ts`), fed by the sink and the screen through one queue;
+its first read in a runtime catches up silently (no repeated loop alerts after a restart); per-fix work stays bounded by
+the ground covered, not the duration (time 3 h of drifting laps); loop alerts carry no place.
 Uploads: trails reach the server only via the `upload_activity` RPC (no client insert grant), idempotent per client
 id; the queue retries transient errors and stops on validation codes; logs carry error codes, never payloads; local
 points are deleted only after the server confirms · emulator check offline→online with
@@ -230,6 +233,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-09: Live estimate with loops: one estimator per runtime, silent catch-up, cost bounded by footprint (step 42).
 - 2026-12-09: Narrow corridor: on-loop distance separate from the half-width, grid-row fixtures (step 54).
 - 2026-12-09: Capture area = `capture_area` (no strip outside loops), shared with projection; drifting laps (step 41).
 - 2026-12-09: Jitter + minimum distance in clean_trail, fixtures ≥ 50 m, worst-case timing of per-fix SQL (26b-4 item 10).

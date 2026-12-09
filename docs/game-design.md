@@ -62,6 +62,10 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   accuracy radius (clamped to **5–15 m**, `jitter_min_radius_m` / `jitter_max_radius_m`) of the last kept fix is jitter
   and doesn't extend the trail, and an activity whose cleaned trail is shorter than **50 m** (`min_capture_distance_m`)
   captures nothing (inbox: "too short"). Joins are decided before jitter is dropped. The live estimate mirrors both.
+- **Live estimate and loop alerts (step 42, 2026-12-09)**: while recording, the big number follows the same area rule
+  (loops + tails, the player's own zones left out), still labelled an estimate. When a loop closes the phone buzzes once
+  and shows "Loop closed" with its estimated area; with the screen off or another app in front, a notification (no
+  place in it) that vibrates. Once per loop (laps don't repeat it); a recording option turns it off.
 
 ### Planned routes (decided, step 21)
 - A player draws a route by tapping points on the map; each leg is a straight line, or **snapped to paths** when the

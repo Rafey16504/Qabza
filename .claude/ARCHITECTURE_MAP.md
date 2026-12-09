@@ -91,7 +91,10 @@ Qabza/
 │           │                #   StartCountdown), RecordingPanel (ClaimEstimateHero, LiveStats row, Pause / Resume +
 │           │                #   HoldToFinish), StartMovingChip (stationary.ts), SaveActivityScreen (autoName.ts, name + note),
 │           │                #   RecordOptionsScreen + OptionToggleRow + recordOptions.ts (qabza.recordOptions, qabza.motionAsked),
-│           │                #   KeepScreenAwake; claimEstimate.ts (live corridor cells), motionSensor.ts (qabza-motion binding,
+│           │                #   KeepScreenAwake; claimEstimate.ts (live estimate: corridor + loops, zones out;
+│           │                #   claimGrid.ts grid maths, loopDetect.ts band holes = loops; + tests incl. claimEstimateLoops.test.ts
+│           │                #   on fixtures/gpx), liveClaim.ts (one estimate per runtime, fed by the recorder sink + screen; loop
+│           │                #   alerts: haptic + LoopClosedChip via useRecentLoop, or a local notice),  motionSensor.ts (qabza-motion binding,
 │           │                #   expo-location permission) + motionHints.ts (samples → spans → per-segment hints) +
 │           │                #   MotionRationale + useMotionAccess (all pure modules with tests); Live Activity (iOS):
 │           │                #   liveActivityContent.ts (pure: show / labels / content / throttle, + test), liveActivity.ts

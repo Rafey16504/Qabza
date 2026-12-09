@@ -17,6 +17,7 @@ import {
 } from './activityStore';
 import { createExpoLocationEngine } from './engine/expoLocationEngine';
 import { interruptedAt } from './gapDetector';
+import { feedLiveClaim, resetLiveClaim } from './liveClaim';
 import { clearMotion, startMotion, stopMotion, takeMotionSpans } from './motionSensor';
 import type { LocalActivity } from './types';
 
@@ -28,6 +29,8 @@ const runtimeId = randomUUID();
 
 export const recorderEngine = createExpoLocationEngine(async (points) => {
   const stored = await appendPoints(await getActivityDb(), points, runtimeId);
+  // The estimate (and its loop alerts) follows the stored fixes, with the screen off too.
+  if (stored > 0) void feedLiveClaim();
   // Fixes with nothing recording mean the engine outlived its activity (crash between steps): stop it.
   if (stored === 0 && points.length > 0) {
     const db = await getActivityDb();
@@ -146,6 +149,7 @@ export async function discardLocalActivities(): Promise<void> {
   await stopMotion();
   await clearMotion();
   await clearLocalActivities(await getActivityDb());
+  resetLiveClaim();
 }
 
 async function mustGet(id: string): Promise<LocalActivity> {

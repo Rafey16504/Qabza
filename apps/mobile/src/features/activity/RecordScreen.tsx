@@ -32,8 +32,10 @@ import { recorderEngine } from './recorder';
 import { useRecordOptions, writeMotionAsked, writeNotificationsAsked } from './recordOptions';
 import { SaveActivityScreen } from './SaveActivityScreen';
 import { StartCountdown } from './StartCountdown';
+import { LoopClosedChip } from './LoopClosedChip';
 import { StartMovingChip } from './StartMovingChip';
 import { trailLines } from './trailJoin';
+import { useRecentLoop } from './useRecentLoop';
 import { useStartFlow } from './useStartFlow';
 
 const edgePt = spacing.lg;
@@ -54,6 +56,7 @@ export function RecordScreen() {
   const { colors } = useTheme();
   const t = useStrings();
   const recorder = useActivity();
+  const recentLoop = useRecentLoop(recorder.closedLoop);
   const [barHeight, setBarHeight] = useState(0);
   const { access, request, openSettings } = useLocationAccess();
   const [following, setFollowing] = useState(true);
@@ -178,6 +181,8 @@ export function RecordScreen() {
   const idle = recorder.phase === 'idle' || recorder.phase === 'loading';
   const banner = recorder.gpsLost ? (
     <GpsLostBanner />
+  ) : recentLoop ? (
+    <LoopClosedChip key={recentLoop.id} areaM2={recentLoop.areaM2} />
   ) : recorder.stationary ? (
     <StartMovingChip />
   ) : undefined;

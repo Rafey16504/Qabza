@@ -40,6 +40,7 @@ describe('pushTarget', () => {
     expect(pushTarget({ kind: 'level_up' })).toEqual({ pathname: '/profile' });
     expect(pushTarget({ kind: 'territory_taken' })).toEqual({ pathname: '/notifications' });
     expect(pushTarget({ kind: 'other' })).toEqual({ pathname: '/notifications' });
+    expect(pushTarget(parsePushData({ kind: 'loop_closed' }))).toEqual({ pathname: '/record' });
   });
 });
 
