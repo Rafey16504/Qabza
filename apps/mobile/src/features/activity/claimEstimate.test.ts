@@ -16,6 +16,21 @@ const walk = (n: number, segment = 0, from = 0, accuracyM: number | null = 5): S
     accuracyM,
   }));
 
+/** n fixes after `at`, one a second, each up to `rM` from it in a spread of directions (standing jitter). */
+const stand = (at: StatPoint, n: number, rM: number, accuracyM: number): StatPoint[] =>
+  Array.from({ length: n }, (_, i) => {
+    const g = i + 1;
+    const d = (rM * (((g * 7) % 10) + 1)) / 10;
+    const az = (g * 137.5 * Math.PI) / 180;
+    return {
+      segment: at.segment,
+      tsMs: at.tsMs + g * 1000,
+      lat: at.lat + (d * Math.cos(az)) / metresPerDegLat,
+      lng: at.lng + (d * Math.sin(az)) / (metresPerDegLat * Math.cos((at.lat * Math.PI) / 180)),
+      accuracyM,
+    };
+  });
+
 /** The same fixes `s` seconds later. */
 const shift = (s: number) => (point: StatPoint) => ({ ...point, tsMs: point.tsMs + s * 1000 });
 
@@ -51,13 +66,13 @@ describe('createClaimEstimator', () => {
   });
 
   it('bridges a pause or a gap resumed close by, not one resumed far away (step 40)', () => {
-    // 100 fixes, then 5 minutes later the walk goes on 15 m further north.
+    // 100 fixes, then 5 minutes later the walk goes on 19.5 m further north (on a fix the straight walk also counts).
     const resumeNear = (segment: number) => [
       ...walk(100, 0, 0),
-      ...walk(100, segment, 110).map(shift(300)),
+      ...walk(100, segment, 112).map(shift(300)),
     ];
     const straight = createClaimEstimator('walk');
-    straight.add(walk(210));
+    straight.add(walk(212));
     for (const segment of [0, 1]) {
       const near = createClaimEstimator('walk');
       near.add(resumeNear(segment));
@@ -72,12 +87,32 @@ describe('createClaimEstimator', () => {
     expect(far.areaM2()).toBe(twoWalks.areaM2());
   });
 
-  it('counts standing still as one small patch', () => {
-    const still = createClaimEstimator('walk');
+  it('counts nothing for standing still, jitter included (step 26b-4 item 10)', () => {
     const here = walk(1)[0];
     if (here === undefined) throw new Error('fixture');
-    still.add(Array.from({ length: 60 }, (_, i) => ({ ...here, tsMs: here.tsMs + i * 1000 })));
-    expect(still.areaM2()).toBeGreaterThan(0);
-    expect(still.areaM2()).toBeLessThanOrEqual(600);
+    for (const accuracyM of [1, 5, 12]) {
+      const still = createClaimEstimator('walk');
+      still.add(stand(here, 100, 2.4, accuracyM));
+      expect(still.areaM2()).toBe(0);
+    }
+  });
+
+  it('shows 0 until the player has moved the minimum distance', () => {
+    const short = createClaimEstimator('walk');
+    short.add(walk(27)); // 39 m
+    expect(short.areaM2()).toBe(0);
+    short.add(walk(20, 0, 27)); // 69 m
+    expect(short.areaM2()).toBeGreaterThan(0);
+  });
+
+  it('adds nothing while waiting at a crossing', () => {
+    const through = createClaimEstimator('walk');
+    through.add(walk(200));
+    const waited = createClaimEstimator('walk');
+    const first = walk(100);
+    const last = first.at(-1);
+    if (last === undefined) throw new Error('fixture');
+    waited.add([...first, ...stand(last, 120, 2.4, 5), ...walk(100, 0, 100).map(shift(121))]);
+    expect(Math.abs(waited.areaM2() - through.areaM2())).toBeLessThanOrEqual(300);
   });
 });

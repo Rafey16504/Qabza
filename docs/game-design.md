@@ -46,6 +46,10 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   stretch, impossible step, mocked fix, phone_vehicle segment). **No minimum loop size**: a loop too small to enclose anything beyond
   its own corridor simply earns the corridor (`min_loop_area_m2` stays as a knob, 0). Enclosed area is recorded per
   activity (`activities.loop_area_m2`).
+- **Standing still earns nothing (step 26b-4 item 10, 2026-12-09)**: inside each cleaned piece, a fix within its
+  accuracy radius (clamped to **5–15 m**, `jitter_min_radius_m` / `jitter_max_radius_m`) of the last kept fix is jitter
+  and doesn't extend the trail, and an activity whose cleaned trail is shorter than **50 m** (`min_capture_distance_m`)
+  captures nothing (inbox: "too short"). Joins are decided before jitter is dropped. The live estimate mirrors both.
 
 ### Planned routes (decided, step 21)
 - A player draws a route by tapping points on the map; each leg is a straight line, or **snapped to paths** when the

@@ -65,7 +65,11 @@ rule CTEs lock rows they read (`for update of cl`) and report wins from the upda
 outcomes; a changed `capture_activity` return type means updating every `results` temp table in pgTAP.
 Loops come from one cleaned piece at a time; a pause/gap is one piece only when resumed within
 `pause_join_distance_m` and nothing between was dropped as cheating (motion, step check, `trail_cuts_ms` from upload),
-and the phone's `trailJoin.ts` mirrors that rule. Loops are unioned with the corridor before
+and the phone's `trailJoin.ts` mirrors that rule. Jitter (within the accuracy radius of the last kept fix) is dropped
+inside each piece after joins, and under `min_capture_distance_m` of cleaned trail nothing is captured; capture test
+fixtures must walk ≥ 50 m, and `claimEstimate.ts` mirrors both.
+Capture SQL that walks every fix: time it on a six-hour trail (21,600 fixes) against the previous version; never
+subscript a geometry array per row in SQL (`arr[k]` on a varlena array is O(n) each: 2 s became 2 min). Loops are unioned with the corridor before
 `area_cells`, and `activities.loop_area_m2` is rewritten identically on re-runs; area assertions allow for the
 half-cell edge bias of centre sampling on grid-aligned fixtures.
 Capture worker: jobs run in `ended_at` order and defer (try-locks, never wait) on earlier nearby jobs or held
@@ -223,6 +227,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-09: Jitter + minimum distance in clean_trail, fixtures ≥ 50 m, worst-case timing of per-fix SQL (26b-4 item 10).
 - 2026-12-09: Android recording notice: channel importance is fixed at creation, public lock-screen text, permission before Start (step 52).
 - 2026-12-09: Pause/gap joins: what may and may not be bridged, phone mirror of the rule (step 40).
 - 2026-12-09: Long-lived `marketing` and `graphify` branches.

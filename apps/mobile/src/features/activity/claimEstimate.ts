@@ -34,6 +34,9 @@ function distanceToSegment(
   return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy));
 }
 
+const jitterRadiusM = (accuracyM: number) =>
+  Math.min(Math.max(accuracyM, recorderConfig.jitterMinRadiusM), recorderConfig.jitterMaxRadiusM);
+
 export interface ClaimEstimator {
   /** Feeds fixes in recorded order (only new ones each time). */
   add: (points: readonly StatPoint[]) => void;
@@ -41,14 +44,20 @@ export interface ClaimEstimator {
 }
 
 /**
- * Counts grid cells whose centre lies within the corridor half-width of the trail. It skips inaccurate fixes, bridges a
- * pause or gap only when resumed close by (trailJoin.ts) and draws no line across an impossible jump.
+ * Counts grid cells whose centre lies within the corridor half-width of the trail, like private.clean_trail: it skips
+ * inaccurate fixes, bridges a pause or gap only when resumed close by (trailJoin.ts), draws no line across an
+ * impossible jump, ignores fixes within their accuracy of the last counted one (standing jitter) and shows 0 until the
+ * counted trail reaches minClaimDistanceM.
  */
 export function createClaimEstimator(type: ActivityType): ClaimEstimator {
   const cells = new Set<string>();
   const cell = recorderConfig.estimateCellSizeM;
   const half = recorderConfig.estimateCorridorHalfWidthM;
-  let anchor: (StatPoint & { x: number; y: number }) | null = null;
+  type Projected = StatPoint & { x: number; y: number };
+  // `previous` is the last accurate fix (where a pause or gap is judged from); `kept` the last one the line runs to.
+  let previous: Projected | null = null;
+  let kept: Projected | null = null;
+  let movedM = 0;
 
   const cover = (a: { x: number; y: number }, b: { x: number; y: number }) => {
     const minCx = Math.floor((Math.min(a.x, b.x) - half) / cell);
@@ -70,15 +79,26 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
         if (point.accuracyM === null || point.accuracyM > recorderConfig.displayAccuracyCutoffM)
           continue;
         const projected = { ...point, ...project(point) };
-        if (anchor) {
-          const dtS = (point.tsMs - anchor.tsMs) / 1000;
-          const stepM = Math.hypot(projected.x - anchor.x, projected.y - anchor.y);
-          if (continuesTrail(stepM, dtS, anchor.segment === point.segment, type))
-            cover(anchor, projected);
+        const continues =
+          previous !== null &&
+          continuesTrail(
+            Math.hypot(projected.x - previous.x, projected.y - previous.y),
+            (point.tsMs - previous.tsMs) / 1000,
+            previous.segment === point.segment,
+            type,
+          );
+        previous = projected;
+        if (!continues || kept === null) {
+          kept = projected;
+          continue;
         }
-        anchor = projected;
+        const stepM = Math.hypot(projected.x - kept.x, projected.y - kept.y);
+        if (stepM < jitterRadiusM(point.accuracyM)) continue;
+        cover(kept, projected);
+        movedM += stepM;
+        kept = projected;
       }
     },
-    areaM2: () => cells.size * cell * cell,
+    areaM2: () => (movedM < recorderConfig.minClaimDistanceM ? 0 : cells.size * cell * cell),
   };
 }

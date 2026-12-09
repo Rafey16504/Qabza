@@ -117,6 +117,8 @@ Also: the minimum a loop must enclose (`min_loop_area_m2` is 0; 26b-4 item 8 sho
 - Laps: running the same track many times must claim its area once. The code already does this (one set of cells per
   activity, loops unioned); prove it with a pgTAP test of several drifting laps, and check that drift doesn't grow the
   area lap by lap more than it should.
+- Since 26b-4 item 10, `clean_trail` drops standing jitter (after joins) and captures nothing under 50 m
+  (`min_capture_distance_m`): fixtures must walk ≥ 50 m; keep `claimEstimate.ts` mirroring jitter + minimum.
 - Update docs/game-design.md §2 (tell me what changed).
 ```
 
@@ -190,6 +192,10 @@ export, docs/game-design.md §5.
   the background), with no sound or vibration; tapping it from another tab or app opens the recorder; it is gone at the
   save screen (Pause too), after Save and after sign out mid-recording; Settings → Notifications lists a "Recording"
   channel. Refused: recording still works, no notification, the rationale doesn't return. (There is no Discard action.)
+- 26b-4 item 10: on the emulator, start a walk and stand still ~2 min, sending `adb emu geo fix` positions a metre or
+  two apart every second: the live estimate stays 0 m², and after Save the summary shows nothing claimed and the inbox
+  says "too short". Then a short real walk (≥ 50 m, e.g. `straight-line.gpx` at 1×): the estimate turns on after ~50 m
+  and the capture claims the corridor; a walk with a 2-minute wait at one spot claims no more than without it.
 
 ## Phase B: Recording
 
@@ -583,6 +589,10 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   start flow (Android, `qabza.notificationsAsked`); `modules/qabza-recording-notice` re-posts the service notification on
   channel `qabza-recording` (no sound, lock screen public, tap → `qabza://record`). App 1.4.0: needs `prebuild --clean`
   + a new build; no server change. Step 49 should update the notice through `recordingNotice.ts`.
+- 26b-4 item 10 (2026-12-09): `clean_trail` drops standing jitter inside each piece after step 40's joins
+  (`private.jitter_kept`: fix within its accuracy, clamped 5–15 m, of the last kept one) and returns nothing under
+  `capture_config.min_capture_distance_m` (50 m) → inbox `too_short` (existing reason, no new enum). Phone mirror in
+  `claimEstimate.ts`. Migration 26 needs `db push`; older pgTAP fixtures were lengthened past 50 m. JS-only on the app.
 
 ---
 

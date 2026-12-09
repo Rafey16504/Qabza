@@ -249,6 +249,8 @@ Qabza/
 │   │                        #      idle notification passes skip the push steps)
 │   │                        #   25 pause joins (step 40: capture_config.pause_join_distance_m, activities.trail_cuts_ms
 │   │                        #      set at upload, clean_trail joins a pause/gap resumed close by, expire clears cuts)
+│   │                        #   26 stationary jitter (26b-4 item 10: capture_config.jitter_min/max_radius_m +
+│   │                        #      min_capture_distance_m, jitter_kept; clean_trail drops jitter, nothing under 50 m)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +

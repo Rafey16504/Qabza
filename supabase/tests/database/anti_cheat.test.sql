@@ -174,7 +174,7 @@ select is(
 );
 
 -- Mocked trails, uploaded through the RPC ------------------------------------------------------------------------
--- 20 fixes; `mocked` decides which ones the phone reported as mocked.
+-- 80 fixes (88 m: over the minimum capture distance); `mocked` decides which ones the phone reported as mocked.
 create function pg_temp.payload(p_mocked text)
 returns jsonb
 language plpgsql
@@ -186,7 +186,7 @@ begin
     select jsonb_agg(jsonb_build_object(
              'tsMs', 1764500000000 + i * 1000, 'lat', 31.6 + i * 0.00001, 'lng', 74.3, 'accuracyM', 5,
              'speedMps', 1.1, 'segment', 0, 'mocked', (%s)) order by i)
-      from generate_series(0, 19) i
+      from generate_series(0, 79) i
   $f$, p_mocked) into result;
   return result;
 end;
@@ -209,11 +209,11 @@ grant all on uploaded to authenticated;
 insert into uploaded
 select u.name, r.id, r.distance_m
   from uploads u,
-       public.upload_activity(gen_random_uuid(), 'walk', 1764500000000, 1764500019000, u.payload) r
+       public.upload_activity(gen_random_uuid(), 'walk', 1764500000000, 1764500079000, u.payload) r
  where u.name in ('all', 'some', 'none');
 
 select throws_ok(
-  $$select public.upload_activity(gen_random_uuid(), 'walk', 1764500000000, 1764500019000,
+  $$select public.upload_activity(gen_random_uuid(), 'walk', 1764500000000, 1764500079000,
                                   (select payload from uploads where name = 'garbage'))$$,
   '22P02', null,
   'a mocked value that is not a boolean is refused'
@@ -232,7 +232,7 @@ select is(
 select is(
   (select row(a.point_count, extensions.st_numgeometries(a.trail::extensions.geometry), cardinality(a.accuracies_m))
      from public.activities a where a.id = (select id from uploaded where name = 'some')),
-  row(17, 2, 17),
+  row(77, 2, 77),
   'mocked fixes are dropped and the trail is split where they were'
 );
 select cmp_ok(
