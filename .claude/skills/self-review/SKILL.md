@@ -63,7 +63,9 @@ needs its own intermediate state (SQL function bodies are parsed whole: no temp 
 Contest rules: one function per rule, ownership changes only when `private.claim_is_newer` says so (order-independent),
 rule CTEs lock rows they read (`for update of cl`) and report wins from the update's `returning`, re-runs keep recorded
 outcomes; a changed `capture_activity` return type means updating every `results` temp table in pgTAP.
-Loops come from one cleaned piece at a time (never across a pause/gap), are unioned with the corridor before
+Loops come from one cleaned piece at a time; a pause/gap is one piece only when resumed within
+`pause_join_distance_m` and nothing between was dropped as cheating (motion, step check, `trail_cuts_ms` from upload),
+and the phone's `trailJoin.ts` mirrors that rule. Loops are unioned with the corridor before
 `area_cells`, and `activities.loop_area_m2` is rewritten identically on re-runs; area assertions allow for the
 half-cell edge bias of centre sampling on grid-aligned fixtures.
 Capture worker: jobs run in `ended_at` order and defer (try-locks, never wait) on earlier nearby jobs or held
@@ -219,6 +221,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-09: Pause/gap joins: what may and may not be bridged, phone mirror of the rule (step 40).
 - 2026-12-09: Long-lived `marketing` and `graphify` branches.
 - 2026-12-07: Cron cost on the Free instance: run frequency, idle passes write nothing (cloud Disk IO budget ran out).
 - 2026-12-03: PressableScale layoutStyle for row shrink, ShapeSource onPress swallowing map taps (step 26b-3).

@@ -16,6 +16,9 @@ const walk = (n: number, segment = 0, from = 0, accuracyM: number | null = 5): S
     accuracyM,
   }));
 
+/** The same fixes `s` seconds later. */
+const shift = (s: number) => (point: StatPoint) => ({ ...point, tsMs: point.tsMs + s * 1000 });
+
 describe('createClaimEstimator', () => {
   it('covers about a 20 m wide corridor along a straight walk', () => {
     const estimate = createClaimEstimator('walk');
@@ -45,6 +48,28 @@ describe('createClaimEstimator', () => {
     rough.add(walk(100, 0, 0, 50));
     rough.add(walk(100, 0, 100, null));
     expect(rough.areaM2()).toBe(0);
+  });
+
+  it('bridges a pause or a gap resumed close by, not one resumed far away (step 40)', () => {
+    // 100 fixes, then 5 minutes later the walk goes on 15 m further north.
+    const resumeNear = (segment: number) => [
+      ...walk(100, 0, 0),
+      ...walk(100, segment, 110).map(shift(300)),
+    ];
+    const straight = createClaimEstimator('walk');
+    straight.add(walk(210));
+    for (const segment of [0, 1]) {
+      const near = createClaimEstimator('walk');
+      near.add(resumeNear(segment));
+      expect(near.areaM2()).toBe(straight.areaM2());
+    }
+    // A gap in one segment resumed 150 m away: no line across it.
+    const far = createClaimEstimator('walk');
+    far.add([...walk(100, 0, 0), ...walk(100, 0, 200).map(shift(300))]);
+    const twoWalks = createClaimEstimator('walk');
+    twoWalks.add(walk(100, 0, 0));
+    twoWalks.add(walk(100, 1, 200));
+    expect(far.areaM2()).toBe(twoWalks.areaM2());
   });
 
   it('counts standing still as one small patch', () => {

@@ -246,13 +246,16 @@ select ok(
   'the tail keeps its corridor and nothing beside it'
 );
 
--- A loop never spans a pause: the last side is a new segment -------------------------------------------------------
+-- A pause resumed in place no longer breaks a loop (step 40): the last side is a new segment ----------------------
 select pg_temp.track('paused', 31.66, 74.3, 90, 1);
 select pg_temp.square('paused', 142);
 update pts set seg = 1 where act = 'paused' and i > 3 * 142 + 1;
 insert into acts select 'paused', pg_temp.store('paused');
 select private.capture_activity(pg_temp.id('paused'));
-select is(pg_temp.loop_area('paused'), 0::double precision, 'a loop closed across a pause encloses nothing');
+select cmp_ok(
+  abs(pg_temp.loop_area('paused') - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.02::double precision,
+  'a loop closed across a pause resumed in place encloses the square (pause_joins.test.sql has the rest)'
+);
 
 select * from finish();
 rollback;

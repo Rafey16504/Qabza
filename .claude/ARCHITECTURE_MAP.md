@@ -73,7 +73,8 @@ Qabza/
 │           │                #   activityDb.ts + activityStore.ts (expo-sqlite: activities, points); recorderConfig.ts (tuning);
 │           │                #   stats / gapDetector / format (+ tests); ActivityProvider + activityContext (useActivity),
 │           │                #   useLiveTrail; RecordScreen, ActivityControls, LiveStats, ActivityTypePicker, GpsLostBanner,
-│           │                #   BackgroundRationale, ActivitySummary; upload: uploadStore.ts (queue in SQLite), uploadPayload.ts
+│           │                #   BackgroundRationale, ActivitySummary; trailJoin.ts (pause/gap join rule: estimate + drawn
+│           │                #   trail lines, + test); upload: uploadStore.ts (queue in SQLite), uploadPayload.ts
 │           │                #   (local fixes → shared TrailUpload) + uploadPolicy.ts (backoff, permanent errors) (+ test),
 │           │                #   activityApi.ts (upload_activity RPC, + .integration.test.ts), uploadQueue.ts (runner, statuses),
 │           │                #   useUploadStatus, UploadStatusLine; capture result: captureApi.ts (fetch + Realtime watch,
@@ -243,6 +244,8 @@ Qabza/
 │   │                        #   22 healthkit source (activity_source + 'healthkit'); 23 trusted HealthKit bundle ids (+ Strava)
 │   │                        #   24 disk io (one capture worker, cron_config + nightly prune of cron.job_run_details,
 │   │                        #      idle notification passes skip the push steps)
+│   │                        #   25 pause joins (step 40: capture_config.pause_join_distance_m, activities.trail_cuts_ms
+│   │                        #      set at upload, clean_trail joins a pause/gap resumed close by, expire clears cuts)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +

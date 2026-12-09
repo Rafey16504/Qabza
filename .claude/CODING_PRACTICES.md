@@ -111,6 +111,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `(cx, cy)`; a cell is covered when its centre is inside the area. Turn any area into cells with
   `private.area_cells`, and change ownership only through `private.capture_activity` (corridor + loops, one cell set per
   activity), which applies one function per contest rule: `claim_unclaimed_cells`, `keep_own_cells`, `contest_cells`.
+  A pause or gap joins only through `private.clean_trail` (resumed within `pause_join_distance_m`, nothing dropped as
+  cheating between; upload records dropped runs in `activities.trail_cuts_ms`); the phone mirrors it in `trailJoin.ts`.
   A cell's claim is `(captured_at, activity_id)` and the newer claim always wins (`private.claim_is_newer`), so results
   don't depend on processing order; re-runs keep an activity's recorded outcomes.
 - **Capture runs only in the worker** (`private.run_capture_worker`, pg_cron): uploads enqueue a `private.capture_jobs`
@@ -290,4 +292,4 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 
 ---
 
-**Last Updated**: 2026-12-06
+**Last Updated**: 2026-12-09

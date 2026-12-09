@@ -154,6 +154,13 @@ Questions for me: the time window, whether walk and run mix (and cycle), and how
 (a "loop open: finish it within 24 h" line in the summary and on the recording map, showing the gap).
 Then: server rule + pgTAP (order independence, re-runs, privacy zones, one activity closing two open ones), the live
 estimate, docs/game-design.md.
+Owner addition (2026-12-09): also close against my existing territory, not only an earlier trail. If a new activity
+starts and ends on (or within the join distance of) land I already hold and, together with that land, fences off an
+area, the area inside is enclosed and claimed by the new activity. Decide with me: whether "my territory" means cells
+I hold now (so land another player took breaks the fence) or only cells from my recent activities, any limit on the
+enclosed size, and whether other players' cells inside are taken (most recent claim wins) or left alone. pgTAP: fence
+made of old territory + new trail encloses; a fence with a gap doesn't; taken land in the fence; zones.
+Ask me what to do before implementing anything (timing and feasibility of all mentioned in this step)
 ```
 
 ### Step 45: Removing a privacy zone gives the territory back (decision first)
@@ -549,6 +556,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
 
 - Plan 2 (2026-12-09): written from the owner's real-use notes. Carried over: push fails on the preview build (26b-4
   item 3), step 31's Play Health Connect declaration must list exercise routes, cloud Disk IO fix is in (migration 24).
+- Step 40 (2026-12-09): `clean_trail` joins a pause/gap resumed within `capture_config.pause_join_distance_m` (30 m),
+  never across motion/step drops or upload cuts (`activities.trail_cuts_ms`, new; pre-step-40 rows with mock or
+  phone_vehicle flags never join). Phone mirror: `trailJoin.ts` (estimate + drawn trail). Migration 25 needs `db push`;
+  then the owner's paused walk can be re-run with `private.requeue_capture` (ask first). Step 44 got an owner addition:
+  close a loop against existing territory.
 
 ---
 

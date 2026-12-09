@@ -25,6 +25,7 @@ import { useActivity } from './activityContext';
 import { autoName } from './autoName';
 import { ClaimEstimateHero } from './ClaimEstimateHero';
 import { LiveStats } from './LiveStats';
+import { trailLines } from './trailJoin';
 
 /**
  * After hold-to-finish: the activity is paused here until the player saves it (name suggested from the time of day
@@ -42,11 +43,8 @@ export function SaveActivityScreen() {
   const suggested = activity ? autoName(activity.startedAtMs, activity.type, t) : '';
   const [name, setName] = useState(suggested);
   const [note, setNote] = useState('');
-  const trail = useMemo(
-    () => recorder.points.map((p) => ({ latitude: p.lat, longitude: p.lng })),
-    [recorder.points],
-  );
-  const fitBounds = useMemo(() => boundsOf(trail), [trail]);
+  const trail = useMemo(() => trailLines(recorder.points), [recorder.points]);
+  const fitBounds = useMemo(() => boundsOf(trail.flat()), [trail]);
   if (!activity) return null;
 
   return (

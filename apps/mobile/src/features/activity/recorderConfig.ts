@@ -43,6 +43,9 @@ export const recorderConfig = {
   /** "Start moving" shows when the counted fixes of the last window moved less than this. */
   stationaryWindowMs: 20_000,
   stationaryMaxMoveM: 10,
+  /** A pause or a gap (gpsLostAfterMs) is bridged when the player resumes within this distance of where they stopped:
+   * the server's capture_config.pause_join_distance_m (step 40), so a loop with a pause in it still closes. */
+  pauseJoinDistanceM: 30,
   /** The live claim estimate: half the corridor width the server starts with (game-design.md §2), and its grid. */
   estimateCorridorHalfWidthM: 10,
   estimateCellSizeM: 10,
