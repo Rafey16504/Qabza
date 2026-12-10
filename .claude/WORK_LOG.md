@@ -7,6 +7,8 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-10: Phase A device check on the emulator: all items pass; fixed the live estimate never showing a loop closed against your own land, a loop closed just before Pause missing from the number, the map's area chip staying stale after losing signal, and the summary calling a too-short walk "too rough".
+
 - 2026-12-10: Privacy zone confirmations now say removed territory is gone for good (step 45, owner chose no restore).
 - 2026-12-10: A walk now closes a loop against land you already hold: finish an open loop later, or fence an area with your own territory within 1 km, and the inside is claimed (rival land inside taken, privacy zones left out); the live estimate and "Loop closed" alert count it too.
 - 2026-12-10: Push notifications: turning a type off no longer asks or shows an error, a build that can't get push says so once, onboarding explains a refused or failed choice, and iPhone builds without a paid Apple account show notifications themselves while Qabza is open, recording or refreshed in the background.

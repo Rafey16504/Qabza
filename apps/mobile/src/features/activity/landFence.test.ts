@@ -96,6 +96,27 @@ describe('land fence in the claim estimate', () => {
     expect(loops[0]?.areaM2).toBeGreaterThan(30_000);
   });
 
+  it('fed fix by fix (as the phone records), closing my U still encloses it', () => {
+    // The fence search used to run once, when the trail first came within reach of the land again (~35 m out, too far
+    // for the 30 m link), and never again while the walk went on along the land: the phone never showed the loop.
+    const estimate = createClaimEstimator('walk');
+    estimate.setLand(u);
+    const loops = southFromNorthWest(side).flatMap((p) => estimate.add([p]));
+    expect(loops).toHaveLength(1);
+    expect(estimate.areaM2()).toBeGreaterThan(35_000);
+  });
+
+  it('a fence closed just before the fixes stop counts once flushed (25 m short, then a pause)', () => {
+    // Fix by fix, the closing fixes come within estimateLoopCheckEveryS of the last search; the walk then stops.
+    const estimate = createClaimEstimator('walk');
+    estimate.setLand(u);
+    const loops = southFromNorthWest(side - 25).flatMap((p) => estimate.add([p]));
+    const flushed = estimate.flush();
+    expect([...loops, ...flushed]).toHaveLength(1);
+    expect(estimate.areaM2()).toBeGreaterThan(35_000);
+    expect(estimate.flush()).toHaveLength(0);
+  });
+
   it('a hole my land already had is not new', () => {
     const walkOnLand: StatPoint[] = Array.from({ length: 80 }, (_, i) => ({
       segment: 0,

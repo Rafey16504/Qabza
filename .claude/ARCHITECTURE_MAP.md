@@ -184,7 +184,7 @@ Qabza/
 │           │                #   auto loops: autoLoop.ts (waypoints, candidates, pickLoop, buildLoop, + test), useAutoLoop,
 │           │                #   AutoLoopScreen, TargetDistanceStepper (routing.ts `path` = multi-point request)
 │           │   └── territory/ # territoryApi.ts (territories_in_view RPC + own-capture Realtime, + test + .integration.test.ts),
-│           │                #   territoryViewport.ts (needsRefetch, prefetchViewport, + test), territoryConfig.ts, useTerritories, useOwnCaptures (capture-finished hook), TerritoryCard
+│           │                #   territoryViewport.ts (needsRefetch, prefetchViewport, + test), territoryConfig.ts, useTerritories, useOwnCaptures (capture-finished hook, reopened by keepWatching.ts + test after a channel error), TerritoryCard
 │           ├── i18n/        #   strings/en.ts (every user-facing string, `Strings` type) + strings/ur.ts (typed against it);
 │           │                #   language.ts (en|ur, device default, RTL reload guard, currentStrings for plain modules, + test),
 │           │                #   I18nProvider (qabza.language, forceRTL + reloadAppAsync) + i18nContext (useStrings, useLanguage),
@@ -281,7 +281,8 @@ Qabza/
 │                            #   field_report.py (field-test recording quality + capture per activity, no coordinates),
 │                            #   skin_patterns.py (territory skin tiles, dark + light ink, 1x/2x/3x),
 │                            #   eas_env_sync.py (public env → EAS environments, or --github repo variables for ios-unsigned; values never printed),
-│                            #   graphify_fix.py (repairs docs/graphify after a graphify run)
+│                            #   graphify_fix.py (repairs docs/graphify after a graphify run),
+│                            #   device_check_gpx.py (extra emulator routes for a phase device check, into example/)
 ├── .graphifyignore          # kept out of the knowledge graph: .claude/skills/
 ├── package.json             # npm workspaces (apps/*, packages/*), root scripts, Node 26 pin (volta + engines)
 ├── tsconfig.base.json       # strict compiler options every workspace extends

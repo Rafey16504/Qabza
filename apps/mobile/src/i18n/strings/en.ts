@@ -363,7 +363,7 @@ export const en = {
     captureFailed:
       "We couldn't work out the territory for this activity, so it hasn't claimed anything.",
     noTerritory: 'No territory this time.',
-    tooRough: 'No territory this time: the GPS trail was too rough to count.',
+    tooShort: 'No territory this time: it was too short to cover any ground.',
     covered: (area: string) => `Covered ${area}`,
     newTerritory: (area: string) => `New territory: ${area}`,
     taken: (area: string) => `Taken from other players: ${area}`,

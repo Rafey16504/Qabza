@@ -22,7 +22,7 @@ function describe(result: CaptureResult, t: Strings): string[] {
   if (result.status === 'failed') return [s.captureFailed];
   const reasons = result.flags.map((flag) => flagReason(flag, t));
   if (result.coveredM2 === 0) {
-    return reasons.length > 0 ? [s.noTerritory, ...reasons] : [s.tooRough];
+    return reasons.length > 0 ? [s.noTerritory, ...reasons] : [s.tooShort];
   }
   const area = (m2: number) => formatArea(m2, t.units);
   const lines = [s.covered(area(result.coveredM2)), s.newTerritory(area(result.newM2))];

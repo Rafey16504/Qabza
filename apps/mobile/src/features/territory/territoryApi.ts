@@ -80,13 +80,14 @@ let watcherCount = 0;
 
 /**
  * Calls onCaptured whenever one of the player's activities finishes capture (public.capture_results is owner-read,
- * so Realtime only delivers their rows). Returns the unsubscribe function.
+ * so Realtime only delivers their rows). onSubscribed: the channel is live. Returns the unsubscribe function.
  */
 export function watchOwnCaptures(
   client: QabzaClient,
   ownerId: string,
   onCaptured: () => void,
   onError: (error: unknown) => void,
+  onSubscribed: () => void,
 ): () => void {
   const channel = client
     .channel(`own-captures:${ownerId}:${String(++watcherCount)}`)
@@ -98,7 +99,8 @@ export function watchOwnCaptures(
       },
     )
     .subscribe((status, error) => {
-      if (
+      if (status === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED) onSubscribed();
+      else if (
         status === REALTIME_SUBSCRIBE_STATES.CHANNEL_ERROR ||
         status === REALTIME_SUBSCRIBE_STATES.TIMED_OUT
       ) {

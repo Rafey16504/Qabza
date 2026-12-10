@@ -53,7 +53,10 @@ earlier than shown; the default start, now − 30 min, saves as shown), Add rout
 evenly over the session, so a few points over 30 min import but earn nothing (gaps > `max_gap_s`): fine for the import
 paths, not for a capture check. Tap SAVE directly (Back with the keyboard open leaves the form unsaved). For the trusted
 path, add the Toolbox to `private.trusted_import_apps` locally only (delete the row afterwards; never in a migration).
-A loop GPX at `--speed 2` breaks walking speed limits and claims no loop: play `closed-loop.gpx` at 1× as a walk.
+Play `closed-loop.gpx` (3 m/s) at 1× **as a run**: as a walk, the emulator's occasional late fix makes one 1 s step
+of ~7.5 m, over walk's 7 m/s step limit, so the server and the live estimate split the trail there and the loop never
+closes (seen 2026-12-10). Walk fixtures (1.4 m/s) are fine as walks, also at `--speed 2`. Device-check routes (pause
+halves, tails, squares, standing jitter, a second player's crossings): `python scripts/device_check_gpx.py`.
 
 **Release-like APK on a real phone (field tests)**: USB debugging on, phone in `adb devices`, local stack running.
 ```bash
@@ -78,6 +81,7 @@ python scripts/emu_ui.py list|tap|type|screenshot|wait   # drive the emulator by
                                                      #   exits 2 while an animation keeps the screen busy: use screenshot)
 python scripts/emu_ui.py sign-in EMAIL               # LOCAL only: welcome → code from Mailpit → signed in
 python scripts/gpx_fixtures.py                      # regenerate fixtures/gpx/*.gpx (synthetic Lahore routes, 1 fix/s)
+python scripts/device_check_gpx.py [--out DIR]       # extra device-check routes into example/device-check (gitignored)
 python scripts/gpx_playback.py fixtures/gpx/<f>.gpx # play a GPX into the emulator GPS in real time (--speed, --max-s;
                                                      #   --phone [--keep-mock] for a USB phone)
 python scripts/phone_mock.py prep|restore            # USB phone mock setup / cleanup (not reliable for recordings, see below)

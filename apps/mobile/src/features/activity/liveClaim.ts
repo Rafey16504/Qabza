@@ -14,6 +14,7 @@ import {
   type EstimateZone,
 } from './claimEstimate';
 import { readRecordOptions } from './recordOptions';
+import { recorderConfig } from './recorderConfig';
 
 // The live claim estimate of the recording, one per JS runtime, fed from SQLite. The location task (recorder.ts) feeds
 // it after storing each batch, so loops close (and are announced) with the screen off; the screen feeds it on its tick
@@ -25,7 +26,13 @@ interface Current {
   lastId: number;
   estimator: ClaimEstimator;
   catchingUp: boolean;
+  /** When the last new fix was read (device clock). */
+  lastFreshAtMs: number;
 }
+
+// The estimate searches for loops at most this often in fix time; once fixes stop (a pause, the end, a gap) a search
+// it held back would never run, so it is flushed.
+const quietFlushMs = recorderConfig.estimateLoopCheckEveryS * 1000;
 
 let current: Current | null = null;
 let zones: readonly EstimateZone[] = [];
@@ -43,6 +50,7 @@ async function feed(): Promise<void> {
       lastId: 0,
       estimator: createClaimEstimator(activity.type),
       catchingUp: true,
+      lastFreshAtMs: Date.now(),
     };
     current.estimator.setZones(zones);
     current.estimator.setLand(land);
@@ -51,6 +59,11 @@ async function feed(): Promise<void> {
   const last = fresh.at(-1);
   if (last) current.lastId = last.id;
   const loops = current.estimator.add(fresh);
+  const nowMs = Date.now();
+  if (fresh.length > 0) current.lastFreshAtMs = nowMs;
+  else if (activity.status === 'paused' || nowMs - current.lastFreshAtMs >= quietFlushMs) {
+    loops.push(...current.estimator.flush());
+  }
   const announce = !current.catchingUp;
   current.catchingUp = false;
   if (announce) for (const loop of loops) await announceLoop(loop);

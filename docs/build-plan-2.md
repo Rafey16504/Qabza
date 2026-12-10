@@ -20,6 +20,7 @@ them, they show real streets).
 | A7 | 43 | ~~Territory borders overlap; stale area chip~~ done | |
 | A8 | 44 | ~~Close a loop with a second activity (+ against my territory)~~ done: closes against my land | yes |
 | A9 | 45 | ~~Removing a privacy zone gives the territory back~~ done: owner chose no restore, clearer warnings | yes |
+| A-R | Phase A review | Owner items from the Phase A device check (emulator part done 2026-12-10): one game rule, S22 + iPhone checks | yes |
 | B1 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done (ahead of phase A, by mistake) | |
 | B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
 | B3 | 47 | Walk + run mode; sprints aren't vehicles | yes |
@@ -208,7 +209,8 @@ export, docs/game-design.md §5.
 - Step 45 (app JS only): Account → Privacy zones → add a zone: the confirmation says the territory is released for good
   and removing the zone won't bring it back, with the Add button in red on iOS; remove it: the confirmation says the
   removed territory doesn't come back. Text fits without clipping at the largest font size.
-- Step 40: on the emulator, record `closed-loop.gpx` at 1× as a walk, Pause about halfway, wait a minute, Resume at the
+- Step 40: on the emulator, record `closed-loop.gpx` at 1× as a run (as a walk, the emulator's late fixes trip walk's
+  7 m/s step limit and split the trail; `scripts/device_check_gpx.py` makes the two halves), Pause about halfway, wait a minute, Resume at the
   same spot, play the rest: the summary shows loop area (not only the ~20 m corridor), the live estimate doesn't drop
   at the resume, the drawn trail is one line. Repeat resuming ~100 m further on (`adb emu geo fix`): no loop, the
   trail is two lines.
@@ -222,7 +224,7 @@ export, docs/game-design.md §5.
   says "too short". Then a short real walk (≥ 50 m, e.g. `straight-line.gpx` at 1×): the estimate turns on after ~50 m
   and the capture claims the corridor; a walk with a 2-minute wait at one spot claims no more than without it.
 
-- Step 41: on the emulator, record `closed-loop.gpx` at 1× as a walk: the summary's claimed area is about the loop's
+- Step 41: on the emulator, record `closed-loop.gpx` at 1× as a run: the summary's claimed area is about the loop's
   area (no ~10 m strip outside it on the map); a walk with a tail to the loop still shows the tail's corridor. On the
   Routes screen, a drawn square loop projects about its enclosed area, and a route under 50 m projects nothing.
 - Step 54: on the emulator, record `straight-line.gpx` at 1× as a walk: the live estimate and the claimed area are about
@@ -247,6 +249,51 @@ export, docs/game-design.md §5.
   with one buzz and "Loop closed"; the saved result is close to it and the map fills the square. Stop the second walk
   60 m short instead: no jump, only its strip. Ending ~25 m short still closes. With a privacy zone inside the square,
   the zone stays empty. With a second account first crossing one of the three sides, the fence is broken: no fill.
+
+### Phase A device check results (emulator, 2026-12-10)
+All emulator items pass, after three fixes made in the check (PR `fix/phase-a-device-check`):
+- Step 45: both confirmations right and unclipped at font scale 2.0. Item 10: standing 2 min stays 0 m², nothing
+  claimed, inbox `too_short`; the summary said "GPS trail was too rough" for that case, now the inbox's "too short"
+  line (fixed). ~50 m turns the estimate on; a 2 min wait claims no more (3,000 vs 3,100 m² for 300 m).
+- Steps 54 / 41: 1 km = 1.07 ha, one unbroken thin strip at any zoom; loop = 28.29 ha with ~400 m² over the loop area
+  (no outer strip); a tail adds ~2,100 m² and its strip meets the loop; tour card says 10 m. Routes: a drawn 280 m
+  square projects 7.8 ha and a 38 m route nothing (checked on the server RPC: the Draw screen froze when the PC ran out
+  of memory).
+- Step 40: resumed in place = one line, loop 28.2 ha, the estimate didn't drop at the resume (28.05 ha live); resumed
+  100 m on = two lines, no loop.
+- Step 42: run loop: estimate 28.05 vs saved 28.29 ha, one buzz; chip "Loop closed · ≈ 1.10 ha"; figure-eight: two
+  alerts (screen off, then Settings in front), notification "Loop closed / About 3.04 ha enclosed…" (no place),
+  vibrates, tap → recorder; laps: one alert; Loop alerts off: no buzz/chip/notice, number grows; zone inside the loop:
+  24.90 ha live (= loop − zone), 25.15 ha saved.
+- Step 43: neighbours meet without crossing; the chip updates ~3 s after a capture. After a dropped connection the chip
+  never updated (its Realtime channel died for good): fixed, the channel now reopens with backoff
+  (`territory/keepWatching.ts`).
+- Step 44: closing side → +3.81 ha live and saved, one buzz; 60 m short → nothing; 25 m short with a zone inside a 400 m
+  square → 12.43 live / 12.40 ha saved, zone empty; fence crossed by another player → nothing. The phone never showed a
+  fence closing (its search ran once, ~35 m out, and never again): fixed, plus a flush of held-back searches at a pause.
+- Step 52 (emulator, API 37 image): one rationale + system prompt when not yet allowed; "Qabza is recording" on
+  channel "Recording" (default importance, no sound or vibration, public on the lock screen), tap from another app →
+  recorder, gone on Pause, after Save and after sign out mid-recording.
+
+### Phase A review (owner, before Phase B)
+```
+1. Decision (game rule): one GPS fix that jumps the line forward (faster than the type's max step: 7 m/s walk, 10 run)
+   splits the trail on the server (private.clean_trail: the step fails step_ok, only out-and-back spikes are dropped),
+   so a real loop with one such fix in it never closes; the phone mirrors it. Seen on the emulator (late fixes, a
+   3 m/s "walk"); in a city a 10 m GPS jump at walking pace does the same. Options: (a) keep (strict), (b) drop the
+   fast fix and keep the piece when the next step is plausible from the fix before it, (c) allow one over-speed step
+   per N fixes. Recommendation: (b), with a pgTAP fixture of a loop with one jump.
+2. S22 check: the Mapbox location dot and the follow camera stalled on the emulator for minutes (all screens, also
+   with nothing recording; Metro logs "RNMBXCamera | Unexpected bearing: null" all the time). On a real walk on the
+   S22, check that the dot and the recorder camera follow you. If not, that's a bug to fix first.
+3. Question: Account → Sign out during a recording ends it and deletes it from the phone without asking. Add a
+   confirmation ("You're recording. Sign out and discard it?")? Small change if yes.
+4. Still owner-only from the Phase A list: Step 52 on One UI (S22: fresh install of 1.4.0+, lock screen, channel
+   listed), Step 42 on the S22 (lock screen, "Loop closed" channel) and on the iPhone (buzz + chip).
+5. This PC: Docker's WSL VM takes ~7 GB and the emulator ~5–7 GB of 14 GB; Docker failed once and the app froze when
+   memory ran out. A cap in %USERPROFILE%\.wslconfig ([wsl2] memory=4GB) would fix it; it applies to every WSL distro
+   and Docker project on the PC, so it's your call.
+```
 
 ## Phase B: Recording
 
@@ -727,6 +774,10 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
 - Step 45 (2026-12-10, owner: no restore): zones stay strict (step 14), nothing is remembered inside a zone. Only text
   changed: add/remove confirmations say the territory is gone for good (en + ur), Add zone is a destructive button.
   No migration, no server change, JS only. This closes Phase A's steps: the Phase A device check is next.
+- Phase A device check (2026-12-10, emulator): every emulator item passes. Fixed on the way: the phone's land fence
+  (step 44) never closed live, held-back loop searches are flushed at a pause (`ClaimEstimator.flush`), the map chip's
+  Realtime channel reopens after a dropped connection (`keepWatching.ts`), the summary says "too short" like the inbox.
+  JS only, no server change. `scripts/device_check_gpx.py` makes the emulator routes. Next: "Phase A review" (owner).
 
 ---
 

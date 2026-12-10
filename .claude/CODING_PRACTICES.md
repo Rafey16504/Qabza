@@ -137,7 +137,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   social, feed, seasons, watch imports, Apple Health, Live Activity, notifications, iOS entitlements, sign-in,
   crash reports, profile picture) live in `.claude/FEATURE_RULES.md`: read its section before touching that feature.
 - Each Realtime watcher gets its own channel topic (supabase-js reuses a subscribed channel for the same topic and
-  throws on new callbacks).
+  throws on new callbacks). A watcher that lives as long as a screen survives a dropped connection: reopen it with
+  backoff (`territory/keepWatching.ts`) or poll instead (`useCaptureResult`); a failed channel never comes back alone.
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
   two players on opposite sides of a building).
 

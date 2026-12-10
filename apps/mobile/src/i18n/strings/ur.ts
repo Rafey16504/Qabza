@@ -370,7 +370,7 @@ export const ur: Strings = {
     working: 'آپ کا علاقہ معلوم کیا جا رہا ہے…',
     captureFailed: 'ہم اس سرگرمی کا علاقہ معلوم نہیں کر سکے، اس لیے اس سے کوئی قبضہ نہیں ہوا۔',
     noTerritory: 'اس بار کوئی علاقہ نہیں۔',
-    tooRough: 'اس بار کوئی علاقہ نہیں: GPS راستہ شمار کرنے کے لیے بہت بے ترتیب تھا۔',
+    tooShort: 'اس بار کوئی علاقہ نہیں: یہ کوئی زمین گھیرنے کے لیے بہت چھوٹی تھی۔',
     covered: (area: string) => `${area} طے کیا`,
     newTerritory: (area: string) => `نیا علاقہ: ${area}`,
     taken: (area: string) => `دوسرے کھلاڑیوں سے چھینا: ${area}`,

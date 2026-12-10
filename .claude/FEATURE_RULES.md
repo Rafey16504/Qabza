@@ -32,7 +32,9 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
 - **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save or
   Resume; nothing uploads before Save. The live big number is the local claim estimate (`claimEstimate.ts`: corridor +
   loops by the server's rules on the same grid, own privacy zones out, loop search only on a revisit and throttled; fed
-  once per runtime by `liveClaim.ts` from the recorder sink and the screen), always
+  once per runtime by `liveClaim.ts` from the recorder sink and the screen, which flushes a held-back search while
+  paused or after a quiet throttle window; the land-fence search keeps retrying for `joinM + half + cell` after the trail
+  comes back to the land, since a fence only closes once the end is within the link distance), always
   labelled and spoken as an estimate.
 - **Recording permissions are asked once (step 46)**: every one-time question (location on the recorder, background,
   notifications, motion) writes its `qabza.*Asked` flag on either answer (`recordOptions.ts`) and never shows again; the
