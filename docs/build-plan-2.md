@@ -24,7 +24,8 @@ them, they show real streets).
 | B1 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done (ahead of phase A, by mistake) | |
 | B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
 | B3 | 47 | ~~Walk + run mode; sprints aren't vehicles~~ done: Hybrid type, sprint limits | yes |
-| B4 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; step count; voice directions | some |
+| B4 | 56 | Old builds must update: a blocking "Update Qabza" screen (owner, urgent) | yes |
+| B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; step count; voice directions | some |
 | C1 | 36 | Offline use and "something is wrong" screens | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
 | E1 | 32, 33, 34, 35 | INTVL study; colours; globe; free-hand routes | some |
@@ -395,6 +396,38 @@ badge → Badges, level → Profile, cold start from a tapped push), quiet hours
 uninstall removes the token (DeviceNotRegistered); the same on iPhone once APNs exists.
 ```
 
+### Step 56: Old builds must update (decision first; owner, urgent, 2026-12-10)
+```
+When I ship a build that old builds must not keep using, opening an older build shows a full screen: "Update Qabza"
++ one line on why + an Update button. For now the button closes the app; once Qabza is in the stores it opens the
+Play Store / App Store page instead.
+How it works: the server keeps the lowest build each platform may run; the app compares its own native build with it
+on open and each time it comes back to the foreground. Below it = the blocking screen, nothing else reachable.
+Ask me first, with your recommendation:
+1. When the minimum rises: by hand (I run a script when a build must replace the old ones; my pick unless you see a
+   reason) or automatically on every new build (any JS-only or small build then kills every older install at once).
+2. What is compared: `version` (1.7.0, already bumped on every native change) or the build number (EAS
+   `autoIncrement`, production only today), and where the minimum lives: a tiny table read through a public RPC (must
+   work before sign-in, so `anon` gets this one call: write down why) or a JSON answer from the Cloudflare Worker.
+3. iPhone: iOS has no allowed way for an app to close itself (Android: `BackHandler.exitApp()`). Options: a small
+   native exit only in non-store builds, or the button says "Install the new build" and does nothing until a store
+   link exists.
+Rules:
+- Fail open: no network, timeout or a bad answer never blocks (offline use is phase C). Remember the last minimum
+  seen (`qabza.minAppVersion`, `lib/preferences.ts`) so a block already seen still holds offline.
+- Never interrupt a running or paused recording: the screen waits until it is saved or discarded. Unsent activities
+  stay in SQLite (a store update keeps them) and upload after updating; don't drop them.
+- The store link per platform is a server value too (empty now), so going live needs no app change.
+- Optional, ask me: the server also refuses `upload_activity` from builds under the minimum (the app sends its
+  version), so an old build can't upload trails worked out by old rules.
+- Only builds from this step on have the check: say so in the step's handoff. Reading the native version may need
+  `expo-application` (new native module → bump `version`, new builds).
+- Words in en.ts; the screen follows the Truck Art look, large text, reduced motion, screen reader reads it first.
+  Tests: version compare (1.10.0 > 1.9.0), fail open, cached block, recording in progress waits; pgTAP for the RPC
+  and grants if the minimum is in the database. A script in `scripts/` to set the minimum (and store links) per
+  platform, listed in QUICK_START.
+```
+
 ### Phase B device check (after its last step)
 - From the Phase A review, first: on a real walk with the S22, the Mapbox dot and the recorder's follow camera keep up
   (on the emulator the dot stays on the first fix). If not, fix it before anything else.
@@ -443,6 +476,10 @@ uninstall removes the token (DeviceNotRegistered); the same on iPhone once APNs 
   4-digit distance. S22: while recording the notification reads "Recording run" + "Claim estimate … · … km · m:ss /km"
   with a counting clock; after a pause/resume the stats come back (no "Qabza is recording" left); swipe the notice
   away (Android 14) → it stays away; Ride shows km/h; nothing in it names a place.
+- Step 56 (S22 + iPhone, on the first build that has the check): raise the minimum above the installed build → reopen
+  (and bring back from the background) shows only "Update Qabza"; Update closes the app on Android (iPhone: as chosen);
+  airplane mode with no block seen yet → app opens normally; block seen once, then airplane mode → still blocked;
+  minimum raised during a recording → no screen until Save/Discard; lower the minimum again → app works.
 
 ## Phase C: Offline and failure screens
 
