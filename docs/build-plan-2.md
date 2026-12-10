@@ -26,6 +26,7 @@ them, they show real streets).
 | B3 | 47 | ~~Walk + run mode; sprints aren't vehicles~~ done: Hybrid type, sprint limits | yes |
 | B4 | 56 | ~~Old builds must update: a blocking "Update Qabza" screen (owner, urgent)~~ done: by hand, `version` in the DB, uploads refused | yes |
 | B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; ~~step count~~ done: step sensor + CMPedometer, cadence hints; ~~voice directions~~ done: from the line, two calls, on by default | some |
+| B6 | 57 | iPhone builds on EAS (unsigned, then xtool), after the Phase B device check | |
 | C1 | 36 | Offline use and "something is wrong" screens | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
 | E1 | 32, 33, 34, 35 | INTVL study; colours; globe; free-hand routes | some |
@@ -501,6 +502,21 @@ Rules:
   speaker button over the map mutes at once (and the Recording options switch follows); a buzz with each direction on
   Android. Kill the app mid-route and reopen: no old directions repeated. iPhone (`ios-unsigned` build first: the Swift
   module is only compiled there): the same, with the screen off and the silent switch on; a podcast pauses and resumes.
+
+### Phase B device check results (in progress)
+- Setup (2026-12-11): cloud `db push` of migrations 32–35 done; Step 53 owner setup done (Firebase app `com.qabza.app`,
+  `GOOGLE_SERVICES_JSON` EAS file var for preview + production, FCM V1 key, `expo_push_access_token` in Vault).
+- Builds: iPhone `ios-unsigned` run 48636328550 succeeded (first compile of the Swift voice module), .ipa in
+  `.ios-build/`; Android 1.8.0 EAS preview build 9714c72f-0726-4e08-b61d-ba58260b9c5d. GitHub Actions minutes are used
+  up: PR CI needs the repo public for the run (owner flips it, private again after).
+
+### Step 57: iPhone builds on EAS, not GitHub Actions (owner, 2026-12-11; after the Phase B device check)
+GitHub's macOS minutes ran out (each `ios-unsigned` run cost ~250–370 of 3,000). Build the same unsigned .ipa on EAS
+(free plan: 15 iOS builds a month): an `ios-unsigned` profile in `eas.json` with `withoutCredentials: true` and a custom
+build (`.eas/build/ios-unsigned.yml`: install, prebuild, `xcodebuild` with code signing off, zip `Payload/` into an .ipa,
+upload it as the artifact), env from the EAS preview environment. xtool signs and installs as before. One test build;
+`/ios-install` and `.claude/QUICK_START.md` name the EAS command first, the GitHub workflow stays as the fallback (repo
+public for the run). No app code change.
 
 ## Phase C: Offline and failure screens
 
