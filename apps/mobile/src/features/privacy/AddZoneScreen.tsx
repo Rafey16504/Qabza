@@ -67,7 +67,7 @@ export function AddZoneScreen() {
     if (!parsed.success || !center) return;
     Alert.alert(t.privacy.addTitle, t.privacy.addBody, [
       { text: t.common.cancel, style: 'cancel' },
-      { text: t.privacy.addConfirm, onPress: () => void save() },
+      { text: t.privacy.addConfirm, style: 'destructive', onPress: () => void save() },
     ]);
   };
 

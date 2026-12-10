@@ -1025,7 +1025,7 @@ export const en = {
     feedSaveFailed: "Couldn't save your feed setting. Check your connection and try again.",
     removeTitle: (name: string) => `Remove ${name}?`,
     removeBody:
-      'New activities will be stored and earn territory there again. What the zone already removed stays removed.',
+      "New activities will be stored and earn territory there again. The territory and routes this zone removed don't come back: walk there again to win the land back.",
     zoneName: (position: number) => `Zone ${String(position)}`,
     radius: (size: string) => `${size} radius`,
     removeHint: (name: string) => `Removes the privacy zone ${name} after you confirm.`,
@@ -1036,7 +1036,7 @@ export const en = {
     addHereHint: 'Asks you to confirm, then adds a privacy zone at the middle of the map.',
     addTitle: 'Add this privacy zone?',
     addBody:
-      'Your stored routes inside the circle are removed and the territory you hold there is released. This cannot be undone.',
+      "Your stored routes inside the circle are removed and the territory you hold there is released for good. Removing the zone later doesn't bring it back.",
     addConfirm: 'Add zone',
     export: 'Export my data',
     exportHint: 'Saves a file with everything Qabza stores about you.',
