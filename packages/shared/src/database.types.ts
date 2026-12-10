@@ -606,6 +606,13 @@ export type Database = {
           times: number;
         }[];
       };
+      my_cells_near: {
+        Args: { p_lat: number; p_lng: number; p_radius_m: number };
+        Returns: {
+          cx: number[];
+          cy: number[];
+        }[];
+      };
       my_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
       my_friends: {
         Args: Record<PropertyKey, never>;

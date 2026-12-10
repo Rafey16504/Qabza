@@ -166,6 +166,9 @@ never re-shown from system state alone (Android keeps "While using" askable); la
 Live estimate (step 42): one estimator per JS runtime (`liveClaim.ts`), fed by the sink and the screen through one queue;
 its first read in a runtime catches up silently (no repeated loop alerts after a restart); per-fix work stays bounded by
 the ground covered, not the duration (time 3 h of drifting laps); loop alerts carry no place.
+Phone code that matches server cells by key uses `claimGrid.project` (exact ellipsoidal EPSG:6933, tested against
+PostGIS values) and is integration-tested with real server cells · land-fence searches (step 44) run only when the trail
+returns to land, timed on 3 h over dense land; server fence timed with ~30k land cells against no land.
 Uploads: trails reach the server only via the `upload_activity` RPC (no client insert grant), idempotent per client
 id; the queue retries transient errors and stops on validation codes; logs carry error codes, never payloads; local
 points are deleted only after the server confirms · emulator check offline→online with
@@ -239,6 +242,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-10: Land fence: phone grid must equal the server's by key; fence cost checks (step 44).
 - 2026-12-10: Push UX + iPhone local fallback without APNs (step 53).
 - 2026-12-10: Permission questions asked once (flag on any answer), quiet line after (step 46).
 - 2026-12-10: Territory shapes: owners shaped together per tile, overlap + seed cost measured (step 43).

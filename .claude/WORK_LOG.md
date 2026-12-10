@@ -6,6 +6,7 @@ Format: `- YYYY-MM-DD: what was done`
 ---
 
 ## 2026-12
+- 2026-12-10: A walk now closes a loop against land you already hold: finish an open loop later, or fence an area with your own territory within 1 km, and the inside is claimed (rival land inside taken, privacy zones left out); the live estimate and "Loop closed" alert count it too.
 - 2026-12-10: Push notifications: turning a type off no longer asks or shows an error, a build that can't get push says so once, onboarding explains a refused or failed choice, and iPhone builds without a paid Apple account show notifications themselves while Qabza is open, recording or refreshed in the background.
 - 2026-12-10: Recording permission questions (location, screen-off, motion, notifications) are asked once and remembered; after that a quiet line over Start and a row in Recording options / Account lead to Settings, and the recording map shows your and other players' territory under the trail.
 - 2026-12-10: Neighbouring territories on the map no longer overlap or cross (shared borders follow the exact cell edge, small patches inside someone else's land stay visible), and the map's area chip updates as soon as a capture finishes.

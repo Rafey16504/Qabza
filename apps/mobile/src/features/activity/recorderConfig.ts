@@ -57,6 +57,12 @@ export const recorderConfig = {
    * and at most once per this many seconds of fixes, so a long activity stays cheap. */
   estimateLoopRevisitGapM: 60,
   estimateLoopCheckEveryS: 5,
+  /** Land fences in the estimate (step 44): the server's capture_config.fence_reach_m (own cells this close to the trail
+   * fence it in). The player's cells are fetched within estimateLandFetchRadiusM of where they are, again once they
+   * move estimateLandRefetchM from that point (so the reach stays inside what was fetched). */
+  estimateFenceReachM: 1000,
+  estimateLandFetchRadiusM: 2500,
+  estimateLandRefetchM: 1200,
   /** How long the "Loop closed" message stays on the recorder. */
   loopMessageMs: 5_000,
   /** A fix within its accuracy (clamped to these) of the last counted fix is standing jitter and adds no ground: the

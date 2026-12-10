@@ -111,7 +111,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `(cx, cy)`; a cell is covered when its centre is inside the area. Turn any area into cells with
   `private.area_cells`, and change ownership only through `private.capture_activity` (one cell set per activity, its area
   from `private.capture_area`: loops without an outer strip + the corridor (5.5 m half-width) of trail farther than
-  half the loop closing distance from any loop, tail ends linked to the loop; zones cut after), which applies one function per contest rule: `claim_unclaimed_cells`, `keep_own_cells`, `contest_cells`.
+  half the loop closing distance from any loop, tail ends linked to the loop; + what the trail encloses with the
+  player's own land, `private.land_enclosure`; zones cut after), which applies one function per contest rule: `claim_unclaimed_cells`, `keep_own_cells`, `contest_cells`.
   A pause or gap joins only through `private.clean_trail` (resumed within `pause_join_distance_m`, nothing dropped as
   cheating between; upload records dropped runs in `activities.trail_cuts_ms`); the phone mirrors it in `trailJoin.ts`.
   After joins, `clean_trail` drops standing jitter (`private.jitter_kept`) and returns nothing under

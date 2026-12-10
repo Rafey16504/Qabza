@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase';
 
 import { ActivityContext, type ActivityState, type RecorderPhase } from './activityContext';
 import { isGpsLost } from './gapDetector';
+import { useLiveClaimLand } from './useLiveClaimLand';
 import { onLoopClosed, setLiveClaimZones } from './liveClaim';
 import {
   pauseRecording,
@@ -113,6 +114,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
         console.warn('Privacy zones for the estimate failed', cause);
       });
   }, [activityId]);
+  useLiveClaimLand(activityId);
 
   // A loop closed with the app open: one haptic, a spoken message and the on-screen one (liveClaim checks the option;
   // with the app in the background it posts a notification instead).
