@@ -85,12 +85,14 @@ Qabza/
 │           │                #   useUploadStatus, UploadStatusLine; capture result: captureApi.ts (fetch + Realtime watch,
 │           │                #   + test + .integration.test.ts), useCaptureResult, CaptureResultLine (summary sheet);
 │           │                #   activityFlags.ts (anti-cheat flags + player-facing reasons, + test);
-│           │                #   batteryGuide.ts (OEM battery-saver steps + dontkillmyapp links, + test), BatteryGuideScreen;
+│           │                #   batteryGuide.ts (OEM battery-saver steps + dontkillmyapp links, + test), BatteryGuideScreen (screen-off guide, both OSes);
 │           │                #   ClaimMoment (the claim: stamp + rise + Success haptic, reduced-motion aware);
-│           │                #   recording v2: PrestartPanel (type, RouteSlot, options, Start) + useStartFlow (rationales →
+│           │                #   recording v2: PrestartPanel (type, RouteSlot, notice slot, Start) + useStartFlow (rationales via StartRationale →
 │           │                #   StartCountdown), RecordingPanel (ClaimEstimateHero, LiveStats row, Pause / Resume +
 │           │                #   HoldToFinish), StartMovingChip (stationary.ts), SaveActivityScreen (autoName.ts, name + note),
-│           │                #   RecordOptionsScreen + OptionToggleRow + recordOptions.ts (qabza.recordOptions, qabza.motionAsked),
+│           │                #   RecordOptionsScreen + OptionToggleRow + recordOptions.ts (qabza.recordOptions + every *Asked flag);
+│           │                #   step 46: recordingAccess.ts (ask once + pre-start notice, + test), useBackgroundAccess,
+│           │                #   screenOffAccess.ts (path to Settings), ScreenOffAccessRow, PrestartNoticeLine,
 │           │                #   KeepScreenAwake; claimEstimate.ts (live estimate: corridor + loops, zones out;
 │           │                #   claimGrid.ts grid maths, loopDetect.ts band holes = loops; + tests incl. claimEstimateLoops.test.ts
 │           │                #   on fixtures/gpx), liveClaim.ts (one estimate per runtime, fed by the recorder sink + screen; loop
@@ -179,7 +181,7 @@ Qabza/
 │           │                #   auto loops: autoLoop.ts (waypoints, candidates, pickLoop, buildLoop, + test), useAutoLoop,
 │           │                #   AutoLoopScreen, TargetDistanceStepper (routing.ts `path` = multi-point request)
 │           │   └── territory/ # territoryApi.ts (territories_in_view RPC + own-capture Realtime, + test + .integration.test.ts),
-│           │                #   territoryViewport.ts (needsRefetch, + test), territoryConfig.ts, useTerritories, useOwnCaptures (capture-finished hook), TerritoryCard
+│           │                #   territoryViewport.ts (needsRefetch, prefetchViewport, + test), territoryConfig.ts, useTerritories, useOwnCaptures (capture-finished hook), TerritoryCard
 │           ├── i18n/        #   strings/en.ts (every user-facing string, `Strings` type) + strings/ur.ts (typed against it);
 │           │                #   language.ts (en|ur, device default, RTL reload guard, currentStrings for plain modules, + test),
 │           │                #   I18nProvider (qabza.language, forceRTL + reloadAppAsync) + i18nContext (useStrings, useLanguage),

@@ -9,6 +9,7 @@ import { logCode } from '@/lib/logCode';
 import { makeStyles, spacing } from '@/theme';
 
 import { batteryVendorFor, guidesFor, type BatteryGuide } from './batteryGuide';
+import { ScreenOffAccessRow } from './ScreenOffAccessRow';
 
 const vendor =
   Platform.OS === 'android'
@@ -21,7 +22,10 @@ const open = (url: string) => {
   });
 };
 
-/** How to stop the phone's battery saver from ending an activity with the screen off (Android makers differ). */
+/**
+ * Account → screen-off recording: the location choice it needs (both platforms, step 46), then on Android how to stop
+ * the phone's battery saver from ending an activity (makers differ).
+ */
 export function BatteryGuideScreen() {
   const styles = useStyles();
   const t = useStrings();
@@ -31,18 +35,23 @@ export function BatteryGuideScreen() {
       style={styles.screen}
       contentContainerStyle={styles.content}
     >
-      <AppText style={styles.muted}>{t.battery.intro}</AppText>
-      <Button
-        label={t.battery.openSettings}
-        onPress={() => {
-          Linking.openSettings().catch((caught: unknown) => {
-            logCode('Open app settings failed', caught);
-          });
-        }}
-      />
-      {guidesFor(vendor).map((guide, index) => (
-        <GuideCard key={guide.vendor} guide={guide} yours={index === 0 && vendor !== 'other'} />
-      ))}
+      <ScreenOffAccessRow />
+      {Platform.OS === 'android' && (
+        <>
+          <AppText style={styles.muted}>{t.battery.intro}</AppText>
+          <Button
+            label={t.battery.openSettings}
+            onPress={() => {
+              Linking.openSettings().catch((caught: unknown) => {
+                logCode('Open app settings failed', caught);
+              });
+            }}
+          />
+          {guidesFor(vendor).map((guide, index) => (
+            <GuideCard key={guide.vendor} guide={guide} yours={index === 0 && vendor !== 'other'} />
+          ))}
+        </>
+      )}
     </ScrollView>
   );
 }

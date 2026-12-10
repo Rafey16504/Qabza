@@ -67,24 +67,29 @@ export function useRecordOptions(): RecordOptions {
   );
 }
 
-/** Whether the motion rationale was shown before (it appears once, ahead of the first Start). */
-const motionAskedKey = 'qabza.motionAsked';
+// Each one-time question is remembered once answered (or skipped), so it is never asked again (step 46). Its current
+// state lives in Recording options and Account.
+const askedFlag = (key: string) => ({
+  read: () => readPreference(key, z.boolean(), false),
+  write: () => writePreference(key, true),
+});
 
-export function readMotionAsked(): Promise<boolean> {
-  return readPreference(motionAskedKey, z.boolean(), false);
-}
+/** The motion rationale (once, ahead of the first Start). */
+const motionAsked = askedFlag('qabza.motionAsked');
+export const readMotionAsked = motionAsked.read;
+export const writeMotionAsked = motionAsked.write;
 
-export function writeMotionAsked(): Promise<void> {
-  return writePreference(motionAskedKey, true);
-}
+/** The notification rationale (Android: once, ahead of the first Start that needs it). */
+const notificationsAsked = askedFlag('qabza.notificationsAsked');
+export const readNotificationsAsked = notificationsAsked.read;
+export const writeNotificationsAsked = notificationsAsked.write;
 
-/** Whether the notification rationale was shown before (Android: once, ahead of the first Start that needs it). */
-const notificationsAskedKey = 'qabza.notificationsAsked';
+/** The screen-off (background location) rationale. */
+const backgroundAsked = askedFlag('qabza.backgroundAsked');
+export const readBackgroundAsked = backgroundAsked.read;
+export const writeBackgroundAsked = backgroundAsked.write;
 
-export function readNotificationsAsked(): Promise<boolean> {
-  return readPreference(notificationsAskedKey, z.boolean(), false);
-}
-
-export function writeNotificationsAsked(): Promise<void> {
-  return writePreference(notificationsAskedKey, true);
-}
+/** The recorder's location rationale (Allow or Not now). */
+const locationAsked = askedFlag('qabza.locationAsked');
+export const readLocationAsked = locationAsked.read;
+export const writeLocationAsked = locationAsked.write;

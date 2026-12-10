@@ -5,7 +5,8 @@ import { readPushPermission } from '@/features/notifications/pushClient';
 
 import { getMotionAccess } from './motionSensor';
 import { recorderEngine } from './recorder';
-import { readMotionAsked, readNotificationsAsked } from './recordOptions';
+import { needsBackgroundAsk } from './recordingAccess';
+import { readBackgroundAsked, readMotionAsked, readNotificationsAsked } from './recordOptions';
 import { nextStartStep, type StartNeeds, type StartStep } from './startSteps';
 
 /** What Start is waiting on before recording begins: a one-time rationale, or the countdown. */
@@ -14,12 +15,12 @@ export interface PendingStart {
   step: 'background' | 'notifications' | 'motion' | 'countdown';
 }
 
-// Each check fails open: a permission we can't read never blocks recording.
-const needsBackgroundRationale = () =>
-  recorderEngine
-    .getBackgroundAccess()
-    .then((background) => background === 'undetermined')
-    .catch(() => false);
+// Each check fails open: a permission we can't read never blocks recording. Every question is asked once (step 46).
+const needsBackgroundRationale = async () =>
+  needsBackgroundAsk({
+    backgroundAsked: await readBackgroundAsked(),
+    background: await recorderEngine.getBackgroundAccess().catch(() => 'granted' as const),
+  });
 
 // Android 13+ hides the recording's foreground-service notification (shade and lock screen) without this
 // permission. iOS shows recording through the Live Activity and the location indicator, which need none.

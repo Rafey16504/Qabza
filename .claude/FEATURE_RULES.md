@@ -34,6 +34,16 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   loops by the server's rules on the same grid, own privacy zones out, loop search only on a revisit and throttled; fed
   once per runtime by `liveClaim.ts` from the recorder sink and the screen), always
   labelled and spoken as an estimate.
+- **Recording permissions are asked once (step 46)**: every one-time question (location on the recorder, background,
+  notifications, motion) writes its `qabza.*Asked` flag on either answer (`recordOptions.ts`) and never shows again; the
+  system's own state is not enough (Android leaves "While using" askable). After that a short access gives one quiet
+  line over Start (`recordingAccess.prestartNotice`, `PrestartNoticeLine`) whose action (and Start's, for location) is
+  the system prompt if it can still ask, else Settings (`screenOffAccess.ts`). Screen-off state + path to Settings also
+  in Recording options and Account → screen-off guide (`ScreenOffAccessRow`). "While using" still records with the
+  screen off (Android foreground service, iOS location indicator); "Always" keeps it going when the OS would stop it.
+- **Recording map territory (step 46)**: the recorder draws `territories_in_view` with the Capture tab's look under the
+  trail (and any followed route), through `useTerritories` with `territoryConfig.recordPrefetchShare` (fetch grown past
+  the view: refetch after ~a screen of travel); a failed fetch keeps the last shapes, quietly.
 - **Planned routes** (`features/routes`, `public.routes`): owner-only, written only through `save_route` /
   `rename_route` (definer in `private`, `auth.uid()` rows), deleted by RLS; `prepare_route` cuts zones at insert and a
   `privacy_zones` trigger cuts saved routes. Corridor + loop maths live once in `private.line_corridor` / `line_loops` /
@@ -117,4 +127,4 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
 
 ---
 
-**Last Updated**: 2026-12-09
+**Last Updated**: 2026-12-10

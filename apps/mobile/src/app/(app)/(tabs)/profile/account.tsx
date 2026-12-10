@@ -40,15 +40,13 @@ export default function AccountRoute() {
           router.push('/profile/privacy');
         }}
       />
-      {process.env.EXPO_OS === 'android' && (
-        <Button
-          label={t.account.batteryButton}
-          variant="secondary"
-          onPress={() => {
-            router.push('/profile/battery');
-          }}
-        />
-      )}
+      <Button
+        label={t.account.batteryButton}
+        variant="secondary"
+        onPress={() => {
+          router.push('/profile/battery');
+        }}
+      />
       <Button
         label={t.account.syncButton}
         variant="secondary"
