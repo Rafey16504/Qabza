@@ -1,7 +1,7 @@
-"""Render the Instagram profile banner: one 3240x1440 picture split into three 1080x1440 (3:4) posts.
+"""Render the Instagram profile banner: one picture across three 1080x1350 (4:5) posts.
 
-Posted as three single-image posts and pinned, the top row of the profile reads as one image. 3:4 is the profile grid's
-thumbnail shape, so the seams line up. Drawn here in the app's look (territory squares, a trail, a closed loop, another
+Posted as three single-image posts and pinned, the top row of the profile reads as one image. The grid shows only the middle 3:4 of each
+post, so neighbouring tiles repeat the trimmed edges and the seams line up there. Drawn here in the app's look (territory squares, a trail, a closed loop, another
 player's ground); no real places. Uses headless Chrome for rendering.
 
 Usage (repo root):
@@ -24,14 +24,18 @@ CHROME = Path("C:/Program Files/Google/Chrome/Application/chrome.exe")
 
 TILE_W, H, TILES, CELL = 1080, 1440, 3, 60
 W = TILE_W * TILES
+POST_H = 1350
+SCALE = POST_H / H  # the picture is drawn 1440 high and shrunk to the post
+SEEN_W = TILE_W * SCALE  # what the grid shows of each post (1012.5px)
+BLEED = (TILE_W - SEEN_W) / 2  # trimmed by the grid on each side
 BG, ROAD = "#15102B", "#251E45"
 TEXT, MUTED = "#FBF3FF", "#B8AED6"
 MINE, OTHERS, GOLD = "#FF2E88", "#19E3C6", "#FF8A00"
 
 # Canvas coordinates. The trail crosses both seams, so the three posts read as one picture.
-TRAIL = [(-20, 1180), (240, 1080), (470, 1210), (760, 1110), (1000, 1230), (1220, 1060), (1420, 980),
+TRAIL = [(-60, 1190), (240, 1080), (470, 1210), (760, 1110), (1000, 1230), (1220, 1060), (1420, 980),
          (1700, 860), (1980, 940), (2050, 1170), (1800, 1320), (1500, 1270), (1430, 1000)]
-TRAIL_ON = [(2050, 1170), (2300, 1060), (2560, 1180), (2800, 1000), (3050, 1120), (3260, 1020)]
+TRAIL_ON = [(2050, 1170), (2300, 1060), (2560, 1180), (2800, 1000), (3050, 1120), (3300, 1010)]
 LOOP = [(1420, 980), (1700, 860), (1980, 940), (2050, 1170), (1800, 1320), (1500, 1270)]
 THEIRS = [[(2380, 1250), (2700, 1190), (3100, 1250), (3200, 1440), (2400, 1440)],
           [(2640, 880), (2960, 830), (3020, 1010), (2690, 1060)]]
@@ -65,7 +69,7 @@ def kind(c):
 def cells():
     out = []
     for j in range(H // CELL):
-        for i in range(W // CELL):
+        for i in range(-1, W // CELL + 1):
             x, y = i * CELL, j * CELL
             k = kind((x + CELL / 2, y + CELL / 2))
             if k == "mine":
@@ -79,7 +83,7 @@ def cells():
     line2 = " ".join(f"{x},{y}" for x, y in TRAIL_ON)
     trails = "".join(f'<polyline points="{p}" fill="none" stroke="{TEXT}" stroke-width="5" stroke-linecap="round" '
                      f'stroke-linejoin="round" stroke-opacity=".85"/>' for p in (line, line2))
-    return f'<svg class="map" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{"".join(out)}{trails}</svg>'
+    return f'<svg class="map" viewBox="0 0 {W} {H}" width="{W}" height="{H}" overflow="visible">{"".join(out)}{trails}</svg>'
 
 
 def mark(size):
@@ -102,8 +106,8 @@ CSS = (font("Big Shoulders", "big-shoulders/900Black/BigShoulders_900Black.ttf",
 html,body{{background:{BG};overflow:hidden}}
 .stage{{position:relative;width:{W}px;height:{H}px;background:{BG};color:{TEXT};font-family:'Space Grotesk'}}
 .map{{position:absolute;inset:0}}
-.fade{{position:absolute;inset:0;background:linear-gradient(180deg,{BG} 0,{BG}ee 38%,{BG}00 60%)}}
-.bar{{position:absolute;top:0;left:0;right:0;height:14px;
+.fade{{position:absolute;inset:0 -60px;background:linear-gradient(180deg,{BG} 0,{BG}ee 38%,{BG}00 60%)}}
+.bar{{position:absolute;top:0;left:-60px;right:-60px;height:14px;
   background:linear-gradient(90deg,{MINE} 0 33.3%,{GOLD} 33.3% 66.6%,{OTHERS} 66.6%)}}
 .t{{position:absolute;top:150px;width:{TILE_W}px;padding:0 84px}}
 .o{{color:{GOLD};font-weight:700;font-size:34px;letter-spacing:6px}}
@@ -135,15 +139,16 @@ BODY = f"""
 """
 
 
-def page(shift):
-    stage = (f'<div class="stage" style="margin-left:{-shift}px">{cells()}<div class="fade"></div>'
-             f'<div class="bar"></div>{BODY}</div>')
+def page(left):
+    """The picture, shrunk, with `left` px of it (after scaling) past the window's left edge."""
+    stage = (f'<div class="stage" style="position:absolute;left:{-left}px;top:0;transform-origin:0 0;'
+             f'transform:scale({SCALE})">{cells()}<div class="fade"></div><div class="bar"></div>{BODY}</div>')
     return f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{stage}</body></html>"
 
 
 def shoot(html_file, png, width):
     subprocess.run([str(CHROME), "--headless=new", "--hide-scrollbars", "--virtual-time-budget=3000",
-                    f"--screenshot={png}", f"--window-size={width},{H}", html_file.as_uri()],
+                    f"--screenshot={png}", f"--window-size={width},{POST_H}", html_file.as_uri()],
                    check=True, capture_output=True)
 
 
@@ -157,11 +162,11 @@ def main():
     names = ["tile-1-left", "tile-2-middle", "tile-3-right"]
     for i, name in enumerate(names):
         f = build / f"{name}.html"
-        f.write_text(page(i * TILE_W), encoding="utf-8")
+        f.write_text(page(i * SEEN_W - BLEED), encoding="utf-8")
         shoot(f, out / f"{name}.png", TILE_W)
     f = build / "banner.html"
     f.write_text(page(0), encoding="utf-8")
-    shoot(f, out / "banner-preview.png", W)
+    shoot(f, out / "banner-preview.png", round(SEEN_W * TILES))
     print(f"3 tiles + 1 preview in {out.relative_to(ROOT)}")
 
 

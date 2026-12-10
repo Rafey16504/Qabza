@@ -287,7 +287,8 @@ Qabza/
 │                            #   skin_patterns.py (territory skin tiles, dark + light ink, 1x/2x/3x),
 │                            #   eas_env_sync.py (public env → EAS environments, or --github repo variables for ios-unsigned; values never printed),
 │                            #   graphify_fix.py (repairs docs/graphify after a graphify run),
-│                            #   device_check_gpx.py (extra emulator routes for a phase device check, into example/)
+│                            #   device_check_gpx.py (extra emulator routes for a phase device check, into example/),
+│                            #   unicode_bold.py (LinkedIn post text: **marked** parts → Unicode bold)
 ├── .graphifyignore          # kept out of the knowledge graph: .claude/skills/
 ├── package.json             # npm workspaces (apps/*, packages/*), root scripts, Node 26 pin (volta + engines)
 ├── tsconfig.base.json       # strict compiler options every workspace extends

@@ -1,6 +1,6 @@
 # Post 2: the thinking behind it
 
-**Status**: Posted · **Media**: carousel, 9 slides `../media/02-the-thinking/out/slide-01.png` … `slide-09.png` (9:16,
+**Status**: Posted · **Media**: carousel, 9 slides `../media/02-the-thinking/out/slide-01.png` … `slide-09.png` (4:5,
 upload in order): the LinkedIn post 2 slides reworded for Instagram (an app, not a game; no real places). Screens wait for
 post 3.
 
@@ -34,7 +34,7 @@ Runners and walkers: would you rather defend your ground, or go take someone els
 
 ## Alt text (per slide)
 
-1. Title "How do you make every walk count?" over a grid where a path and a loop are filled in pink.
+1. Title "How do you make every walk count?" over a grid where a line of white GPS dots turns into pink claimed squares halfway along.
 2. "Where you go, not where the roads go": a walked path cutting through a park, next to a dashed road-only route.
 3. "Two ways to claim": a strip along a path, and a closed loop with its inside filled.
 4. "No stealing a whole neighbourhood": one line flipping a whole shape versus taking only the squares it covered.

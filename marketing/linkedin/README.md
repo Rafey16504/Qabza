@@ -12,6 +12,7 @@ progress on purpose, so there's always something left for the next update.
 | 1 | `posts/01-the-idea.md` | Posted | The idea, before much code | 2 Dec 2026 |
 | 2 | `posts/02-the-thinking.md` | Posted | The design decisions (no screens); carousel in `media/02-architecture/` | date not noted |
 | 3 | `posts/03-first-look.md` | Ready to post | First screens: one walk from Start to the claim; PDF in `media/03-first-look/` | — |
+| 4 | `posts/04-first-real-build.md` | Draft, no media yet | First build on a real phone: standing still claimed land, the Disk IO limit, why tests aren't enough | — |
 
 After posting, set the date, paste the final text into the post's file, and add likes / comments / useful replies under
 "How it did" so the next post can build on what worked.
@@ -44,7 +45,8 @@ Pick 2–3 per post, in roughly this order:
 ## Rules for every post
 
 - **Each post has a `.txt` next to its `.md`**: open it in Notepad, select all, copy, paste into LinkedIn. Bold is
-  real Unicode bold letters (𝗹𝗶𝗸𝗲 𝘁𝗵𝗶𝘀), so it survives the paste; never use `**markdown**` in the text. Don't copy from a
+  real Unicode bold letters (𝗹𝗶𝗸𝗲 𝘁𝗵𝗶𝘀), so it survives the paste; never use `**markdown**` in the text. Draft
+  with `**marks**` and convert: `python scripts/unicode_bold.py draft.md -o posts/NN-name.txt`. Don't copy from a
   Markdown preview (it merges lines).
 
 - **Screenshots must not give away later work.** The current app has Me / Capture / Social tabs (UI rework R3, after
@@ -57,4 +59,4 @@ Pick 2–3 per post, in roughly this order:
 
 ---
 
-**Last Updated**: 2026-12-09
+**Last Updated**: 2026-12-10

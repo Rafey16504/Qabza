@@ -6,7 +6,7 @@ Format: `- YYYY-MM-DD: what was done`
 ---
 
 ## 2026-12
-
+- 2026-12-10: Build-in-public post 4 (first real build: standing still claimed land, the Disk IO limit) for LinkedIn and Instagram, a weekly "Can I cheat my own app?" reel plan, and a Unicode-bold script for LinkedIn text.
 - 2026-12-10: Step 49: pace (speed for cycling) on the iPhone Lock Screen / Dynamic Island and in Android's recording notification, which now follows the live stats (app 1.6.0).
 - 2026-12-10: Step 47: a Hybrid (walk + run) activity type, and sprints are no longer taken for vehicles (12.5 m/s step, 8.5/9.5 m/s over 60 s with the phone's on-foot hint, 7 m/s over 5 min).
 - 2026-12-10: CI uses fewer Actions minutes: it runs on PRs only (not again on main) and skips docs/marketing-only PRs.
@@ -25,6 +25,7 @@ Format: `- YYYY-MM-DD: what was done`
 - 2026-12-09: Standing still no longer claims land: GPS jitter is ignored and an activity under 50 m of movement claims nothing ("too short" in the inbox); the live estimate stays 0 until then.
 - 2026-12-09: Android recording notification fixed: notification permission asked once before the first recording, and the notice is quiet, shows on the lock screen and opens the recorder when tapped.
 - 2026-12-09: A pause or GPS gap no longer breaks a loop: resumed within 30 m the trail joins (server capture, live estimate and drawn trail), never across anti-cheat drops.
+- 2026-12-09: Instagram slides and profile banner re-rendered at 4:5 so posts aren't cropped; posts 2 and 3 got their own cover art.
 - 2026-12-09: Build plan 2: fixes and features from real use plus the unfinished steps, in running order.
 - 2026-12-09: Knowledge graph repair script (markdown heading nodes, shared-import placeholders), run after every `/update-graphify`; skill guides kept out of the graph.
 - 2026-12-09: Build-in-public post 3 (first look) ready to post: emulator screens of a simulated walk, 7 Instagram slides and a LinkedIn PDF, captions with alt text.

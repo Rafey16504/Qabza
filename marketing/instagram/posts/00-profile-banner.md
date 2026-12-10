@@ -1,7 +1,7 @@
 # Profile banner (3 pinned posts)
 
 **Status**: Draft · **Media**: three single-image posts `../media/00-profile-banner/out/tile-1-left.png`,
-`tile-2-middle.png`, `tile-3-right.png` (1080x1440, 3:4: pick **Original** when cropping so the seams line up).
+`tile-2-middle.png`, `tile-3-right.png` (1080x1350, 4:5: tap the crop button so the whole tile shows, or the seams won't line up).
 Together they read as one picture across the profile's top row (`banner-preview.png` shows the whole thing).
 
 ## Order

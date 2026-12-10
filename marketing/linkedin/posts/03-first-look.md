@@ -1,6 +1,6 @@
 # Post 3: the first look
 
-**Status**: Draft · **Media**: PDF carousel `../media/03-first-look/out/qabza-post-3-carousel.pdf` (upload as a document; title it "Go for a walk. Here's what becomes yours.")
+**Status**: Draft · **Media**: PDF carousel `../media/03-first-look/out/qabza-post-3-carousel.pdf` (upload as a document; title it "Go for a walk. Here's what becomes yours."). The same slides are there as `slide-01.png` … `slide-07.png`.
 
 ## Text
 
@@ -28,7 +28,7 @@ These screens are from a test build with a simulated walk and sample players. Wa
 
 ## Alt text
 
-1. Cover: "Go for a walk. Here's what becomes yours." Walk, run or ride, and the ground you cover is claimed. A grid of small squares with a path and a closed loop filled in pink.
+1. Cover: "Go for a walk. Here's what becomes yours." Walk, run or ride, and the ground you cover is claimed. An app result card: claimed, plus 4.22 hectares, is yours now. From a test build with a simulated walk.
 2. Press start. App screen with a dark street map without labels, a blue dot for your position, Walk, Run and Ride choices with Walk selected, and a pink Start button.
 3. Watch it add up. Recording screen: a white trail forming a loop on the map, a claim estimate of about 1.67 hectares, 826 m, 8 minutes 21 seconds, pace 10:07 per km. A note says the server decides what you claim.
 4. Hold to finish. Paused screen with a claim estimate of about 1.74 hectares, 879 m, and a Hold to finish button partly filled next to a Resume button.

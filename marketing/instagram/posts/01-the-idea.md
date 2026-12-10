@@ -1,6 +1,6 @@
 # Post 1: the idea
 
-**Status**: Posted · **Media**: carousel, 6 slides `../media/01-the-idea/out/slide-01.png` … `slide-06.png` (9:16, upload in
+**Status**: Posted · **Media**: carousel, 6 slides `../media/01-the-idea/out/slide-01.png` … `slide-06.png` (4:5, upload in
 order). Same story as LinkedIn post 1, which was text only; Instagram needs pictures, so the idea is drawn as slides.
 
 ## Caption
