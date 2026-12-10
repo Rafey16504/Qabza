@@ -1,8 +1,9 @@
 # Post 4: the first real build
 
-**Status**: Draft (post after post 3) · **Media**: not made yet. Plan: the Instagram post 4 slides as a PDF document
-(see `../../instagram/posts/04-first-real-build.md`), or a single cover image ("0 m walked, +400 m² claimed"). No
-phone screenshots: the real ones show real streets.
+**Status**: Ready to post (after post 3) · **Media**: the Instagram post 4 slides as a PDF document,
+`../media/04-first-real-build/out/qabza-post-4-carousel.pdf` (5 slides; the PNGs sit next to it). Made by
+`../../instagram/media/04-first-real-build/make_carousel.py`. No phone screenshots: the real ones show real streets.
+Upload it as a document and give it the title "I stood still. My app gave me land."
 
 The real-use findings behind it: `docs/build-plan-2.md` (standing still claimed land, the cloud Disk IO fix, the
 Android layout notes).
@@ -42,7 +43,13 @@ Whether you wrote the code, copied it or had an AI write it, don't trust it unti
 
 ## Alt text
 
-Write it once the media exists.
+LinkedIn documents take no per-slide alt text; use these where a field exists (or for the PNGs).
+
+1. Cover: "I stood still. My app gave me land." 1 minute 41 seconds without moving: 400 square metres claimed, the first real build on my own phone. Two panels: moved, 0 m, stood on the spot; an arrow to claimed, plus 400 square metres, said the app.
+2. GPS never sits still. Even when you don't move, your position jumps around by a few metres, and Qabza turned that wobble into territory. A grid of small squares with an orange dot for you standing still, a tangle of GPS fixes around it, and the squares under the tangle filled in pink as claimed.
+3. Wobble doesn't count. The server now ignores standing jitter, and anything under 50 m earns nothing. Two grids: on the left the same tangle around a standing dot, nothing claimed, marked standing: 0 square metres; on the right a walked line with a pink strip of squares, marked moved 50 m or more: a strip.
+4. 8 test accounts. Disk budget gone. Not users: my own background jobs, doing work nobody needed. A gauge running from green through orange into red with the needle in the red at 100 percent: Disk IO budget used, with 8 test accounts. Fix: one worker, the log cleaned nightly, idle runs skip.
+5. Passing tests is not the same as working. Tests check the cases you thought of; real use finds the ones you didn't. Go outside and use the thing. The word Qabza drawn in pink squares on a grid. Qabza, claim your city.
 
 ## How it did
 

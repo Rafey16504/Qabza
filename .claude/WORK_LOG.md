@@ -6,6 +6,7 @@ Format: `- YYYY-MM-DD: what was done`
 ---
 
 ## 2026-12
+- 2026-12-10: Post 4 media: a 5-slide carousel (Instagram PNGs, LinkedIn PDF) drawn by a script, with alt text.
 - 2026-12-10: Build-in-public post 4 (first real build: standing still claimed land, the Disk IO limit) for LinkedIn and Instagram, a weekly "Can I cheat my own app?" reel plan, and a Unicode-bold script for LinkedIn text.
 - 2026-12-10: Step 49: pace (speed for cycling) on the iPhone Lock Screen / Dynamic Island and in Android's recording notification, which now follows the live stats (app 1.6.0).
 - 2026-12-10: Step 47: a Hybrid (walk + run) activity type, and sprints are no longer taken for vehicles (12.5 m/s step, 8.5/9.5 m/s over 60 s with the phone's on-foot hint, 7 m/s over 5 min).
