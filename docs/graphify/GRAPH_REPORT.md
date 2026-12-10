@@ -1,17 +1,17 @@
-# Graph Report - Qabza  (2026-12-09)
+# Graph Report - Qabza  (2026-12-10)
 
 ## Corpus Check
-- 557 files · ~481,295 words
+- 584 files · ~502,670 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 20 file(s) not represented in the graph (top: (none) 11, .gpx 3, .xml 2)
 
 ## Summary
-- 3517 nodes · 10127 edges · 185 communities (154 shown, 31 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 118 edges (avg confidence: 0.87)
+- 3703 nodes · 10666 edges · 186 communities (153 shown, 33 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 126 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `24ac80a2`
+- Built from commit: `df3e2495`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,61 +20,61 @@
 - uploadQueue.ts
 - InboxSegment.tsx
 - 20261202182907_notifications.sql
-- Button
-- i18n/index.ts
+- react
+- AppText
 - dependencies
-- ActivityDetailStats.tsx
+- RecordScreen.tsx
 - AutoLoopScreen.tsx
-- ActivityFilters.tsx
+- pushClient.ts
 - progressApi.integration.test.ts
 - QabzaMap.tsx
-- pushRegistration.ts
+- notificationsApi.ts
 - LeaderboardScreen.tsx
-- src/index.ts
+- QabzaClient
 - recorder.ts
 - ActivityType
 - 20261202070533_seasons_competitions.sql
-- routesApi.integration.test.ts
+- QABZA Build Plan
 - captureApi.integration.test.ts
-- vitest
-- recordOptions.ts
+- en.ts
+- logCode
 - mobile/package.json
 - 20261202015445_social.sql
 - useStrings
-- AppText
+- expo-router
 - historyApi.ts
-- math
-- historyFormat.ts
-- Post 2 Carousel PDF: How Do You Turn a Walk Into a Game?
+- argparse
+- land_fence.test.sql
+- 03-first-look/make_carousel.py
 - QabzaRecordingNoticeModule.kt
-- trailUpload.ts
-- MapScreen.tsx
+- route.ts
+- RoutesScreen.tsx
 - QABZA build plan 2
 - feedApi.integration.test.ts
 - 02-architecture/make_carousel.py
 - 20261201012558_privacy_retention.sql
 - 20261202001917_routes.sql
 - claimEstimate.ts
-- map/types.ts
-- seasonFormat.ts
-- argparse
-- useTheme
+- ActivityDetailScreen.tsx
+- localPushes.ts
+- sys
+- QABZA game design
 - typography.ts
 - autoLoop.ts
-- packages_shared_src_index_activitytype
+- recorderConfig.ts
 - feedApi.ts
 - 20261202012142_progress.sql
 - workoutImport.ts
 - routeDraft.ts
 - brand_icons.py
 - SocialSignIn.tsx
-- useAutoLoop.ts
+- vitest
 - healthKit.ts
-- logCode
+- AddZoneScreen.tsx
 - 20261130234400_territories.sql
-- authContext.ts
+- useRemote
 - 20261201023856_anti_cheat.sql
-- language.ts
+- ref_zod
 - subprocess
 - compilerOptions
 - telemetry.ts
@@ -82,8 +82,8 @@
 - healthConnect.ts
 - emu_ui.py
 - (tabs)/_layout.tsx
-- inboxApi.ts
-- sys
+- useInbox.ts
+- phone_mock.py
 - 20261130225210_capture_worker.sql
 - routesApi.ts
 - expoLocationEngine.ts
@@ -91,14 +91,14 @@
 - public.export_my_data
 - colors.ts
 - motionHints.ts
-- database.types.ts
+- src/index.ts
 - QabzaLiveActivity.swift
 - 20261130215239_corridor_capture.sql
 - app.config.ts
 - Architecture Map
 - anti_cheat.test.sql
 - scripts
-- OnboardingForm.tsx
+- 20261210020618_land_fence.sql
 - QabzaMotionModule
 - workoutSync.ts
 - 20261201181912_recording_v2.sql
@@ -109,38 +109,38 @@
 - notifications.test.sql
 - ContentState
 - LiveActivityContent
-- sourceChecks.test.ts
+- claimEstimateLoops.test.ts
 - devDependencies
-- QABZA Build Plan
-- liveClaim.ts
-- useStartFlow.ts
-- batteryGuide.ts
+- QABZA build plan
+- ActivityProvider.tsx
+- recordOptions.ts
+- QABZA design system
 - make_banner.py
 - territories.test.sql
 - 20261130232704_contest_rules.sql
 - syncSettings.ts
-- seasonsApi.ts
-- ActivityDetailScreen.tsx
-- QABZA build plan
+- formatArea
+- gps_jumps.test.sql
+- territory_borders.test.sql
 - shared/package.json
 - 20261130212025_activities.sql
 - 20261201222205_activities_inbox.sql
 - progress.test.sql
 - seasons.test.sql
 - social.test.sql
-- QABZA design system
-- route.ts
+- importStore.ts
+- NotificationRow.tsx
 - graphify_fix.py
 - Coding Practices
 - corridor_capture.test.sql
-- circle.ts
+- historyApi.integration.test.ts
 - Rules
 - 20261201004734_activity_history.sql
 - routes.test.sql
 - Anti-Cheat (drop and flag)
-- followedRoute.ts
+- app/_layout.tsx
 - supabase.ts
-- QABZA game design
+- LinkedIn journey: Qabza
 - Skill Guide
 - QABZA Design System
 - privacy_zones.test.sql
@@ -150,13 +150,13 @@
 - Quick Start Commands
 - QabzaRecordingLiveActivity
 - Colour-Blind Safe Territory Palette
-- LinkedIn journey: Qabza
+- devDependencies
 - private.capture_activity
-- friendCode.ts
+- scripts
+- pickAvatar.ts
 - Profile banner (3 pinned posts)
-- Post 1: the idea
 - 20261130174302_baseline_profiles.sql
-- schemas.ts
+- Post 1: the idea
 - ActivityKit
 - graphify-nudge.js
 - allowScripts
@@ -173,30 +173,31 @@
 - stationary_jitter.test.sql
 - Post 3: the first look
 - Post 3: the first look
-- WatchSyncScreen.tsx
-- Instagram journey: Qabza
+- PrivacyScreen.tsx
+- 20261210002943_territory_borders.sql
 - 20261209020312_loop_without_padding.sql
 - narrow_corridor.test.sql
-- tourCards.ts
+- Instagram journey: Qabza
 - Post 1: the idea
 - Post 2: the thinking behind it
 - 20261209002053_pause_joins.sql
 - 20261209094312_narrow_corridor.sql
+- private.clean_trail
 - Planned Routes and Auto-Built Loops
 - private.jitter_free_line
 - Work Log
 
 ## God Nodes (most connected - your core abstractions)
-1. `useStrings()` - 243 edges
-2. `AppText()` - 191 edges
-3. `react-native` - 137 edges
+1. `useStrings()` - 247 edges
+2. `AppText()` - 195 edges
+3. `react-native` - 142 edges
 4. `useTheme()` - 124 edges
-5. `spacing` - 110 edges
-6. `logCode()` - 103 edges
-7. `Button()` - 100 edges
-8. `makeStyles()` - 96 edges
-9. `react` - 95 edges
-10. `vitest` - 78 edges
+5. `spacing` - 112 edges
+6. `logCode()` - 111 edges
+7. `Button()` - 102 edges
+8. `react` - 99 edges
+9. `makeStyles()` - 97 edges
+10. `vitest` - 85 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Feature Rules` --references--> `HoldToFinish()`  [INFERRED]
@@ -205,10 +206,10 @@
   .claude/FEATURE_RULES.md → apps/mobile/src/features/activity/LoopClosedChip.tsx
 - `Progress` --references--> `LoopClosedChip()`  [INFERRED]
   docs/build-plan-2.md → apps/mobile/src/features/activity/LoopClosedChip.tsx
-- `Feature Rules` --references--> `recoverActivity()`  [INFERRED]
-  .claude/FEATURE_RULES.md → apps/mobile/src/features/activity/recorder.ts
-- `Feature Rules` --references--> `useLiveActivity()`  [INFERRED]
-  .claude/FEATURE_RULES.md → apps/mobile/src/features/activity/useLiveActivity.ts
+- `Feature Rules` --references--> `PrestartNoticeLine()`  [INFERRED]
+  .claude/FEATURE_RULES.md → apps/mobile/src/features/activity/PrestartNoticeLine.tsx
+- `Feature Rules` --references--> `ScreenOffAccessRow()`  [INFERRED]
+  .claude/FEATURE_RULES.md → apps/mobile/src/features/activity/ScreenOffAccessRow.tsx
 
 ## Import Cycles
 - None detected.
@@ -219,139 +220,139 @@
 - **Recording to territory pipeline** — claude_coding_practices_recorder_engine, claude_coding_practices_upload_activity, claude_coding_practices_capture_worker, claude_coding_practices_derived_territory_shapes [EXTRACTED 1.00]
 - **Location privacy protections** — docs_game_design_privacy_zones, docs_game_design_trail_retention, claude_coding_practices_telemetry_scrubbing, claude_coding_practices_rls [INFERRED 0.85]
 
-## Communities (185 total, 31 thin omitted)
+## Communities (186 total, 33 thin omitted)
 
 ### Community 0 - "theme/index.ts"
-Cohesion: 0.07
-Nodes (67): TourRoute(), *.png, AppTextProps, styles, BackButton(), BackButtonProps, styles, BarButton() (+59 more)
+Cohesion: 0.06
+Nodes (82): MapTab(), BadgesRoute(), TourRoute(), LoadingScreen(), useStyles, *.png, BarButtonProps, Checkbox() (+74 more)
 
 ### Community 1 - "uploadQueue.ts"
-Cohesion: 0.09
-Nodes (45): applyMotionHints(), MotionSpan, buildTrailUpload(), activity, UploadPayload, isPermanentUploadError(), permanentCodes, retryDelayMs() (+37 more)
+Cohesion: 0.13
+Nodes (29): MotionSpan, buildTrailUpload(), activity, isPermanentUploadError(), permanentCodes, retryDelayMs(), clearTimer(), drain() (+21 more)
 
 ### Community 2 - "InboxSegment.tsx"
-Cohesion: 0.11
-Nodes (25): ProfileTab(), SegmentedControl(), useStyles, AccountHeaderButton(), useStyles, ActivitiesSegment(), useStyles, ActivityFilters() (+17 more)
+Cohesion: 0.14
+Nodes (22): flagReason(), describe(), WaitingUpload, formatActivityDate(), sameDay(), InboxItem, InboxCard(), InboxStat (+14 more)
 
 ### Community 3 - "20261202182907_notifications.sql"
 Cohesion: 0.05
 Nodes (31): capture_results_notify, competition_results_progress_check, due, notifications_activity_id_idx, notifications_activity_once_idx, notifications_created_at_idx, notifications_owner_id_idx, notifications_pending_idx (+23 more)
 
-### Community 4 - "Button"
-Cohesion: 0.06
-Nodes (65): NotificationsRoute(), NotificationSettingsRoute(), RoutesRoute(), Button(), ButtonProps, ButtonSize, ButtonVariant, styles (+57 more)
+### Community 4 - "react"
+Cohesion: 0.09
+Nodes (36): FormError(), FormErrorProps, useStyles, RenameError, RenameField(), RenameFieldProps, styles, TextField() (+28 more)
 
-### Community 5 - "i18n/index.ts"
-Cohesion: 0.12
-Nodes (26): AccountRoute(), useStyles, SignInRoute(), WelcomeRoute(), LegalRoute(), TextLink(), useStyles, useStyles (+18 more)
+### Community 5 - "AppText"
+Cohesion: 0.14
+Nodes (25): AccountRoute(), useStyles, SignInRoute(), WelcomeRoute(), AppText(), AppTextProps, styles, TextLink() (+17 more)
 
 ### Community 6 - "dependencies"
 Cohesion: 0.04
-Nodes (51): dependencies, aes-js, expo, expo-apple-authentication, expo-build-properties, expo-constants, expo-crypto, expo-dev-client (+43 more)
+Nodes (52): dependencies, aes-js, expo, expo-apple-authentication, expo-background-task, expo-build-properties, expo-constants, expo-crypto (+44 more)
 
-### Community 7 - "ActivityDetailStats.tsx"
-Cohesion: 0.19
-Nodes (18): formatDistance(), formatDuration(), formatPace(), formatSpeed(), LiveStats(), LiveStatsProps, useStyles, paceSPerKm() (+10 more)
+### Community 7 - "RecordScreen.tsx"
+Cohesion: 0.12
+Nodes (23): RecordRoute(), RoundButton(), useStyles, StatusChip(), useStyles, KeepScreenAwake(), LoopClosedChip(), PrestartNoticeLine() (+15 more)
 
 ### Community 8 - "AutoLoopScreen.tsx"
-Cohesion: 0.10
-Nodes (36): AutoLoopRoute(), DrawRouteRoute(), InlineToggle(), useStyles, activityTypeIcons, currentPosition(), LocationAccess, PermissionSnapshot (+28 more)
+Cohesion: 0.12
+Nodes (30): AutoLoopRoute(), DrawRouteRoute(), InlineToggle(), InlineToggleProps, useStyles, activityTypeIcons, formatTotalDistance(), currentPosition() (+22 more)
 
-### Community 9 - "ActivityFilters.tsx"
-Cohesion: 0.16
-Nodes (12): ActivityFilterInput, ActivityFiltersProps, emptyFilterInput, styles, ActivityPeriod, activityPeriods, daysBack, periodRange() (+4 more)
+### Community 9 - "pushClient.ts"
+Cohesion: 0.17
+Nodes (20): LocalNotice, check(), checkLocalPushes(), onPushOpened(), permissionOf(), projectIdSchema, PushPermission, readPushPermission() (+12 more)
 
 ### Community 10 - "progressApi.integration.test.ts"
-Cohesion: 0.10
-Nodes (31): avatarBucket, avatarPath(), avatarUrl(), removeAvatar(), uploadAvatar(), ChallengeListProps, pickAvatar(), area (+23 more)
+Cohesion: 0.11
+Nodes (27): avatarBucket, avatarPath(), avatarUrl(), removeAvatar(), uploadAvatar(), pickAvatar(), area, ChallengeId (+19 more)
 
 ### Community 11 - "QabzaMap.tsx"
 Cohesion: 0.06
-Nodes (34): mapConfig, basemapJson, hasPattern, isDraft, isMine, isSegmented(), isSelected, patternImages() (+26 more)
+Nodes (33): mapConfig, basemapJson, hasPattern, isDraft, isMine, isSegmented(), isSelected, patternImages() (+25 more)
 
-### Community 12 - "pushRegistration.ts"
-Cohesion: 0.08
-Nodes (51): NotificationRowProps, anyOn(), fetchNotifications(), fetchNotificationSettings(), fetchUnreadCount(), markNotificationsRead(), NotificationItem, notificationRow (+43 more)
+### Community 12 - "notificationsApi.ts"
+Cohesion: 0.19
+Nodes (18): NotificationRowProps, allOff, anyOn(), fetchNotifications(), fetchUnreadCount(), markNotificationsRead(), NotificationItem, notificationRow (+10 more)
 
 ### Community 13 - "LeaderboardScreen.tsx"
-Cohesion: 0.07
-Nodes (40): FriendsRoute(), SocialTab(), LeaderboardsRoute(), ChipGroup(), useStyles, MeButton(), AddFriendForm(), goodResults (+32 more)
+Cohesion: 0.06
+Nodes (47): FriendsRoute(), SocialTab(), PlaceRoute(), ChipGroup(), ChipGroupProps, ChipOption, useStyles, SegmentedControl() (+39 more)
 
-### Community 14 - "src/index.ts"
-Cohesion: 0.05
-Nodes (53): admin, env(), newClient(), options, signedInPlayer(), url, userIds, UploadedActivity (+45 more)
+### Community 14 - "QabzaClient"
+Cohesion: 0.06
+Nodes (40): admin, env(), newClient(), options, signedInPlayer(), url, userIds, UploadedActivity (+32 more)
 
 ### Community 15 - "recorder.ts"
-Cohesion: 0.12
-Nodes (37): getActivityDb(), migrate(), migrations, ActivityRow, appendPoints(), clearLocalActivities(), createActivity(), deletePointsAfter() (+29 more)
+Cohesion: 0.10
+Nodes (42): getActivityDb(), migrate(), migrations, ActivityRow, appendPoints(), clearLocalActivities(), createActivity(), deletePointsAfter() (+34 more)
 
 ### Community 16 - "ActivityType"
 Cohesion: 0.13
-Nodes (31): SignedInLayout(), ActivityContext, ActivityState, RecorderPhase, ActivityProvider(), ActivityTypePickerProps, liveActivity, native (+23 more)
+Nodes (28): ActivityState, RecorderPhase, ActivityControlsProps, ActivityTypePickerProps, liveActivity, native, QabzaLiveActivityNative, liveActivityContent (+20 more)
 
 ### Community 17 - "20261202070533_seasons_competitions.sql"
 Cohesion: 0.07
 Nodes (16): competition_results_owner_idx, private.badges, private.calendar_shift(), private.competition_results, private.competitions(), private.export_contests(), private.finalize_contests(), private.finalized_contests (+8 more)
 
-### Community 18 - "routesApi.integration.test.ts"
-Cohesion: 0.18
-Nodes (10): deleteRoute(), admin, env(), line, options, signedInPlayer(), square, url (+2 more)
+### Community 18 - "QABZA Build Plan"
+Cohesion: 0.12
+Nodes (19): Capture Worker (capture_jobs + pg_cron), Derived Territory Shapes (private.territories), QABZA Project Overview and Status, Push Notification Owner Setup (FCM, Expo token), QABZA Build Plan, Bug: Keyboard Hides Fields (edge-to-edge), Supabase Disk IO Usage Concern, Step 26b-4 Real-Phone Improvements (+11 more)
 
 ### Community 19 - "captureApi.integration.test.ts"
-Cohesion: 0.12
-Nodes (20): ActivityFlag, CaptureResult, captureRowSchema, fetchCaptureResult(), admin, env(), options, signedInPlayer() (+12 more)
+Cohesion: 0.09
+Nodes (26): ActivityFlag, activityFlags, activityFlagsSchema, isActivityFlag(), CaptureResult, captureRowSchema, fetchCaptureResult(), admin (+18 more)
 
-### Community 20 - "vitest"
-Cohesion: 0.16
-Nodes (13): activityFlags, activityFlagsSchema, flagReason(), isActivityFlag(), partOfDay, inboxReasonText(), row, en (+5 more)
+### Community 20 - "en.ts"
+Cohesion: 0.13
+Nodes (17): autoName(), partOfDay, BatteryGuide, batteryGuides, BatteryVendor, batteryVendorFor(), guidesFor(), vendorByMaker (+9 more)
 
-### Community 21 - "recordOptions.ts"
-Cohesion: 0.15
-Nodes (21): RecordOptionsRoute(), getMotionAccess(), MotionAccess, requestMotionAccess(), OptionToggleRow(), OptionToggleRowProps, defaults, emit() (+13 more)
+### Community 21 - "logCode"
+Cohesion: 0.13
+Nodes (31): open(), showNotice(), QabzaRecordingNoticeNative, RecordingNotice, showRecordingNotice(), askedFlag(), startLocalPushChecks(), stopLocalPushChecks() (+23 more)
 
 ### Community 22 - "mobile/package.json"
-Cohesion: 0.04
-Nodes (45): devDependencies, @bacons/apple-targets, tsx, @types/aes-js, @types/react, zod, main, name (+37 more)
+Cohesion: 0.06
+Nodes (34): zod, main, name, private, version, decrypt(), encrypt(), largeSecureStore (+26 more)
 
 ### Community 23 - "20261202015445_social.sql"
 Cohesion: 0.09
 Nodes (17): activities_ended_at_idx, friendships_addressee_idx, friendships_pair_idx, private.avatar_path(), private.friend_codes, private.friend_ids(), private.held_cells(), private.leaderboard() (+9 more)
 
 ### Community 24 - "useStrings"
-Cohesion: 0.10
-Nodes (37): RecordRoute(), BatteryRoute(), VerifyScreen(), BulletList(), useStyles, FormScreen(), FormScreenProps, useStyles (+29 more)
+Cohesion: 0.06
+Nodes (58): AccountErrorScreen(), NotificationsLayout(), RecordOptionsRoute(), RoutesLayout(), BatteryRoute(), ProfileLayout(), unstable_settings, SocialLayout() (+50 more)
 
-### Community 25 - "AppText"
+### Community 25 - "expo-router"
 Cohesion: 0.09
-Nodes (50): AppText(), Card(), CardProps, cardStyle(), useStyles, SectionHeader(), useStyles, StatTile() (+42 more)
+Nodes (37): ProfileTab(), cardStyle(), SectionHeader(), SectionHeaderProps, useStyles, StatTile(), StatTileProps, useStyles (+29 more)
 
 ### Community 26 - "historyApi.ts"
-Cohesion: 0.11
-Nodes (25): ActivityRowProps, ActivitySummaryRow, area, baseRow, detailRow, fetchActivityPage(), fetchProfileStats(), filterArgs() (+17 more)
+Cohesion: 0.09
+Nodes (31): ActivityRowProps, ActivityFilter, ActivitySummaryRow, area, baseRow, detailRow, fetchActivityDetail(), fetchActivityPage() (+23 more)
 
-### Community 27 - "math"
-Cohesion: 0.10
-Nodes (17): ll(), arc_length(), closed_loop(), figure_eight(), main(), offset(), reparametrise(), sample_path() (+9 more)
-
-### Community 28 - "historyFormat.ts"
+### Community 27 - "argparse"
 Cohesion: 0.14
-Nodes (12): sameDay(), RadiusPickerProps, formatZoneRadius(), zoneName(), Units, ParsedPrivacyZoneInput, PrivacyZoneInput, privacyZoneInputSchema (+4 more)
+Nodes (16): ll(), build(), jitter(), leg(), loop_part(), loop_pos(), main(), arc_length() (+8 more)
 
-### Community 29 - "Post 2 Carousel PDF: How Do You Turn a Walk Into a Game?"
+### Community 28 - "land_fence.test.sql"
 Cohesion: 0.12
-Nodes (17): Instagram Profile Banner (3 pinned posts), Instagram Post 1: The Idea, Instagram Post 2: The Thinking Behind It, Instagram Post 3: The First Look, Instagram Journey (build in public), Post 2 Carousel PDF: How Do You Turn a Walk Into a Game?, Post 3 Carousel PDF: Go for a Walk, Here's What Becomes Yours, Live Claim Estimate Recording Screen (+9 more)
+Nodes (9): acts, pg_temp.cell_at(), pg_temp.id(), pg_temp.inside_cells(), pg_temp.leg(), pg_temp.loop_m2(), pg_temp.store(), pts (+1 more)
+
+### Community 29 - "03-first-look/make_carousel.py"
+Cohesion: 0.10
+Nodes (21): main(), page(), shot(), slide_html(), Instagram Profile Banner (3 pinned posts), Instagram Post 1: The Idea, Instagram Post 2: The Thinking Behind It, Instagram Post 3: The First Look (+13 more)
 
 ### Community 30 - "QabzaRecordingNoticeModule.kt"
 Cohesion: 0.06
 Nodes (7): PrivacyIntentListener, QabzaHealthIntentPackage, MotionReceiver, MotionStore, QabzaMotionModule, QabzaRecordingNoticeModule, Runnable
 
-### Community 31 - "trailUpload.ts"
-Cohesion: 0.13
-Nodes (16): activityNameSchema, activityNoteMaxLength, activityNoteSchema, MotionKind, motionKindSchema, SegmentMotion, segmentMotionSchema, activityTypeSchema (+8 more)
+### Community 31 - "route.ts"
+Cohesion: 0.12
+Nodes (20): activityNameMaxLength, activityNameSchema, activityNoteMaxLength, activityNoteSchema, MotionKind, segmentMotionSchema, RouteInput, routeInputSchema (+12 more)
 
-### Community 32 - "MapScreen.tsx"
-Cohesion: 0.08
-Nodes (35): MapTab(), MapPanel(), mapPanelOverlapPt, MapPanelProps, useStyles, RoundButton(), roundButtonSizePt, useStyles (+27 more)
+### Community 32 - "RoutesScreen.tsx"
+Cohesion: 0.10
+Nodes (29): RoutesRoute(), BackButton(), BackButtonProps, styles, BarButton(), useStyles, MapPanel(), mapPanelOverlapPt (+21 more)
 
 ### Community 33 - "QABZA build plan 2"
 Cohesion: 0.05
@@ -359,7 +360,7 @@ Nodes (40): Deferred (not planned for now), Order, Phase A: Capture correctness,
 
 ### Community 34 - "feedApi.integration.test.ts"
 Cohesion: 0.09
-Nodes (32): avatarUrls(), AddFriendFormProps, admin, env(), everyoneToday, friendsToday, options, signedInPlayer() (+24 more)
+Nodes (32): AddFriendFormProps, admin, env(), everyoneToday, friendsToday, options, signedInPlayer(), url (+24 more)
 
 ### Community 35 - "02-architecture/make_carousel.py"
 Cohesion: 0.19
@@ -374,88 +375,88 @@ Cohesion: 0.10
 Nodes (14): privacy_zones_clip_routes, private.clip_routes_to_zones(), private.prepare_route(), private.raw_trail_corridor(), private.raw_trail_loops(), private.route_config, private.route_line(), private.route_loop_closed() (+6 more)
 
 ### Community 38 - "claimEstimate.ts"
-Cohesion: 0.11
-Nodes (21): ClosedLoop, createClaimEstimator(), jitterRadiusM(), Piece, eight, laps, line, loop (+13 more)
+Cohesion: 0.13
+Nodes (31): createClaimEstimator(), jitterRadiusM(), noFence, Piece, cellKey(), distanceToSegment(), e, forCellsNearSegment() (+23 more)
 
-### Community 39 - "map/types.ts"
-Cohesion: 0.11
-Nodes (25): QabzaMapProps, SkinId, Basemap, MapBounds, MapPlannedRoute, MapTerritory, MapViewport, MapZone (+17 more)
+### Community 39 - "ActivityDetailScreen.tsx"
+Cohesion: 0.07
+Nodes (38): ActivityRoute(), ActivityDetailContent(), ActivityDetailScreen(), useStyles, ActivityDetail, renameActivity(), centerOf(), circleRing() (+30 more)
 
-### Community 40 - "seasonFormat.ts"
-Cohesion: 0.28
-Nodes (11): competitionTitle(), formatMeasure(), formatProgress(), formatTimeLeft(), seasonName(), SeasonStrings, now, badgeMeasure (+3 more)
+### Community 40 - "localPushes.ts"
+Cohesion: 0.17
+Nodes (16): emptyLocalPushState, isQuietMinute(), localPushConfig, LocalPushState, localPushStateSchema, PickInput, pickLocalNotices(), rowNotice() (+8 more)
 
-### Community 41 - "argparse"
-Cohesion: 0.11
-Nodes (10): d_take_back(), main(), slide_html(), main(), main(), page(), shot(), slide_html() (+2 more)
+### Community 41 - "sys"
+Cohesion: 0.15
+Nodes (10): d_take_back(), main(), slide_html(), main(), main(), npx(), read_dotenv(), run() (+2 more)
 
-### Community 42 - "useTheme"
-Cohesion: 0.11
-Nodes (19): NotificationsLayout(), RoutesLayout(), BadgesRoute(), CompetitionsRoute(), ProfileLayout(), unstable_settings, SocialLayout(), unstable_settings (+11 more)
+### Community 42 - "QABZA game design"
+Cohesion: 0.12
+Nodes (17): 1. Concept, 2. Capture mechanics (decided), 3. Ownership and contests (decided, step 11), 4. Architecture (decided), 5. Privacy (decided, step 14), 6. Name and brand checks, 7. Open questions, GPS quality (+9 more)
 
 ### Community 43 - "typography.ts"
 Cohesion: 0.14
-Nodes (21): colors, navigationThemeFor(), stackScreenOptionsFor(), caps, font(), FontFamily, latinTypeFor(), numbers (+13 more)
+Nodes (20): navigationThemeFor(), stackScreenOptionsFor(), caps, font(), FontFamily, latinTypeFor(), numbers, Script (+12 more)
 
 ### Community 44 - "autoLoop.ts"
-Cohesion: 0.12
-Nodes (24): LatLng, buildLoop(), BuildLoopDeps, BuildLoopOptions, candidateBearings(), gainM2(), LoopCandidate, loopWaypoints() (+16 more)
+Cohesion: 0.09
+Nodes (39): LatLng, buildLoop(), BuildLoopDeps, BuildLoopOptions, candidateBearings(), gainM2(), LoopCandidate, loopWaypoints() (+31 more)
 
-### Community 45 - "packages_shared_src_index_activitytype"
-Cohesion: 0.16
-Nodes (14): findGaps(), GpsWatch, interruptedAt(), isGpsLost(), RuntimeHandover, TrailGap, recorderConfig, isStationary() (+6 more)
+### Community 45 - "recorderConfig.ts"
+Cohesion: 0.11
+Nodes (19): findGaps(), GpsWatch, interruptedAt(), isGpsLost(), RuntimeHandover, TrailGap, recorderConfig, isStationary() (+11 more)
 
 ### Community 46 - "feedApi.ts"
-Cohesion: 0.16
-Nodes (21): appendFeedPage(), FeedEntry, feedMaxOffset, feedPageSize, FeedPeriod, feedPeriods, feedQueryMaxLength, FeedRequest (+13 more)
+Cohesion: 0.08
+Nodes (33): ActivityFilterInput, ActivityFiltersProps, emptyFilterInput, styles, ActivityPeriod, activityPeriods, daysBack, periodRange() (+25 more)
 
 ### Community 47 - "20261202012142_progress.sql"
 Cohesion: 0.13
 Nodes (11): activity_captures_from_owner_idx, capture_results_area_held_best, private.activity_base_xp(), private.activity_xp(), private.area_held_bests, private.contest_cells(), private.my_progress(), private.my_rivals() (+3 more)
 
 ### Community 48 - "workoutImport.ts"
-Cohesion: 0.24
-Nodes (10): decideWorkout(), healthKitAppId(), overlaps(), routeToPoints(), fix(), fixes, trusted, RouteFix (+2 more)
+Cohesion: 0.19
+Nodes (15): saveImport(), decideWorkout(), importName(), importUpload(), overlaps(), routeToPoints(), skipReasonForError(), fix() (+7 more)
 
 ### Community 49 - "routeDraft.ts"
 Cohesion: 0.21
 Nodes (17): addPoint(), AddRefusal, clear(), commit(), DraftHistory, draftLine(), emptyDraft, emptyHistory (+9 more)
 
 ### Community 50 - "brand_icons.py"
-Cohesion: 0.14
-Nodes (13): @/assets/*, cover(), hexc(), layers(), main(), outputs(), png(), polygon_dist() (+5 more)
+Cohesion: 0.09
+Nodes (20): @/assets/*, cover(), hexc(), layers(), main(), outputs(), png(), polygon_dist() (+12 more)
 
 ### Community 51 - "SocialSignIn.tsx"
-Cohesion: 0.10
-Nodes (29): finishGoogleRedirect(), googleSignInUrl(), signInWithApple(), signInWithGoogle(), AppleButton, appleButtonStyle(), appleButtonType, AppleIdTokenResult (+21 more)
+Cohesion: 0.06
+Nodes (50): AccountActions(), styles, deleteAccount(), finishGoogleRedirect(), googleSignInUrl(), sendEmailCode(), signInWithApple(), signInWithGoogle() (+42 more)
 
-### Community 52 - "useAutoLoop.ts"
-Cohesion: 0.19
-Nodes (16): directionsUrl(), mapboxDirections(), parseDirections(), request(), responseSchema, from, to, routesConfig (+8 more)
+### Community 52 - "vitest"
+Cohesion: 0.17
+Nodes (10): cellsRow, fetchMyCellsNear(), admin, env(), options, signedInPlayer(), url, userIds (+2 more)
 
 ### Community 53 - "healthKit.ts"
-Cohesion: 0.11
-Nodes (21): forgetPushToken(), access, activityTypes, canWrite(), healthKitSource, HealthWriter, locationSchema, readRoute() (+13 more)
+Cohesion: 0.12
+Nodes (20): access, activityTypes, canWrite(), healthKitSource, HealthWriter, locationSchema, readRoute(), requestWrite() (+12 more)
 
-### Community 54 - "logCode"
-Cohesion: 0.11
-Nodes (26): PrivacyRoute(), PrivacyZoneRoute(), open(), ActivityDetailState, AddZoneScreen(), useStyles, ExportDataButton(), styles (+18 more)
+### Community 54 - "AddZoneScreen.tsx"
+Cohesion: 0.09
+Nodes (26): PrivacyZoneRoute(), AddZoneScreen(), useStyles, addZone(), deleteZone(), exportMyData(), fetchZones(), messages (+18 more)
 
 ### Community 55 - "20261130234400_territories.sql"
 Cohesion: 0.14
 Nodes (12): private.capture_activity(), private.rebuild_all_territories(), private.rebuild_territory_tiles(), private.smooth_cells(), private.territories, private.territories_in_view(), private.territory_config, private.territory_margin_cells() (+4 more)
 
-### Community 56 - "authContext.ts"
-Cohesion: 0.20
-Nodes (15): RootLayout(), ThemedRoot(), fetchProfile(), Profile, updateDisplayName(), AuthContext, AuthState, AuthStatus (+7 more)
+### Community 56 - "useRemote"
+Cohesion: 0.13
+Nodes (20): fetchProfile(), Profile, updateDisplayName(), AuthContext, AuthState, AuthStatus, useAuth(), AuthProvider() (+12 more)
 
 ### Community 57 - "20261201023856_anti_cheat.sql"
 Cohesion: 0.14
 Nodes (9): capture_results_flags, private.capture_result_flags(), private.clean_trail(), private.insert_activity(), private.prepare_activity(), private.trail_motion_checks(), public.export_my_data(), public.my_activities() (+1 more)
 
-### Community 58 - "language.ts"
-Cohesion: 0.25
-Nodes (17): I18nContext, I18nState, I18nProvider(), syncDirection(), deviceLanguage(), directionReloadGuardMs, isRtl(), Language (+9 more)
+### Community 58 - "ref_zod"
+Cohesion: 0.21
+Nodes (17): I18nContext, I18nState, I18nProvider(), deviceLanguage(), directionReloadGuardMs, isRtl(), Language, languageKey (+9 more)
 
 ### Community 59 - "subprocess"
 Cohesion: 0.14
@@ -471,39 +472,39 @@ Nodes (13): { getSentryExpoConfig }, setFailureSink(), beforeBreadcrumb(), befor
 
 ### Community 62 - "leaderboardApi.ts"
 Cohesion: 0.19
-Nodes (12): PlaceRoute(), entryRow, fetchLeaderboard(), fetchPlaces(), isDetachedRow(), parseLeaderboard(), parsePlaces(), Place (+4 more)
+Nodes (12): LeaderboardsRoute(), entryRow, fetchLeaderboard(), fetchPlaces(), isDetachedRow(), parseLeaderboard(), parsePlaces(), Place (+4 more)
 
 ### Community 63 - "healthConnect.ts"
-Cohesion: 0.16
-Nodes (15): askForRoute(), exerciseTypes, healthConnectSource, locationSchema, readExercise, ready(), requestAccess(), sessionSchema (+7 more)
+Cohesion: 0.13
+Nodes (19): askForRoute(), exerciseTypes, healthConnectSource, locationSchema, readExercise, ready(), requestAccess(), sessionSchema (+11 more)
 
 ### Community 64 - "emu_ui.py"
-Cohesion: 0.26
-Nodes (10): adb(), dump_xml(), elements(), latest_code(), main(), parse_time(), sign_in(), tap() (+2 more)
+Cohesion: 0.17
+Nodes (12): adb(), dump_xml(), elements(), latest_code(), main(), parse_time(), sign_in(), tap() (+4 more)
 
 ### Community 65 - "(tabs)/_layout.tsx"
-Cohesion: 0.24
-Nodes (10): FloatingTabs(), IosTabs(), TabsLayout(), unstable_settings, TabItem, tabItems, TabName, tabNames (+2 more)
+Cohesion: 0.21
+Nodes (12): FloatingTabs(), IosTabs(), TabsLayout(), unstable_settings, FloatingTabBar(), useKeyboardShown(), useStyles, isTabName() (+4 more)
 
-### Community 66 - "inboxApi.ts"
-Cohesion: 0.32
-Nodes (6): InboxReason, inboxReasons, inboxRow, isKnownReason(), parseInboxRows(), row
+### Community 66 - "useInbox.ts"
+Cohesion: 0.21
+Nodes (13): discardRejectedUpload(), getUploadStatus(), listWaitingUploads(), subscribeUploads(), UploadStatus, deleteRejectedActivity(), getWaitingUploads(), useUploadStatus() (+5 more)
 
-### Community 67 - "sys"
-Cohesion: 0.26
-Nodes (10): main(), npx(), read_dotenv(), run(), supabase_values(), sync_github(), main(), prep() (+2 more)
+### Community 67 - "phone_mock.py"
+Cohesion: 0.60
+Nodes (4): main(), prep(), restore(), shell()
 
 ### Community 68 - "20261130225210_capture_worker.sql"
 Cohesion: 0.22
 Nodes (13): activities_enqueue_capture, capture_jobs_order_idx, capture_results_owner_id_idx, private.capture_jobs, private.capture_worker_config, private.claim_capture_job(), private.enqueue_capture(), private.fail_capture_job() (+5 more)
 
 ### Community 69 - "routesApi.ts"
-Cohesion: 0.12
-Nodes (15): MultiLineStringJson, multiLineStringSchema, positionSchema, toLines(), RouteRowProps, area, fetchMyRoutes(), parseProjection() (+7 more)
+Cohesion: 0.08
+Nodes (28): MultiLineStringJson, multiLineStringSchema, positionSchema, toLines(), RouteRowProps, area, deleteRoute(), fetchMyRoutes() (+20 more)
 
 ### Community 70 - "expoLocationEngine.ts"
-Cohesion: 0.13
-Nodes (15): createExpoLocationEngine(), known(), showNotice(), toBackgroundAccess(), toTrailPoint(), BackgroundAccess, PointSink, RecorderEngine (+7 more)
+Cohesion: 0.17
+Nodes (8): createExpoLocationEngine(), known(), toBackgroundAccess(), toTrailPoint(), PointSink, RecorderEngine, hideRecordingNotice(), expo-task-manager
 
 ### Community 71 - "package.json"
 Cohesion: 0.16
@@ -515,15 +516,15 @@ Nodes (4): private.feed(), private.feed_config, public.export_my_data(), public.
 
 ### Community 73 - "colors.ts"
 Cohesion: 0.12
-Nodes (20): brand, ColorScheme, ColorToken, dark, dayMap, light, mapColors, mapFills() (+12 more)
+Nodes (21): brand, colors, ColorScheme, ColorToken, dark, dayMap, light, mapColors (+13 more)
 
 ### Community 74 - "motionHints.ts"
-Cohesion: 0.21
-Nodes (6): MotionSample, motionSampleSchema, motionSpanSchema, motionSpansSchema, at(), points()
+Cohesion: 0.12
+Nodes (13): applyMotionHints(), MotionSample, motionSampleSchema, motionSpanSchema, motionSpansSchema, at(), points(), UploadPayload (+5 more)
 
-### Community 75 - "database.types.ts"
-Cohesion: 0.20
-Nodes (9): CompositeTypes, Constants, DatabaseWithoutInternals, DefaultSchema, Enums, Json, Tables, TablesInsert (+1 more)
+### Community 75 - "src/index.ts"
+Cohesion: 0.10
+Nodes (19): InboxReason, inboxReasons, inboxRow, isKnownReason(), parseInboxRows(), row, CompositeTypes, Constants (+11 more)
 
 ### Community 76 - "QabzaLiveActivity.swift"
 Cohesion: 0.23
@@ -549,17 +550,17 @@ Nodes (9): acts, pg_temp.covers(), pg_temp.payload(), pg_temp.route(), pg_temp.s
 Cohesion: 0.13
 Nodes (15): scripts, android, db:reset, db:start, db:stop, db:types, dev:mobile, format (+7 more)
 
-### Community 82 - "OnboardingForm.tsx"
-Cohesion: 0.10
-Nodes (30): AccountErrorScreen(), OnboardingScreen(), Checkbox(), useStyles, TextField(), TextFieldProps, useStyles, AccountActions() (+22 more)
+### Community 82 - "20261210020618_land_fence.sql"
+Cohesion: 0.22
+Nodes (4): private.land_enclosure(), private.process_capture_job(), private.trail_capture(), private.try_lock_trail_regions()
 
 ### Community 83 - "QabzaMotionModule"
 Cohesion: 0.16
 Nodes (3): QabzaMotionModule, CoreMotion, ExpoModulesCore
 
 ### Community 84 - "workoutSync.ts"
-Cohesion: 0.11
-Nodes (35): autoName(), countWaitingRoutes(), ImportRow, ImportState, knownImports(), listSkippedImports(), localActivityRanges(), Row (+27 more)
+Cohesion: 0.18
+Nodes (19): countWaitingRoutes(), localActivityRanges(), fetchImportApps(), readSourceSettings(), writeSourceSettings(), useWorkoutAutoSync(), SyncMessage, useWorkoutSync() (+11 more)
 
 ### Community 85 - "20261201181912_recording_v2.sql"
 Cohesion: 0.20
@@ -593,29 +594,29 @@ Nodes (4): ContentState, QabzaRecordingAttributes, ContentState, QabzaRecordingA
 Cohesion: 0.22
 Nodes (3): LiveActivityContent, LiveActivityLabels, QabzaLiveActivityModule
 
-### Community 93 - "sourceChecks.test.ts"
-Cohesion: 0.15
-Nodes (4): files, sourceFiles(), srcDir, repoRoot
+### Community 93 - "claimEstimateLoops.test.ts"
+Cohesion: 0.09
+Nodes (10): ClosedLoop, eight, laps, line, loop, run(), files, sourceFiles() (+2 more)
 
 ### Community 94 - "devDependencies"
 Cohesion: 0.15
 Nodes (13): devDependencies, eslint, eslint-config-prettier, @eslint/js, eslint-plugin-react-hooks, @eslint-react/eslint-plugin, globals, prettier (+5 more)
 
-### Community 95 - "QABZA Build Plan"
+### Community 95 - "QABZA build plan"
+Cohesion: 0.04
+Nodes (45): Phase 0: Foundations, Phase 1: Accounts and map, Phase 2: Recording (reliability first), Phase 3: Capture engine (server), Phase 4: Seeing territory, Phase 5: Trust and safety, Phase 6: Make it feel like a product, Phase 6b: Redesign (Truck Art) (+37 more)
+
+### Community 96 - "ActivityProvider.tsx"
 Cohesion: 0.12
-Nodes (19): Capture Worker (capture_jobs + pg_cron), Derived Territory Shapes (private.territories), QABZA Project Overview and Status, Push Notification Owner Setup (FCM, Expo token), QABZA Build Plan, Bug: Keyboard Hides Fields (edge-to-edge), Supabase Disk IO Usage Concern, Step 26b-4 Real-Phone Improvements (+11 more)
+Nodes (28): SignedInLayout(), ActivityContext, ActivityProvider(), getPointsAfter(), toPoint(), ClaimEstimator, EstimateZone, announceLoop() (+20 more)
 
-### Community 96 - "liveClaim.ts"
-Cohesion: 0.18
-Nodes (17): getPointsAfter(), toPoint(), ClaimEstimator, EstimateZone, announceLoop(), Current, feed(), feedLiveClaim() (+9 more)
+### Community 97 - "recordOptions.ts"
+Cohesion: 0.07
+Nodes (43): BackgroundAccess, OptionToggleRow(), OptionToggleRowProps, needsBackgroundAsk(), RecordingAccess, fresh, located, backgroundAsked (+35 more)
 
-### Community 97 - "useStartFlow.ts"
-Cohesion: 0.23
-Nodes (13): readMotionAsked(), readNotificationsAsked(), nextStartStep(), order, StartNeeds, StartStep, none, needsBackgroundRationale() (+5 more)
-
-### Community 98 - "batteryGuide.ts"
-Cohesion: 0.33
-Nodes (5): BatteryGuide, batteryGuides, BatteryVendor, batteryVendorFor(), vendorByMaker
+### Community 98 - "QABZA design system"
+Cohesion: 0.17
+Nodes (12): 1. Direction: "Truck Art", 2. Colour (`theme/colors.ts`), 3. The map: "Qabza Night" and "Qabza Day" (`features/map/qabzaMapStyle.ts`), 4. Type (`theme/typography.ts`), 5. Space, shape, touch (`theme/tokens.ts`), 6. Components (`components/ui/`), 7. Motion and haptics (`motion` tokens), 8. Brand marks (`scripts/brand_icons.py`) (+4 more)
 
 ### Community 99 - "make_banner.py"
 Cohesion: 0.27
@@ -631,19 +632,19 @@ Nodes (4): private.claim_unclaimed_cells(), private.fail_capture_job(), private.
 
 ### Community 102 - "syncSettings.ts"
 Cohesion: 0.23
-Nodes (11): healthKitWriter, fields, off, readSaveToHealth(), settingsSchema, sourceSettingsSchema, SyncSettings, writeSaveToHealth() (+3 more)
+Nodes (10): healthKitWriter, fields, off, readSaveToHealth(), settingsSchema, sourceSettingsSchema, SyncSettings, writeSaveToHealth() (+2 more)
 
-### Community 103 - "seasonsApi.ts"
-Cohesion: 0.11
-Nodes (27): allOff, isBadgeId(), notificationText(), load(), Badge, badgeFraction(), BadgeId, badgeIds (+19 more)
+### Community 103 - "formatArea"
+Cohesion: 0.06
+Nodes (69): CompetitionsRoute(), formatDistance(), formatDuration(), formatPace(), formatSpeed(), LiveStats(), LiveStatsProps, useStyles (+61 more)
 
-### Community 104 - "ActivityDetailScreen.tsx"
-Cohesion: 0.26
-Nodes (10): ActivityRoute(), ActivityDetailContent(), ActivityDetailScreen(), useStyles, ActivityFlagNotice(), useStyles, ActivityDetail, renameActivity() (+2 more)
+### Community 104 - "gps_jumps.test.sql"
+Cohesion: 0.25
+Nodes (6): acts, pg_temp.id(), pg_temp.leg(), pg_temp.resume(), pg_temp.store(), pts
 
-### Community 105 - "QABZA build plan"
-Cohesion: 0.04
-Nodes (45): Phase 0: Foundations, Phase 1: Accounts and map, Phase 2: Recording (reliability first), Phase 3: Capture engine (server), Phase 4: Seeing territory, Phase 5: Trust and safety, Phase 6: Make it feel like a product, Phase 6b: Redesign (Truck Art) (+37 more)
+### Community 105 - "territory_borders.test.sql"
+Cohesion: 0.18
+Nodes (3): before_rebuild, pg_temp.origin(), pg_temp.shape()
 
 ### Community 106 - "shared/package.json"
 Cohesion: 0.18
@@ -669,16 +670,16 @@ Nodes (5): acts, codes, pg_temp.capture(), pg_temp.walk(), week_end
 Cohesion: 0.20
 Nodes (5): acts, bob_gain, codes, pg_temp.capture(), pg_temp.walk()
 
-### Community 112 - "QABZA design system"
-Cohesion: 0.17
-Nodes (12): 1. Direction: "Truck Art", 2. Colour (`theme/colors.ts`), 3. The map: "Qabza Night" and "Qabza Day" (`features/map/qabzaMapStyle.ts`), 4. Type (`theme/typography.ts`), 5. Space, shape, touch (`theme/tokens.ts`), 6. Components (`components/ui/`), 7. Motion and haptics (`motion` tokens), 8. Brand marks (`scripts/brand_icons.py`) (+4 more)
+### Community 112 - "importStore.ts"
+Cohesion: 0.33
+Nodes (9): ImportRow, ImportState, knownImports(), listSkippedImports(), Row, toImport(), ImportApp, SkipReason (+1 more)
 
-### Community 113 - "route.ts"
-Cohesion: 0.24
-Nodes (8): RouteInput, routeInputSchema, routeNameMaxLength, routeNameSchema, routePathSchema, RoutePosition, routePositionSchema, base
+### Community 113 - "NotificationRow.tsx"
+Cohesion: 0.42
+Nodes (6): NotificationsRoute(), NotificationRow(), targetOf(), useStyles, NotificationsScreen(), useStyles
 
 ### Community 114 - "graphify_fix.py"
-Cohesion: 0.27
+Cohesion: 0.25
 Nodes (6): headings(), main(), project_docs(), repoint_shared(), slug(), sync_headings()
 
 ### Community 115 - "Coding Practices"
@@ -689,9 +690,9 @@ Nodes (11): Code Quality, Coding Practices, Data, Privacy & Security, Geometry &
 Cohesion: 0.27
 Nodes (7): acts, pg_temp.covers(), pg_temp.shift(), pg_temp.store(), pts, results, snapshot
 
-### Community 117 - "circle.ts"
-Cohesion: 0.43
-Nodes (5): centerOf(), circleRing(), destination(), toDeg(), toRad()
+### Community 117 - "historyApi.integration.test.ts"
+Cohesion: 0.25
+Nodes (7): admin, env(), options, signedInPlayer(), url, userIds, waitForResult()
 
 ### Community 118 - "Rules"
 Cohesion: 0.25
@@ -709,17 +710,17 @@ Nodes (4): alice_route, before_zone, bob_view, cells_before
 Cohesion: 0.25
 Nodes (7): RecorderEngine (SQLite-first recording), upload_activity RPC and Upload Queue, Step 26b-2 Real-Phone Field Test, Step 36: Works Offline, Notifications (opt-in, batched, quiet hours), Progression (XP, levels, streaks, rivals), Watch Imports (Health Connect / HealthKit)
 
-### Community 122 - "followedRoute.ts"
+### Community 122 - "app/_layout.tsx"
 Cohesion: 0.33
-Nodes (6): emit(), FollowedRoute, followedRouteSchema, latLngSchema, listeners, load()
+Nodes (6): RootLayout(), ThemedRoot(), withTelemetry(), fontAssets, expo-font, expo-status-bar
 
 ### Community 123 - "supabase.ts"
 Cohesion: 0.36
 Nodes (3): fetchWithTimeout(), requestTimeoutMs, fetch()
 
-### Community 124 - "QABZA game design"
-Cohesion: 0.12
-Nodes (17): 1. Concept, 2. Capture mechanics (decided), 3. Ownership and contests (decided, step 11), 4. Architecture (decided), 5. Privacy (decided, step 14), 6. Name and brand checks, 7. Open questions, GPS quality (+9 more)
+### Community 124 - "LinkedIn journey: Qabza"
+Cohesion: 0.33
+Nodes (5): Held back for later posts (already built), LinkedIn journey: Qabza, Posts so far, Rules for every post, What post 3 shows
 
 ### Community 125 - "Skill Guide"
 Cohesion: 0.11
@@ -757,29 +758,29 @@ Nodes (3): QabzaRecordingLiveActivity, QabzaWidgets, .body
 Cohesion: 0.40
 Nodes (4): Step 32: INTVL Reference Study, Step 33: Player Territory Colours, Seasons, City Competitions, Badges and Skins, Social: Friends, Leaderboards, Feed
 
-### Community 134 - "LinkedIn journey: Qabza"
-Cohesion: 0.33
-Nodes (5): Held back for later posts (already built), LinkedIn journey: Qabza, Posts so far, Rules for every post, What post 3 shows
+### Community 134 - "devDependencies"
+Cohesion: 0.40
+Nodes (5): devDependencies, @bacons/apple-targets, tsx, @types/aes-js, @types/react
 
-### Community 136 - "friendCode.ts"
-Cohesion: 0.53
-Nodes (4): formatFriendCode(), friendCodeLength, friendCodeSchema, normalizeFriendCode()
+### Community 136 - "scripts"
+Cohesion: 0.40
+Nodes (5): scripts, android, ios, start, typecheck
 
-### Community 137 - "Profile banner (3 pinned posts)"
+### Community 137 - "pickAvatar.ts"
+Cohesion: 0.50
+Nodes (3): progressConfig, expo-image-manipulator, expo-image-picker
+
+### Community 138 - "Profile banner (3 pinned posts)"
 Cohesion: 0.40
 Nodes (4): Alt text, Captions, Order, Profile banner (3 pinned posts)
-
-### Community 138 - "Post 1: the idea"
-Cohesion: 0.40
-Nodes (4): Alt text (Advanced settings → Accessibility, per slide), Caption, How it did, Post 1: the idea
 
 ### Community 139 - "20261130174302_baseline_profiles.sql"
 Cohesion: 0.60
 Nodes (3): on_auth_user_created, private.handle_new_user(), public.profiles
 
-### Community 140 - "schemas.ts"
-Cohesion: 0.19
-Nodes (8): emailSchema, onboardingSchema, OTP_LENGTH, otpCodeSchema, ValidatedField, DISPLAY_NAME_MAX_LENGTH, DisplayName, displayNameSchema
+### Community 140 - "Post 1: the idea"
+Cohesion: 0.40
+Nodes (4): Alt text (Advanced settings → Accessibility, per slide), Caption, How it did, Post 1: the idea
 
 ### Community 143 - "allowScripts"
 Cohesion: 0.33
@@ -809,21 +810,17 @@ Nodes (4): Alt text, How it did, Post 3: the first look, Text
 Cohesion: 0.40
 Nodes (4): Alt text, How it did, Post 3: the first look, Text
 
-### Community 172 - "WatchSyncScreen.tsx"
-Cohesion: 0.26
-Nodes (11): WatchSyncRoute(), fetchImportApps(), SyncMessage, logAppsError(), useStyles, WatchSyncScreen(), Body(), messageText() (+3 more)
-
-### Community 173 - "Instagram journey: Qabza"
-Cohesion: 0.50
-Nodes (3): Instagram journey: Qabza, Posts so far, Rules for every post
+### Community 172 - "PrivacyScreen.tsx"
+Cohesion: 0.07
+Nodes (36): NotificationSettingsRoute(), PrivacyRoute(), WatchSyncRoute(), Card(), CardProps, useStyles, ToggleRow(), ToggleRowProps (+28 more)
 
 ### Community 175 - "narrow_corridor.test.sql"
 Cohesion: 0.33
 Nodes (3): legs, pg_temp.ha(), pg_temp.track()
 
-### Community 176 - "tourCards.ts"
-Cohesion: 0.47
-Nodes (4): nextStep(), TourCardId, tourCards, tourSeenSchema
+### Community 176 - "Instagram journey: Qabza"
+Cohesion: 0.50
+Nodes (3): Instagram journey: Qabza, Posts so far, Rules for every post
 
 ### Community 177 - "Post 1: the idea"
 Cohesion: 0.50
@@ -839,23 +836,23 @@ Nodes (3): 2026-11, 2026-12, Work Log
 
 ## Knowledge Gaps
 - **170 isolated node(s):** `CoreMotion`, `@expo/ui`, `@qabza/shared`, `expo-build-properties`, `expo-dev-client` (+165 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1186 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1248 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `vitest` to `uploadQueue.ts`, `ActivityDetailStats.tsx`, `AutoLoopScreen.tsx`, `ActivityFilters.tsx`, `progressApi.integration.test.ts`, `friendCode.ts`, `schemas.ts`, `src/index.ts`, `ActivityType`, `routesApi.integration.test.ts`, `captureApi.integration.test.ts`, `AppText`, `historyApi.ts`, `historyFormat.ts`, `trailUpload.ts`, `feedApi.integration.test.ts`, `claimEstimate.ts`, `map/types.ts`, `seasonFormat.ts`, `autoLoop.ts`, `packages_shared_src_index_activitytype`, `feedApi.ts`, `workoutImport.ts`, `routeDraft.ts`, `tourCards.ts`, `SocialSignIn.tsx`, `useAutoLoop.ts`, `language.ts`, `telemetry.ts`, `leaderboardApi.ts`, `inboxApi.ts`, `package.json`, `colors.ts`, `motionHints.ts`, `app.config.ts`, `sourceChecks.test.ts`, `useStartFlow.ts`, `seasonsApi.ts`, `ActivityDetailScreen.tsx`, `route.ts`, `circle.ts`, `supabase.ts`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+- **Why does `react-native` connect `theme/index.ts` to `uploadQueue.ts`, `InboxSegment.tsx`, `react`, `AppText`, `RecordScreen.tsx`, `AutoLoopScreen.tsx`, `pushClient.ts`, `QabzaMap.tsx`, `LeaderboardScreen.tsx`, `recorder.ts`, `mobile/package.json`, `useStrings`, `expo-router`, `RoutesScreen.tsx`, `ActivityDetailScreen.tsx`, `typography.ts`, `PrivacyScreen.tsx`, `feedApi.ts`, `SocialSignIn.tsx`, `healthKit.ts`, `AddZoneScreen.tsx`, `ref_zod`, `workoutSync.ts`, `ActivityProvider.tsx`, `recordOptions.ts`, `formatArea`, `NotificationRow.tsx`, `supabase.ts`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **What connects `CoreMotion`, `@expo/ui`, `@qabza/shared` to the rest of the system?**
   _170 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `theme/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07076167076167077 - nodes in this community are weakly interconnected._
-- **Why does `react-native` connect `theme/index.ts` to `uploadQueue.ts`, `InboxSegment.tsx`, `Button`, `i18n/index.ts`, `ActivityDetailStats.tsx`, `AutoLoopScreen.tsx`, `ActivityFilters.tsx`, `QabzaMap.tsx`, `LeaderboardScreen.tsx`, `ActivityType`, `recordOptions.ts`, `mobile/package.json`, `useStrings`, `AppText`, `MapScreen.tsx`, `useTheme`, `typography.ts`, `autoLoop.ts`, `WatchSyncScreen.tsx`, `SocialSignIn.tsx`, `healthKit.ts`, `logCode`, `language.ts`, `OnboardingForm.tsx`, `workoutSync.ts`, `liveClaim.ts`, `ActivityDetailScreen.tsx`, `supabase.ts`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+  _Cohesion score 0.06225895316804408 - nodes in this community are weakly interconnected._
+- **Why does `useStrings()` connect `useStrings` to `theme/index.ts`, `InboxSegment.tsx`, `react`, `AppText`, `RecordScreen.tsx`, `AutoLoopScreen.tsx`, `pushClient.ts`, `QabzaMap.tsx`, `LeaderboardScreen.tsx`, `ActivityType`, `logCode`, `expo-router`, `RoutesScreen.tsx`, `ActivityDetailScreen.tsx`, `PrivacyScreen.tsx`, `feedApi.ts`, `SocialSignIn.tsx`, `AddZoneScreen.tsx`, `ref_zod`, `(tabs)/_layout.tsx`, `routesApi.ts`, `ActivityProvider.tsx`, `formatArea`, `NotificationRow.tsx`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `uploadQueue.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08672699849170437 - nodes in this community are weakly interconnected._
-- **Why does `useStrings()` connect `useStrings` to `theme/index.ts`, `InboxSegment.tsx`, `Button`, `i18n/index.ts`, `ActivityDetailStats.tsx`, `AutoLoopScreen.tsx`, `ActivityFilters.tsx`, `QabzaMap.tsx`, `pushRegistration.ts`, `LeaderboardScreen.tsx`, `ActivityType`, `recordOptions.ts`, `AppText`, `historyFormat.ts`, `MapScreen.tsx`, `useTheme`, `autoLoop.ts`, `WatchSyncScreen.tsx`, `SocialSignIn.tsx`, `logCode`, `language.ts`, `(tabs)/_layout.tsx`, `OnboardingForm.tsx`, `ActivityDetailScreen.tsx`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+  _Cohesion score 0.1319073083778966 - nodes in this community are weakly interconnected._
+- **Why does `vitest` connect `vitest` to `uploadQueue.ts`, `InboxSegment.tsx`, `AutoLoopScreen.tsx`, `progressApi.integration.test.ts`, `notificationsApi.ts`, `QabzaClient`, `ActivityType`, `captureApi.integration.test.ts`, `en.ts`, `historyApi.ts`, `route.ts`, `feedApi.integration.test.ts`, `claimEstimate.ts`, `ActivityDetailScreen.tsx`, `localPushes.ts`, `autoLoop.ts`, `recorderConfig.ts`, `feedApi.ts`, `workoutImport.ts`, `routeDraft.ts`, `SocialSignIn.tsx`, `AddZoneScreen.tsx`, `useRemote`, `ref_zod`, `telemetry.ts`, `leaderboardApi.ts`, `routesApi.ts`, `package.json`, `colors.ts`, `motionHints.ts`, `src/index.ts`, `app.config.ts`, `claimEstimateLoops.test.ts`, `recordOptions.ts`, `formatArea`, `historyApi.integration.test.ts`, `supabase.ts`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Should `InboxSegment.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11174242424242424 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13978494623655913 - nodes in this community are weakly interconnected._
