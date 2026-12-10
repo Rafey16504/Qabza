@@ -32,6 +32,7 @@ export interface LiveActivityContent {
 const symbols: Record<ActivityType, string> = {
   walk: 'figure.walk',
   run: 'figure.run',
+  hybrid: 'figure.mixed.cardio',
   cycle: 'figure.outdoor.cycle',
 };
 

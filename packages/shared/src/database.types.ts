@@ -14,6 +14,7 @@ export type Database = {
           id: string;
           inbox_dismissed_at: string | null;
           loop_area_m2: number | null;
+          motion_on_foot: boolean;
           moving_s: number;
           name: string | null;
           note: string | null;
@@ -39,6 +40,7 @@ export type Database = {
           id?: string;
           inbox_dismissed_at?: string | null;
           loop_area_m2?: number | null;
+          motion_on_foot?: boolean;
           moving_s: number;
           name?: string | null;
           note?: string | null;
@@ -63,6 +65,7 @@ export type Database = {
           id?: string;
           inbox_dismissed_at?: string | null;
           loop_area_m2?: number | null;
+          motion_on_foot?: boolean;
           moving_s?: number;
           name?: string | null;
           note?: string | null;
@@ -776,7 +779,7 @@ export type Database = {
         'mock_location' | 'vehicle_speed' | 'impossible_acceleration' | 'phone_vehicle';
       activity_source: 'phone' | 'health_connect' | 'healthkit';
       activity_status: 'pending' | 'processing' | 'done' | 'rejected' | 'failed';
-      activity_type: 'walk' | 'run' | 'cycle';
+      activity_type: 'walk' | 'run' | 'hybrid' | 'cycle';
       inbox_reason: 'capture_failed' | 'flagged' | 'privacy_zones' | 'too_short' | 'too_late';
       notification_kind: 'territory_taken' | 'capture_ready' | 'badge_earned' | 'level_up';
     };
@@ -893,7 +896,7 @@ export const Constants = {
       activity_flag: ['mock_location', 'vehicle_speed', 'impossible_acceleration', 'phone_vehicle'],
       activity_source: ['phone', 'health_connect', 'healthkit'],
       activity_status: ['pending', 'processing', 'done', 'rejected', 'failed'],
-      activity_type: ['walk', 'run', 'cycle'],
+      activity_type: ['walk', 'run', 'hybrid', 'cycle'],
       inbox_reason: ['capture_failed', 'flagged', 'privacy_zones', 'too_short', 'too_late'],
       notification_kind: ['territory_taken', 'capture_ready', 'badge_earned', 'level_up'],
     },

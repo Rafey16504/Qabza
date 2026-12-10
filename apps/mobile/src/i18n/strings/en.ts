@@ -46,9 +46,9 @@ export const en = {
   },
   activityTypes: {
     /** Picker and history labels. */
-    label: { walk: 'Walk', run: 'Run', cycle: 'Ride' },
+    label: { walk: 'Walk', run: 'Run', hybrid: 'Hybrid', cycle: 'Ride' },
     /** Inside a sentence: "saves your ride". */
-    noun: { walk: 'walk', run: 'run', cycle: 'ride' },
+    noun: { walk: 'walk', run: 'run', hybrid: 'hybrid session', cycle: 'ride' },
     pickerLabel: 'Activity type',
   },
   welcome: {
@@ -343,10 +343,25 @@ export const en = {
     noteHint: 'Only you can see it.',
     save: 'Save',
     autoName: {
-      morning: { walk: 'Morning walk', run: 'Morning run', cycle: 'Morning ride' },
-      afternoon: { walk: 'Afternoon walk', run: 'Afternoon run', cycle: 'Afternoon ride' },
-      evening: { walk: 'Evening walk', run: 'Evening run', cycle: 'Evening ride' },
-      night: { walk: 'Night walk', run: 'Night run', cycle: 'Night ride' },
+      morning: {
+        walk: 'Morning walk',
+        run: 'Morning run',
+        hybrid: 'Morning hybrid',
+        cycle: 'Morning ride',
+      },
+      afternoon: {
+        walk: 'Afternoon walk',
+        run: 'Afternoon run',
+        hybrid: 'Afternoon hybrid',
+        cycle: 'Afternoon ride',
+      },
+      evening: {
+        walk: 'Evening walk',
+        run: 'Evening run',
+        hybrid: 'Evening hybrid',
+        cycle: 'Evening ride',
+      },
+      night: { walk: 'Night walk', run: 'Night run', hybrid: 'Night hybrid', cycle: 'Night ride' },
     },
   },
   summary: {

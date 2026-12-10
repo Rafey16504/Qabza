@@ -32,6 +32,8 @@ const writeAccess = {
 const workoutTypes: Record<ActivityType, WorkoutActivityType> = {
   walk: WorkoutActivityType.walking,
   run: WorkoutActivityType.running,
+  // Health has no walk + run workout; running is the closest, and its distance is the same walking + running total.
+  hybrid: WorkoutActivityType.running,
   cycle: WorkoutActivityType.cycling,
 };
 

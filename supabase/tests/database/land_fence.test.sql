@@ -8,7 +8,7 @@ select plan(25);
 
 select is(
   (select array_agg(fence_reach_m order by activity_type) from private.capture_config),
-  array[1000, 1000, 1000]::double precision[],
+  array[1000, 1000, 1000, 1000]::double precision[],
   'every activity type fences with land within 1 km of the trail'
 );
 

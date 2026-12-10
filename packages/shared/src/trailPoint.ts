@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const activityTypeSchema = z.enum(['walk', 'run', 'cycle']);
+export const activityTypeSchema = z.enum(['walk', 'run', 'hybrid', 'cycle']);
 export type ActivityType = z.infer<typeof activityTypeSchema>;
 
 /** One recorded GPS fix. Units sit in the field names so app, SQL and server can't disagree. */

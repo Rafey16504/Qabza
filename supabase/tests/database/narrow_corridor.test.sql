@@ -7,7 +7,7 @@ select plan(10);
 
 select is(
   (select array_agg(corridor_half_width_m order by activity_type) from private.capture_config),
-  array[5.5, 5.5, 5.5]::double precision[],
+  array[5.5, 5.5, 5.5, 5.5]::double precision[],
   'every activity type has a 5.5 m half width (an 11 m corridor)'
 );
 

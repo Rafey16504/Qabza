@@ -100,17 +100,17 @@ language sql
 as $$ select count(*) from private.clean_trail(pg_temp.id(p_name)) $$;
 
 -- Fixtures ---------------------------------------------------------------------------------------------------------
--- One fix 10 m ahead after 1 s (10 m/s, over walk's 7 m/s), the walk goes on from there: 11.4 m in 2 s from the fix
--- before is plausible, so only the jumped fix goes.
-select pg_temp.broken_square('hop', $$select pg_temp.resume('hop', 1, 10, false)$$, 7);
+-- One fix 15 m ahead after 1 s (15 m/s, over the on-foot 12.5 m/s since step 47), the walk goes on from there: 16.4 m
+-- in 2 s from the fix before is plausible, so only the jumped fix goes.
+select pg_temp.broken_square('hop', $$select pg_temp.resume('hop', 1, 15, false)$$, 11);
 insert into acts select 'hop', pg_temp.store('hop');
--- Two such fixes in a row, 15 m each: neither is a plausible step from the fix before the other.
+-- Two such fixes in a row, 20 m each: neither is a plausible step from the fix before the other.
 select pg_temp.broken_square('two_hops', $$
-  select pg_temp.resume('two_hops', 1, 15, false), pg_temp.resume('two_hops', 1, 15, false)
-$$, 21);
+  select pg_temp.resume('two_hops', 1, 20, false), pg_temp.resume('two_hops', 1, 20, false)
+$$, 29);
 insert into acts select 'two_hops', pg_temp.store('two_hops');
--- The same square as a run with one 15 m jump in 1 s (over run's 10 m/s): 16.4 m in 2 s from the fix before is fine.
-select pg_temp.broken_square('run_hop', $$select pg_temp.resume('run_hop', 1, 15, false)$$, 11);
+-- The same square as a run with one 20 m jump in 1 s (over 12.5 m/s): 21.4 m in 2 s from the fix before is fine.
+select pg_temp.broken_square('run_hop', $$select pg_temp.resume('run_hop', 1, 20, false)$$, 14);
 insert into acts select 'run_hop', pg_temp.store('run_hop');
 update public.activities set type = 'run' where id = pg_temp.id('run_hop');
 

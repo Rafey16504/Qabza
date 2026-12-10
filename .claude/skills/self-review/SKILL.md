@@ -90,6 +90,10 @@ Anti-cheat: caught fixes earn nothing *and* flag the activity (`activities.flags
 check adds an `activity_flag` value plus its sentence in `activityFlags.ts` · flags are set once at insert, drops are
 recomputed from the stored trail (idempotent) · lone GPS spikes never flag an honest player · speed checks use
 straight-line distance over a window (path length over jittery fixes inflates speed).
+Speed limits move server and phone together (`max_speed_mps` = `maxPlausibleSpeedMps`, hops + spikes use them) and keep
+`sprint_limits.test.sql` green (sprints/intervals pass, slow car caught) · a new `activity_type` = enum in its own
+migration, a `capture_config` row (old pgTAP config arrays gain an element), and a local SQLite table copy with foreign
+keys off (`activityDb.ts` `tableCopies`: a plain drop cascades away every stored fix).
 Motion hints: only confident, sustained vehicle stretches split and drop; a native sensor's sample cadence matches what
 `motionSpans` assumes on both platforms (iOS reports changes only) · new `activities` columns can make `join ... using`
 queries in older pgTAP files ambiguous: run the whole `test:db`.
@@ -247,6 +251,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-10: Speed limits move server + phone together; a new activity type's enum, config row and SQLite copy (step 47).
 - 2026-12-10: New fix-drop rules: dropped tally, phone mirror fed fix by fix, same answer across gaps (Phase A review).
 - 2026-12-10: Estimator fed fix by fix + flush at pause; Realtime watchers recover after a dropped connection (Phase A device check).
 - 2026-12-10: Land fence: phone grid must equal the server's by key; fence cost checks (step 44).

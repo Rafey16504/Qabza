@@ -6,7 +6,7 @@ select plan(17);
 
 select is(
   (select array_agg(pause_join_distance_m order by activity_type) from private.capture_config),
-  array[30, 30, 30]::double precision[],
+  array[30, 30, 30, 30]::double precision[],
   'every activity type joins a break resumed within 30 m'
 );
 

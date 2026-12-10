@@ -6,7 +6,7 @@ select plan(27);
 -- Shape and privileges -----------------------------------------------------------------------------------------
 select is(
   (select array_agg(loop_close_distance_m || '/' || min_loop_area_m2 order by activity_type) from private.capture_config),
-  array['20/0', '20/0', '20/0'],
+  array['20/0', '20/0', '20/0', '20/0'],
   'every activity type closes loops within 20 m, with no minimum loop area'
 );
 select ok(

@@ -59,8 +59,8 @@ export const ur: Strings = {
     thisYearDay: (day: string, date: string, month: string) => `${day} ${date} ${month}`,
   },
   activityTypes: {
-    label: { walk: 'چہل قدمی', run: 'دوڑ', cycle: 'سائیکل' },
-    noun: { walk: 'چہل قدمی', run: 'دوڑ', cycle: 'سائیکل سواری' },
+    label: { walk: 'چہل قدمی', run: 'دوڑ', hybrid: 'ہائبرڈ', cycle: 'سائیکل' },
+    noun: { walk: 'چہل قدمی', run: 'دوڑ', hybrid: 'ہائبرڈ سیشن', cycle: 'سائیکل سواری' },
     pickerLabel: 'سرگرمی کی قسم',
   },
   welcome: {
@@ -351,10 +351,30 @@ export const ur: Strings = {
     noteHint: 'صرف آپ دیکھ سکتے ہیں۔',
     save: 'محفوظ کریں',
     autoName: {
-      morning: { walk: 'صبح کی سیر', run: 'صبح کی دوڑ', cycle: 'صبح کی سائیکل سواری' },
-      afternoon: { walk: 'دوپہر کی سیر', run: 'دوپہر کی دوڑ', cycle: 'دوپہر کی سائیکل سواری' },
-      evening: { walk: 'شام کی سیر', run: 'شام کی دوڑ', cycle: 'شام کی سائیکل سواری' },
-      night: { walk: 'رات کی سیر', run: 'رات کی دوڑ', cycle: 'رات کی سائیکل سواری' },
+      morning: {
+        walk: 'صبح کی سیر',
+        run: 'صبح کی دوڑ',
+        hybrid: 'صبح کا ہائبرڈ',
+        cycle: 'صبح کی سائیکل سواری',
+      },
+      afternoon: {
+        walk: 'دوپہر کی سیر',
+        run: 'دوپہر کی دوڑ',
+        hybrid: 'دوپہر کا ہائبرڈ',
+        cycle: 'دوپہر کی سائیکل سواری',
+      },
+      evening: {
+        walk: 'شام کی سیر',
+        run: 'شام کی دوڑ',
+        hybrid: 'شام کا ہائبرڈ',
+        cycle: 'شام کی سائیکل سواری',
+      },
+      night: {
+        walk: 'رات کی سیر',
+        run: 'رات کی دوڑ',
+        hybrid: 'رات کا ہائبرڈ',
+        cycle: 'رات کی سائیکل سواری',
+      },
     },
   },
   summary: {

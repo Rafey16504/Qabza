@@ -8,14 +8,14 @@ select is(
   (select array_agg(activity_type || ':' || vehicle_speed_mps || '/' || vehicle_window_s || '/' || max_accel_mps2
                     || '/' || accel_window_s order by activity_type)
      from private.capture_config),
-  array['walk:6/60/2/10', 'run:7/60/2/10', 'cycle:13/60/2/10'],
-  'vehicle speed per type, 60 s vehicle window, 2 m/s² over 10 s windows'
+  array['walk:8.5/60/2/10', 'run:8.5/60/2/10', 'hybrid:8.5/60/2/10', 'cycle:13/60/2/10'],
+  'vehicle speed per type (step 47: 8.5 m/s on foot), 60 s vehicle window, 2 m/s² over 10 s windows'
 );
 select ok(
   not has_function_privilege('authenticated',
-        'private.trail_motion(extensions.geography, real[], public.activity_type)', 'execute')
+        'private.trail_motion(extensions.geography, real[], public.activity_type, boolean)', 'execute')
     and not has_function_privilege('authenticated',
-        'private.motion_flags(extensions.geography, real[], public.activity_type)', 'execute')
+        'private.motion_flags(extensions.geography, real[], public.activity_type, boolean)', 'execute')
     and not has_function_privilege('authenticated', 'private.capture_result_flags()', 'execute'),
   'clients cannot run the motion checks'
 );
@@ -139,7 +139,7 @@ select ok(
 );
 select ok(
   (select bool_and(m.vehicle) from public.activities a,
-          private.trail_motion(a.trail, a.accuracies_m, a.type) m
+          private.trail_motion(a.trail, a.accuracies_m, a.type, a.motion_on_foot) m
     where a.id = (select id from acts where name = 'mixed') and m.ord between 200 and 280),
   'every fix in the middle of the drive is vehicle travel'
 );
@@ -155,7 +155,7 @@ select is(
 select ok(
   (select count(*) filter (where m.impossible_accel) between 10 and 25
           and bool_and(not m.impossible_accel) filter (where m.ord < 135 or m.ord > 166)
-     from public.activities a, private.trail_motion(a.trail, a.accuracies_m, a.type) m
+     from public.activities a, private.trail_motion(a.trail, a.accuracies_m, a.type, a.motion_on_foot) m
     where a.id = (select id from acts where name = 'jump')),
   'only the fixes within one accel window of the jump are caught'
 );

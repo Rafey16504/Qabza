@@ -8,7 +8,7 @@ select plan(13);
 select is(
   (select array_agg(array[jitter_min_radius_m, jitter_max_radius_m, min_capture_distance_m] order by activity_type)
      from private.capture_config),
-  array[[5, 15, 50], [5, 15, 50], [5, 15, 50]]::double precision[],
+  array[[5, 15, 50], [5, 15, 50], [5, 15, 50], [5, 15, 50]]::double precision[],
   'every activity type drops jitter within 5–15 m and claims nothing under 50 m'
 );
 
