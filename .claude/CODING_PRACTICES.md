@@ -178,7 +178,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults, through
   `lib/preferences.ts` (`readPreference` / `writePreference`): `qabza.language`, `qabza.tourSeen`,
   `qabza.recordOptions`, `qabza.followRoute`, `qabza.workoutSync` (+ `saveToHealth`), `qabza.pushToken`,
-  `qabza.localPushes`, `qabza.motionAsked`, `qabza.notificationsAsked`, `qabza.backgroundAsked`, `qabza.locationAsked`.
+  `qabza.localPushes`, `qabza.motionAsked`, `qabza.notificationsAsked`, `qabza.backgroundAsked`, `qabza.locationAsked`,
+  `qabza.minAppVersion`.
 - Server data loaded on focus goes through `lib/useRemote` (newest answer only, null while a new `load` runs).
 
 ## Accessibility (WCAG 2.1 AA)

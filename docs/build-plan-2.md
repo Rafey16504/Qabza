@@ -24,7 +24,7 @@ them, they show real streets).
 | B1 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done (ahead of phase A, by mistake) | |
 | B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
 | B3 | 47 | ~~Walk + run mode; sprints aren't vehicles~~ done: Hybrid type, sprint limits | yes |
-| B4 | 56 | Old builds must update: a blocking "Update Qabza" screen (owner, urgent) | yes |
+| B4 | 56 | ~~Old builds must update: a blocking "Update Qabza" screen (owner, urgent)~~ done: by hand, `version` in the DB, uploads refused | yes |
 | B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; step count; voice directions | some |
 | C1 | 36 | Offline use and "something is wrong" screens | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
@@ -396,7 +396,10 @@ badge → Badges, level → Profile, cold start from a tapped push), quiet hours
 uninstall removes the token (DeviceNotRegistered); the same on iPhone once APNs exists.
 ```
 
-### Step 56: Old builds must update (decision first; owner, urgent, 2026-12-10)
+### ✅ DONE · Step 56: Old builds must update (decision first; owner, urgent, 2026-12-10)
+Owner chose (2026-12-10): minimum raised by hand (script); `version` compared, kept in a DB table read through an
+anon-callable RPC; iPhone without a store link shows "Install the new build" and no button; `upload_activity` refuses
+builds under the minimum (QB426, retried after the update; builds that send no version are let in).
 ```
 When I ship a build that old builds must not keep using, opening an older build shows a full screen: "Update Qabza"
 + one line on why + an Update button. For now the button closes the app; once Qabza is in the stores it opens the
@@ -476,10 +479,13 @@ Rules:
   4-digit distance. S22: while recording the notification reads "Recording run" + "Claim estimate … · … km · m:ss /km"
   with a counting clock; after a pause/resume the stats come back (no "Qabza is recording" left); swipe the notice
   away (Android 14) → it stays away; Ride shows km/h; nothing in it names a place.
-- Step 56 (S22 + iPhone, on the first build that has the check): raise the minimum above the installed build → reopen
-  (and bring back from the background) shows only "Update Qabza"; Update closes the app on Android (iPhone: as chosen);
-  airplane mode with no block seen yet → app opens normally; block seen once, then airplane mode → still blocked;
-  minimum raised during a recording → no screen until Save/Discard; lower the minimum again → app works.
+- Step 56 (S22 + iPhone, on the first build that has the check; `python scripts/set_min_app_version.py --platform
+  both --min 9.0.0 --cloud`, then `--min 0.0.0` to undo): reopen (and bring back from the background) shows only
+  "Update Qabza", read out first by TalkBack/VoiceOver, fine at the largest text; "Close Qabza" closes the app on
+  Android; iPhone shows "Install the new build" and no button; with `--store-url https://…` the Update button opens
+  it; airplane mode with no block seen yet → app opens normally; block seen once, then airplane mode → still blocked;
+  minimum raised during a recording → no screen until Save/Discard, then it appears within ~5 s; an activity saved
+  while blocked stays "waiting" (not rejected) and uploads once the minimum is lowered.
 
 ## Phase C: Offline and failure screens
 
@@ -871,6 +877,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   never re-posts a hidden one), driven by `useLiveActivity` on Android via `recordingNotice.ts`. Pace = the recorder's
   average (`pace` in the Live Activity content, `paceLabel` in the attributes, both Swift copies). Android has no notice
   while paused (pausing stops the service). App 1.6.0 (native change): new builds; no server change.
+- Step 56 (2026-12-10, owner: by hand, `version`, DB + anon RPC, iPhone text only, uploads refused): migration 34
+  (`private.app_min_versions`, `public.app_min_version` for anon, `upload_activity` + `app_platform`/`app_version` →
+  QB426, retried by both queues). App: `features/app-update` (`UpdateGate` at the root, `qabza.minAppVersion`, waits for a
+  recording). Needs `db push`. JS only (config `version` = native, so no expo-application, no bump): only builds/updates
+  from this step on have the check; older installs never block. Set it with `scripts/set_min_app_version.py --cloud`.
 
 ---
 

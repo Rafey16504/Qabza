@@ -1,5 +1,6 @@
 import { AppState } from 'react-native';
 
+import { currentAppBuild } from '@/features/app-update/appBuild';
 import { supabase } from '@/lib/supabase';
 
 import { getActivityDb } from './activityDb';
@@ -162,7 +163,7 @@ async function uploadOne(item: QueuedUpload, gen: number): Promise<void> {
   }
   setStatus(item.id, 'uploading');
   try {
-    const uploaded = await uploadTrail(supabase, payload.upload);
+    const uploaded = await uploadTrail(supabase, payload.upload, currentAppBuild());
     if (gen !== generation) return;
     await markUploaded(db, item.id, uploaded.id);
     serverIds.set(item.id, uploaded.id);

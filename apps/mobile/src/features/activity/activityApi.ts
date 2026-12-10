@@ -1,5 +1,6 @@
 import type { Database, TrailUpload } from '@qabza/shared';
 
+import type { AppBuild } from '@/features/app-update/updateCheck';
 import type { QabzaClient } from '@/lib/supabase';
 
 // Plain functions that take the client, so the integration test runs them against the local stack.
@@ -10,10 +11,15 @@ export interface UploadedActivity {
   distanceM: number;
 }
 
-/** Uploads a finished trail (with its motion hints, name, note and import source when set). Idempotent per clientId: a retry returns the activity the server already stored. */
+/**
+ * Uploads a finished trail (with its motion hints, name, note and import source when set). Idempotent per clientId:
+ * a retry returns the activity the server already stored. `build` is this phone's app build: the server refuses
+ * builds under its minimum with QB426 (step 56), which the queue retries after the update instead of dropping.
+ */
 export async function uploadTrail(
   client: QabzaClient,
   upload: TrailUpload,
+  build?: AppBuild | null,
 ): Promise<UploadedActivity> {
   const { data, error } = await client
     .rpc('upload_activity', {
@@ -26,6 +32,7 @@ export async function uploadTrail(
       ...(upload.name !== undefined && { name: upload.name }),
       ...(upload.note !== undefined && { note: upload.note }),
       ...(upload.source && { source: upload.source.kind, source_app: upload.source.app }),
+      ...(build && { app_platform: build.platform, app_version: build.version }),
     })
     .single();
   if (error) throw error;

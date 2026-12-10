@@ -72,6 +72,10 @@ Qabza/
 │           │                #   draw, auto) · notifications/ (Stack: index = the bell's list, settings = Account → Notifications)
 │           │                #   · legal/[doc] (terms | privacy, any status, modal)
 │           ├── features/
+│           │   ├── app-update/ # step 56: updateCheck.ts (version compare, fail-open resolve, gateState; + test),
+│           │   │            #   minVersionApi.ts (app_min_version RPC), appBuild.ts (platform + config version),
+│           │   │            #   useUpdateGate (open/foreground check, qabza.minAppVersion, waits for a recording),
+│           │   │            #   UpdateGate (root: replaces the app) + UpdateRequiredScreen
 │           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
 │           │                #   Android foreground service) + engine/recordingNotice.ts (the only qabza-recording-notice binding);
 │           │                #   startSteps.ts (start-flow order, + test), NotificationRationale (Android, once); recorder.ts (engine singleton, lifecycle, launch recovery);
@@ -275,6 +279,8 @@ Qabza/
 │   │                        #   32 hybrid type (step 47: activity_type 'hybrid', alone so the next one can use it)
 │   │                        #   33 sprint limits (step 47: on-foot max_speed 12.5, 60 s vehicle 8.5 / 9.5 with
 │   │                        #      activities.motion_on_foot, 5 min long_vehicle 7 m/s; hybrid = run's capture_config)
+│   │                        #   34 app min version (step 56: private.app_min_versions per platform + store link; anon may
+│   │                        #      call public.app_min_version; upload_activity takes app_platform/app_version, QB426 under it)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +
@@ -288,7 +294,8 @@ Qabza/
 │                            #   eas_env_sync.py (public env → EAS environments, or --github repo variables for ios-unsigned; values never printed),
 │                            #   graphify_fix.py (repairs docs/graphify after a graphify run),
 │                            #   device_check_gpx.py (extra emulator routes for a phase device check, into example/),
-│                            #   unicode_bold.py (LinkedIn post text: **marked** parts → Unicode bold)
+│                            #   unicode_bold.py (LinkedIn post text: **marked** parts → Unicode bold),
+│                            #   set_min_app_version.py (step 56: lowest app version + store link per platform, local or --cloud)
 ├── .graphifyignore          # kept out of the knowledge graph: .claude/skills/
 ├── package.json             # npm workspaces (apps/*, packages/*), root scripts, Node 26 pin (volta + engines)
 ├── tsconfig.base.json       # strict compiler options every workspace extends

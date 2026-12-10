@@ -1069,6 +1069,15 @@ export const en = {
       fallback: 'Something went wrong. Check your connection and try again.',
     },
   },
+  appUpdate: {
+    title: 'Update Qabza',
+    body: "This version is too old for Qabza's current rules. Activities that haven't uploaded stay on this phone and upload after you update.",
+    update: 'Update',
+    updateHint: 'Opens the store page for Qabza.',
+    close: 'Close Qabza',
+    closeHint: 'Closes the app. Install the new build, then open Qabza again.',
+    installNewBuild: 'Install the new build, then open Qabza again.',
+  },
 };
 
 export type Strings = typeof en;

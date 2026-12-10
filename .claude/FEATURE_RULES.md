@@ -147,6 +147,17 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
 - **The profile picture** is `avatars/<uid>/avatar.jpg` (private bucket, JPEG ≤ 512 KB, Storage RLS on that exact
   path), resized to 512 px on the phone (`pickAvatar`). Storage files don't cascade: `deleteAccount` removes it
   through the Storage API before `delete_account`, and stops if that fails.
+- **Old builds must update** (step 56, `features/app-update`, migration 34): the owner sets the lowest `version` per
+  platform (and its store link, '' until in the store) by hand with `scripts/set_min_app_version.py`, never on every
+  build. The app compares its config `version` (= the native one: `runtimeVersion` policy appVersion) with
+  `public.app_min_version` on open and on each foreground; under it `UpdateGate` replaces the whole app with
+  `UpdateRequiredScreen` (store link → opens it; none → Android closes the app, iOS says to install the new build).
+  Fail open: no answer / timeout / bad answer uses the last minimum seen (`qabza.minAppVersion`), none = no block.
+  A recording or paused activity is never interrupted (the block waits until it's saved or discarded).
+  `public.app_min_version` is the one function `anon` may call (security definer: anon has no private schema, the
+  answer names no player, and it must work before sign-in). Uploads send `app_platform` / `app_version`; a build under
+  the minimum gets `QB426`, which both upload queues retry (never "rejected"), so unsent trails upload after updating.
+  Builds that send no version (before step 56) are let in.
 
 ---
 

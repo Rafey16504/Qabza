@@ -4,6 +4,7 @@ import type { Database, TrailUpload } from '@qabza/shared';
 import { createClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { fetchMinVersion } from '@/features/app-update/minVersionApi';
 import type { QabzaClient } from '@/lib/supabase';
 
 import { uploadTrail } from './activityApi';
@@ -129,6 +130,13 @@ describe('uploadTrail (local stack)', () => {
     const outOfOrder = { ...upload, points: a && b ? [b, a] : [] };
     const failure = await uploadTrail(alice, outOfOrder).catch((error: unknown) => error);
     expect(isPermanentUploadError(failure)).toBe(true);
+  });
+
+  it('accepts a build that sends its version, and reads the minimum signed out (step 56)', async () => {
+    const min = await fetchMinVersion(newClient(), 'android');
+    expect(min?.minVersion).toMatch(/^\d+\.\d+\.\d+$/);
+    const uploaded = await uploadTrail(alice, trail(), { platform: 'android', version: '999.0.0' });
+    expect(uploaded.status).toBe('pending');
   });
 
   it('refuses a signed-out caller with a retryable error', async () => {
