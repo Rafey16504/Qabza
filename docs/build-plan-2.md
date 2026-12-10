@@ -11,25 +11,27 @@ them, they show real streets).
 
 | Order | Step | What | Decision first |
 |---|---|---|---|
-| 1 | 40 | A pause or short GPS gap no longer breaks a loop (bug) | gap distance |
-| 2 | 52 | Android shows no recording notification (bug) | |
-| 3 | 26b-4 item 10 | Standing still claims land (game-breaking) | |
-| 4 | 41 | A closed loop earns the loop, not the strip outside it; laps count once | loose ends |
-| 5 | 54 | ~~Narrower trail corridor~~ done: ~10 m (5.5 m each side) | width |
-| 6 | 42 | ~~Live number includes loops; haptic + notification when one closes~~ done | |
-| 7 | 43 | ~~Territory borders overlap; stale area chip~~ done | |
-| 8 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done | |
-| 9 | 53 | ~~Push notifications don't arrive~~ done (Android FCM setup by the owner; iPhone local fallback) | |
-| 10 | 51 | Rival count is wrong; rivals screen | what it shows |
-| 11 | 36 | Offline use and "something is wrong" screens | |
-| 12 | 47 | Walk + run mode; sprints aren't vehicles | yes |
-| 13 | 44 | Close a loop with a second activity | yes |
-| 14 | 45 | Removing a privacy zone gives the territory back | yes |
-| 15 | 49, 48, 50 | Pace on lock screen / notification; step count; voice directions | some |
-| 16 | 37, 39, 38 | Player profiles and patches; pins; area units | some |
-| 17 | 33, 34, 35, 32 | Colours; globe; free-hand routes; INTVL study | some |
+| A1 | 40 | ~~A pause or short GPS gap no longer breaks a loop (bug)~~ done | gap distance |
+| A2 | 52 | ~~Android shows no recording notification (bug)~~ done | |
+| A3 | 26b-4 item 10 | ~~Standing still claims land~~ done | |
+| A4 | 41 | ~~A closed loop earns the loop, not the strip outside it; laps count once~~ done | loose ends |
+| A5 | 54 | ~~Narrower trail corridor~~ done: ~10 m (5.5 m each side) | width |
+| A6 | 42 | ~~Live number includes loops; haptic + notification when one closes~~ done | |
+| A7 | 43 | ~~Territory borders overlap; stale area chip~~ done | |
+| A8 | 44 | Close a loop with a second activity (+ against my territory) | yes |
+| A9 | 45 | Removing a privacy zone gives the territory back | yes |
+| B1 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done (ahead of phase A, by mistake) | |
+| B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
+| B3 | 47 | Walk + run mode; sprints aren't vehicles | yes |
+| B4 | 49, 48, 50 | Pace on lock screen / notification; step count; voice directions | some |
+| C1 | 36 | Offline use and "something is wrong" screens | |
+| D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
+| E1 | 32, 33, 34, 35 | INTVL study; colours; globe; free-hand routes | some |
 | Any time | 26b-2, 26b-3, 26b-4 (rest) | Field test, owner-only checks, phone fixes | |
 | Deferred | 30, 31, 55 | Pro tier, store release, iPhone APNs push (when the owner says the Apple account is paid) | |
+
+**Phase by phase (owner, 2026-12-10)**: finish every step of a phase (and its device check) before starting the next
+phase; the next step is always the first open row of the earliest open phase.
 
 32 is research that amends 33–36: run it before them if you want its ideas.
 
