@@ -12,7 +12,7 @@ progress on purpose, so there's always something left for the next update.
 | 1 | `posts/01-the-idea.md` | Posted | The idea, before much code | 2 Dec 2026 |
 | 2 | `posts/02-the-thinking.md` | Posted | The design decisions (no screens); carousel in `media/02-architecture/` | date not noted |
 | 3 | `posts/03-first-look.md` | Ready to post | First screens: one walk from Start to the claim; PDF in `media/03-first-look/` | — |
-| 4 | `posts/04-first-real-build.md` | Draft, no media yet | First build on a real phone: standing still claimed land, the Disk IO limit, why tests aren't enough | — |
+| 4 | `posts/04-first-real-build.md` | Ready to post | First build on a real phone: standing still claimed land, the Disk IO limit, why tests aren't enough; PDF in `media/04-first-real-build/` | — |
 
 After posting, set the date, paste the final text into the post's file, and add likes / comments / useful replies under
 "How it did" so the next post can build on what worked.

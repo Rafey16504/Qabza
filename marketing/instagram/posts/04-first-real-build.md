@@ -1,15 +1,16 @@
 # Post 4: the first real build
 
-**Status**: Draft (post after post 3) · **Media**: not made yet. Plan: a 5-slide carousel at 1080x1350, in the post 3
-look, drawn by a script in `../media/04-first-real-build/`. No phone screenshots (the real ones show real streets).
+**Status**: Ready to post (after post 3) · **Media**: 5-slide carousel, 1080x1350, in `../media/04-first-real-build/out/`
+(drawn by `make_carousel.py` there, in the post 3 look; no phone screenshots, since the real ones show real streets).
+Tap the crop button so the whole slide shows.
 
-1. Cover: "I stood still for 1:41. My app gave me 400 m² of land." A big 0 m next to a big +400 m².
-2. Why: a dot with a cloud of jittery GPS points around it, stretched into a strip of land.
-3. The fix: "Wobble doesn't count. Move 50 m or claim nothing."
-4. The other surprise: a gauge running into the red, "Disk IO budget used up. 8 test accounts."
-5. "Passing tests ≠ working. Go outside and use the thing." + the question.
+1. Cover: "I stood still. My app gave me land." 0 m moved → +400 m² claimed.
+2. Why: a standing dot with a tangle of jittery GPS fixes, the squares under it claimed.
+3. The fix: standing claims nothing; a walk of 50 m+ claims a strip.
+4. The other surprise: a gauge in the red, "Disk IO budget used, with 8 test accounts".
+5. "Passing tests ≠ working. Go outside and use the thing."
 
-Or post the Week 1 reel (`../README.md`, Reels) as this post's media instead.
+The Week 1 reel (`../README.md`, Reels) can go out as its own post.
 
 ## Text
 
@@ -35,7 +36,11 @@ What's the laziest way you've tried to cheat a fitness app? 👇
 
 ## Alt text
 
-Write it per slide once the slides exist (same wording as the slide plus what the drawing shows).
+1. Cover: "I stood still. My app gave me land." 1 minute 41 seconds without moving: 400 square metres claimed, the first real build on my own phone. Two panels: moved, 0 m, stood on the spot; an arrow to claimed, plus 400 square metres, said the app.
+2. GPS never sits still. Even when you don't move, your position jumps around by a few metres, and Qabza turned that wobble into territory. A grid of small squares with an orange dot for you standing still, a tangle of GPS fixes around it, and the squares under the tangle filled in pink as claimed.
+3. Wobble doesn't count. The server now ignores standing jitter, and anything under 50 m earns nothing. Two grids: on the left the same tangle around a standing dot, nothing claimed, marked standing: 0 square metres; on the right a walked line with a pink strip of squares, marked moved 50 m or more: a strip.
+4. 8 test accounts. Disk budget gone. Not users: my own background jobs, doing work nobody needed. A gauge running from green through orange into red with the needle in the red at 100 percent: Disk IO budget used, with 8 test accounts. Fix: one worker, the log cleaned nightly, idle runs skip.
+5. Passing tests is not the same as working. Tests check the cases you thought of; real use finds the ones you didn't. Go outside and use the thing. The word Qabza drawn in pink squares on a grid. Qabza, claim your city.
 
 ## How it did
 

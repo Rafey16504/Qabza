@@ -13,7 +13,7 @@ shorter and lead with the running and walking side.
 | 1 | `posts/01-the-idea.md` | Posted | 6-slide carousel, `media/01-the-idea/out/` | date not noted |
 | 2 | `posts/02-the-thinking.md` | Posted | 9-slide carousel, the LinkedIn post 2 slides | date not noted |
 | 3 | `posts/03-first-look.md` | Ready to post | 7-slide carousel, `media/03-first-look/out/` | — |
-| 4 | `posts/04-first-real-build.md` | Draft, no media yet | 5-slide carousel planned (or the Week 1 reel) | — |
+| 4 | `posts/04-first-real-build.md` | Ready to post | 5-slide carousel, `media/04-first-real-build/out/` | — |
 
 ## Reels
 
