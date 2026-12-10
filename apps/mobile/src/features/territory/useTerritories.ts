@@ -1,14 +1,14 @@
 import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
-import { useAuth } from '@/features/auth/authContext';
 import type { MapViewport } from '@/features/map/types';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 
-import { fetchTerritories, watchOwnCaptures, type Territory } from './territoryApi';
+import { fetchTerritories, type Territory } from './territoryApi';
 import { territoryConfig } from './territoryConfig';
 import { needsRefetch } from './territoryViewport';
+import { useOwnCaptures } from './useOwnCaptures';
 
 interface FetchedView {
   viewport: MapViewport;
@@ -29,7 +29,6 @@ export interface TerritoriesState {
  * chosen elsewhere, or land taken meanwhile; step 26b-1). Shapes from the previous fetch stay up while the next loads.
  */
 export function useTerritories(viewport: MapViewport | null): TerritoriesState {
-  const ownerId = useAuth().session?.user.id ?? null;
   const [territories, setTerritories] = useState<Territory[]>([]);
   const [failed, setFailed] = useState(false);
   // Bumped by a finished capture: asks for fresh shapes.
@@ -41,20 +40,9 @@ export function useTerritories(viewport: MapViewport | null): TerritoriesState {
   const inFlightRef = useRef<{ request: FetchedView; controller: AbortController } | null>(null);
   const zoomedOut = viewport !== null && viewport.zoom < territoryConfig.minZoom;
 
-  useEffect(() => {
-    if (ownerId === null) return;
-    return watchOwnCaptures(
-      supabase,
-      ownerId,
-      () => {
-        setRevision((n) => n + 1);
-      },
-      (error: unknown) => {
-        // Panning still refetches, so a dead channel only delays the update.
-        logCode('Own capture channel failed', error);
-      },
-    );
-  }, [ownerId]);
+  useOwnCaptures(() => {
+    setRevision((n) => n + 1);
+  });
 
   useEffect(() => {
     // Away from the screen nothing is fetched, and forgetting the last fetch makes the return refetch.

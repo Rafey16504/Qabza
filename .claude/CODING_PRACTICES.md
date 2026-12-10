@@ -124,7 +124,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   Realtime). Re-run an activity with `private.requeue_capture(id)`; no cap on loop size or capture time.
 - **Territory shapes are derived, never edited**: `private.territories` (per 1 km tile + owner) is rebuilt from cells only
   by `private.rebuild_territory_tiles`, which `capture_activity` calls for every tile within `margin_m` of a changed cell
-  (all owners there, so losers shrink too). Tiles must nest in the worker's lock regions. Clients read shapes only through
+  (all owners there, so losers shrink too), shaping a tile's owners together so neighbours never overlap (a closing
+  never adds others' cells or space another closing reaches). Tiles must nest in the worker's lock regions. Clients read shapes only through
   `public.territories_in_view` (shapes, name, total area; bounded viewport and owner count).
 - **Map viewport changes come from `onCameraChanged` + a settle timer**, not `onMapIdle` (the pulsing puck keeps the map
   from ever going idle). Mine (magenta, solid) vs others (turquoise, dashed) differ by outline pattern too, never colour alone.
@@ -201,4 +202,4 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 
 ---
 
-**Last Updated**: 2026-12-09
+**Last Updated**: 2026-12-10

@@ -82,6 +82,8 @@ Territory: shapes only from `rebuild_territory_tiles` (a pure function of cells 
 within `margin_m` of a changed cell, tiles nested in the lock regions (and the lock box covering the margin) · the
 viewport RPC returns no ids/timestamps and stays bounded · pgTAP never rebuilds or scans every tile (a seeded city
 makes it slow and wrong); clear `scripts/seed_territories.py` data before `test:db`/`test:integration`.
+A tile's owners are shaped together (step 43): no closing adds another owner's cells or contested space, own cells always
+in; a shape change is checked for overlap = 0 and timed + sized on the 200-player seed (rebuild, stored, z13/15/17 payload).
 Anti-cheat: caught fixes earn nothing *and* flag the activity (`activities.flags`, copied to `capture_results`); a new
 check adds an `activity_flag` value plus its sentence in `activityFlags.ts` · flags are set once at insert, drops are
 recomputed from the stored trail (idempotent) · lone GPS spikes never flag an honest player · speed checks use
@@ -233,6 +235,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-10: Territory shapes: owners shaped together per tile, overlap + seed cost measured (step 43).
 - 2026-12-09: Live estimate with loops: one estimator per runtime, silent catch-up, cost bounded by footprint (step 42).
 - 2026-12-09: Narrow corridor: on-loop distance separate from the half-width, grid-row fixtures (step 54).
 - 2026-12-09: Capture area = `capture_area` (no strip outside loops), shared with projection; drifting laps (step 41).

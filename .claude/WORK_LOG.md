@@ -6,6 +6,7 @@ Format: `- YYYY-MM-DD: what was done`
 ---
 
 ## 2026-12
+- 2026-12-10: Neighbouring territories on the map no longer overlap or cross (shared borders follow the exact cell edge, small patches inside someone else's land stay visible), and the map's area chip updates as soon as a capture finishes.
 - 2026-12-09: The live claim estimate now counts closed loops (same rules as the server, privacy zones left out); closing a loop buzzes and shows its area, or sends a vibrating notification with the screen off, once per loop, with an option to turn it off.
 - 2026-12-09: Cut the context loaded into every Claude request: CLAUDE.md status shortened, per-feature rules moved to `.claude/FEATURE_RULES.md`, and the architecture map, quick start and skill guide are now read on demand.
 - 2026-12-09: The trail corridor is now about 10 m wide (5.5 m each side, was 20 m) for every activity type, so a 1 km walk claims about 1.1 ha; tails still reach their loop, drifting laps still count once, the live estimate and tour text match.

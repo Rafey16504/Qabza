@@ -17,7 +17,7 @@ them, they show real streets).
 | 4 | 41 | A closed loop earns the loop, not the strip outside it; laps count once | loose ends |
 | 5 | 54 | ~~Narrower trail corridor~~ done: ~10 m (5.5 m each side) | width |
 | 6 | 42 | ~~Live number includes loops; haptic + notification when one closes~~ done | |
-| 7 | 43 | Territory borders overlap; stale area chip | |
+| 7 | 43 | ~~Territory borders overlap; stale area chip~~ done | |
 | 8 | 46 | Ask for screen-off recording once; territory on the recording map | |
 | 9 | 53 | Push notifications don't arrive (Android + iOS) | paid Apple account |
 | 10 | 51 | Rival count is wrong; rivals screen | what it shows |
@@ -229,6 +229,10 @@ export, docs/game-design.md §5.
   buzz, chip or notification, the number still grows. With a privacy zone inside the loop, the estimate leaves it out.
   S22: notification shows on the lock screen and its channel is listed as "Loop closed". iPhone: buzz + chip; the
   notification only if notifications were already allowed (iOS isn't asked in the start flow).
+- Step 43 (after `db push`; app JS only): two accounts on the emulator, the second walking along and across the first's
+  territory (and a short strip through the middle of it): the map shows no crossing outlines or overlapping fills, the
+  strip shows as the first player's patch, and a lone player's territory still looks rounded. After a walk, stay on
+  the Capture tab: the "… yours" chip changes to the new total within ~10–20 s of the capture finishing (no tab switch).
 
 ## Phase B: Recording
 
@@ -642,7 +646,12 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   is the one estimate per runtime, fed by the recorder sink (screen off) and the screen; first read in a runtime only
   catches up (no repeat alerts after a restart). Alerts: haptic + `LoopClosedChip`, else `showLoopNotice` (local,
   channel `qabza-loops`); `loopAlerts` option. JS only, no server change. iOS isn't asked for notification permission.
+- Step 43 (2026-12-10): cause confirmed: each owner's 6 m closing ran alone (filled neighbours' staircase corners, hid
+  their <12 m patches). `rebuild_territory_tiles` now shapes a tile's owners together: closed − (contested ∪ all cells)
+  + own cells. 200-player seed: overlap 268,222 m² → 0, rebuild 17.6 → 18.3 s, stored 3.3 → 3.0 MB, payload z15/z17
+  slightly smaller, z13 +29% (exact staircase borders). Migration 29 needs `db push` (it rebuilds all territory). Chip:
+  `useOwnCaptures` hook (shared with `useTerritories`) refreshes the stats when a capture finishes.
 
 ---
 
-**Last Updated**: 2026-12-09
+**Last Updated**: 2026-12-10
