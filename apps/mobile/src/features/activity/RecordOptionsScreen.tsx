@@ -11,7 +11,7 @@ import { useRecordOptions } from './recordOptions';
 import { ScreenOffAccessRow } from './ScreenOffAccessRow';
 import { useMotionAccess } from './useMotionAccess';
 
-/** The Record tab's options sheet: countdown, keep the screen on, loop alerts, screen-off recording and motion. */
+/** The Record tab's options sheet: countdown, keep the screen on, loop alerts, voice directions, screen-off recording and motion. */
 export function RecordOptionsScreen() {
   const styles = useStyles();
   const t = useStrings();
@@ -47,6 +47,12 @@ export function RecordOptionsScreen() {
         option="loopAlerts"
         label={t.recordOptions.loopAlerts}
         body={t.recordOptions.loopAlertsBody}
+        options={options}
+      />
+      <OptionToggleRow
+        option="voiceDirections"
+        label={t.recordOptions.voiceDirections}
+        body={t.recordOptions.voiceDirectionsBody}
         options={options}
       />
       <ScreenOffAccessRow />

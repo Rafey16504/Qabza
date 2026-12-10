@@ -47,6 +47,12 @@ function load() {
   return loading;
 }
 
+/** The followed route outside React (voice directions in the location task). */
+export async function readFollowedRoute(): Promise<FollowedRoute | null> {
+  await load();
+  return current;
+}
+
 export function followRoute(route: SavedRoute | null): void {
   const next = route
     ? { id: route.id, name: route.name, distanceM: route.distanceM, lines: route.lines }

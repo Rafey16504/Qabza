@@ -87,7 +87,10 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   ownership (new / taken / already mine), zones left out, nothing written. Projections are honest estimates: the
   real capture depends on the GPS trail actually recorded.
 - Saved routes are owner-only, cut by privacy zones like trails (at save and when a zone is added), max 200 per
-  player, ≤ 50 km. Following a route draws it under the live trail; there is no turn-by-turn.
+  player, ≤ 50 km. Following a route draws it under the live trail and speaks
+  its turns (step 50, owner: two calls per turn, ~80 m ahead (rides ~150 m) and at it; turns worked out from the line, no
+  street names; "Off route" after 10 s beyond 40 m, "Back on route" on return, never how to get back; on by default with a
+  mute button; music is ducked, not stopped). Directions are a hint along the player's own line.
 - **Auto-built loops (step 22)**: the player sets a target distance (less / more), a start (near me or the map
   centre) and "prefer new land". The app routes 3 candidate loops (a square of waypoints on a circle through the start,
   one Directions request each, resized once if >20 % off) and offers the closest to the target, or with "prefer new
@@ -353,4 +356,4 @@ A GPS trail reveals where someone lives, works and runs every day.
 
 ---
 
-**Last Updated**: 2026-12-10
+**Last Updated**: 2026-12-11

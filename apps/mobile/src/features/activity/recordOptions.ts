@@ -13,10 +13,17 @@ const recordOptionsSchema = z.object({
   keepAwake: z.boolean().catch(false),
   /** Step 42: a buzz + message when a loop closes, a notification with the screen off. */
   loopAlerts: z.boolean().catch(true),
+  /** Step 50: spoken directions while following a route (owner: on by default; the recorder's mute button too). */
+  voiceDirections: z.boolean().catch(true),
 });
 export type RecordOptions = z.infer<typeof recordOptionsSchema>;
 
-const defaults: RecordOptions = { countdown: false, keepAwake: false, loopAlerts: true };
+const defaults: RecordOptions = {
+  countdown: false,
+  keepAwake: false,
+  loopAlerts: true,
+  voiceDirections: true,
+};
 
 let current = defaults;
 let loading: Promise<void> | null = null;

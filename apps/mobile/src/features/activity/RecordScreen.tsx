@@ -17,6 +17,7 @@ import { RecenterButton } from '@/features/map/RecenterButton';
 import type { MapPlannedRoute, MapViewport } from '@/features/map/types';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
 import { useFollowedRoute } from '@/features/routes/followedRoute';
+import { VoiceMuteButton } from '@/features/routes/voice/VoiceMuteButton';
 import { territoryConfig } from '@/features/territory/territoryConfig';
 import { useTerritories } from '@/features/territory/useTerritories';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
@@ -65,7 +66,7 @@ export function RecordScreen() {
   const [showLocationRationale, setShowLocationRationale] = useState(false);
   const options = useRecordOptions();
   const followed = useFollowedRoute();
-  // The followed route sits under the live trail: a guide, not turn-by-turn.
+  // The followed route sits under the live trail; voice directions (routes/voice) speak its turns.
   const planned = useMemo<MapPlannedRoute[] | undefined>(
     () => (followed ? [{ key: followed.id, lines: followed.lines, selected: true }] : undefined),
     [followed],
@@ -217,6 +218,7 @@ export function RecordScreen() {
           </TopBar>
         </View>
         <View style={styles.recenter}>
+          {followed && !idle && <VoiceMuteButton />}
           <RecenterButton
             active={located && following}
             onPress={() => {
@@ -258,6 +260,11 @@ const useStyles = makeStyles(({ colors }) =>
       backgroundColor: colors.surfaceRaised,
     },
     // Above the attribution row (~32pt tall) and the panel's overlap; the end edge (left in Urdu).
-    recenter: { position: 'absolute', end: edgePt, bottom: mapPanelOverlapPt + spacing.xxxl },
+    recenter: {
+      position: 'absolute',
+      end: edgePt,
+      bottom: mapPanelOverlapPt + spacing.xxxl,
+      gap: spacing.md,
+    },
   }),
 );

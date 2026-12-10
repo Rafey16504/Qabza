@@ -49,9 +49,12 @@ Qabza/
 │       ├── modules/qabza-motion/ # local Expo module: background motion samples (Android Activity Recognition receiver →
 │       │                    #   SharedPreferences; iOS CoreMotion history query) + steps (step 48: Android StepListener →
 │       │                    #   StepStore readings, iOS CMPedometer; stepCountsAsync per range); permission via expo-location
+│       ├── modules/qabza-voice/ # local Expo module (step 50): speaks route directions over other audio (Android TTS
+│       │                    #   + transient may-duck focus, navigation-guidance usage; iOS AVSpeechSynthesizer, session ducks)
 │       ├── plugins/         #   our config plugins (applied by wrapping in app.config.ts): withAndroidDialogTheme (Alert accent +
 │       │                    #   surface per scheme), withLocalCleartext (http only when the Supabase URL is http: field-test APKs),
 │       │                    #   withoutAppleSignIn (drops the entitlement Expo adds for expo-apple-authentication unless sign-in is on);
+│       │                    #   withVoiceAudioMode (iOS "audio" background mode for voice directions);
 │       │                    #   app.config also applies react-native-health-connect + expo-build-properties (minSdk 26) and
 │       │                    #   @kingstinct/react-native-healthkit (read-only, NSHealthShareUsageDescription)
 │       ├── archive/urdu/    #   ur.ts (last Urdu strings, owner: English only; not built, linted or tested) + README (revive steps)
@@ -191,6 +194,9 @@ Qabza/
 │           │                #   RouteStatsBar, ProjectionLine + projectionSummary.ts, RouteTypePicker;
 │           │                #   auto loops: autoLoop.ts (waypoints, candidates, pickLoop, buildLoop, + test), useAutoLoop,
 │           │                #   AutoLoopScreen, TargetDistanceStepper (routing.ts `path` = multi-point request)
+│           │                #   voice/ (step 50): routePath.ts (local-metre path, matchOnPath), routeTurns.ts (+ test),
+│           │                #   routeGuide.ts (what to say per fix, + test), voicePhrases.ts (+ test), routeVoice.ts (fed by
+│           │                #   recorder.ts), voiceOutput.ts (qabza-voice binding), VoiceMuteButton, testRoutes.ts (test helper)
 │           │   └── territory/ # territoryApi.ts (territories_in_view RPC + own-capture Realtime, + test + .integration.test.ts),
 │           │                #   territoryViewport.ts (needsRefetch, prefetchViewport, + test), territoryConfig.ts, useTerritories, useOwnCaptures (capture-finished hook, reopened by keepWatching.ts + test after a channel error), TerritoryCard
 │           ├── i18n/        #   strings/en.ts (every user-facing string, `Strings` type; English only);
@@ -322,4 +328,4 @@ apps/server/       # Hono API, only if capture processing outgrows Postgres func
 
 ---
 
-**Last Updated**: 2026-12-10
+**Last Updated**: 2026-12-11

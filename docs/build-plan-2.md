@@ -25,7 +25,7 @@ them, they show real streets).
 | B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
 | B3 | 47 | ~~Walk + run mode; sprints aren't vehicles~~ done: Hybrid type, sprint limits | yes |
 | B4 | 56 | ~~Old builds must update: a blocking "Update Qabza" screen (owner, urgent)~~ done: by hand, `version` in the DB, uploads refused | yes |
-| B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; ~~step count~~ done: step sensor + CMPedometer, cadence hints; voice directions | some |
+| B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; ~~step count~~ done: step sensor + CMPedometer, cadence hints; ~~voice directions~~ done: from the line, two calls, on by default | some |
 | C1 | 36 | Offline use and "something is wrong" screens | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
 | E1 | 32, 33, 34, 35 | INTVL study; colours; globe; free-hand routes | some |
@@ -365,7 +365,7 @@ say what it costs before building. Pace hidden under `paceMinDistanceM`, "Paused
 `liveActivityMinUpdateMs`, words from en.ts, never a place. `QabzaRecordingAttributes.swift` changes in both copies.
 ```
 
-### Step 50: Voice directions on a followed route (decision first)
+### ✅ DONE · Step 50: Voice directions on a followed route (decision first)
 ```
 When following a route (drawn, auto-built or saved), speak what to do: turn left / right, continue, loop closing,
 off route, arrived. Ask me first: spoken language, how early to announce, and whether it is on by default.
@@ -493,6 +493,14 @@ Rules:
   saves normally. iPhone the same (Motion & Fitness). Kill the app mid-walk, reopen: steps keep counting. A real
   rickshaw/car ride at 4–8 m/s recorded as a walk (owner, optional): `field_report.py` shows the stretch dropped as a
   vehicle; a run with intervals is never flagged.
+- Step 50 (app 1.8.0, new native module + iOS "audio" background mode: new builds, `prebuild --clean`; no server
+  change): follow a saved L-shaped or loop route on the S22 with music playing in another app: "On route. In … metres,
+  turn …" on reaching it, then "In 80 metres, turn …" and "Turn …" at each corner (a ride: ~150 m), music drops and comes
+  back (never stops), through headphones and the speaker; with the screen locked the same; walk 40+ m off for 10 s →
+  "Off route", back → "Back on route. …"; a loop ends "Loop closing in 80 metres" + "Loop closed. Route complete." The
+  speaker button over the map mutes at once (and the Recording options switch follows); a buzz with each direction on
+  Android. Kill the app mid-route and reopen: no old directions repeated. iPhone (`ios-unsigned` build first: the Swift
+  module is only compiled there): the same, with the screen off and the silent switch on; a podcast pauses and resumes.
 
 ## Phase C: Offline and failure screens
 
@@ -894,7 +902,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   motion spans, so the server needed no new anti-cheat logic, only `activities.steps` (migration 35, `db push`). App 1.7.0
   (native): new builds. Urdu is archived (PR #78, owner: English only): never edit Urdu strings. Local pgTAP: the same
   leftover-data failures (seasons/social/contest/borders/notifications), CI clean.
+- Step 50 (2026-12-11, owner: all four recommendations): `features/routes/voice` (turns from the line, `routeGuide`
+  pure + tested, `routeVoice` fed by the location task like `liveClaim`); speech via new `modules/qabza-voice` (ducks,
+  not expo-speech: it leaves audio focus/session alone). App 1.8.0 (native + `withVoiceAudioMode`): new builds; no
+  server change. Swift only compiles on the `ios-unsigned` run. This closes Phase B's steps: the Phase B device check is next.
 
 ---
 
-**Last Updated**: 2026-12-10
+**Last Updated**: 2026-12-11
