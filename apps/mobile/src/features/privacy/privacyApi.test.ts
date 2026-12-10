@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { en } from '@/i18n/strings/en';
-import { ur } from '@/i18n/strings/ur';
 
 import { parseZoneRows, privacyErrorMessage } from './privacyApi';
 
@@ -32,9 +31,5 @@ describe('privacyErrorMessage', () => {
       /internal/,
     );
     expect(privacyErrorMessage(new Error('network'), en)).toMatch(/connection/);
-  });
-
-  it('answers in Urdu from the same codes', () => {
-    expect(privacyErrorMessage({ code: '23514' }, ur)).toBe(ur.privacy.errors.tooMany);
   });
 });

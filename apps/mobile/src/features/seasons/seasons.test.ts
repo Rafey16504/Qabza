@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { en } from '@/i18n/strings/en';
-import { ur } from '@/i18n/strings/ur';
 
 import { competitionTitle, formatMeasure, formatTimeLeft, seasonName } from './seasonFormat';
 import {
@@ -33,10 +32,9 @@ describe('timeLeft', () => {
     expect(timeLeft(new Date('2026-11-30T00:00:00Z'), now).unit).toBe('ended');
   });
 
-  it('formats in both languages with Western digits', () => {
+  it('formats the time left', () => {
     const ends = new Date('2026-12-12T10:00:00Z');
     expect(formatTimeLeft(ends, now, en.seasons)).toBe('10 days left');
-    expect(formatTimeLeft(ends, now, ur.seasons)).toBe('10 دن باقی');
   });
 });
 
@@ -45,7 +43,6 @@ describe('seasonMonth', () => {
     // 1 December 00:00 in Pakistan is 30 November 19:00 UTC.
     expect(seasonMonth(new Date('2026-11-30T19:00:00Z'))).toEqual({ month: 11, year: 2026 });
     expect(seasonName(new Date('2026-11-30T19:00:00Z'), en.seasons)).toBe('December 2026');
-    expect(seasonName(new Date('2026-12-31T19:00:00Z'), ur.seasons)).toBe('جنوری 2027');
   });
 });
 
@@ -105,7 +102,6 @@ describe('parseCompetitions', () => {
     ]) as [Competition, Competition];
     expect(competitionTitle(season, en, 'en')).toBe('December 2026 season');
     expect(competitionTitle(city, en, 'en')).toBe('Lahore weekly');
-    expect(competitionTitle(city, ur, 'ur')).toBe('لاہور ہفتہ وار');
   });
 });
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { en } from '@/i18n/strings/en';
-import { ur } from '@/i18n/strings/ur';
 
 import { activityStatusText } from './activityStatusText';
 
@@ -33,9 +32,5 @@ describe('activityStatusText', () => {
     expect(
       activityStatusText({ status: 'pending', claimedM2: null, flags: ['mock_location'] }, en),
     ).toBe('Capturing…');
-  });
-
-  it('says the same in Urdu, with Western digits', () => {
-    expect(activityStatusText({ status: 'done', claimedM2: 700 }, ur)).toBe('+700 مربع میٹر قبضہ');
   });
 });

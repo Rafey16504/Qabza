@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { en } from '@/i18n/strings/en';
-import { ur } from '@/i18n/strings/ur';
 
 import { autoName, partOfDay } from './autoName';
 
@@ -28,6 +27,5 @@ describe('autoName', () => {
     expect(autoName(at(18), 'run', en)).toBe('Evening run');
     expect(autoName(at(7), 'cycle', en)).toBe('Morning ride');
     expect(autoName(at(13), 'hybrid', en)).toBe('Afternoon hybrid');
-    expect(autoName(at(18), 'run', ur)).toBe('شام کی دوڑ');
   });
 });

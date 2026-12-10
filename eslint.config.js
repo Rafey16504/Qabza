@@ -25,6 +25,8 @@ export default defineConfig(
     // CommonJS target config read only by @bacons/apple-targets at prebuild (iOS app extensions).
     'apps/mobile/targets/*/expo-target.config.js',
     'apps/mobile/expo-env.d.ts',
+    // Archived Urdu strings (owner: English only); kept as a file, not built or checked.
+    'apps/mobile/archive/',
   ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,

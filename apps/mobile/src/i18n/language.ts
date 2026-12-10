@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { en, type Strings } from './strings/en';
-import { ur } from './strings/ur';
 
 // Pure language logic (no React Native), shared by the provider, the recorder's notification and tests.
 
@@ -12,15 +11,14 @@ export const languages = languageSchema.options;
 /** AsyncStorage key for the player's pick (CODING_PRACTICES: device preferences live under `qabza.*`). */
 export const languageKey = 'qabza.language';
 
-export const stringsFor: Record<Language, Strings> = { en, ur };
+// Urdu's strings are archived (apps/mobile/archive/urdu, owner 2026-12-10: English only, no Urdu upkeep), so 'ur'
+// reads English. The language, RTL and font plumbing stay; restoring ur.ts here (and in offeredLanguages) revives it.
+export const stringsFor: Record<Language, Strings> = { en, ur: en };
 
 /** Each language's own name, shown in the picker in its own script whatever the app language is. */
 export const languageNames: Record<Language, string> = { en: 'English', ur: 'اردو' };
 
-/**
- * The languages players can use now. Urdu is paused (owner's call, step 26b-1: its Nastaliq needs work at large text
- * sizes); its strings stay typed and tested, so adding 'ur' back here turns it on again.
- */
+/** The languages players can use now: English only (Urdu archived, see stringsFor). */
 export const offeredLanguages: readonly Language[] = ['en'];
 
 /** A stored or device language the app doesn't offer now falls back to English. */

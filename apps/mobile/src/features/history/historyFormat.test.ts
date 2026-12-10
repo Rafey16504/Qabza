@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { en } from '@/i18n/strings/en';
-import { ur } from '@/i18n/strings/ur';
 
 import { formatActivityDate, formatTotalDistance } from './historyFormat';
 
@@ -47,19 +46,5 @@ describe('formatActivityDate', () => {
     expect(formatActivityDate(new Date(2026, 10, 30, 21, 0).getTime(), first, en.dates)).toBe(
       'Yesterday, 21:00',
     );
-  });
-});
-
-describe('Urdu dates', () => {
-  const now = new Date(2026, 10, 3, 12, 0).getTime();
-
-  it('uses Urdu day and month names around Western digits', () => {
-    expect(formatActivityDate(new Date(2026, 10, 3, 8, 5).getTime(), now, ur.dates)).toBe(
-      'آج، 08:05',
-    );
-    expect(formatActivityDate(new Date(2026, 10, 1, 7, 0).getTime(), now, ur.dates)).toBe(
-      'اتوار 1 نومبر، 07:00',
-    );
-    expect(formatTotalDistance(12_345, ur.units)).toBe('12.34 کلومیٹر');
   });
 });

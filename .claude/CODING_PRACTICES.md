@@ -41,8 +41,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `const useStyles = makeStyles(({ colors }) => StyleSheet.create(...))`, never at module scope. A new colour pair or
   map colour gets a row in `theme/colors.test.ts` (both schemes). Files that load before the router (recorder
   engine, app.config.ts) import `brand` from `@/theme/colors`, not the barrel.
-- **Every user-facing string lives in `src/i18n/strings/en.ts`** (Urdu in `ur.ts`, typed against it, so a missing key
-  fails the typecheck; Urdu is paused, so only `offeredLanguages` = English can be picked, and the strings stay). Components read `const t = useStrings()`; plain helpers take `t` (or `t.units`) as a parameter;
+- **Every user-facing string lives in `src/i18n/strings/en.ts`** (English only, owner 2026-12-10:
+  Urdu's last strings are archived in `apps/mobile/archive/urdu/`, unbuilt; never add or translate Urdu strings). Components read `const t = useStrings()`; plain helpers take `t` (or `t.units`) as a parameter;
   modules that load before the router use `currentStrings()` from `@/i18n/language`. Sentences with values are
   functions; numbers arrive formatted (Western digits in both languages). Zod schemas carry no messages: forms turn an
   issue into words with `issueMessage(field, issue, t)`. Errors keep a key, not a sentence, in state.

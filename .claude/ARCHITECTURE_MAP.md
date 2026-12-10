@@ -53,6 +53,7 @@ Qabza/
 │       │                    #   withoutAppleSignIn (drops the entitlement Expo adds for expo-apple-authentication unless sign-in is on);
 │       │                    #   app.config also applies react-native-health-connect + expo-build-properties (minSdk 26) and
 │       │                    #   @kingstinct/react-native-healthkit (read-only, NSHealthShareUsageDescription)
+│       ├── archive/urdu/    #   ur.ts (last Urdu strings, owner: English only; not built, linted or tested) + README (revive steps)
 │       ├── .env.example     #   app env names (Supabase URL + key, Mapbox public token); copy to apps/mobile/.env
 │       ├── assets/          #   icon, adaptive icon layers, splash, expo.icon (iOS): rendered by scripts/brand_icons.py;
 │       │                    #   skins/<skin>-<dark|light>[@2x|@3x].png territory skin tiles (scripts/skin_patterns.py)
@@ -189,10 +190,10 @@ Qabza/
 │           │                #   AutoLoopScreen, TargetDistanceStepper (routing.ts `path` = multi-point request)
 │           │   └── territory/ # territoryApi.ts (territories_in_view RPC + own-capture Realtime, + test + .integration.test.ts),
 │           │                #   territoryViewport.ts (needsRefetch, prefetchViewport, + test), territoryConfig.ts, useTerritories, useOwnCaptures (capture-finished hook, reopened by keepWatching.ts + test after a channel error), TerritoryCard
-│           ├── i18n/        #   strings/en.ts (every user-facing string, `Strings` type) + strings/ur.ts (typed against it);
-│           │                #   language.ts (en|ur, device default, RTL reload guard, currentStrings for plain modules, + test),
+│           ├── i18n/        #   strings/en.ts (every user-facing string, `Strings` type; English only);
+│           │                #   language.ts (en|ur, 'ur' reads English, device default, RTL reload guard, currentStrings for plain modules, + test),
 │           │                #   I18nProvider (qabza.language, forceRTL + reloadAppAsync) + i18nContext (useStrings, useLanguage),
-│           │                #   validation.ts (issueMessage); strings.test.ts (parity, Urdu script), sourceChecks.test.ts
+│           │                #   validation.ts (issueMessage); strings.test.ts (no empty strings), sourceChecks.test.ts
 │           │                #   (no hard-coded UI text, start/end only, no raw Text, no directional icons); index.ts barrel
 │           ├── theme/       #   design tokens (docs/DESIGN.md): colors.ts (brand, colors.dark/light, mapColors, + contrast/CVD test),
 │           │                #   typography.ts (typeFor(colors, script): Big Shoulders + Space Grotesk + system; Noto Nastaliq Urdu), tokens.ts (spacing, radius,

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { en } from '@/i18n/strings/en';
-import { ur } from '@/i18n/strings/ur';
 
 import { formatZoneRadius, zoneName } from './zoneFormat';
 
@@ -17,12 +16,5 @@ describe('zoneName', () => {
   it('prefers the label and numbers unlabelled zones from 1', () => {
     expect(zoneName('Home', 0, en)).toBe('Home');
     expect(zoneName(null, 1, en)).toBe('Zone 2');
-  });
-});
-
-describe('zone text in Urdu', () => {
-  it('translates units and the fallback name', () => {
-    expect(formatZoneRadius(1000, ur.units)).toBe('1 کلومیٹر');
-    expect(zoneName(null, 1, ur)).toBe('زون 2');
   });
 });

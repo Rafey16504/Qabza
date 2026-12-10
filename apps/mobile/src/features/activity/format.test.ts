@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { en } from '@/i18n/strings/en';
-import { ur } from '@/i18n/strings/ur';
 
 import { formatDistance, formatDuration, formatPace, formatSpeed } from './format';
 
@@ -16,10 +15,6 @@ describe('formatDistance', () => {
       spoken: '12.34 kilometres',
     });
     expect(formatDistance(123_456, en.units)).toMatchObject({ value: '123.45', unit: 'km' });
-  });
-
-  it('keeps Western digits and uses Urdu units in Urdu', () => {
-    expect(formatDistance(12_349, ur.units)).toMatchObject({ value: '12.34', unit: 'کلومیٹر' });
   });
 });
 
