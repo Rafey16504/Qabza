@@ -8,6 +8,7 @@ import { useStrings } from '@/i18n';
 import { makeStyles, spacing } from '@/theme';
 
 import type { NotificationSettings } from './notificationsApi';
+import { pushDelivery } from './pushClient';
 import { useNotificationSettings } from './useNotificationSettings';
 
 const rows: (keyof NotificationSettings)[] = ['territoryTaken', 'captureReady', 'progress'];
@@ -34,6 +35,7 @@ export function NotificationSettingsScreen() {
       contentContainerStyle={styles.content}
     >
       <AppText>{n.settingsIntro}</AppText>
+      {pushDelivery === 'local' && <AppText variant="caption">{n.localOnly}</AppText>}
       <FormError message={loadFailed ? n.settingsLoadFailed : null} />
       {settings !== null &&
         rows.map((key) => (

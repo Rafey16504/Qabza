@@ -140,12 +140,14 @@ cd apps/mobile && npx eas-cli@latest update --channel preview --environment prev
 ```
 eas.json needs eas-cli ≥ 28 (`npx eas-cli@latest` resolves it). Sentry check: in a **preview** build, Account → "Send a
 test crash report" (shown only on the preview channel with a DSN) crashes the app; the event lands in the EU project.
-**Push notifications (step 28; delivery set up and tested in step 31)**, one-time owner setup: create a Firebase project with the Android app `com.qabza.app`,
+**Push notifications (step 28; Android delivery set up in step 53)**, one-time owner setup: create a Firebase project with the Android app `com.qabza.app`,
 download `google-services.json` and add it as an EAS **file** env var `GOOGLE_SERVICES_JSON` (preview + production,
 never committed); upload the Firebase service-account key (FCM V1) with `cd apps/mobile && npx eas-cli@latest credentials
 -p android`; create an Expo access token (expo.dev → Access tokens, with "Enhanced push security" on) and store it in
 Supabase Vault as `expo_push_access_token` (dashboard → Vault, or `select vault.create_secret('<token>',
-'expo_push_access_token')` in the SQL editor). Push tokens differ per build: test on a preview build.
+'expo_push_access_token')` in the SQL editor). Push tokens differ per build: test on a preview build. Check:
+`select platform, updated_at from public.push_tokens` in the cloud SQL editor after turning a type on. iPhone builds
+leave `EXPO_PUBLIC_IOS_PUSH` blank (no APNs: the phone shows notifications itself); `apns` needs the paid Apple account.
 
 **API proxy (Jazz blocks `*.supabase.co`, tested 2026-12-06)**: cloud builds use `https://qabza.abdulrafey16504.workers.dev`
 (`API_PROXY_URL` in `scripts/eas_env_sync.py`), a Cloudflare Worker forwarding everything to Supabase. Its source is
@@ -214,4 +216,4 @@ app's entitlements here). Apple Health (step 29) needs the `@kingstinct/react-na
 
 ---
 
-**Last Updated**: 2026-12-09
+**Last Updated**: 2026-12-10

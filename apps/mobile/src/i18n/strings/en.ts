@@ -958,6 +958,10 @@ export const en = {
     someone: 'A player',
     territoryTakenTitle: 'Your land was taken',
     territoryTaken: (name: string, area: string) => `${name} took ${area} of your land.`,
+    territoryTakenOneOther: (name: string, area: string) =>
+      `${name} and 1 other player took ${area} of your land.`,
+    territoryTakenOthers: (name: string, others: string, area: string) =>
+      `${name} and ${others} other players took ${area} of your land.`,
     captureReadyTitle: 'Capture ready',
     captureReady: (area: string) => `You claimed ${area}. Open it to see the activity.`,
     captureReadyNothing: 'Your activity is processed. Open it to see what it earned.',
@@ -985,6 +989,10 @@ export const en = {
     blocked:
       'Notifications are turned off for Qabza on this phone. Open settings and allow them, then try again.',
     unavailable: "This version of the app can't receive notifications yet. Your choice is saved.",
+    localOnly:
+      "This iPhone version can't receive push notifications. Instead, Qabza shows them while it's open or recording, or when your iPhone lets it check in the background, which can take hours. When Qabza is closed, they wait until you open it.",
+    onboardingProblemTitle: "Notifications aren't on yet",
+    onboardingProblemHint: 'You can try again in Account → Notifications.',
     saveFailed: "Couldn't save your choice. Check your connection and try again.",
     settingsLoadFailed: "Couldn't load your notification settings. Go back and try again.",
     openSettings: 'Open settings',

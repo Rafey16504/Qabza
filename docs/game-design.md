@@ -158,6 +158,10 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   just did). A push held for 24 h is dropped (the list keeps it).
 - **No location in pushes**: names, areas, a level; capture ready carries the player's own activity id.
 - Sent server-side (pg_cron + pg_net to Expo's push service, token in Vault); tuning in `private.notification_config`.
+- **iPhone without APNs (owner, step 53)**: until the owner has the paid Apple Developer account, iPhone builds show the
+  bell's new rows as local notifications while Qabza runs (open, recording, iOS background refresh), with the same
+  types, batching and quiet hours (by the phone's clock). A closed app shows nothing until opened, and Account →
+  Notifications says so. Real APNs push is planned for when the owner says the account is paid (build-plan-2).
 ### Social (decided, step 24)
 
 - **Friends by invite code** (no name search): each player has one 8-character code (no 0/O/1/I/L) to share as a

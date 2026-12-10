@@ -104,7 +104,13 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   imports expo-notifications (ESLint). Push text is built in SQL (`due_pushes`), English, never with a location; data
   carries the kind and, for capture ready, the player's own activity id. Batching, quiet hours and retention live in
   `private.notification_config`. Sign out calls `forgetPushToken` first; a new kind adds an enum value, a row text, a
-  push text and a target in `pushData.ts`. The one local notification is the recorder's "loop closed" notice
+  push text and a target in `pushData.ts`. Only a change that turns a type on prompts or registers (`turnedOn`;
+  turning one off returns `kept` and leaves the shown notice); a failed token stays failed for the session (no retry
+  per switch); onboarding explains a refused or failed choice in an alert after joining. **iPhone without APNs**
+  (`pushDelivery` = `local` unless `EXPO_PUBLIC_IOS_PUSH=apns`): no token; `localPushRunner` reads `my_notifications`
+  and `pickLocalNotices` shows new rows as local notices (types, batching, gap/cap and quiet hours mirrored, by the
+  phone's clock; first check on a phone shows nothing) at launch, on return, every 3 min while JS runs, and in an
+  `expo-background-task` task; sign out / all off stop the task and reset `qabza.localPushes`. The one local notification is the recorder's "loop closed" notice
   (`showLoopNotice`, channel `qabza-loops`, vibrates, words + area only, data `loop_closed` → `/record`), posted by
   `liveClaim.ts` only when the app isn't in front and the `loopAlerts` record option is on; in front it's one Success
   haptic + `LoopClosedChip`. Laps don't repeat it (a loop is announced only if it shares no cell with an earlier one).
