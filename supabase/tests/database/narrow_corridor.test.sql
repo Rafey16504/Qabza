@@ -70,7 +70,7 @@ create temporary table claimed as
     ) c
    where cfg.activity_type = 'walk';
 
--- Pieces the map draws for a scenario's cells: the cells smoothed like private.smooth_cells (closing by the territory
+-- Pieces the map draws for a scenario's cells: the cells smoothed like private.closed_shape (closing by the territory
 -- smoothing radius, in EPSG:6933 metres), which joins cells meeting at a corner or a one-cell gap.
 create function pg_temp.pieces(p_scn text)
 returns integer

@@ -179,7 +179,7 @@ Qabza/
 │           │                #   auto loops: autoLoop.ts (waypoints, candidates, pickLoop, buildLoop, + test), useAutoLoop,
 │           │                #   AutoLoopScreen, TargetDistanceStepper (routing.ts `path` = multi-point request)
 │           │   └── territory/ # territoryApi.ts (territories_in_view RPC + own-capture Realtime, + test + .integration.test.ts),
-│           │                #   territoryViewport.ts (needsRefetch, + test), territoryConfig.ts, useTerritories, TerritoryCard
+│           │                #   territoryViewport.ts (needsRefetch, + test), territoryConfig.ts, useTerritories, useOwnCaptures (capture-finished hook), TerritoryCard
 │           ├── i18n/        #   strings/en.ts (every user-facing string, `Strings` type) + strings/ur.ts (typed against it);
 │           │                #   language.ts (en|ur, device default, RTL reload guard, currentStrings for plain modules, + test),
 │           │                #   I18nProvider (qabza.language, forceRTL + reloadAppAsync) + i18nContext (useStrings, useLanguage),
@@ -260,6 +260,8 @@ Qabza/
 │   │                        #      trail_capture, capture_cells + project_route_capture use it; projection 50 m minimum)
 │   │                        #   28 narrow corridor (step 54: corridor_half_width_m 5.5; capture_area gains p_on_loop_m =
 │   │                        #      loop_close_distance_m / 2 and links tail ends to the loop)
+│   │                        #   29 territory borders (step 43: rebuild_territory_tiles shapes a tile's owners together;
+│   │                        #      cell_shape + closed_shape replace smooth_cells; neighbours never overlap)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +
@@ -292,4 +294,4 @@ apps/server/       # Hono API, only if capture processing outgrows Postgres func
 
 ---
 
-**Last Updated**: 2026-12-09
+**Last Updated**: 2026-12-10

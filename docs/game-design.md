@@ -110,7 +110,9 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - Internally, ownership is kept over a **fine-resolution grid of small cells**, so nobody steals an entire large
   polygon by walking one line through it. The grid is never shown as hexagons; it's bookkeeping.
 - **What players see** (step 12): each owner's cells joined into one smooth shape (rounded with a 6 m closing,
-  lightly simplified for the zoom). Other players see shapes, display names and total area held; never cells, trails,
+  lightly simplified for the zoom). Neighbours never overlap (step 43): the rounding stops at other players' cells and
+  at gaps a neighbour's rounding also reaches, so a shared border is the exact cell edge and a small patch inside
+  someone else's land stays visible. Other players see shapes, display names and total area held; never cells, trails,
   activities or times. My territory has a solid outline, others' a dashed one, so colour is never the only cue.
 - **Most recent claim wins.** A cell's claim is the activity that last covered it, compared by the activity's end
   time (ties go to the larger activity id). The final owner of a cell is the owner of the most recent activity that
@@ -324,4 +326,4 @@ A GPS trail reveals where someone lives, works and runs every day.
 
 ---
 
-**Last Updated**: 2026-12-09
+**Last Updated**: 2026-12-10
