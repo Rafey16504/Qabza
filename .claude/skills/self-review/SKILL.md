@@ -174,6 +174,9 @@ holds no place, the notification permission is asked before the first recording 
 recording stops (no late re-post); a live re-word (`update`, step 49) never re-posts a hidden or swiped-away notice and its stats win over the engine's fixed text · a permission question writes its `qabza.*Asked` flag on either answer and is
 never re-shown from system state alone (Android keeps "While using" askable); later, a quiet line, not a screen · emulator check with
 `scripts/gpx_playback.py`, app backgrounded and screen off (`KEYCODE_SLEEP`) · local trails wiped on sign out.
+Voice directions (step 50): speech only through `voiceOutput.ts` (audio focus / session held only while speaking: music
+ducks, never stops), fed by the sink like `liveClaim` with a silent catch-up; never a direction back to the route; string
+keys named `left`/`right` trip the RTL source check (use `turnLeft`).
 Live estimate (step 42): one estimator per JS runtime (`liveClaim.ts`), fed by the sink and the screen through one queue;
 its first read in a runtime catches up silently (no repeated loop alerts after a restart); per-fix work stays bounded by
 the ground covered, not the duration (time 3 h of drifting laps); loop alerts carry no place.
@@ -256,6 +259,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-11: Voice directions: speech binding, ducking, sink-fed guide, no rejoin directions (step 50).
 - 2026-12-10: Sensor evidence that drops fixes: a silent sensor is unknown, two signals agree (step 48); i18n is English only.
 
 - 2026-12-10: anon-callable RPCs and deliberate retry/permanent classing of new upload error codes (step 56).

@@ -14,15 +14,15 @@ claims the area a closed loop encloses. Ownership is kept internally on a fine g
 captures become contests instead of whole-polygon steals; players see smooth territory on the map. Launches in
 Pakistan first.
 
-**Status**: Steps 1–29b plus 40–49, 52, 53, 54 and 56 are done: recording (background GPS, SQLite-first, upload queue, a live estimate with loops + loop alerts), server
+**Status**: Steps 1–29b plus 40–50, 52, 53, 54 and 56 are done: recording (background GPS, SQLite-first, upload queue, a live estimate with loops + loop alerts), server
 capture in PostGIS (10 m grid, ~10 m corridor, loops, loops closed against own land, one GPS jump forgiven, sprint-safe vehicle checks + a Hybrid (walk + run) type, contest = newest claim wins, pg_cron worker), territory map,
-history, inbox, privacy zones + 30-day raw-trail retention, anti-cheat, routes + auto loops, progress, social, feed,
+history, inbox, privacy zones + 30-day raw-trail retention, anti-cheat, routes + auto loops + voice directions (spoken turns over music, screen off), progress, social, feed,
 seasons, notifications (iPhone: local fallback until a paid Apple account), a forced "Update Qabza" screen for builds under a
 server minimum, watch imports (Health Connect, HealthKit), step count (phone sensor; cadence feeds the vehicle check), iOS Live Activity + Android notice with live stats and pace, the "Truck Art" design (R1–R3:
 tabs Me · Capture · Social), cloud Supabase (Free, Mumbai, behind a Cloudflare Worker proxy), Google/Apple sign-in,
 Sentry and EAS. English only (Urdu strings archived in `apps/mobile/archive/urdu`, not maintained). Owner-only iPhone, Google sign-in and Sentry checks are still open.
 What each finished step built is in `docs/build-plan.md`; the next step is in the "Order" table of
-`docs/build-plan-2.md`, phase by phase (phase A, its emulator device check and the owner's Phase A review are done; phase B is under way). Git repo on GitHub (`main`). The design is
+`docs/build-plan-2.md`, phase by phase (phase A, its emulator device check and the owner's Phase A review are done; phase B's steps are done, its device check is next). Git repo on GitHub (`main`). The design is
 in `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills came from an earlier project (MacroFix); anything there that names a missing file describes the
 intended setup.
@@ -128,4 +128,4 @@ Do the updates in the same turn the work is completed, without waiting to be ask
 
 ---
 
-**Last Updated**: 2026-12-10
+**Last Updated**: 2026-12-11

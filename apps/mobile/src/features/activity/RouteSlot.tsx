@@ -11,7 +11,7 @@ import { useStrings } from '@/i18n';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 /**
- * The route before Start: the one being followed (drawn under the live trail, no turn-by-turn) or a free route. Tapping
+ * The route before Start: the one being followed (drawn under the live trail, its turns spoken) or a free route. Tapping
  * it opens the player's routes to pick or change one.
  */
 export function RouteSlot() {

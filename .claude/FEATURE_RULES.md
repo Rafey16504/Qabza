@@ -72,6 +72,14 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   `mapboxDirections.ts` calls the Directions API. The followed route lives on the phone (`qabza.followRoute`) and is
   cleared on sign out. Auto-built loops (`autoLoop.ts`, pure, injected `path` / `project`) route a few candidates through
   `RoutingProvider.path` (tuning in `autoLoopConfig`) and score only those with `project_route_capture`: never dozens.
+- **Voice directions** (step 50, `features/routes/voice`): turns come from the route's line on the phone for every
+  route (`routeTurns.ts`, no street names, nothing stored); `routeGuide.ts` (pure, tuning in `voiceConfig`) says joined
+  / turn early (80 m, ride 150 m) + at it / off route (40 m for 10 s, repeat ≤ every 2 min) / back on route / loop
+  closing / arrived, and never how to get back to the route (directions are a hint). `routeVoice.ts` is fed by the
+  location task like `liveClaim` (screen off), catches up silently after a restart, speaks only the newest fix's words.
+  Speech goes only through `voiceOutput.ts` → `modules/qabza-voice` (ducks music, never stops it; iOS "audio"
+  background mode via `withVoiceAudioMode`). On by default while following (`voiceDirections` record option + the
+  recorder's mute button).
 - **Progress is derived, never stored per player** (except the area-held peak, `private.area_held_bests`, kept by a
   `capture_results` trigger): XP, levels, streaks, bests and challenges are computed by `private.my_progress` from
   activities + capture results, tuned in `private.progress_config`; flagged or failed activities earn no XP and no
@@ -169,4 +177,4 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
 
 ---
 
-**Last Updated**: 2026-12-10
+**Last Updated**: 2026-12-11
