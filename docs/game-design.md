@@ -109,9 +109,13 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - **Anti-cheat (decided, step 15)**: caught fixes earn nothing and the activity is **flagged with the reason shown to
   the player**, never silently punished. Mock-location fixes (the phone's per-fix flag) are dropped at upload and the
   rest of the activity still counts (owner's call over voiding it). Vehicle speed = straight-line speed held over both
-  30 s halves of a minute above walk 6 / run 7 / cycle 13 m/s (plus the 30 s around it); impossible acceleration =
-  speed over the 10 s before vs after a fix differing by > 2 m/s². Lone GPS spikes are not flagged. Thresholds are
-  generous until the field test (step 17); slow traffic can slip under them.
+  halves of a window above a limit (plus the half window around it): on foot (walk, run, hybrid) **9.5 m/s over 60 s
+  when the phone's motion sensor said on foot for every segment, else 8.5 m/s, and 7 m/s over 5 min**; cycle 13 m/s.
+  One fix to the next: 12.5 m/s on foot, 20 cycling (step 47, owner 2026-12-10: a 60 s or 3 min sprint at 2 min/km and
+  intervals pass; the 800 m world record is 7.9 m/s, the 2000 m 7.04). Impossible acceleration = speed over the 10 s
+  before vs after a fix differing by > 2 m/s². Lone GPS spikes are not flagged. A slow rickshaw (4–6 m/s) is a runner's
+  speed: only the phone's vehicle hint catches it (step cadence after step 48); the speeds are never tightened for it,
+  since no honest activity may be flagged.
 - **Phone motion hint (step 19)**: with the player's permission (own rationale first; saying no changes nothing), the
   phone's motion sensor marks stretches as on foot / cycling / in a vehicle. A confident vehicle stretch of at least a
   minute is dropped at upload and the activity is flagged `phone_vehicle` with the reason shown; foot / cycling are
@@ -317,7 +321,9 @@ A GPS trail reveals where someone lives, works and runs every day.
    lies in the captured area.
 4. ~~Corridor width~~ **Decided (step 54)**: about 10 m (5.5 m each side), one width for all activity types (§2).
    Loop closure starts at 20 m with no minimum loop area (step 9, confirmed in step 41).
-5. Activity types: are cycling captures weighted differently from walking and running?
+5. Activity types: are cycling captures weighted differently from walking and running? **Step 47 (owner,
+   2026-12-10)**: a fourth type, **Hybrid**, for walk + run outings, with run's tuning and the on-foot limits (§2). The
+   player still picks before starting; Apple Health saves it as a running workout.
 6. Mapbox street coverage on Pakistani streets (field check); when to move to MapLibre if MAU grows.
 7. ~~Social layer~~ **Decided (step 24)**: friends by invite code, weekly + all-time boards by everyone / friends /
    place (§3 Social). **Open for v2**: real city/country outlines instead of rough boxes (owner wants them before a

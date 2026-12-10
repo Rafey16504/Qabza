@@ -22,8 +22,12 @@ export const recorderConfig = {
   displayAccuracyCutoffM: 30,
   /** Live distance only grows once the player has moved this far from the last counted fix (hides standing jitter). */
   displayMinStepM: 5,
-  /** Faster than this between two fixes is a GPS jump (or a vehicle): that step adds no distance. */
-  maxPlausibleSpeedMps: { walk: 7, run: 10, cycle: 20 } satisfies Record<ActivityType, number>,
+  /** Faster than this between two fixes is a GPS jump (or a vehicle): that step adds no distance. The server's
+   * capture_config.max_speed_mps (step 47: 12.5 m/s on foot, so a sprint is never a jump). */
+  maxPlausibleSpeedMps: { walk: 12.5, run: 12.5, hybrid: 12.5, cycle: 20 } satisfies Record<
+    ActivityType,
+    number
+  >,
   /** On upload, a fix older than the activity's start by more than this is a stale cached location: dropped. */
   staleFixToleranceMs: 30_000,
   /** Upload retry backoff: first wait, doubling per failed attempt up to the cap. The cap is short so a phone that

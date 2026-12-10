@@ -120,14 +120,14 @@ describe('loops in the claim estimate', () => {
   });
 
   it('one GPS jump (a too-fast fix) does not lose the loop; two in a row do (as gps_jumps.test.sql)', () => {
-    // The loop's fixes are ~3 m apart. Fix 300 lands 3 fixes ahead (12 m in 1 s, over run's 10 m/s) and the run goes on
-    // from there: 15 m in 2 s from fix 299 is plausible, so only fix 300 is dropped, as private.clean_trail does.
-    const oneJump = jumpAhead(loop, 300, 3);
+    // The loop's fixes are ~3 m apart. Fix 300 lands 5 fixes ahead (15 m in 1 s, over the on-foot 12.5 m/s) and the run
+    // goes on from there: 18 m in 2 s from fix 299 is plausible, so only fix 300 is dropped, as private.clean_trail does.
+    const oneJump = jumpAhead(loop, 300, 5);
     expect(run(oneJump, 1).loops).toHaveLength(1);
     expect(run(oneJump).loops).toHaveLength(1);
     expect(near(run(oneJump).estimate.areaM2(), run(loop).estimate.areaM2(), 0.02)).toBe(true);
-    // Fix 301 jumps 6 fixes more: neither fast fix is a plausible step from the fix before the other.
-    expect(run(jumpAhead(oneJump, 301, 6), 1).loops).toHaveLength(0);
+    // Fix 301 jumps 8 fixes more: neither fast fix is a plausible step from the fix before the other.
+    expect(run(jumpAhead(oneJump, 301, 8), 1).loops).toHaveLength(0);
   });
 
   it('leaves the player’s privacy zones out', () => {

@@ -27,6 +27,7 @@ describe('autoName', () => {
   it('names by local start time and type, in the chosen language', () => {
     expect(autoName(at(18), 'run', en)).toBe('Evening run');
     expect(autoName(at(7), 'cycle', en)).toBe('Morning ride');
+    expect(autoName(at(13), 'hybrid', en)).toBe('Afternoon hybrid');
     expect(autoName(at(18), 'run', ur)).toBe('شام کی دوڑ');
   });
 });

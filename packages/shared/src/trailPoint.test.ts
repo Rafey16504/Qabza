@@ -37,8 +37,8 @@ describe('trailPointSchema', () => {
 });
 
 describe('activityTypeSchema', () => {
-  it('only allows walk, run and cycle', () => {
-    expect(activityTypeSchema.options).toEqual(['walk', 'run', 'cycle']);
+  it('only allows walk, run, hybrid and cycle', () => {
+    expect(activityTypeSchema.options).toEqual(['walk', 'run', 'hybrid', 'cycle']);
     expect(activityTypeSchema.safeParse('drive').success).toBe(false);
   });
 });

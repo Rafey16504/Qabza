@@ -12,6 +12,8 @@ import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 export const activityTypeIcons: Record<ActivityType, SymbolViewProps['name']> = {
   walk: { ios: 'figure.walk', android: 'directions_walk' },
   run: { ios: 'figure.run', android: 'directions_run' },
+  // Walking and running mixed: SF's mixed-cardio figure, Material's sprint.
+  hybrid: { ios: 'figure.mixed.cardio', android: 'sprint' },
   cycle: { ios: 'bicycle', android: 'directions_bike' },
 };
 
@@ -20,7 +22,7 @@ interface ActivityTypePickerProps {
   onChange: (type: ActivityType) => void;
 }
 
-/** Three large radio buttons: icon plus label, selection shown by fill and border, not colour alone. */
+/** Large radio buttons, one per type: icon plus label, selection shown by fill and border, not colour alone. */
 export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps) {
   const { colors } = useTheme();
   const styles = useStyles();

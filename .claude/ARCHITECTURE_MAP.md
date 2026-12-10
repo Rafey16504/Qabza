@@ -272,6 +272,9 @@ Qabza/
 │   │                        #      public.my_cells_near for the phone's estimate)
 │   │                        #   31 gps jump (Phase A review: clean_trail drops one fix whose step in is too fast when the
 │   │                        #      next fix is a plausible step from the one before; two in a row still split)
+│   │                        #   32 hybrid type (step 47: activity_type 'hybrid', alone so the next one can use it)
+│   │                        #   33 sprint limits (step 47: on-foot max_speed 12.5, 60 s vehicle 8.5 / 9.5 with
+│   │                        #      activities.motion_on_foot, 5 min long_vehicle 7 m/s; hybrid = run's capture_config)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +

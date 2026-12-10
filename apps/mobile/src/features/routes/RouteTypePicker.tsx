@@ -1,10 +1,8 @@
-import type { ActivityType } from '@qabza/shared';
+import { activityTypeSchema, type ActivityType } from '@qabza/shared';
 
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { activityTypeIcons } from '@/features/activity/ActivityTypePicker';
 import { useStrings } from '@/i18n';
-
-const types: readonly ActivityType[] = ['walk', 'run', 'cycle'];
 
 /** Which activity a planned route is for (it sets the path profile and the corridor width). */
 export function RouteTypePicker({
@@ -20,7 +18,7 @@ export function RouteTypePicker({
       label={t.routes.activityType}
       value={value}
       onChange={onChange}
-      segments={types.map((type) => ({
+      segments={activityTypeSchema.options.map((type) => ({
         value: type,
         label: t.activityTypes.label[type],
         icon: activityTypeIcons[type],

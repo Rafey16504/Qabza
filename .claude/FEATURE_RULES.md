@@ -14,6 +14,14 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   acceleration, tuned in `capture_config`) runs in `prepare_activity` (flags, from the full trail) and in `clean_trail`
   (drops). Reasons live in `activities.flags` (copied to `capture_results.flags`) and every flag has a player-facing
   sentence in `features/activity/activityFlags.ts`. A new check adds an `activity_flag` value and its sentence.
+  On-foot types (walk, run, hybrid) share one set of limits (step 47): `max_speed_mps` 12.5 (also clean_trail's
+  spike/hop checks and `recorderConfig.maxPlausibleSpeedMps`: move them together), 60 s `vehicle_speed_mps` 8.5 or
+  `vehicle_speed_on_foot_mps` 9.5 when `activities.motion_on_foot` (set at upload: a foot hint on every kept segment),
+  and `long_vehicle_speed_mps` 7 over `long_vehicle_window_s` 300. Any change keeps `sprint_limits.test.sql` green (60 s
+  and 3 min sprints, intervals pass; a slow car is caught). Never tighten speeds to catch slow traffic: that is the
+  motion hint's job. A new type copies a `capture_config` row and gets a label, noun, auto-names, icon, route target
+  and Health mapping (the typecheck lists every `Record<ActivityType, …>`), plus a local SQLite table copy
+  (`activityDb.ts` `tableCopies`) for the `type` check.
 - **Motion hints are hints** (`motionHints.ts`): the phone's motion samples (`modules/qabza-motion`) stay on the phone;
   only a per-segment `foot | cycling | vehicle` goes with the upload. Only a confident (`motionMinConfidence`), sustained
   (`motionMinVehicleSpanMs`) vehicle stretch becomes its own segment, which the server drops and flags `phone_vehicle`.

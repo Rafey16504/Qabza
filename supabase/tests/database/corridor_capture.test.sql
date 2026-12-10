@@ -30,7 +30,7 @@ select ok(
 );
 select is(
   (select array_agg(corridor_half_width_m || '/' || max_gap_s order by activity_type) from private.capture_config),
-  array['5.5/15', '5.5/15', '5.5/15'],
+  array['5.5/15', '5.5/15', '5.5/15', '5.5/15'],
   'every activity type has a 5.5 m half width (step 54) and a 15 s gap limit'
 );
 

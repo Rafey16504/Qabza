@@ -23,7 +23,7 @@ them, they show real streets).
 | A-R | Phase A review | ~~Owner items from the Phase A device check~~ done: one GPS jump dropped, sign-out confirm, phone checks moved to B | yes |
 | B1 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done (ahead of phase A, by mistake) | |
 | B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
-| B3 | 47 | Walk + run mode; sprints aren't vehicles | yes |
+| B3 | 47 | ~~Walk + run mode; sprints aren't vehicles~~ done: Hybrid type, sprint limits | yes |
 | B4 | 49, 48, 50 | Pace on lock screen / notification; step count; voice directions | some |
 | C1 | 36 | Offline use and "something is wrong" screens | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
@@ -328,7 +328,7 @@ else's. Keep it readable under the trail, refetch as the player moves without dr
 last shapes when offline.
 ```
 
-### Step 47: Walk + run mode; sprints aren't vehicles (decision first)
+### ✅ DONE · Step 47: Walk + run mode; sprints aren't vehicles (decision first)
 ```
 (a) People walk and run in one outing. Ask me: a third "Walk + run" type, or merge walk and run into one "On foot" type
 with the pace deciding what is shown. (Enum value, `capture_config` row, limits as for run, XP, history filters,
@@ -350,6 +350,9 @@ Progress. Count only during the activity (paused time excluded). Propose the sou
 Android step counter through `modules/qabza-motion` or Health Connect) and which needs a new permission; steps must
 still count with the screen off. No permission or sensor = no steps shown, never a failed recording. Cycling shows
 none. Store the total on the activity (new column, upload field, export); update the privacy page's list of data.
+From step 47: if a cadence source exists, propose using it as on-foot evidence in the vehicle check (upload a
+per-segment "steps seen" hint like `activities.motion_on_foot`), so a slow rickshaw (4–6 m/s, no steps) is caught
+while a runner passes; never drop or flag on cadence alone.
 ```
 
 ### Step 49: Pace on the Lock Screen and in the notification (iOS + Android)
@@ -428,6 +431,12 @@ uninstall removes the token (DeviceNotRegistered); the same on iPhone once APNs 
 - Step 46 map: the recorder shows my (magenta, solid) and others' (turquoise, dashed) territory under the trail and a
   followed route, the trail stays readable over both; walking/cycling refetches about once per screen of travel (not
   every ~100 m); airplane mode keeps the last shapes with no error.
+- Step 47 (JS + `db push`; existing installs migrate the local database on first open, a recording in progress keeps
+  its fixes): the recorder and route pickers show Walk · Run · Hybrid · Ride with the Hybrid icon (iOS mixed-cardio
+  figure, Android sprint) readable at large text; a Hybrid activity records, saves as "Afternoon hybrid", uploads,
+  captures, shows in history with the Hybrid filter chip, and (iPhone, Save to Health on) lands in Health as a run. A
+  real sprint (or the fastest minute the owner can run) recorded as a walk raises no flag; `field_report.py` shows the
+  60 s limit "9.5 (on foot)" when motion permission is on, 8.5 without.
 
 ## Phase C: Offline and failure screens
 
@@ -810,6 +819,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   (`hasUnfinishedActivity`). The emulator's Mapbox dot stalls even with free memory: S22 walk check heads the Phase B
   device check. `.wslconfig` caps WSL at 4 GB. Local pgTAP: seasons/social/contest/borders fail on leftover local data
   (same before this change; CI clean). Next: step 47.
+- Step 47 (2026-12-10, owner: third type "Hybrid", proposed limits + motion evidence): migrations 32 (`hybrid` enum,
+  alone) + 33 (`sprint_limits`: on-foot step 12.5 m/s, 60 s 8.5 / 9.5 with `activities.motion_on_foot`, 5 min 7 m/s;
+  hybrid = run's row). Phone: `maxPlausibleSpeedMps` 12.5, SQLite migration 7 copies `activities` with FKs off
+  (`tableCopies`). Needs `db push`; JS only (no version bump). Slow rickshaws stay the motion hint's job (step 48
+  amended: cadence as evidence). Local pgTAP: notifications also fails on leftover local data (CI clean).
 
 ---
 
