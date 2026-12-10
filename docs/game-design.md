@@ -25,7 +25,12 @@ Travel along any path, even without closing a loop. The recorded GPS trail is **
 corridor becomes your territory. A 2 km straight walk captures a continuous 2 km strip (option A, chosen over
 capturing separate zones with gaps).
 
-- Corridor width: **20 m total (10 m each side)** to start. Test 30 m and 40 m as alternatives.
+- Corridor width (**decided, step 54, owner 2026-12-09**): **about 10 m: 5.5 m each side**, the same for every activity
+  type (it was 20 m). On the 10 m grid a cell counts by its centre; a band of exactly 10 m along a grid row can fall
+  between two rows of centres and claim a broken line, an 11 m band never does. A 1 km walk claims about 1.1 ha (was
+  about 2). Narrower (5 m) would break into separate cells unless the grid shrank (rejected: 4× the cells). GPS error
+  (3–10 m) is now as big as the half-width, so two walks down one street claim slightly different cells; nothing is
+  widened to make up for it. Territory captured before step 54 keeps its width.
 - Not wider by default: two people on opposite sides of a building must not overlap by accident. Reward real
   exploration, not accidental acquisition.
 - Rewards exploring new places.
@@ -36,13 +41,40 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - The backend detects closed loops anywhere in the route (not only start = end), validates the polygon (handles
   self-intersections and GPS drift) and measures its area.
 - Several loops in one activity give several areas; adjoining ones merge into one territory.
-- The parts of the route outside any loop still earn corridor territory.
+- **A loop earns the area it encloses, without the corridor's padding (step 41, owner 2026-12-09)**: the trail along
+  a loop earns no strip outside it. Trail that belongs to no loop (the way to and from it, spurs) keeps its full
+  corridor; "belongs to a loop" = within **10 m** of it (half the loop closing distance; it was the corridor half-width
+  until step 54 narrowed that), and each tail end at that edge is joined to the loop by its shortest line, so a tail's
+  corridor runs right up to the loop. Any loop counts, however small (owner's call, even when its plain corridor would have been bigger).
+  Laps of the same track claim the area once; GPS drift between laps only trims the loop's inner edge (it follows the
+  innermost lap), never grows it. One function (`private.capture_area`) gives the area for capture and for planned
+  routes; territory captured before step 41 keeps its strip.
 - Rewards enclosing large areas. **No cap** on loop size or capture time (step 10, owner's call): a huge loop just
   takes the worker longer, the app shows the activity as saved meanwhile.
 - **Decided (step 9)**: a loop closes where the cleaned route comes back within **20 m** of itself (or crosses
-  itself), never across a pause or signal gap. **No minimum loop size**: a loop too small to enclose anything beyond
-  its own corridor simply earns the corridor (`min_loop_area_m2` stays as a knob, 0). Enclosed area is recorded per
+  itself). **Pauses and gaps (step 40, owner 2026-12-09)**: a pause or a signal gap is bridged with a straight line
+  when the player resumes within **30 m** (`pause_join_distance_m`) of where they stopped, so a loop with a pause in it
+  still closes; resumed farther away, nothing is bridged. Never bridged across fixes dropped as cheating (vehicle
+  stretch, impossible step, mocked fix, phone_vehicle segment). **No minimum loop size** (`min_loop_area_m2` stays as
+  a knob, 0): a loop is found when its 20 m closing band leaves a hole, and then counts with its own area only. Enclosed area is recorded per
   activity (`activities.loop_area_m2`).
+- **Closing against my own land (step 44, owner 2026-12-10)**: the land I hold within **1 km** of a new trail
+  (`fence_reach_m`) fences together with that trail's area, each trail end within **30 m** of the land linked to it.
+  Any area this fence encloses that neither the land nor the trail enclosed alone is claimed by the new activity at
+  its time, like a loop (counted as loop area; rival cells inside are taken, most recent claim wins). This is also how
+  a loop left open is finished later: the first walk's strip is my land by then, so there is no time window and any
+  activity type closes against any. Fence land = cells I hold when the capture runs (a rival's take breaks the fence;
+  a late-uploaded older rival walk doesn't break it after the fact), never cells the activity itself won on an earlier
+  run. Privacy zones hold no land and no trail, so a zone on the fence breaks it and a zone inside is cut out. The live
+  estimate mirrors it with my cells fetched around me (app open, online); planned-route projections don't use it.
+- **Standing still earns nothing (step 26b-4 item 10, 2026-12-09)**: inside each cleaned piece, a fix within its
+  accuracy radius (clamped to **5–15 m**, `jitter_min_radius_m` / `jitter_max_radius_m`) of the last kept fix is jitter
+  and doesn't extend the trail, and an activity whose cleaned trail is shorter than **50 m** (`min_capture_distance_m`)
+  captures nothing (inbox: "too short"). Joins are decided before jitter is dropped. The live estimate mirrors both.
+- **Live estimate and loop alerts (step 42, 2026-12-09)**: while recording, the big number follows the same area rule
+  (loops + tails, the player's own zones left out), still labelled an estimate. When a loop closes the phone buzzes once
+  and shows "Loop closed" with its estimated area; with the screen off or another app in front, a notification (no
+  place in it) that vibrates. Once per loop (laps don't repeat it); a recording option turns it off.
 
 ### Planned routes (decided, step 21)
 - A player draws a route by tapping points on the map; each leg is a straight line, or **snapped to paths** when the
@@ -51,7 +83,7 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   100k requests a month, then about $2 per 1,000; it sends Mapbox the leg's two planned points, never a recorded
   trail. It sits behind a provider-neutral `RoutingProvider`, so a self-hosted router on OSM Pakistan can replace it
   when usage nears the free tier. A leg that can't be snapped is drawn straight and the player is told.
-- While drawing, the server projects the capture: the same corridor + loop maths on the planned line against today's
+- While drawing, the server projects the capture: the same area rule (and 50 m minimum) on the planned line against today's
   ownership (new / taken / already mine), zones left out, nothing written. Projections are honest estimates: the
   real capture depends on the GPS trail actually recorded.
 - Saved routes are owner-only, cut by privacy zones like trails (at save and when a zone is added), max 200 per
@@ -69,13 +101,21 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - Low reported accuracy → **award less, never more.** Uncertain points don't widen the corridor; they are dropped or
   their segment earns nothing.
 - Indoor and urban-canyon capture is **best effort**; never promise precise indoor tracking.
-- Speed and jump checks reject impossible movement (vehicles, GPS teleports).
+- Speed and jump checks reject impossible movement (vehicles, GPS teleports). A lone spike (too fast in and out) is
+  dropped. **One GPS jump (Phase A review, owner 2026-12-10)**: a fix that jumps the line forward (too fast in, the
+  trail goes on from it) is dropped when the next fix is a plausible step from the fix before it, so a loop with one
+  such jump still closes; two jumps in a row, or a real drive, still split the trail. Dropped like a spike, so a pause
+  is never joined across it. The phone's estimate mirrors it (claimEstimate.ts holds the fast fix one fix).
 - **Anti-cheat (decided, step 15)**: caught fixes earn nothing and the activity is **flagged with the reason shown to
   the player**, never silently punished. Mock-location fixes (the phone's per-fix flag) are dropped at upload and the
   rest of the activity still counts (owner's call over voiding it). Vehicle speed = straight-line speed held over both
-  30 s halves of a minute above walk 6 / run 7 / cycle 13 m/s (plus the 30 s around it); impossible acceleration =
-  speed over the 10 s before vs after a fix differing by > 2 m/s². Lone GPS spikes are not flagged. Thresholds are
-  generous until the field test (step 17); slow traffic can slip under them.
+  halves of a window above a limit (plus the half window around it): on foot (walk, run, hybrid) **9.5 m/s over 60 s
+  when the phone's motion sensor said on foot for every segment, else 8.5 m/s, and 7 m/s over 5 min**; cycle 13 m/s.
+  One fix to the next: 12.5 m/s on foot, 20 cycling (step 47, owner 2026-12-10: a 60 s or 3 min sprint at 2 min/km and
+  intervals pass; the 800 m world record is 7.9 m/s, the 2000 m 7.04). Impossible acceleration = speed over the 10 s
+  before vs after a fix differing by > 2 m/s². Lone GPS spikes are not flagged. A slow rickshaw (4–6 m/s) is a runner's
+  speed: only the phone's vehicle hint catches it (step cadence after step 48); the speeds are never tightened for it,
+  since no honest activity may be flagged.
 - **Phone motion hint (step 19)**: with the player's permission (own rationale first; saying no changes nothing), the
   phone's motion sensor marks stretches as on foot / cycling / in a vehicle. A confident vehicle stretch of at least a
   minute is dropped at upload and the activity is flagged `phone_vehicle` with the reason shown; foot / cycling are
@@ -87,7 +127,9 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - Internally, ownership is kept over a **fine-resolution grid of small cells**, so nobody steals an entire large
   polygon by walking one line through it. The grid is never shown as hexagons; it's bookkeeping.
 - **What players see** (step 12): each owner's cells joined into one smooth shape (rounded with a 6 m closing,
-  lightly simplified for the zoom). Other players see shapes, display names and total area held; never cells, trails,
+  lightly simplified for the zoom). Neighbours never overlap (step 43): the rounding stops at other players' cells and
+  at gaps a neighbour's rounding also reaches, so a shared border is the exact cell edge and a small patch inside
+  someone else's land stays visible. Other players see shapes, display names and total area held; never cells, trails,
   activities or times. My territory has a solid outline, others' a dashed one, so colour is never the only cue.
 - **Most recent claim wins.** A cell's claim is the activity that last covered it, compared by the activity's end
   time (ties go to the larger activity id). The final owner of a cell is the owner of the most recent activity that
@@ -133,6 +175,10 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   just did). A push held for 24 h is dropped (the list keeps it).
 - **No location in pushes**: names, areas, a level; capture ready carries the player's own activity id.
 - Sent server-side (pg_cron + pg_net to Expo's push service, token in Vault); tuning in `private.notification_config`.
+- **iPhone without APNs (owner, step 53)**: until the owner has the paid Apple Developer account, iPhone builds show the
+  bell's new rows as local notifications while Qabza runs (open, recording, iOS background refresh), with the same
+  types, batching and quiet hours (by the phone's clock). A closed app shows nothing until opened, and Account →
+  Notifications says so. Real APNs push is planned for when the owner says the account is paid (build-plan-2).
 ### Social (decided, step 24)
 
 - **Friends by invite code** (no name search): each player has one 8-character code (no 0/O/1/I/L) to share as a
@@ -230,7 +276,9 @@ A GPS trail reveals where someone lives, works and runs every day.
 - **Privacy zones**: circles of 100–1000 m (up to 5 per player) around places the player marks. Fixes inside a zone
   are dropped on the server before the trail is stored (the line is split there), capture never claims a cell whose
   centre is inside one, and adding a zone also strips stored trails and routes and releases the player's own cells
-  inside it (other players' cells are untouched); saved planned routes are cut too (a route left empty is deleted). Removing a zone restores nothing. No random offset of the centre.
+  inside it (other players' cells are untouched); saved planned routes are cut too (a route left empty is deleted). Removing a zone restores nothing (owner, step 45: kept
+  strict, nothing is remembered inside a zone; the add and remove confirmations say the territory is gone for good).
+  No random offset of the centre.
 - Location is recorded only while an activity is running, with a visible indicator.
 - **Store the minimum**: every activity keeps a simplified route (5 m tolerance, no fix times, zones cut out) for the
   history map until the account is deleted. The raw trail (fixes, times, accuracies) is deleted 30 days after the
@@ -271,9 +319,11 @@ A GPS trail reveals where someone lives, works and runs every day.
 3. ~~Internal grid~~ **Decided (step 8)**: no `h3` on Supabase, so a square grid of **10 m cells in EPSG:6933**
    (global equal-area metres, true scale at 30°N), keyed by integer `(cx, cy)`; a cell is covered when its centre
    lies in the captured area.
-4. Final corridor width after field tests (20 / 30 / 40 m). Loop closure starts at 20 m with no minimum loop area
-   (step 9); revisit both after field tests.
-5. Activity types: are cycling captures weighted differently from walking and running?
+4. ~~Corridor width~~ **Decided (step 54)**: about 10 m (5.5 m each side), one width for all activity types (§2).
+   Loop closure starts at 20 m with no minimum loop area (step 9, confirmed in step 41).
+5. Activity types: are cycling captures weighted differently from walking and running? **Step 47 (owner,
+   2026-12-10)**: a fourth type, **Hybrid**, for walk + run outings, with run's tuning and the on-foot limits (§2). The
+   player still picks before starting; Apple Health saves it as a running workout.
 6. Mapbox street coverage on Pakistani streets (field check); when to move to MapLibre if MAU grows.
 7. ~~Social layer~~ **Decided (step 24)**: friends by invite code, weekly + all-time boards by everyone / friends /
    place (§3 Social). **Open for v2**: real city/country outlines instead of rough boxes (owner wants them before a
@@ -301,4 +351,4 @@ A GPS trail reveals where someone lives, works and runs every day.
 
 ---
 
-**Last Updated**: 2026-12-06
+**Last Updated**: 2026-12-10

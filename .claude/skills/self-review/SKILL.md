@@ -63,9 +63,20 @@ needs its own intermediate state (SQL function bodies are parsed whole: no temp 
 Contest rules: one function per rule, ownership changes only when `private.claim_is_newer` says so (order-independent),
 rule CTEs lock rows they read (`for update of cl`) and report wins from the update's `returning`, re-runs keep recorded
 outcomes; a changed `capture_activity` return type means updating every `results` temp table in pgTAP.
-Loops come from one cleaned piece at a time (never across a pause/gap), are unioned with the corridor before
-`area_cells`, and `activities.loop_area_m2` is rewritten identically on re-runs; area assertions allow for the
-half-cell edge bias of centre sampling on grid-aligned fixtures.
+Loops come from one cleaned piece at a time; a pause/gap is one piece only when resumed within
+`pause_join_distance_m` and nothing between was dropped as cheating (motion, step check, `trail_cuts_ms` from upload),
+and the phone's `trailJoin.ts` mirrors that rule. Jitter (within the accuracy radius of the last kept fix) is dropped
+inside each piece after joins, and under `min_capture_distance_m` of cleaned trail nothing is captured; capture test
+fixtures must walk ≥ 50 m, and `claimEstimate.ts` mirrors both.
+A new rule that drops fixes in `clean_trail` (e.g. one-jump `hops`) counts in the dropped tally (blocks joins), is
+mirrored in `claimEstimate.ts` fed fix by fix (a held fix may wait for the next), and agrees with it across gaps/pauses.
+Capture SQL that walks every fix: time it on a six-hour trail (21,600 fixes) against the previous version; never
+subscript a geometry array per row in SQL (`arr[k]` on a varlena array is O(n) each: 2 s became 2 min). The capture area comes only from
+`private.capture_area` (loops with no outer strip + corridor of trail farther than `loop_close_distance_m / 2` from any
+loop, tail ends linked to the loop; zones cut after, never before), shared with `project_route_capture` (same 50 m minimum); laps are tested with drift (the loop
+follows the innermost lap, no ring outside); `activities.loop_area_m2` is rewritten identically on re-runs; area assertions allow for the
+half-cell edge bias of centre sampling on grid-aligned fixtures. With the ~11 m corridor a fixture along a grid row claims one or two
+rows depending on its offset: compare such fixtures with their own cell count, or walk them off the grid (step 54).
 Capture worker: jobs run in `ended_at` order and defer (try-locks, never wait) on earlier nearby jobs or held
 regions; status changes only in the worker; pgTAP scopes cells/jobs to its own activities, since pg_cron commits
 real work while tests run; new player tables are added to the `account_deletion` cascade test.
@@ -73,10 +84,16 @@ Territory: shapes only from `rebuild_territory_tiles` (a pure function of cells 
 within `margin_m` of a changed cell, tiles nested in the lock regions (and the lock box covering the margin) · the
 viewport RPC returns no ids/timestamps and stays bounded · pgTAP never rebuilds or scans every tile (a seeded city
 makes it slow and wrong); clear `scripts/seed_territories.py` data before `test:db`/`test:integration`.
+A tile's owners are shaped together (step 43): no closing adds another owner's cells or contested space, own cells always
+in; a shape change is checked for overlap = 0 and timed + sized on the 200-player seed (rebuild, stored, z13/15/17 payload).
 Anti-cheat: caught fixes earn nothing *and* flag the activity (`activities.flags`, copied to `capture_results`); a new
 check adds an `activity_flag` value plus its sentence in `activityFlags.ts` · flags are set once at insert, drops are
 recomputed from the stored trail (idempotent) · lone GPS spikes never flag an honest player · speed checks use
 straight-line distance over a window (path length over jittery fixes inflates speed).
+Speed limits move server and phone together (`max_speed_mps` = `maxPlausibleSpeedMps`, hops + spikes use them) and keep
+`sprint_limits.test.sql` green (sprints/intervals pass, slow car caught) · a new `activity_type` = enum in its own
+migration, a `capture_config` row (old pgTAP config arrays gain an element), and a local SQLite table copy with foreign
+keys off (`activityDb.ts` `tableCopies`: a plain drop cascades away every stored fix).
 Motion hints: only confident, sustained vehicle stretches split and drop; a native sensor's sample cadence matches what
 `motionSpans` assumes on both platforms (iOS reports changes only) · new `activities` columns can make `join ... using`
 queries in older pgTAP files ambiguous: run the whole `test:db`.
@@ -122,6 +139,9 @@ Notifications: rows written only by the server, read through definer RPCs that r
 player's activity id); pushes opt-in per type with no location in text or data, timing tested with a `p_now`; pgTAP that
 sends checks only its own tokens/requests (pg_net queues are shared) and a new cron job joins the "no decay" exclusions;
 a new definer that switches `request.jwt.claims` to reuse an auth.uid() function restores them (tested).
+Push UX (step 53): only a switch turned on prompts or registers; a failed token isn't retried per switch; the iPhone
+local fallback (`pushDelivery`) mirrors due_pushes rules in `localPushes.ts` (tested), shows nothing on a phone's first
+check, and resets on sign out after any running check; a new public env name also goes in `ios-unsigned.yml` if pinned.
 Cron cost (Free instance Disk IO): every pg_cron run writes `cron.job_run_details` ~5 times in separate commits, so a
 new job runs no more often than it must (sub-minute only with a stated reason), and an idle pass writes nothing (check
 for work before temp tables or updates); `prune-cron-history` keeps the run history short.
@@ -144,15 +164,27 @@ colors + colorsNight, styles, manifest), then an emulator test after `expo prebu
 `android/` silently lacks it); a plugin that loosens security (cleartext) applies only under its stated condition · location prompts foreground-only until step 6.
 Recorder: only `engine/expoLocationEngine.ts` touches expo-location's task; each fix hits SQLite before anything
 reads it · every lifecycle path (start/pause/resume/finish, and an *interrupted* activity: expo restarts the task
-at launch in a separate headless runtime, so `isRunning()` is not proof it survived) banks time and bumps the segment correctly · emulator check with
+at launch in a separate headless runtime, so `isRunning()` is not proof it survived) banks time and bumps the segment correctly · Android notices: a channel's importance can't be raised once created (use a new channel id), a lock-screen-public notice
+holds no place, the notification permission is asked before the first recording needs it, and the notice goes when
+recording stops (no late re-post); a live re-word (`update`, step 49) never re-posts a hidden or swiped-away notice and its stats win over the engine's fixed text · a permission question writes its `qabza.*Asked` flag on either answer and is
+never re-shown from system state alone (Android keeps "While using" askable); later, a quiet line, not a screen · emulator check with
 `scripts/gpx_playback.py`, app backgrounded and screen off (`KEYCODE_SLEEP`) · local trails wiped on sign out.
+Live estimate (step 42): one estimator per JS runtime (`liveClaim.ts`), fed by the sink and the screen through one queue;
+its first read in a runtime catches up silently (no repeated loop alerts after a restart); per-fix work stays bounded by
+the ground covered, not the duration (time 3 h of drifting laps); loop alerts carry no place.
+Phone code that matches server cells by key uses `claimGrid.project` (exact ellipsoidal EPSG:6933, tested against
+PostGIS values) and is integration-tested with real server cells · land-fence searches (step 44) run only when the trail
+returns to land, timed on 3 h over dense land; server fence timed with ~30k land cells against no land.
+Estimator tests feed fixes one by one as the phone does, not only in one batch (a single batch hid a fence that never
+closed live); a search the throttle holds back is flushed once fixes stop (pause), so the number is right before Save.
 Uploads: trails reach the server only via the `upload_activity` RPC (no client insert grant), idempotent per client
 id; the queue retries transient errors and stops on validation codes; logs carry error codes, never payloads; local
 points are deleted only after the server confirms · emulator check offline→online with
 `adb shell cmd connectivity airplane-mode enable|disable` · integration tests (`npm run test:integration`) pass.
 A screen that refetches on return reads `useIsFocused` and forgets its last fetch while away (no setState in a focus effect).
 History/profile: own data only through the invoker `my_*` RPCs (pgTAP: another player's id returns nothing) · a screen
-mounted twice (two maps) must not share a Realtime topic · a refresh on focus must not cut a paged list back to page 1 ·
+mounted twice (two maps) must not share a Realtime topic · a screen-long Realtime watcher recovers from a dropped
+connection (reopen with backoff via `keepWatching`, or poll): test offline→online on the emulator · a refresh on focus must not cut a paged list back to page 1 ·
 a filtered list resets (never merges) when its filter changes · bulk actions (dismiss all) send the ids on screen · styled `Pressable` navigates with `router.push` (`Link asChild` drops function styles) · stress the UI with
 `scripts/seed_history.py` (empty, 1,284 rows, 40-char name, huge totals), then `--clear`.
 iOS (step 29): new entitlements a free Apple ID can't sign are stripped in `ios-unsigned.yml` (Expo can add one just
@@ -161,7 +193,7 @@ keep automatic content insets (`useTabBarInset` = 0), map overlays use `NativeTa
 `t.sync.stores[source]` and per-source settings, never a hard-coded store.
 iOS extras (step 29b): an app extension or library that needs an App Group can't run on a free Apple ID (check the
 library's storage before adopting it) · a Live Activity carries words/numbers only and its attributes file stays equal in
-module + target (test) · anything written to a health store is the player's own recording only, and imports skip Qabza's
+module + target (test); a changed attributes shape bumps the app version, and Kotlin/Swift edits get a compile check (`gradlew :<module>:compileDebugKotlin` on a prebuilt `android/`; iOS only via `ios-unsigned`) · anything written to a health store is the player's own recording only, and imports skip Qabza's
 own bundle id, so nothing loops · Windows can't prebuild iOS: the `ios-unsigned` run is the build check.
 A `PressableScale` in a row shrinks through `layoutStyle` (flex in `style` never reaches the row): screenshot docks and
 button rows in their longest state (recording, large text) · a `ShapeSource` with `onPress` swallows map taps, so it
@@ -219,6 +251,20 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-10: Live re-words of the Android notice, Live Activity attribute shape changes, native compile checks (step 49).
+- 2026-12-10: Speed limits move server + phone together; a new activity type's enum, config row and SQLite copy (step 47).
+- 2026-12-10: New fix-drop rules: dropped tally, phone mirror fed fix by fix, same answer across gaps (Phase A review).
+- 2026-12-10: Estimator fed fix by fix + flush at pause; Realtime watchers recover after a dropped connection (Phase A device check).
+- 2026-12-10: Land fence: phone grid must equal the server's by key; fence cost checks (step 44).
+- 2026-12-10: Push UX + iPhone local fallback without APNs (step 53).
+- 2026-12-10: Permission questions asked once (flag on any answer), quiet line after (step 46).
+- 2026-12-10: Territory shapes: owners shaped together per tile, overlap + seed cost measured (step 43).
+- 2026-12-09: Live estimate with loops: one estimator per runtime, silent catch-up, cost bounded by footprint (step 42).
+- 2026-12-09: Narrow corridor: on-loop distance separate from the half-width, grid-row fixtures (step 54).
+- 2026-12-09: Capture area = `capture_area` (no strip outside loops), shared with projection; drifting laps (step 41).
+- 2026-12-09: Jitter + minimum distance in clean_trail, fixtures ≥ 50 m, worst-case timing of per-fix SQL (26b-4 item 10).
+- 2026-12-09: Android recording notice: channel importance is fixed at creation, public lock-screen text, permission before Start (step 52).
+- 2026-12-09: Pause/gap joins: what may and may not be bridged, phone mirror of the rule (step 40).
 - 2026-12-09: Long-lived `marketing` and `graphify` branches.
 - 2026-12-07: Cron cost on the Free instance: run frequency, idle passes write nothing (cloud Disk IO budget ran out).
 - 2026-12-03: PressableScale layoutStyle for row shrink, ShapeSource onPress swallowing map taps (step 26b-3).

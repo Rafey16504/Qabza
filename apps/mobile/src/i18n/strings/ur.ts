@@ -59,8 +59,8 @@ export const ur: Strings = {
     thisYearDay: (day: string, date: string, month: string) => `${day} ${date} ${month}`,
   },
   activityTypes: {
-    label: { walk: 'چہل قدمی', run: 'دوڑ', cycle: 'سائیکل' },
-    noun: { walk: 'چہل قدمی', run: 'دوڑ', cycle: 'سائیکل سواری' },
+    label: { walk: 'چہل قدمی', run: 'دوڑ', hybrid: 'ہائبرڈ', cycle: 'سائیکل' },
+    noun: { walk: 'چہل قدمی', run: 'دوڑ', hybrid: 'ہائبرڈ سیشن', cycle: 'سائیکل سواری' },
     pickerLabel: 'سرگرمی کی قسم',
   },
   welcome: {
@@ -105,6 +105,10 @@ export const ur: Strings = {
     accountErrorIntro:
       'اپنا کنکشن دیکھیں اور دوبارہ کوشش کریں۔ اگر پھر بھی نہ ہو تو سائن آؤٹ کر کے دوبارہ سائن اِن کریں۔',
     signOut: 'سائن آؤٹ',
+    signOutRecordingTitle: 'ریکارڈنگ جاری ہے',
+    signOutRecordingBody:
+      'سائن آؤٹ کرنے سے یہ سرگرمی ختم ہو جائے گی اور اس فون سے مٹ جائے گی۔ یہ محفوظ نہیں ہو گی اور اس سے کوئی قبضہ نہیں ہو گا۔',
+    signOutRecordingConfirm: 'سائن آؤٹ کریں اور مٹا دیں',
     deleteAccount: 'اکاؤنٹ ڈیلیٹ کریں',
     deleteHint: 'تصدیق کے بعد آپ کا اکاؤنٹ اور ڈیٹا ہمیشہ کے لیے ڈیلیٹ ہو جائے گا۔',
     deleteConfirmTitle: 'اپنا اکاؤنٹ ڈیلیٹ کریں؟',
@@ -180,7 +184,7 @@ export const ur: Strings = {
     cards: {
       trail: {
         title: 'چل کر قبضہ کریں',
-        body: 'چلیں، دوڑیں یا سائیکل چلائیں: آپ کے راستے کے ساتھ 20 میٹر چوڑی پٹی آپ کا علاقہ بن جاتی ہے۔',
+        body: 'چلیں، دوڑیں یا سائیکل چلائیں: آپ کے راستے کے ساتھ 10 میٹر چوڑی پٹی آپ کا علاقہ بن جاتی ہے۔',
       },
       loops: {
         title: 'چکر پورا کریں',
@@ -254,7 +258,7 @@ export const ur: Strings = {
     estimateSpoken: (area: string) => `قبضے کا اندازہ ${area}۔ آپ کا قبضہ سرور طے کرتا ہے۔`,
     startMoving: 'چلنا شروع کریں',
     options: 'اختیارات',
-    optionsHint: 'الٹی گنتی، سکرین اور حرکت کی جانچ',
+    optionsHint: 'الٹی گنتی، سکرین، لوپ الرٹ اور حرکت کی جانچ',
     routeTitle: 'راستہ',
     routeNone: 'آزاد راستہ',
     routeNoneBody: 'جہاں چاہیں جائیں، یا اپنا کوئی راستہ چنیں۔',
@@ -300,8 +304,26 @@ export const ur: Strings = {
     ],
     allowAlwaysIos: 'Always',
     allowAlwaysAndroid: 'Allow all the time',
+    locationOffNotice: 'لوکیشن بند ہے، اس لیے قبضہ ریکارڈ نہیں کر سکتا۔',
+    allowLocation: 'لوکیشن کی اجازت دیں',
+    screenOffNotice: 'سکرین بند ہونے پر آپ کا فون ریکارڈنگ روک سکتا ہے۔',
     notificationTitle: 'قبضہ ریکارڈ کر رہا ہے',
-    notificationBody: 'آپ کا راستہ ریکارڈ ہو رہا ہے۔ وقفے یا ختم کرنے کے لیے قبضہ کھولیں۔',
+    notificationBody: 'آپ کا راستہ ریکارڈ ہو رہا ہے۔ وقفے یا ختم کرنے کے لیے ٹیپ کریں۔',
+    notificationChannel: 'ریکارڈنگ',
+    /** Step 49: Android's recording notification while recording (estimate, distance, pace; never a place). */
+    notificationEstimate: (area: string) => `قبضے کا اندازہ ${area}`,
+    notificationSeparator: '، ',
+    loopClosed: (area: string) => `لوپ مکمل · ≈ ${area}`,
+    loopClosedSpoken: (area: string) => `لوپ مکمل، تقریباً ${area}۔ یہ اندازہ ہے۔`,
+    loopNoticeTitle: 'لوپ مکمل',
+    loopNoticeBody: (area: string) =>
+      `تقریباً ${area} گھیرا گیا۔ یہ اندازہ ہے: آپ کا قبضہ سرور طے کرتا ہے۔`,
+    loopNoticeChannel: 'لوپ مکمل',
+    notificationsTitle: 'ریکارڈنگ کا نوٹس دکھائیں؟',
+    notificationsPoints: [
+      'اینڈرائیڈ نوٹیفکیشن شیڈ اور لاک اسکرین پر ایک خاموش "قبضہ ریکارڈ کر رہا ہے" نوٹس دکھاتا ہے، تاکہ آپ ایک نظر میں اپنی سرگرمی دیکھ اور کھول سکیں۔',
+      'آپ انکار کر سکتے ہیں: ریکارڈنگ ویسے ہی چلے گی۔ بعد میں آن کرنے کے لیے سیٹنگز ← ایپس ← قبضہ ← نوٹیفکیشنز کھولیں۔',
+    ],
   },
   recordOptions: {
     title: 'ریکارڈنگ کے اختیارات',
@@ -309,6 +331,8 @@ export const ur: Strings = {
     countdownBody: (seconds: string) => `ریکارڈنگ شروع ہونے سے پہلے ${seconds} سیکنڈ کی الٹی گنتی۔`,
     keepAwake: 'سکرین آن رکھیں',
     keepAwakeBody: 'جب قبضہ کھلا ہو اور ریکارڈ کر رہا ہو۔ بیٹری زیادہ خرچ ہوتی ہے۔',
+    loopAlerts: 'لوپ الرٹ',
+    loopAlertsBody: 'لوپ مکمل ہونے پر ہلکی تھرتھراہٹ اور پیغام، یا سکرین بند ہو تو نوٹیفکیشن۔',
     motion: 'حرکت کی جانچ',
     motionOn: 'آن۔ گاڑی والے حصے خود بخود نکال دیے جاتے ہیں۔',
     motionOff: 'بند۔ اسے آن کریں تاکہ گاڑی کا سفر غلطی سے علاقہ نہ لے۔',
@@ -317,6 +341,11 @@ export const ur: Strings = {
     motionUnavailable: 'اس فون میں حرکت کا سینسر نہیں، اس لیے صرف رفتار کی جانچ لاگو ہوتی ہے۔',
     turnOn: 'آن کریں',
     openSettings: 'سیٹنگز کھولیں',
+    screenOff: 'سکرین بند ریکارڈنگ',
+    screenOffOn: 'آن۔ سکرین بند ہو یا کوئی اور ایپ کھلی ہو، قبضہ ریکارڈ کرتا رہتا ہے۔',
+    screenOffOff: (allowLabel: string) =>
+      `محدود۔ سکرین بند ہونے پر آپ کا فون ریکارڈنگ روک سکتا ہے۔ اسے جاری رکھنے کے لیے قبضہ کی لوکیشن کے لیے "${allowLabel}" چنیں۔`,
+    screenOffAction: 'سیٹنگز میں بدلیں',
   },
   save: {
     title: 'سرگرمی محفوظ کریں',
@@ -325,10 +354,30 @@ export const ur: Strings = {
     noteHint: 'صرف آپ دیکھ سکتے ہیں۔',
     save: 'محفوظ کریں',
     autoName: {
-      morning: { walk: 'صبح کی سیر', run: 'صبح کی دوڑ', cycle: 'صبح کی سائیکل سواری' },
-      afternoon: { walk: 'دوپہر کی سیر', run: 'دوپہر کی دوڑ', cycle: 'دوپہر کی سائیکل سواری' },
-      evening: { walk: 'شام کی سیر', run: 'شام کی دوڑ', cycle: 'شام کی سائیکل سواری' },
-      night: { walk: 'رات کی سیر', run: 'رات کی دوڑ', cycle: 'رات کی سائیکل سواری' },
+      morning: {
+        walk: 'صبح کی سیر',
+        run: 'صبح کی دوڑ',
+        hybrid: 'صبح کا ہائبرڈ',
+        cycle: 'صبح کی سائیکل سواری',
+      },
+      afternoon: {
+        walk: 'دوپہر کی سیر',
+        run: 'دوپہر کی دوڑ',
+        hybrid: 'دوپہر کا ہائبرڈ',
+        cycle: 'دوپہر کی سائیکل سواری',
+      },
+      evening: {
+        walk: 'شام کی سیر',
+        run: 'شام کی دوڑ',
+        hybrid: 'شام کا ہائبرڈ',
+        cycle: 'شام کی سائیکل سواری',
+      },
+      night: {
+        walk: 'رات کی سیر',
+        run: 'رات کی دوڑ',
+        hybrid: 'رات کا ہائبرڈ',
+        cycle: 'رات کی سائیکل سواری',
+      },
     },
   },
   summary: {
@@ -348,7 +397,7 @@ export const ur: Strings = {
     working: 'آپ کا علاقہ معلوم کیا جا رہا ہے…',
     captureFailed: 'ہم اس سرگرمی کا علاقہ معلوم نہیں کر سکے، اس لیے اس سے کوئی قبضہ نہیں ہوا۔',
     noTerritory: 'اس بار کوئی علاقہ نہیں۔',
-    tooRough: 'اس بار کوئی علاقہ نہیں: GPS راستہ شمار کرنے کے لیے بہت بے ترتیب تھا۔',
+    tooShort: 'اس بار کوئی علاقہ نہیں: یہ کوئی زمین گھیرنے کے لیے بہت چھوٹی تھی۔',
     covered: (area: string) => `${area} طے کیا`,
     newTerritory: (area: string) => `نیا علاقہ: ${area}`,
     taken: (area: string) => `دوسرے کھلاڑیوں سے چھینا: ${area}`,
@@ -939,6 +988,10 @@ export const ur: Strings = {
     someone: 'ایک کھلاڑی',
     territoryTakenTitle: 'آپ کی زمین لے لی گئی',
     territoryTaken: (name: string, area: string) => `${name} نے آپ کی ${area} زمین لے لی۔`,
+    territoryTakenOneOther: (name: string, area: string) =>
+      `${name} اور 1 اور کھلاڑی نے آپ کی ${area} زمین لے لی۔`,
+    territoryTakenOthers: (name: string, others: string, area: string) =>
+      `${name} اور ${others} اور کھلاڑیوں نے آپ کی ${area} زمین لے لی۔`,
     captureReadyTitle: 'کیپچر تیار ہے',
     captureReady: (area: string) => `آپ نے ${area} حاصل کیا۔ سرگرمی دیکھنے کے لیے کھولیں۔`,
     captureReadyNothing: 'آپ کی سرگرمی پراسیس ہو گئی۔ دیکھنے کے لیے کھولیں کہ کیا ملا۔',
@@ -966,6 +1019,10 @@ export const ur: Strings = {
     privacyNote: 'اطلاعات میں کبھی نہیں بتایا جاتا کہ آپ یا دوسرے کھلاڑی کہاں ہیں۔',
     blocked: 'اس فون پر قبضہ کی اطلاعات بند ہیں۔ ترتیبات کھول کر اجازت دیں، پھر دوبارہ کوشش کریں۔',
     unavailable: 'ایپ کا یہ ورژن ابھی اطلاعات وصول نہیں کر سکتا۔ آپ کا انتخاب محفوظ ہے۔',
+    localOnly:
+      'آئی فون کا یہ ورژن پش اطلاعات وصول نہیں کر سکتا۔ اس کے بجائے قبضہ انہیں تب دکھاتا ہے جب ایپ کھلی ہو یا ریکارڈنگ چل رہی ہو، یا جب آئی فون اسے پس منظر میں دیکھنے دے، جس میں گھنٹے لگ سکتے ہیں۔ ایپ بند ہو تو وہ اگلی بار کھولنے تک انتظار کرتی ہیں۔',
+    onboardingProblemTitle: 'اطلاعات ابھی آن نہیں ہوئیں',
+    onboardingProblemHint: 'آپ اکاؤنٹ ← اطلاعات میں دوبارہ کوشش کر سکتے ہیں۔',
     saveFailed: 'آپ کا انتخاب محفوظ نہیں ہو سکا۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔',
     settingsLoadFailed: 'اطلاعات کی ترتیبات لوڈ نہیں ہو سکیں۔ واپس جا کر دوبارہ کوشش کریں۔',
     openSettings: 'ترتیبات کھولیں',
@@ -999,7 +1056,7 @@ export const ur: Strings = {
     feedSaveFailed: 'آپ کی فیڈ کی ترتیب محفوظ نہیں ہو سکی۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔',
     removeTitle: (name: string) => `${name} ہٹائیں؟`,
     removeBody:
-      'نئی سرگرمیاں وہاں پھر سے محفوظ ہوں گی اور علاقہ کمائیں گی۔ جو کچھ زون پہلے ہٹا چکا ہے وہ ہٹا ہی رہے گا۔',
+      'نئی سرگرمیاں وہاں پھر سے محفوظ ہوں گی اور علاقہ کمائیں گی۔ اس زون نے جو علاقہ اور راستے ہٹائے وہ واپس نہیں آئیں گے: زمین واپس جیتنے کے لیے وہاں دوبارہ چلیں۔',
     zoneName: (position: number) => `زون ${String(position)}`,
     radius: (size: string) => `${size} رداس`,
     removeHint: (name: string) => `تصدیق کے بعد رازداری زون ${name} ہٹا دیتا ہے۔`,
@@ -1010,7 +1067,7 @@ export const ur: Strings = {
     addHereHint: 'تصدیق کے بعد نقشے کے بیچ میں رازداری زون بناتا ہے۔',
     addTitle: 'یہ رازداری زون بنائیں؟',
     addBody:
-      'دائرے کے اندر آپ کے محفوظ راستے ہٹا دیے جائیں گے اور وہاں آپ کا علاقہ چھوڑ دیا جائے گا۔ اسے واپس نہیں کیا جا سکتا۔',
+      'دائرے کے اندر آپ کے محفوظ راستے ہٹا دیے جائیں گے اور وہاں آپ کا علاقہ ہمیشہ کے لیے چھوڑ دیا جائے گا۔ بعد میں زون ہٹانے سے یہ واپس نہیں آئے گا۔',
     addConfirm: 'زون بنائیں',
     export: 'میرا ڈیٹا ایکسپورٹ کریں',
     exportHint: 'قبضہ آپ کے بارے میں جو کچھ محفوظ رکھتا ہے اس کی فائل محفوظ کرتا ہے۔',

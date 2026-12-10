@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+
+import type { StatPoint } from './stats';
+import { continuesTrail, trailLines } from './trailJoin';
+
+const t0 = 1_764_500_000_000;
+const metresPerDegLat = 111_195;
+
+const fix = (segment: number, s: number, northM: number): StatPoint => ({
+  segment,
+  tsMs: t0 + s * 1000,
+  lat: 31.5 + northM / metresPerDegLat,
+  lng: 74.3,
+  accuracyM: 5,
+});
+
+describe('continuesTrail', () => {
+  it('runs on within a segment at a plausible speed', () => {
+    expect(continuesTrail(1.5, 1, true, 'walk')).toBe(true);
+    expect(continuesTrail(20, 1, true, 'walk')).toBe(false);
+    expect(continuesTrail(1, 0, true, 'walk')).toBe(false);
+  });
+
+  it('joins a pause or gap only when resumed within 30 m', () => {
+    expect(continuesTrail(30, 300, false, 'walk')).toBe(true);
+    expect(continuesTrail(31, 300, false, 'walk')).toBe(false);
+    expect(continuesTrail(25, 60, true, 'walk')).toBe(true);
+    expect(continuesTrail(100, 60, true, 'walk')).toBe(false);
+    // A short gap is not a break: any plausible step runs on.
+    expect(continuesTrail(14, 10, true, 'walk')).toBe(true);
+  });
+});
+
+describe('trailLines', () => {
+  it('draws one line across a pause resumed close by', () => {
+    const lines = trailLines([fix(0, 0, 0), fix(0, 1, 1.5), fix(1, 300, 10), fix(1, 301, 11.5)]);
+    expect(lines.map((l) => l.length)).toEqual([4]);
+  });
+
+  it('splits where a pause or gap resumed far away', () => {
+    const lines = trailLines([fix(0, 0, 0), fix(0, 1, 1.5), fix(1, 300, 200), fix(1, 301, 201.5)]);
+    expect(lines.map((l) => l.length)).toEqual([2, 2]);
+    const gap = trailLines([fix(0, 0, 0), fix(0, 1, 1.5), fix(0, 60, 80), fix(0, 61, 81.5)]);
+    expect(gap.map((l) => l.length)).toEqual([2, 2]);
+  });
+
+  it('draws nothing for no fixes', () => {
+    expect(trailLines([])).toEqual([]);
+  });
+});

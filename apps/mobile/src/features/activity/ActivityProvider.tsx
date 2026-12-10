@@ -2,11 +2,16 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Alert } from 'react-native';
 
+import { fetchZones } from '@/features/privacy/privacyApi';
 import { pointsForHealth, saveToHealth } from '@/features/sync/healthExport';
 import { useStrings } from '@/i18n';
+import { formatArea } from '@/lib/formatArea';
+import { supabase } from '@/lib/supabase';
 
 import { ActivityContext, type ActivityState, type RecorderPhase } from './activityContext';
 import { isGpsLost } from './gapDetector';
+import { useLiveClaimLand } from './useLiveClaimLand';
+import { onLoopClosed, setLiveClaimZones } from './liveClaim';
 import {
   pauseRecording,
   recoverActivity,
@@ -30,6 +35,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
   // The failed action, not its sentence: the message is looked up in the current language when shown.
   const [failed, setFailed] = useState<keyof typeof t.record.failed | null>(null);
   const trail = useLiveTrail(activity);
+  const [closedLoop, setClosedLoop] = useState<ActivityState['closedLoop']>(null);
 
   const run = async (action: keyof typeof t.record.failed, task: () => Promise<void>) => {
     setBusy(true);
@@ -96,6 +102,37 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
+  // The estimate leaves out the player's own privacy zones: loaded once per recording (none offline: still an estimate).
+  const activityId = activity?.id ?? null;
+  useEffect(() => {
+    if (activityId === null) return;
+    fetchZones(supabase)
+      .then((zones) => {
+        setLiveClaimZones(zones.map((zone) => ({ center: zone.center, radiusM: zone.radiusM })));
+      })
+      .catch((cause: unknown) => {
+        console.warn('Privacy zones for the estimate failed', cause);
+      });
+  }, [activityId]);
+  useLiveClaimLand(activityId);
+
+  // A loop closed with the app open: one haptic, a spoken message and the on-screen one (liveClaim checks the option;
+  // with the app in the background it posts a notification instead).
+  const showLoop = useEffectEvent((areaM2: number) => {
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    AccessibilityInfo.announceForAccessibility(
+      t.record.loopClosedSpoken(formatArea(areaM2, t.units)),
+    );
+    setClosedLoop((prev) => ({ id: (prev?.id ?? 0) + 1, areaM2 }));
+  });
+  useEffect(
+    () =>
+      onLoopClosed((loop) => {
+        showLoop(loop.areaM2);
+      }),
+    [],
+  );
+
   const recording = activity?.status === 'recording';
   const gpsLost =
     phase === 'active' &&
@@ -135,6 +172,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     distanceM,
     elapsedMs,
     claimEstimateM2: trail.claimEstimateM2,
+    closedLoop,
     stationary:
       phase === 'active' &&
       !gpsLost &&

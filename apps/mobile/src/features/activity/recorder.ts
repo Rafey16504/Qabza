@@ -17,6 +17,7 @@ import {
 } from './activityStore';
 import { createExpoLocationEngine } from './engine/expoLocationEngine';
 import { interruptedAt } from './gapDetector';
+import { feedLiveClaim, resetLiveClaim } from './liveClaim';
 import { clearMotion, startMotion, stopMotion, takeMotionSpans } from './motionSensor';
 import type { LocalActivity } from './types';
 
@@ -28,6 +29,8 @@ const runtimeId = randomUUID();
 
 export const recorderEngine = createExpoLocationEngine(async (points) => {
   const stored = await appendPoints(await getActivityDb(), points, runtimeId);
+  // The estimate (and its loop alerts) follows the stored fixes, with the screen off too.
+  if (stored > 0) void feedLiveClaim();
   // Fixes with nothing recording mean the engine outlived its activity (crash between steps): stop it.
   if (stored === 0 && points.length > 0) {
     const db = await getActivityDb();
@@ -121,7 +124,10 @@ export async function recoverActivity(): Promise<Recovery> {
     { runStartedAtMs: activity.runStartedAtMs, ...handover },
     Date.now(),
   );
-  if (running && stoppedAtMs === null) return { kind: 'running', activity };
+  if (running && stoppedAtMs === null) {
+    recorderEngine.showNotice();
+    return { kind: 'running', activity };
+  }
 
   // Interrupted: stop the engine (expo may have restarted it at launch), drop what it wrote before the player chose
   // to resume, and bank time only up to the last fix before the silence.
@@ -137,12 +143,18 @@ export async function recoverActivity(): Promise<Recovery> {
   return { kind: 'interrupted', activity: await mustGet(activity.id) };
 }
 
+/** Whether an activity is recording or paused on this phone (signing out would discard it). */
+export async function hasUnfinishedActivity(): Promise<boolean> {
+  return (await getUnfinishedActivity(await getActivityDb())) !== null;
+}
+
 /** Sign out / account deletion: stop recording and delete every local trail. */
 export async function discardLocalActivities(): Promise<void> {
   await recorderEngine.stop();
   await stopMotion();
   await clearMotion();
   await clearLocalActivities(await getActivityDb());
+  resetLiveClaim();
 }
 
 async function mustGet(id: string): Promise<LocalActivity> {

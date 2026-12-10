@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { fetchNotificationSettings, type NotificationSettings } from './notificationsApi';
 import { applyNotificationSettings, type ApplyResult } from './pushRegistration';
 
-export type SettingsNotice = Exclude<ApplyResult, 'on' | 'off'> | 'saveFailed' | null;
+export type SettingsNotice = Exclude<ApplyResult, 'on' | 'off' | 'kept'> | 'saveFailed' | null;
 
 const logLoadError = (error: unknown) => {
   logCode('Notification settings load failed', error);
@@ -32,11 +32,14 @@ export function useNotificationSettings() {
       const next = { ...settings, [key]: value };
       setChosen(next);
       setSaving(true);
-      setNotice(null);
-      applyNotificationSettings(supabase, next, channels)
+      applyNotificationSettings(supabase, next, settings, channels)
         .then(
           (result) => {
-            setNotice(result === 'blocked' || result === 'unavailable' ? result : null);
+            // Turning a type off ('kept') leaves a standing "blocked" / "unavailable" line as it was.
+            if (result === 'blocked' || result === 'unavailable') setNotice(result);
+            else if (result === 'kept')
+              setNotice((shown) => (shown === 'saveFailed' ? null : shown));
+            else setNotice(null);
             refresh();
           },
           (error: unknown) => {

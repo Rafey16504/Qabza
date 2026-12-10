@@ -1,13 +1,15 @@
 import { useEffect, useRef } from 'react';
 
-import { useStrings } from '@/i18n';
+import { useStrings, type Strings } from '@/i18n';
 
 import type { RecorderPhase } from './activityContext';
+import { updateRecordingNotice } from './engine/recordingNotice';
 import { liveActivity } from './liveActivity';
 import {
   liveActivityContent,
   liveActivityLabels,
   liveActivityNeedsUpdate,
+  recordingNoticeText,
   showsLiveActivity,
   type LiveActivityContent,
 } from './liveActivityContent';
@@ -19,10 +21,28 @@ interface Sent {
   atMs: number;
 }
 
+/** Android: the notification's stats while recording (throttled like the Live Activity); returns what was sent. */
+function sendNoticeStats(
+  previous: Sent | null,
+  input: Parameters<typeof useLiveActivity>[0],
+  t: Strings,
+): Sent | null {
+  const { phase, activity } = input;
+  if (phase !== 'active' || activity?.status !== 'recording') return null;
+  const nowMs = Date.now();
+  const content = liveActivityContent({ ...input, activity }, t);
+  if (previous?.activityId === activity.id && !liveActivityNeedsUpdate(previous, content, nowMs)) {
+    return previous;
+  }
+  updateRecordingNotice(recordingNoticeText(content, t));
+  return { activityId: activity.id, content, atMs: nowMs };
+}
+
 /**
  * Keeps the iOS Live Activity in step with the recorder: started with the activity, updated as it records (the app
  * runs in the background while recording, so this keeps going on the Lock Screen), ended once it's saved or gone. A
- * leftover from a killed app is ended once recovery finds nothing unfinished.
+ * leftover from a killed app is ended once recovery finds nothing unfinished. On Android the same content, throttled
+ * the same way, re-words the recording notification (it exists only while recording: pausing stops the service).
  */
 export function useLiveActivity(input: {
   phase: RecorderPhase;
@@ -36,7 +56,15 @@ export function useLiveActivity(input: {
   const { phase, activity, distanceM, elapsedMs, claimEstimateM2 } = input;
 
   useEffect(() => {
-    if (!liveActivity || phase === 'loading') return;
+    if (!liveActivity) {
+      sentRef.current = sendNoticeStats(
+        sentRef.current,
+        { phase, activity, distanceM, elapsedMs, claimEstimateM2 },
+        t,
+      );
+      return;
+    }
+    if (phase === 'loading') return;
     if (!activity || !showsLiveActivity(phase, activity)) {
       if (sentRef.current !== null || liveActivity.isRunning()) {
         sentRef.current = null;

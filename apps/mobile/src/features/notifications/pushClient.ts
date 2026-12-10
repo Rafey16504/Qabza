@@ -3,11 +3,17 @@ import * as Notifications from 'expo-notifications';
 import { z } from 'zod';
 
 import type { Strings } from '@/i18n/strings/en';
+import { env } from '@/lib/env';
 
-import { parsePushData, type PushData } from './pushData';
+import type { LocalNotice } from './localPushes';
+import { pushDeliveryFor, parsePushData, type PushData } from './pushData';
 
 // The only expo-notifications import (ESLint). Permission, Android channels, this build's Expo push token and the
-// tap / arrival listeners. Pushes are sent by the server (migration 19); nothing here schedules local notifications.
+// tap / arrival listeners. Pushes are sent by the server (migration 19); local notifications are the recorder's
+// "loop closed" notice (step 42) and, on iPhone builds without APNs, the bell's rows (step 53).
+
+/** 'remote': the server pushes through Expo. 'local': this iPhone build can't get pushes and shows them itself. */
+export const pushDelivery = pushDeliveryFor(process.env.EXPO_OS, env.EXPO_PUBLIC_IOS_PUSH);
 
 // app.config.ts puts the EAS project id here; the token is tied to it.
 const projectIdSchema = z.object({ eas: z.object({ projectId: z.string() }) });
@@ -89,4 +95,41 @@ export function onPushReceived(listener: () => void): () => void {
   return () => {
     subscription.remove();
   };
+}
+
+/** A row of the bell shown by the phone itself (iPhone without APNs); its data opens the same screen as a push. */
+export async function showLocalNotice(notice: LocalNotice): Promise<void> {
+  await Notifications.scheduleNotificationAsync({
+    content: { title: notice.title, body: notice.body, data: notice.data, sound: 'default' },
+    trigger: null,
+  });
+}
+
+/** Android channel of the loop notice: it buzzes (the recording notice on `qabza-recording` stays silent). */
+const loopChannelId = 'qabza-loops';
+
+/**
+ * The recorder's "loop closed" notice, shown at once with a vibration. Words and an area only, never a place (it can
+ * show on the lock screen). Skipped without the notification permission (asked in the start flow on Android).
+ */
+export async function showLoopNotice(text: {
+  title: string;
+  body: string;
+  channelName: string;
+}): Promise<void> {
+  if (!(await Notifications.getPermissionsAsync()).granted) return;
+  if (process.env.EXPO_OS === 'android') {
+    await Notifications.setNotificationChannelAsync(loopChannelId, {
+      name: text.channelName,
+      importance: Notifications.AndroidImportance.HIGH,
+      enableVibrate: true,
+      vibrationPattern: [0, 250, 150, 250],
+      sound: null,
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+    });
+  }
+  await Notifications.scheduleNotificationAsync({
+    content: { title: text.title, body: text.body, data: { kind: 'loop_closed' } },
+    trigger: process.env.EXPO_OS === 'android' ? { channelId: loopChannelId } : null,
+  });
 }

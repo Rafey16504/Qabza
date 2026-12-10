@@ -14,6 +14,7 @@ import { useUnreadCount } from '@/features/notifications/useNotifications';
 import { MeButton } from '@/features/progress/MeButton';
 import { TerritoryCard } from '@/features/territory/TerritoryCard';
 import type { Territory } from '@/features/territory/territoryApi';
+import { useOwnCaptures } from '@/features/territory/useOwnCaptures';
 import { useTerritories } from '@/features/territory/useTerritories';
 import { tourSeenKey, tourSeenSchema } from '@/features/tour/tourCards';
 import { useStrings } from '@/i18n';
@@ -63,12 +64,14 @@ export function MapScreen() {
   const { stats, refresh: refreshStats } = useProfileStats();
   const unread = useUnreadCount();
 
-  // The area held changes with every capture: refresh it whenever the map comes back into view.
+  // The area held changes with every capture: refresh it when the map comes back into view and when a capture finishes
+  // (returning from the recorder comes before the worker's result).
   useFocusEffect(
     useCallback(() => {
       refreshStats();
     }, [refreshStats]),
   );
+  useOwnCaptures(refreshStats);
 
   // Once per launch: an activity the recorder found running (or left unfinished) opens the recorder.
   const launchCheckedRef = useRef(false);

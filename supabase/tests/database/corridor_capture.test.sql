@@ -30,8 +30,8 @@ select ok(
 );
 select is(
   (select array_agg(corridor_half_width_m || '/' || max_gap_s order by activity_type) from private.capture_config),
-  array['10/15', '10/15', '10/15'],
-  'every activity type has a 10 m half width and a 15 s gap limit'
+  array['5.5/15', '5.5/15', '5.5/15', '5.5/15'],
+  'every activity type has a 5.5 m half width (step 54) and a 15 s gap limit'
 );
 
 insert into auth.users (id, email)
@@ -123,15 +123,14 @@ insert into results select 'line', * from private.capture_activity((select id fr
 
 select cmp_ok(
   abs(extensions.st_area(private.trail_corridor((select id from acts where name = 'line'))::extensions.geography)
-      - (extensions.st_length(a.trail) * 20 + pi() * 100))
-    / (extensions.st_length(a.trail) * 20)::double precision,
+      - (extensions.st_length(a.trail) * 11 + pi() * 5.5 ^ 2))
+    / (extensions.st_length(a.trail) * 11)::double precision,
   '<', 0.01::double precision,
-  'straight-line corridor area ≈ length × 20 m (+ round ends)'
+  'straight-line corridor area ≈ length × 11 m (+ round ends)'
 ) from public.activities a where a.id = (select id from acts where name = 'line');
-select cmp_ok(
-  abs(r.captured * 100.0 - extensions.st_length(a.trail) * 20) / (extensions.st_length(a.trail) * 20),
-  '<', 0.06::double precision,
-  'captured cells × 100 m² ≈ length × 20 m'
+select ok(
+  r.captured * 100.0 between extensions.st_length(a.trail) * 10 and extensions.st_length(a.trail) * 20 + 400,
+  'an east-west line (along a grid row) claims one or two whole rows of cells: never a broken line'
 ) from results r, public.activities a where r.name = 'line' and a.id = (select id from acts where name = 'line');
 select is(
   (select (kept, taken, too_late) from results where name = 'line'),

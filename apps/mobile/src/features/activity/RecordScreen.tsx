@@ -14,23 +14,29 @@ import { useStrings } from '@/i18n';
 import { LocationRationale } from '@/features/map/LocationRationale';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import { RecenterButton } from '@/features/map/RecenterButton';
-import type { MapPlannedRoute } from '@/features/map/types';
+import type { MapPlannedRoute, MapViewport } from '@/features/map/types';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
 import { useFollowedRoute } from '@/features/routes/followedRoute';
+import { territoryConfig } from '@/features/territory/territoryConfig';
+import { useTerritories } from '@/features/territory/useTerritories';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 import { ActivityControls } from './ActivityControls';
 import { useActivity } from './activityContext';
-import { BackgroundRationale } from './BackgroundRationale';
 import { GpsLostBanner } from './GpsLostBanner';
 import { KeepScreenAwake } from './KeepScreenAwake';
-import { MotionRationale } from './MotionRationale';
-import { requestMotionAccess } from './motionSensor';
-import { recorderEngine } from './recorder';
-import { useRecordOptions, writeMotionAsked } from './recordOptions';
+import { PrestartNoticeLine } from './PrestartNoticeLine';
+import { prestartNotice } from './recordingAccess';
+import { useRecordOptions, writeLocationAsked } from './recordOptions';
 import { SaveActivityScreen } from './SaveActivityScreen';
+import { openScreenOffSettings } from './screenOffAccess';
+import { StartRationale } from './StartRationale';
 import { StartCountdown } from './StartCountdown';
+import { LoopClosedChip } from './LoopClosedChip';
 import { StartMovingChip } from './StartMovingChip';
+import { trailLines } from './trailJoin';
+import { useBackgroundAccess } from './useBackgroundAccess';
+import { useRecentLoop } from './useRecentLoop';
 import { useStartFlow } from './useStartFlow';
 
 const edgePt = spacing.lg;
@@ -42,15 +48,17 @@ function closeRecorder() {
 }
 
 /**
- * The full-screen recorder, opened from the map's Start: live map with the trail on top, glanceable stats and big
- * controls below. Start runs location → the one-time background and motion rationales → the optional countdown →
- * recording; the save screen replaces it. Done on the summary closes it.
+ * The full-screen recorder, opened from the map's Start: live map with territory under the trail (step 46: choose
+ * new land or someone else's), glanceable stats and big controls below. Start runs location → the one-time
+ * background, notification and motion rationales (each asked once; a quiet line over Start after that) → the optional
+ * countdown → recording; the save screen replaces it. Done on the summary closes it.
  */
 export function RecordScreen() {
   const styles = useStyles();
   const { colors } = useTheme();
   const t = useStrings();
   const recorder = useActivity();
+  const recentLoop = useRecentLoop(recorder.closedLoop);
   const [barHeight, setBarHeight] = useState(0);
   const { access, request, openSettings } = useLocationAccess();
   const [following, setFollowing] = useState(true);
@@ -63,6 +71,11 @@ export function RecordScreen() {
     [followed],
   );
   const located = access === 'granted';
+  const screenOff = useBackgroundAccess();
+  const notice = prestartNotice({ location: access, ...screenOff });
+  const [viewport, setViewport] = useState<MapViewport | null>(null);
+  // A wider fetch than the map's view: a camera following the player refetches every few hundred metres, not 100.
+  const { territories } = useTerritories(viewport, territoryConfig.recordPrefetchShare);
   const { pending, asking, setAsking, begin, cancel, continueStart } = useStartFlow(
     options.countdown,
     (type) => void recorder.start(type),
@@ -85,50 +98,40 @@ export function RecordScreen() {
     [],
   );
 
+  // Asked before: the line over Start says why, and Start (or recentre) takes its action instead of the full screen.
+  const fixLocation = () => void (access === 'blocked' ? openSettings() : request());
+  const askLocation = () => {
+    if (screenOff.locationAsked) fixLocation();
+    else setShowLocationRationale(true);
+  };
+  const fixAccess = () => {
+    if (notice === 'backgroundOff') {
+      void openScreenOffSettings(screenOff.background).finally(screenOff.refresh);
+    } else fixLocation();
+  };
   const onStart = (type: ActivityType) => {
-    if (!located) {
-      setShowLocationRationale(true);
-      return;
-    }
-    void continueStart(type, 'location');
+    if (located) void continueStart(type, 'location');
+    else askLocation();
+  };
+  const answerLocation = (then: () => void) => {
+    void writeLocationAsked().finally(() => {
+      screenOff.refresh();
+      then();
+    });
   };
 
   if (recorder.phase === 'reviewing') return <SaveActivityScreen />;
 
-  if (pending?.step === 'background') {
+  if (pending && pending.step !== 'countdown') {
     return (
-      <BackgroundRationale
+      <StartRationale
+        step={pending.step}
+        type={pending.type}
         busy={asking}
-        onContinue={() => {
-          setAsking(true);
-          void recorderEngine
-            .requestBackgroundAccess()
-            .catch(() => 'denied' as const)
-            .finally(() => {
-              setAsking(false);
-              void continueStart(pending.type, 'background');
-            });
-        }}
-        onNotNow={() => void continueStart(pending.type, 'background')}
-      />
-    );
-  }
-
-  if (pending?.step === 'motion') {
-    return (
-      <MotionRationale
-        busy={asking}
-        onContinue={() => {
-          setAsking(true);
-          void writeMotionAsked()
-            .then(requestMotionAccess)
-            .finally(() => {
-              setAsking(false);
-              void continueStart(pending.type, 'motion');
-            });
-        }}
-        onNotNow={() => {
-          void writeMotionAsked().finally(() => void continueStart(pending.type, 'motion'));
+        setBusy={setAsking}
+        onDone={(type, after) => {
+          screenOff.refresh();
+          void continueStart(type, after);
         }}
       />
     );
@@ -138,20 +141,28 @@ export function RecordScreen() {
     return (
       <LocationRationale
         blocked={access === 'blocked'}
-        onAllow={() => void request()}
-        onOpenSettings={() => void openSettings()}
+        onAllow={() => {
+          answerLocation(() => void request());
+        }}
+        onOpenSettings={() => {
+          answerLocation(() => void openSettings());
+        }}
         onNotNow={() => {
-          setShowLocationRationale(false);
+          answerLocation(() => {
+            setShowLocationRationale(false);
+          });
         }}
       />
     );
   }
 
-  const trail = recorder.points.map((p) => ({ latitude: p.lat, longitude: p.lng }));
+  const trail = trailLines(recorder.points);
   const recording = recorder.phase === 'active' && recorder.activity?.status === 'recording';
   const idle = recorder.phase === 'idle' || recorder.phase === 'loading';
   const banner = recorder.gpsLost ? (
     <GpsLostBanner />
+  ) : recentLoop ? (
+    <LoopClosedChip key={recentLoop.id} areaM2={recentLoop.areaM2} />
   ) : recorder.stationary ? (
     <StartMovingChip />
   ) : undefined;
@@ -167,6 +178,8 @@ export function RecordScreen() {
           bottomInset={mapPanelOverlapPt}
           trail={trail}
           plannedRoutes={planned}
+          territories={territories}
+          onViewportChange={setViewport}
         />
         <View
           style={styles.top}
@@ -208,13 +221,16 @@ export function RecordScreen() {
             active={located && following}
             onPress={() => {
               if (located) setFollowing(true);
-              else setShowLocationRationale(true);
+              else askLocation();
             }}
           />
         </View>
       </View>
       <MapPanel>
-        <ActivityControls onStart={onStart} />
+        <ActivityControls
+          onStart={onStart}
+          prestartNotice={notice && <PrestartNoticeLine notice={notice} onAction={fixAccess} />}
+        />
       </MapPanel>
       {pending?.step === 'countdown' && (
         <StartCountdown

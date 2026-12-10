@@ -45,7 +45,7 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'qabza',
   owner: 'abdulrafey16504',
   scheme: 'qabza',
-  version: '1.3.1',
+  version: '1.6.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   // Dark + light, following the system setting (DESIGN.md §1).
@@ -119,6 +119,8 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
       'expo-notifications',
       { icon: './assets/images/android-icon-monochrome.png', color: brand.magenta },
     ],
+    // iPhone builds without APNs check the bell in iOS background refresh (step 53); registered only in that mode.
+    'expo-background-task',
     // English + Urdu (step 18). RTL stays supported; the app sets the direction itself from the chosen language
     // (I18nManager.forceRTL + reload), and supportedLocales lets iOS treat Urdu as a language the app has.
     ['expo-localization', { supportsRTL: true, supportedLocales: ['en', 'ur'] }],

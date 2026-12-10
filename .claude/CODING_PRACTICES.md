@@ -109,8 +109,16 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   Log error codes only, never payloads.
 - **The grid is 10 m squares in EPSG:6933** (`private.grid_srid()` / `grid_cell_size_m()`), keyed by integer
   `(cx, cy)`; a cell is covered when its centre is inside the area. Turn any area into cells with
-  `private.area_cells`, and change ownership only through `private.capture_activity` (corridor + loops, one cell set per
-  activity), which applies one function per contest rule: `claim_unclaimed_cells`, `keep_own_cells`, `contest_cells`.
+  `private.area_cells`, and change ownership only through `private.capture_activity` (one cell set per activity, its area
+  from `private.capture_area`: loops without an outer strip + the corridor (5.5 m half-width) of trail farther than
+  half the loop closing distance from any loop, tail ends linked to the loop; + what the trail encloses with the
+  player's own land, `private.land_enclosure`; zones cut after), which applies one function per contest rule: `claim_unclaimed_cells`, `keep_own_cells`, `contest_cells`.
+  A pause or gap joins only through `private.clean_trail` (resumed within `pause_join_distance_m`, nothing dropped as
+  cheating between; upload records dropped runs in `activities.trail_cuts_ms`); the phone mirrors it in `trailJoin.ts`.
+  One too-fast fix is dropped (not split on) when the next fix is a plausible step from the one before (`hops` in
+  `clean_trail`; the phone holds the fix one fix in `claimEstimate.ts`).
+  After joins, `clean_trail` drops standing jitter (`private.jitter_kept`) and returns nothing under
+  `min_capture_distance_m`; `claimEstimate.ts` mirrors both (`recorderConfig.jitter*RadiusM`, `minClaimDistanceM`).
   A cell's claim is `(captured_at, activity_id)` and the newer claim always wins (`private.claim_is_newer`), so results
   don't depend on processing order; re-runs keep an activity's recorded outcomes.
 - **Capture runs only in the worker** (`private.run_capture_worker`, pg_cron): uploads enqueue a `private.capture_jobs`
@@ -119,113 +127,20 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   Realtime). Re-run an activity with `private.requeue_capture(id)`; no cap on loop size or capture time.
 - **Territory shapes are derived, never edited**: `private.territories` (per 1 km tile + owner) is rebuilt from cells only
   by `private.rebuild_territory_tiles`, which `capture_activity` calls for every tile within `margin_m` of a changed cell
-  (all owners there, so losers shrink too). Tiles must nest in the worker's lock regions. Clients read shapes only through
+  (all owners there, so losers shrink too), shaping a tile's owners together so neighbours never overlap (a closing
+  never adds others' cells or space another closing reaches). Tiles must nest in the worker's lock regions. Clients read shapes only through
   `public.territories_in_view` (shapes, name, total area; bounded viewport and owner count).
 - **Map viewport changes come from `onCameraChanged` + a settle timer**, not `onMapIdle` (the pulsing puck keeps the map
   from ever going idle). Mine (magenta, solid) vs others (turquoise, dashed) differ by outline pattern too, never colour alone.
   The basemap is our `qabzaNightStyle` / `qabzaDayStyle` (`qabzaMapStyle.ts`, style JSON in the repo, picked by
   scheme); app layers go under `firstLabelLayerId`. A `ShapeSource` with `onPress` swallows taps on its shapes (the
   map's `onPress` never fires), so a source listens only when its screen passes a handler for it.
-- **The player's own history reads through invoker RPCs** (`public.my_activities` keyset-paged, `my_activity`,
-  `my_stats`): RLS decides the rows, the stored simplified `route` goes out as GeoJSON (no fix times; null when zones hid
-  it all), area held = own cells × cell area. Times shown are the stored `moving_s` (each segment's first to last fix),
-  never wall-clock including pauses. History never reads the raw `trail` (it is deleted after 30 days).
-- **Anti-cheat drops and flags, never silently punishes**: the phone sends each fix's OS `mocked` flag and
-  `insert_activity` drops mocked fixes (splitting the trail there); `private.trail_motion` (vehicle speed, impossible
-  acceleration, tuned in `capture_config`) runs in `prepare_activity` (flags, from the full trail) and in `clean_trail`
-  (drops). Reasons live in `activities.flags` (copied to `capture_results.flags`) and every flag has a player-facing
-  sentence in `features/activity/activityFlags.ts`. A new check adds an `activity_flag` value and its sentence.
-- **Motion hints are hints** (`motionHints.ts`): the phone's motion samples (`modules/qabza-motion`) stay on the phone;
-  only a per-segment `foot | cycling | vehicle` goes with the upload. Only a confident (`motionMinConfidence`), sustained
-  (`motionMinVehicleSpanMs`) vehicle stretch becomes its own segment, which the server drops and flags `phone_vehicle`.
-  No permission or no module = no hints, never a failed recording.
-- **Activities stay write-protected**: clients have no update grant on `activities`; a player edit is a validated
-  owner-only RPC (`rename_activity`, `dismiss_inbox`: definer in `private`, acting on `auth.uid()` rows only). The inbox
-  reason comes from the server (`private.inbox_reason`, enum `public.inbox_reason`); each value has a sentence in
-  `t.inbox.reasons` (flagged rows show their flag sentences). "Earned" = new + taken + own cells kept. Dismiss sends the
-  ids on screen, never "all" blindly. Filters on `my_activities` are optional args; keyset paging stays the cursor.
-- **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save or
-  Resume; nothing uploads before Save. The live big number is the local claim estimate (`claimEstimate.ts`), always
-  labelled and spoken as an estimate.
-- **Planned routes** (`features/routes`, `public.routes`): owner-only, written only through `save_route` /
-  `rename_route` (definer in `private`, `auth.uid()` rows), deleted by RLS; `prepare_route` cuts zones at insert and a
-  `privacy_zones` trigger cuts saved routes. Corridor + loop maths live once in `private.line_corridor` / `line_loops`
-  (capture and `project_route_capture` both call them). Snapping goes through `RoutingProvider` (`routing.ts`); only
-  `mapboxDirections.ts` calls the Directions API. The followed route lives on the phone (`qabza.followRoute`) and is
-  cleared on sign out. Auto-built loops (`autoLoop.ts`, pure, injected `path` / `project`) route a few candidates through
-  `RoutingProvider.path` (tuning in `autoLoopConfig`) and score only those with `project_route_capture`: never dozens.
-- **Progress is derived, never stored per player** (except the area-held peak, `private.area_held_bests`, kept by a
-  `capture_results` trigger): XP, levels, streaks, bests and challenges are computed by `private.my_progress` from
-  activities + capture results, tuned in `private.progress_config`; flagged or failed activities earn no XP and no
-  bests. Rivals come only from `private.activity_captures.from_owner_id` (set for `taken` cells) and go out as names +
-  area, never cells, places or times. The app shows server numbers (`streak_bonus_pct` too), never recomputes them.
-- **Social** (`features/social`, migration 16): friendships are written only by `request_friend` / `accept_friend`
-  (definer in `private`, `auth.uid()` rows) and deleted by RLS; players are found only by invite code, never by name.
-  Leaderboards come only from `public.leaderboard` / `leaderboard_regions` (definer behind invoker): names, picture
-  paths and areas, never ids, cells, places of activity or times. Boards: `week` / `season` (land gained, finished +
-  unflagged, since Monday / the 1st in `social_config.week_time_zone`) and `held` (`private.held_cells`). Places are cell boxes in
-  `private.regions` (names in both languages come from the server). Other players' pictures go through one batched
-  `avatarUrls` call per list.
-- **Feed** (`features/social`, migration 20): read only through `public.feed` (definer in `private` behind invoker):
-  finished, unflagged activities of the caller + friends, and under `everyone` players whose `feed_settings.public` is
-  on (written only by `set_feed_public`, off until they choose). A row carries name, picture path, type, activity name,
-  day, distance, moving time and land claimed only: never a route, place, cell, exact time, note or id (`entry_key` is
-  a hash). Offset paging capped by `private.feed_config` (`max_offset`, a time cursor would leak times); search matches
-  names only within rows the caller may already see, so it never finds new players.
-- **Seasons, competitions, badges, skins** (`features/seasons`, migration 17): non-cash only. Every board of "land
-  gained" reads `private.gained_cells(from, to, box)` (week / season / competitions / results); `board_cells` picks the
-  board. Finished seasons and city weeks are written once by `private.finalize_contests` (cron, after `results_grace`)
-  into `season_results` / `competition_results`; nothing else writes them. Badges are derived by `private.my_badges`
-  (milestones) + those results; each badge id has a name and a `badgeHow` in the strings and a `badgeMeasure`. Skins
-  are written only by `set_territory_skin` (refuses locked ones); a new skin = a `private.skins` row, a pattern in
-  `scripts/skin_patterns.py`, `skinIds` + `skinTiles`, and a name. Patterns draw under the territory outlines.
-- **Watch imports** (`features/sync`, migrations 18, 22–23): only `healthConnect.ts` imports `react-native-health-connect`
-  and only `healthKit.ts` imports `@kingstinct/react-native-healthkit` (ESLint); everything else uses `workoutSource`
-  (`workoutSync.ts`: this phone's store) and per-source settings / strings (`t.sync.stores[source]`). HealthKit is
-  read-only (no write string, no background delivery); Apple Watch sources map to `com.apple.health` (`healthKitAppId`). Imports upload through
-  `upload_activity` with `source` + `source_app`; the server refuses apps off `private.trusted_import_apps` (22023) and
-  overlaps with the player's activities (23P01). Never read a source the player hasn't turned on (`qabza.workoutSync`),
-  only workouts that start after `enabledAtMs`. The phone's `workout_imports` log holds times and app ids, never
-  routes; skipped workouts show in the inbox with a `t.sync.skipReasons` sentence. A new skip reason adds a sentence.
-  Health Connect's privacy-policy link opens `/legal/privacy` (`modules/qabza-health-intent` rewrites its intents).
-  The manifest declares `READ_EXERCISE_ROUTES` + `READ_EXERCISE_ROUTE` (never requested up front): without them Health
-  Connect refuses every per-workout route prompt unseen. Paged reads stop on a missing, empty or null `pageToken`.
-- **Apple Health write** (step 29b, iOS, opt-in): only finished Qabza recordings, written once at Save
-  (`healthExport.ts`, points read before the save so the upload can't delete them) through `healthKitWriter`;
-  `canWriteToHealth` refuses anything but `origin: 'recorder'` and imports skip Qabza's own bundle id (`isQabzaWorkout`),
-  so nothing loops. A failed write is logged, never fails the save.
-- **Live Activity** (step 29b, iOS): the SwiftUI widget lives in `targets/live-activity` (added at prebuild by
-  `@bacons/apple-targets`, no entitlements, no App Group: a free Apple ID can sign it); only `features/activity/liveActivity.ts`
-  calls `modules/qabza-live-activity`, driven by `useLiveActivity` in ActivityProvider. `QabzaRecordingAttributes.swift`
-  exists twice (module + target) and a test keeps them equal. Content is formatted words and numbers only (never a
-  place), the estimate always labelled; the clock counts natively (`timerStart`), other updates ≥ `liveActivityMinUpdateMs`
-  apart. Strings come from `en.ts` through the attributes; Swift holds no UI text.
-- **Notifications** (`features/notifications`, migration 19): rows in `public.notifications` are written only by the server
-  (capture trigger, `check_progress`), read through `my_notifications` (definer: the taker's name, never their activity,
-  cells or places), marked read with the ids on screen. Pushes are opt-in per type (`notification_settings`, written by
-  `set_notification_settings`); the app asks the system only after the player turns a type on. Only `pushClient.ts`
-  imports expo-notifications (ESLint). Push text is built in SQL (`due_pushes`), English, never with a location; data
-  carries the kind and, for capture ready, the player's own activity id. Batching, quiet hours and retention live in
-  `private.notification_config`. Sign out calls `forgetPushToken` first; a new kind adds an enum value, a row text, a
-  push text and a target in `pushData.ts`.
-- **iOS entitlements**: only what a feature needs. Expo adds Sign in with Apple whenever expo-apple-authentication is
-  installed, so `plugins/withoutAppleSignIn.ts` removes it unless `EXPO_PUBLIC_APPLE_SIGN_IN=on`; the `ios-unsigned`
-  workflow also strips push (and HealthKit on request) for free Apple ID / xtool installs. Every purpose string says why.
-- **Sign-in providers** (step 27): Google and Apple go through `signInWithIdToken` in `features/auth/api.ts`; only
-  `googleAuth.ts` / `appleAuth.ts` import their SDKs (ESLint). Apple uses a SHA-256 nonce; Google can't (Skip nonce
-  check on the provider). Each button shows only when its env is set (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`,
-  `EXPO_PUBLIC_APPLE_SIGN_IN=on`, iOS); every provider lands in the same onboarding (display name) via SessionGate. An
-  iOS build without `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (xtool installs) signs in to Google through Supabase's page in the
-  auth sheet (`googleBrowserAuth.ts`, PKCE, redirect `qabza://auth-callback`, which must be in Supabase's Redirect URLs).
-- **Crash reports** go only through `lib/telemetry.ts` (Sentry, ESLint-enforced): off in dev and without a DSN; no PII,
-  screenshots, view trees, console breadcrumbs, request bodies or traces; every event and breadcrumb passes
-  `telemetryScrub.ts` (coordinates, fractional numbers, URL queries). `logCode` adds a code-only breadcrumb. New data
-  sent to Sentry needs the same review.
-- **The profile picture** is `avatars/<uid>/avatar.jpg` (private bucket, JPEG ≤ 512 KB, Storage RLS on that exact
-  path), resized to 512 px on the phone (`pickAvatar`). Storage files don't cascade: `deleteAccount` removes it
-  through the Storage API before `delete_account`, and stops if that fails.
+- **Feature-specific rules** (history, anti-cheat, motion hints, inbox, recording notice + UI, routes, progress,
+  social, feed, seasons, watch imports, Apple Health, Live Activity, notifications, iOS entitlements, sign-in,
+  crash reports, profile picture) live in `.claude/FEATURE_RULES.md`: read its section before touching that feature.
 - Each Realtime watcher gets its own channel topic (supabase-js reuses a subscribed channel for the same topic and
-  throws on new callbacks).
+  throws on new callbacks). A watcher that lives as long as a screen survives a dropped connection: reopen it with
+  backoff (`territory/keepWatching.ts`) or poll instead (`useCaptureResult`); a failed channel never comes back alone.
 - Test capture logic with fixed GPX/coordinate fixtures (straight line, closed loop, figure-eight, drift, teleport,
   two players on opposite sides of a building).
 
@@ -262,7 +177,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   only through `@/lib/env` (Zod-validated; add each new `EXPO_PUBLIC_*` name there by its literal name).
 - Device-only preferences live in AsyncStorage under a `qabza.*` key, parsed with Zod with defaults, through
   `lib/preferences.ts` (`readPreference` / `writePreference`): `qabza.language`, `qabza.tourSeen`,
-  `qabza.recordOptions`, `qabza.followRoute`, `qabza.workoutSync` (+ `saveToHealth`), `qabza.pushToken`.
+  `qabza.recordOptions`, `qabza.followRoute`, `qabza.workoutSync` (+ `saveToHealth`), `qabza.pushToken`,
+  `qabza.localPushes`, `qabza.motionAsked`, `qabza.notificationsAsked`, `qabza.backgroundAsked`, `qabza.locationAsked`.
 - Server data loaded on focus goes through `lib/useRemote` (newest answer only, null while a new `load` runs).
 
 ## Accessibility (WCAG 2.1 AA)
@@ -290,4 +206,4 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 
 ---
 
-**Last Updated**: 2026-12-06
+**Last Updated**: 2026-12-10

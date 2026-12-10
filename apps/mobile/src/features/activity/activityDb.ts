@@ -80,7 +80,40 @@ const migrations: string[] = [
    drop table workout_imports;
    alter table workout_imports_new rename to workout_imports;
    create index workout_imports_state on workout_imports (state, dismissed);`,
+  // 7: the hybrid type (step 47). The check is copied with the table; foreign keys are off around it (see
+  // tableCopies), else dropping the old table would cascade-delete every stored fix.
+  `create table activities_new (
+     id text primary key not null,
+     type text not null check (type in ('walk', 'run', 'hybrid', 'cycle')),
+     status text not null check (status in ('recording', 'paused', 'finished')),
+     started_at_ms integer not null,
+     ended_at_ms integer,
+     active_ms integer not null default 0,
+     run_started_at_ms integer,
+     segment integer not null default 0,
+     upload_state text not null default 'none'
+       check (upload_state in ('none', 'queued', 'uploaded', 'rejected')),
+     upload_attempts integer not null default 0,
+     next_upload_at_ms integer,
+     server_id text,
+     name text,
+     note text,
+     motion_json text
+   );
+   insert into activities_new (id, type, status, started_at_ms, ended_at_ms, active_ms, run_started_at_ms, segment,
+     upload_state, upload_attempts, next_upload_at_ms, server_id, name, note, motion_json)
+   select id, type, status, started_at_ms, ended_at_ms, active_ms, run_started_at_ms, segment,
+     upload_state, upload_attempts, next_upload_at_ms, server_id, name, note, motion_json
+     from activities;
+   drop table activities;
+   alter table activities_new rename to activities;
+   create index activities_status on activities (status);
+   create index activities_upload on activities (upload_state, next_upload_at_ms);`,
 ];
+
+/** Migrations that copy a table other tables reference: they run with foreign keys off (SQLite only switches them
+ * outside a transaction) and fail if a reference is left broken. Indexes into `migrations`. */
+const tableCopies: ReadonlySet<number> = new Set([6]);
 
 async function migrate(db: SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('pragma user_version');
@@ -88,10 +121,20 @@ async function migrate(db: SQLiteDatabase): Promise<void> {
   for (let version = from; version < migrations.length; version++) {
     const sql = migrations[version];
     if (sql === undefined) break;
-    await db.withTransactionAsync(async () => {
-      await db.execAsync(sql);
-      await db.execAsync(`pragma user_version = ${String(version + 1)}`);
-    });
+    const copiesTable = tableCopies.has(version);
+    if (copiesTable) await db.execAsync('pragma foreign_keys = off');
+    try {
+      await db.withTransactionAsync(async () => {
+        await db.execAsync(sql);
+        if (copiesTable) {
+          const broken = await db.getAllAsync('pragma foreign_key_check');
+          if (broken.length > 0) throw new Error('activity db migration left broken references');
+        }
+        await db.execAsync(`pragma user_version = ${String(version + 1)}`);
+      });
+    } finally {
+      if (copiesTable) await db.execAsync('pragma foreign_keys = on');
+    }
   }
 }
 

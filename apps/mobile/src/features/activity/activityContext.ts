@@ -22,8 +22,10 @@ export interface ActivityState {
   points: StoredPoint[];
   distanceM: number;
   elapsedMs: number;
-  /** Local corridor estimate of what the trail could claim; the server decides. */
+  /** Local estimate of what the trail could claim (corridor + loops); the server decides. */
   claimEstimateM2: number;
+  /** The last loop closed while the app was open (`id` grows per loop), for the on-screen message. */
+  closedLoop: { id: number; areaM2: number } | null;
   /** Recording but not moving: shows the "Start moving" chip. */
   stationary: boolean;
   gpsLost: boolean;

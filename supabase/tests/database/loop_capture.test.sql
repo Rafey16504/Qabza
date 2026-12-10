@@ -1,17 +1,21 @@
--- Loop (enclosed area) capture (private.trail_loops, private.capture_activity) on synthetic fixtures around Lahore.
+-- Loop (enclosed area) capture (private.trail_loops, private.capture_area, private.capture_activity) on synthetic
+-- fixtures around Lahore. Step 41: a loop earns its enclosed area without the corridor's outer strip; tails keep theirs.
 begin;
-select plan(21);
+select plan(27);
 
 -- Shape and privileges -----------------------------------------------------------------------------------------
 select is(
   (select array_agg(loop_close_distance_m || '/' || min_loop_area_m2 order by activity_type) from private.capture_config),
-  array['20/0', '20/0', '20/0'],
+  array['20/0', '20/0', '20/0', '20/0'],
   'every activity type closes loops within 20 m, with no minimum loop area'
 );
 select ok(
   not has_function_privilege('authenticated', 'private.trail_loops(uuid)', 'execute')
     and not has_function_privilege('authenticated', 'private.capture_activity(uuid)', 'execute')
-    and not has_function_privilege('anon', 'private.capture_activity(uuid)', 'execute'),
+    and not has_function_privilege('anon', 'private.capture_activity(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'private.trail_capture(uuid)', 'execute')
+    and not has_function_privilege('authenticated',
+      'private.capture_area(extensions.geometry, extensions.geometry, double precision, double precision)', 'execute'),
   'clients cannot run loop capture'
 );
 select ok(
@@ -143,8 +147,13 @@ select cmp_ok(
 select ok(pg_temp.covers(pg_temp.id('loop'), pg_temp.at(31.6, 74.3, 100, 100)), 'the middle of a loop is captured');
 select cmp_ok(
   -- Cells are counted by centre on a grid aligned with this square's sides, so each edge can be up to half a cell off.
-  abs((select captured from results where name = 'loop') * 100.0 - 218.8 ^ 2) / 218.8 ^ 2, '<', 0.05,
-  'captured cells cover the loop plus the outer half of its corridor'
+  abs((select captured from results where name = 'loop') * 100.0 - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.05,
+  'captured cells cover the loop and no strip outside it'
+);
+select ok(
+  not pg_temp.covers(pg_temp.id('loop'), pg_temp.at(31.6, 74.3, 100, -8))
+    and not pg_temp.covers(pg_temp.id('loop'), pg_temp.at(31.6, 74.3, 207, 100)),
+  'ground 8 m outside the loop''s edge is not captured (the corridor used to reach 10 m out)'
 );
 
 -- Idempotency.
@@ -223,8 +232,10 @@ select ok(
   'a route that ends 30 m from its start encloses nothing'
 );
 
--- Tiny loop: a 14 m square sits inside its own corridor, so it earns the same cells with no loop area ---------------
+-- Tiny loop: a 14 m square (walked twice, to pass the 50 m minimum) sits inside its own corridor, so it earns the
+-- same cells with no loop area ---------------
 select pg_temp.track('tiny', 31.64, 74.3, 90, 1);
+select pg_temp.square('tiny', 10, 0);
 select pg_temp.square('tiny', 10, 0);
 insert into acts select 'tiny', pg_temp.store('tiny');
 select private.capture_activity(pg_temp.id('tiny'));
@@ -245,14 +256,64 @@ select ok(
     and not pg_temp.covers(pg_temp.id('tail'), pg_temp.at(31.65, 74.3, 75, 40)),
   'the tail keeps its corridor and nothing beside it'
 );
+select ok(
+  (select bool_and(pg_temp.covers(pg_temp.id('tail'), pg_temp.at(31.65, 74.3, x, 0))) from unnest(array[75, 120, 140, 150]) x)
+    and not pg_temp.covers(pg_temp.id('tail'), pg_temp.at(31.65, 74.3, 250, -8)),
+  'the tail''s corridor runs all the way to the loop (step 54), the loop''s edge earns only inwards'
+);
 
--- A loop never spans a pause: the last side is a new segment -------------------------------------------------------
+-- A pause resumed in place no longer breaks a loop (step 40): the last side is a new segment ----------------------
 select pg_temp.track('paused', 31.66, 74.3, 90, 1);
 select pg_temp.square('paused', 142);
 update pts set seg = 1 where act = 'paused' and i > 3 * 142 + 1;
 insert into acts select 'paused', pg_temp.store('paused');
 select private.capture_activity(pg_temp.id('paused'));
-select is(pg_temp.loop_area('paused'), 0::double precision, 'a loop closed across a pause encloses nothing');
+select cmp_ok(
+  abs(pg_temp.loop_area('paused') - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.02::double precision,
+  'a loop closed across a pause resumed in place encloses the square (pause_joins.test.sql has the rest)'
+);
+
+-- Laps: the 198.8 m square three times, wandering up to 4 m (slow GPS drift), claims about one loop ---------------
+select pg_temp.track('laps', 31.67, 74.3, 90, 1);
+select pg_temp.square('laps', 142);
+select pg_temp.square('laps', 142);
+select pg_temp.square('laps', 142);
+update pts
+   set lng = extensions.st_x(d.g), lat = extensions.st_y(d.g)
+  from (select p.i, extensions.st_project(
+                      extensions.st_project(extensions.st_point(p.lng, p.lat, 4326)::extensions.geography,
+                                            4 * sin(p.i / 150.0), radians(90)),
+                      4 * sin(p.i / 230.0), 0
+                    )::extensions.geometry as g
+          from pts p where p.act = 'laps') d
+ where pts.act = 'laps' and pts.i = d.i;
+insert into acts select 'laps', pg_temp.store('laps');
+insert into results select 'laps', * from private.capture_activity(pg_temp.id('laps'));
+
+-- The loop follows the innermost lap, so drift trims it a little but never grows it.
+select ok(
+  pg_temp.loop_area('laps') between 0.9 * 198.8 ^ 2 and 198.8 ^ 2,
+  'three drifting laps record one loop''s area at most (drift only trims its inner edge)'
+);
+select cmp_ok(
+  abs((select captured from results where name = 'laps') - (select captured from results where name = 'loop'))::numeric
+    / (select captured from results where name = 'loop'), '<', 0.05,
+  'three drifting laps claim about the cells of one lap (each cell once, no ring from the drift)'
+);
+select ok(
+  not pg_temp.covers(pg_temp.id('laps'), pg_temp.at(31.67, 74.3, 100, -10))
+    and pg_temp.covers(pg_temp.id('laps'), pg_temp.at(31.67, 74.3, 100, 100)),
+  'laps claim the middle and nothing 10 m outside'
+);
+
+-- capture_area on its own: no loops = the corridor; loops alone = the loops ---------------------------------------
+select ok(
+  extensions.st_equals(
+    private.capture_area(private.route_line('[[74.30, 31.50], [74.31, 31.50]]'::jsonb), null, 10, 10),
+    private.line_corridor(private.route_line('[[74.30, 31.50], [74.31, 31.50]]'::jsonb), 10)
+  ),
+  'with no loop, the capture area is the corridor'
+);
 
 select * from finish();
 rollback;

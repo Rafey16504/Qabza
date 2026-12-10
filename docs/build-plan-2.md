@@ -11,26 +11,37 @@ them, they show real streets).
 
 | Order | Step | What | Decision first |
 |---|---|---|---|
-| 1 | 40 | A pause or short GPS gap no longer breaks a loop (bug) | gap distance |
-| 2 | 52 | Android shows no recording notification (bug) | |
-| 3 | 26b-4 item 10 | Standing still claims land (game-breaking) | |
-| 4 | 41 | A closed loop earns the loop, not the strip outside it; laps count once | loose ends |
-| 5 | 42 | Live number includes loops; haptic + notification when one closes | |
-| 6 | 43 | Territory borders overlap; stale area chip | |
-| 7 | 46 | Ask for screen-off recording once; territory on the recording map | |
-| 8 | 53 | Push notifications don't arrive (Android + iOS) | paid Apple account |
-| 9 | 51 | Rival count is wrong; rivals screen | what it shows |
-| 10 | 36 | Offline use and "something is wrong" screens | |
-| 11 | 47 | Walk + run mode; sprints aren't vehicles | yes |
-| 12 | 44 | Close a loop with a second activity | yes |
-| 13 | 45 | Removing a privacy zone gives the territory back | yes |
-| 14 | 49, 48, 50 | Pace on lock screen / notification; step count; voice directions | some |
-| 15 | 37, 39, 38 | Player profiles and patches; pins; area units | some |
-| 16 | 33, 34, 35, 32 | Colours; globe; free-hand routes; INTVL study | some |
+| A1 | 40 | ~~A pause or short GPS gap no longer breaks a loop (bug)~~ done | gap distance |
+| A2 | 52 | ~~Android shows no recording notification (bug)~~ done | |
+| A3 | 26b-4 item 10 | ~~Standing still claims land~~ done | |
+| A4 | 41 | ~~A closed loop earns the loop, not the strip outside it; laps count once~~ done | loose ends |
+| A5 | 54 | ~~Narrower trail corridor~~ done: ~10 m (5.5 m each side) | width |
+| A6 | 42 | ~~Live number includes loops; haptic + notification when one closes~~ done | |
+| A7 | 43 | ~~Territory borders overlap; stale area chip~~ done | |
+| A8 | 44 | ~~Close a loop with a second activity (+ against my territory)~~ done: closes against my land | yes |
+| A9 | 45 | ~~Removing a privacy zone gives the territory back~~ done: owner chose no restore, clearer warnings | yes |
+| A-R | Phase A review | ~~Owner items from the Phase A device check~~ done: one GPS jump dropped, sign-out confirm, phone checks moved to B | yes |
+| B1 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done (ahead of phase A, by mistake) | |
+| B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
+| B3 | 47 | ~~Walk + run mode; sprints aren't vehicles~~ done: Hybrid type, sprint limits | yes |
+| B4 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; step count; voice directions | some |
+| C1 | 36 | Offline use and "something is wrong" screens | |
+| D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
+| E1 | 32, 33, 34, 35 | INTVL study; colours; globe; free-hand routes | some |
 | Any time | 26b-2, 26b-3, 26b-4 (rest) | Field test, owner-only checks, phone fixes | |
-| Deferred | 30, 31 | Pro tier, store release | |
+| Deferred | 30, 31, 55 | Pro tier, store release, iPhone APNs push (when the owner says the Apple account is paid) | |
+
+**Phase by phase (owner, 2026-12-10)**: finish every step of a phase (and its device check) before starting the next
+phase; the next step is always the first open row of the earliest open phase. Every finished prompt (step, device
+check, review, or a numbered item inside a list step) starts with "✅ DONE ·" and its Order row is struck through
+with "done", both added in the same PR that finishes it (owner, 2026-12-10).
 
 32 is research that amends 33–36: run it before them if you want its ideas.
+
+**Device pass per phase (owner, 2026-12-09)**: steps don't start the emulator or the phone; once a phase's last step is
+merged, one device pass checks every item in that phase's "Device check" list (each step adds its items there). Capture
+checks run on the emulator (`scripts/gpx_playback.py`): phone mock fixes are flagged `mocked` and dropped by design. The
+S22 suits UI, notifications, permissions and the recording flow; mocking with the owner's real position is fine.
 
 ---
 
@@ -48,9 +59,11 @@ Token rules:
 - Don't re-explain plans back to me; act, then summarise briefly.
 Workflow: Analyze -> Design -> Develop -> Test. Branch `step-<N>-<slug>` from the latest main. For a bug, write the
 failing test first. Tests must pass. Run /self-review and fix every 🔴/🟡. Update the docs per CLAUDE.md rule 1, add a
-WORK_LOG line, and append a ≤5-line handoff to "Progress". Commit on the step branch (never on main), push, open a PR,
+WORK_LOG line, append a ≤5-line handoff to "Progress", and mark the step done ("✅ DONE ·" at the start of its
+heading, its Order row struck through with "done"). Commit on the step branch (never on main), push, open a PR,
 and merge it yourself once CI is green and /self-review is clean.
 A step marked "decision first": stop and ask me with options (and your recommendation) before building.
+No device test inside a step: add what to check on a device to the phase's "Device check" list.
 A new native module or native change bumps the app `version`. A server change needs `db push` to the cloud: tell me.
 Finish the chat with the ready-to-paste prompt for the next step in the "Order" table: one code block holding this
 Session rules block (with <N> filled in) followed by that step's prompt, including any amendments this step made.
@@ -60,7 +73,7 @@ Session rules block (with <N> filled in) followed by that step's prompt, includi
 
 ## Phase A: Capture correctness
 
-### Step 40: A pause or short GPS gap no longer breaks a loop (bug)
+### ✅ DONE · Step 40: A pause or short GPS gap no longer breaks a loop (bug)
 ```
 Bug: I paused during a walk, resumed from the same place, walked the loop fully, and got only the corridor.
 Screenshots: example/build-plan-2/paused-loop-map.png (outline closed, hollow inside) and
@@ -82,7 +95,7 @@ farther away, nothing is bridged and it doesn't enclose. Apply the same to a sho
   /self-review (step 41 does the same for "corridor ∪ loops").
 ```
 
-### Step 52: Android shows no recording notification (bug)
+### ✅ DONE · Step 52: Android shows no recording notification (bug)
 ```
 On iPhone, a running recording shows in the notification area and on the Lock Screen (the Live Activity). On Android it
 shows in neither, with the app in the background or the phone locked.
@@ -98,7 +111,7 @@ screen settings (a silent channel can be left off the lock screen).
 - Step 49 adds live numbers to it; step 42's "loop closed" notification needs the same permission.
 ```
 
-### Step 41: A closed loop earns the loop, not the strip outside it (decision first for loose ends)
+### ✅ DONE · Step 41: A closed loop earns the loop, not the strip outside it (decision first for loose ends)
 ```
 I walked one loop: the loop area was 1.35 ha but the activity claimed over 2 ha. The extra is the corridor: capture is
 corridor ∪ loops, and the corridor reaches 10 m either side of the line, so every loop also gets a 10 m strip outside it.
@@ -111,15 +124,33 @@ Also: the minimum a loop must enclose (`min_loop_area_m2` is 0; 26b-4 item 8 sho
 - Laps: running the same track many times must claim its area once. The code already does this (one set of cells per
   activity, loops unioned); prove it with a pgTAP test of several drifting laps, and check that drift doesn't grow the
   area lap by lap more than it should.
+- Since 26b-4 item 10, `clean_trail` drops standing jitter (after joins) and captures nothing under 50 m
+  (`min_capture_distance_m`): fixtures must walk ≥ 50 m; keep `claimEstimate.ts` mirroring jitter + minimum.
 - Update docs/game-design.md §2 (tell me what changed).
 ```
 
-### Step 42: Live number includes loops; haptic and notification when a loop closes
+### ✅ DONE · Step 54: Narrower trail corridor (decision first)
+```
+Owner (2026-12-09, from step 41): the trail corridor is 20 m (10 m each side, capture_config.corridor_half_width_m);
+make it narrower, e.g. 10 m or 5 m total. Decide with me first: the width (per activity type or one for all), and
+what it does with GPS accuracy (5 m total is about one 10 m cell wide: a cell counts by its centre, so a thin corridor
+claims a broken line of cells unless the grid or the cell rule changes). Show me what a 1 km walk, a 1 km run along a
+road and one loop with a tail would claim at 20 / 10 / 5 m (pgTAP fixtures, numbers only), then build:
+- One config value (`corridor_half_width_m`); step 41's tail rule uses the same half-width ("within the half-width of
+  a loop" = on the loop), so check tails still meet the loop.
+- `claimEstimate.ts` reads the same width (`recorderConfig`); `project_route_capture` follows automatically.
+- Territory already captured stays as it is. Update docs/game-design.md §2 and open question 4.
+```
+
+### ✅ DONE · Step 42: Live number includes loops; haptic and notification when a loop closes
 ```
 While recording, finishing a loop doesn't change the number: it showed about 2 ha, then 4–5 ha after saving. The live
 estimate (`claimEstimate.ts`) counts only the corridor. Needs steps 40 and 41 (same rules on the phone).
 - Detect closed loops on the phone with the server's rules (closing distance, minimum area, pause joining) and add the
-  enclosed cells to the estimate. Still labelled an estimate; the server decides. Privacy zones: subtract the player's
+  enclosed cells to the estimate. Step 41's area rule too (`private.capture_area`): a loop earns only what it encloses,
+  trail within half the loop closing distance (10 m) of a loop earns no corridor, other trail keeps its 5.5 m-half-width
+  corridor and each tail end at that 10 m edge is linked to the loop by its shortest line (step 54); drifting laps count
+  once (the loop follows the innermost lap). Mirror it and test it against the same fixtures. Still labelled an estimate; the server decides. Privacy zones: subtract the player's
   own zones so the number doesn't promise land they can't get.
 - Cheap enough for a long activity: incremental, not recomputed from all points each second; works with the screen off
   (the background task), not only while the record screen is open.
@@ -129,7 +160,7 @@ estimate (`claimEstimate.ts`) counts only the corridor. Needs steps 40 and 41 (s
 - Tests with fixtures/gpx: closed loop, figure-eight (two loops), laps (one), no loop.
 ```
 
-### Step 43: Territory borders overlap; stale area chip
+### ✅ DONE · Step 43: Territory borders overlap; stale area chip
 ```
 (a) Screenshots example/build-plan-2/overlap-borders.png and overlap-patches.png: my outline and another player's cross
 each other and their fills overlap. Ownership can't overlap (one owner per cell, `public.cells`), so this is drawing:
@@ -142,7 +173,7 @@ refreshes the chip only when the map comes back into view: check that's the caus
 arrives, like the territory layer does.
 ```
 
-### Step 44: Close a loop with a second activity (decision first)
+### ✅ DONE · Step 44: Close a loop with a second activity (decision first)
 ```
 If I stop a run a little short of closing a loop and later walk just the missing part, do I get the area? Today: no,
 loops are found inside one activity only. Ask me before building. Recommendation: yes, but bounded, because with no
@@ -154,22 +185,136 @@ Questions for me: the time window, whether walk and run mix (and cycle), and how
 (a "loop open: finish it within 24 h" line in the summary and on the recording map, showing the gap).
 Then: server rule + pgTAP (order independence, re-runs, privacy zones, one activity closing two open ones), the live
 estimate, docs/game-design.md.
+Owner addition (2026-12-09): also close against my existing territory, not only an earlier trail. If a new activity
+starts and ends on (or within the join distance of) land I already hold and, together with that land, fences off an
+area, the area inside is enclosed and claimed by the new activity. Decide with me: whether "my territory" means cells
+I hold now (so land another player took breaks the fence) or only cells from my recent activities, any limit on the
+enclosed size, and whether other players' cells inside are taken (most recent claim wins) or left alone. pgTAP: fence
+made of old territory + new trail encloses; a fence with a gap doesn't; taken land in the fence; zones.
+Ask me what to do before implementing anything (timing and feasibility of all mentioned in this step)
 ```
 
-### Step 45: Removing a privacy zone gives the territory back (decision first)
+### ✅ DONE · Step 45: Removing a privacy zone gives the territory back (decision first)
+Owner (2026-12-10): no restore. Zones stay strict; only the add/remove confirmations say the loss is permanent.
 ```
 Adding a zone over territory I had marked removes that part (wanted). Removing or moving the zone doesn't bring it back:
 `private.apply_privacy_zone` deletes the cells, their capture records and the trail fixes (step 14's strict zones).
 Ask me before building. Recommendation: remember only the released cells (owner-only, tied to the zone, never trail
 points or routes) and give them back when the zone is removed, unless someone else has claimed them since. Say so on
-the add and remove confirmations. Territory already removed before this step can't be recovered.
+the add and remove confirmations. Territory already removed before this step can't be recovered. Since step 44, cells
+I hold are also fence land (private.land_enclosure): restored cells fence again; nothing else to change there.
 Then: migration + pgTAP (restore, taken by another meanwhile, overlapping zones, account deletion), territory rebuild,
 export, docs/game-design.md §5.
 ```
 
+### ✅ DONE · Phase A device check (after its last step)
+- Step 45 (app JS only): Account → Privacy zones → add a zone: the confirmation says the territory is released for good
+  and removing the zone won't bring it back, with the Add button in red on iOS; remove it: the confirmation says the
+  removed territory doesn't come back. Text fits without clipping at the largest font size.
+- Step 40: on the emulator, record `closed-loop.gpx` at 1× as a run (as a walk, the emulator's late fixes trip walk's
+  7 m/s step limit and split the trail; `scripts/device_check_gpx.py` makes the two halves), Pause about halfway, wait a minute, Resume at the
+  same spot, play the rest: the summary shows loop area (not only the ~20 m corridor), the live estimate doesn't drop
+  at the resume, the drawn trail is one line. Repeat resuming ~100 m further on (`adb emu geo fix`): no loop, the
+  trail is two lines.
+- Step 52: a fresh install of 1.4.0 on One UI (S22): the first Start asks for notifications once (not again on the next
+  Start). Allowed: while recording, "Qabza is recording" shows in the shade and on the lock screen (screen off, app in
+  the background), with no sound or vibration; tapping it from another tab or app opens the recorder; it is gone at the
+  save screen (Pause too), after Save and after sign out mid-recording; Settings → Notifications lists a "Recording"
+  channel. Refused: recording still works, no notification, the rationale doesn't return. (There is no Discard action.)
+- 26b-4 item 10: on the emulator, start a walk and stand still ~2 min, sending `adb emu geo fix` positions a metre or
+  two apart every second: the live estimate stays 0 m², and after Save the summary shows nothing claimed and the inbox
+  says "too short". Then a short real walk (≥ 50 m, e.g. `straight-line.gpx` at 1×): the estimate turns on after ~50 m
+  and the capture claims the corridor; a walk with a 2-minute wait at one spot claims no more than without it.
+
+- Step 41: on the emulator, record `closed-loop.gpx` at 1× as a run: the summary's claimed area is about the loop's
+  area (no ~10 m strip outside it on the map); a walk with a tail to the loop still shows the tail's corridor. On the
+  Routes screen, a drawn square loop projects about its enclosed area, and a route under 50 m projects nothing.
+- Step 54: on the emulator, record `straight-line.gpx` at 1× as a walk: the live estimate and the claimed area are about
+  half of a pre-54 walk of the same length (~1.1 ha per km); the map shows one unbroken thin strip (also after zooming
+  in), and older territory keeps its 20 m width. Walk `closed-loop.gpx` with a tail: the tail's strip reaches the loop.
+  The game tour's corridor card says 10 m.
+- Step 42 (app 1.4.0 dev build or OTA; JS only): on the emulator, record `closed-loop.gpx` at 1× as a run with the
+  record screen open: when the loop closes the big number jumps to about the loop's area (≈ 28 ha), one buzz and a
+  "Loop closed · ≈ … ha" chip for ~5 s; the saved result is within a few % of it. Repeat with the screen off
+  (`KEYCODE_SLEEP`) and with another app in front: a "Loop closed" notification that vibrates, no place in it, tap →
+  recorder. `figure-eight.gpx` as a walk: two alerts. Play the loop twice: one alert. Options → Loop alerts off: no
+  buzz, chip or notification, the number still grows. With a privacy zone inside the loop, the estimate leaves it out.
+  S22: notification shows on the lock screen and its channel is listed as "Loop closed". iPhone: buzz + chip; the
+  notification only if notifications were already allowed (iOS isn't asked in the start flow).
+- Step 43 (after `db push`; app JS only): two accounts on the emulator, the second walking along and across the first's
+  territory (and a short strip through the middle of it): the map shows no crossing outlines or overlapping fills, the
+  strip shows as the first player's patch, and a lone player's territory still looks rounded. After a walk, stay on
+  the Capture tab: the "… yours" chip changes to the new total within ~10–20 s of the capture finishing (no tab switch).
+- Step 44 (after `db push`; app JS only): on the emulator, walk three sides of a ~200 m square (east, north, west legs of
+  `closed-loop.gpx`-sized steps) and save; once captured, start a second walk at the open corner and walk the missing
+  side, with the record screen open: when it reaches the first walk's strip the number jumps by about the square's area
+  with one buzz and "Loop closed"; the saved result is close to it and the map fills the square. Stop the second walk
+  60 m short instead: no jump, only its strip. Ending ~25 m short still closes. With a privacy zone inside the square,
+  the zone stays empty. With a second account first crossing one of the three sides, the fence is broken: no fill.
+
+### Phase A device check results (emulator, 2026-12-10)
+All emulator items pass, after three fixes made in the check (PR `fix/phase-a-device-check`):
+- Step 45: both confirmations right and unclipped at font scale 2.0. Item 10: standing 2 min stays 0 m², nothing
+  claimed, inbox `too_short`; the summary said "GPS trail was too rough" for that case, now the inbox's "too short"
+  line (fixed). ~50 m turns the estimate on; a 2 min wait claims no more (3,000 vs 3,100 m² for 300 m).
+- Steps 54 / 41: 1 km = 1.07 ha, one unbroken thin strip at any zoom; loop = 28.29 ha with ~400 m² over the loop area
+  (no outer strip); a tail adds ~2,100 m² and its strip meets the loop; tour card says 10 m. Routes: a drawn 280 m
+  square projects 7.8 ha and a 38 m route nothing (checked on the server RPC: the Draw screen froze when the PC ran out
+  of memory).
+- Step 40: resumed in place = one line, loop 28.2 ha, the estimate didn't drop at the resume (28.05 ha live); resumed
+  100 m on = two lines, no loop.
+- Step 42: run loop: estimate 28.05 vs saved 28.29 ha, one buzz; chip "Loop closed · ≈ 1.10 ha"; figure-eight: two
+  alerts (screen off, then Settings in front), notification "Loop closed / About 3.04 ha enclosed…" (no place),
+  vibrates, tap → recorder; laps: one alert; Loop alerts off: no buzz/chip/notice, number grows; zone inside the loop:
+  24.90 ha live (= loop − zone), 25.15 ha saved.
+- Step 43: neighbours meet without crossing; the chip updates ~3 s after a capture. After a dropped connection the chip
+  never updated (its Realtime channel died for good): fixed, the channel now reopens with backoff
+  (`territory/keepWatching.ts`).
+- Step 44: closing side → +3.81 ha live and saved, one buzz; 60 m short → nothing; 25 m short with a zone inside a 400 m
+  square → 12.43 live / 12.40 ha saved, zone empty; fence crossed by another player → nothing. The phone never showed a
+  fence closing (its search ran once, ~35 m out, and never again): fixed, plus a flush of held-back searches at a pause.
+- Step 52 (emulator, API 37 image): one rationale + system prompt when not yet allowed; "Qabza is recording" on
+  channel "Recording" (default importance, no sound or vibration, public on the lock screen), tap from another app →
+  recorder, gone on Pause, after Save and after sign out mid-recording.
+
+### ✅ DONE · Phase A review (owner, before Phase B)
+```
+1. Decision (game rule): one GPS fix that jumps the line forward (faster than the type's max step: 7 m/s walk, 10 run)
+   splits the trail on the server (private.clean_trail: the step fails step_ok, only out-and-back spikes are dropped),
+   so a real loop with one such fix in it never closes; the phone mirrors it. Seen on the emulator (late fixes, a
+   3 m/s "walk"); in a city a 10 m GPS jump at walking pace does the same. Options: (a) keep (strict), (b) drop the
+   fast fix and keep the piece when the next step is plausible from the fix before it, (c) allow one over-speed step
+   per N fixes. Recommendation: (b), with a pgTAP fixture of a loop with one jump.
+2. S22 check: the Mapbox location dot and the follow camera stalled on the emulator for minutes (all screens, also
+   with nothing recording; Metro logs "RNMBXCamera | Unexpected bearing: null" all the time). On a real walk on the
+   S22, check that the dot and the recorder camera follow you. If not, that's a bug to fix first.
+3. Question: Account → Sign out during a recording ends it and deletes it from the phone without asking. Add a
+   confirmation ("You're recording. Sign out and discard it?")? Small change if yes.
+4. Still owner-only from the Phase A list: Step 52 on One UI (S22: fresh install of 1.4.0+, lock screen, channel
+   listed), Step 42 on the S22 (lock screen, "Loop closed" channel) and on the iPhone (buzz + chip).
+5. This PC: Docker's WSL VM takes ~7 GB and the emulator ~5–7 GB of 14 GB; Docker failed once and the app froze when
+   memory ran out. A cap in %USERPROFILE%\.wslconfig ([wsl2] memory=4GB) would fix it; it applies to every WSL distro
+   and Docker project on the PC, so it's your call.
+```
+
+### Phase A review results (owner, 2026-12-10)
+1. Owner chose (b): `clean_trail` drops one too-fast fix when the next fix is a plausible step from the one before
+   (migration 31 `gps_jump`, `gps_jumps.test.sql`); two in a row still split. Phone: `claimEstimate.ts` holds the fix
+   one fix (`claimEstimateLoops.test.ts`, same fixture). Needs `db push`.
+2. Retested on the emulator with free memory: the Mapbox dot still stays on the first fix (map pans, recentre goes back
+   to it), while Android's fused location and the recorder get every fix; Play services logs "location delivery
+   blocked - too fast / too close". Not the memory. Likely the emulator's teleporting fixes, not proven: check on a real
+   S22 walk (first item of the Phase B device check). If it stalls there, a fix step goes first (feed the puck from
+   our own expo-location fixes).
+3. Yes: Account → Sign out asks "You're recording" (Sign out and discard / Cancel) while an activity is recording or
+   paused; otherwise signs out as before.
+4. Not checked yet: moved to the Phase B device check.
+5. Done: `%USERPROFILE%\.wslconfig` caps WSL at 4 GB; the Supabase stack needs ~2.2 GB and ran fine after
+   `wsl --shutdown` + Docker restart.
+
 ## Phase B: Recording
 
-### Step 46: Ask for screen-off recording once; territory on the recording map
+### ✅ DONE · Step 46: Ask for screen-off recording once; territory on the recording map
 ```
 (a) Recording with the screen off or another app open is the core of the app, but I'm asked again and again. Cause:
 `useStartFlow` shows BackgroundRationale whenever background access is `undetermined`, and "Not now" leaves it that
@@ -183,7 +328,7 @@ else's. Keep it readable under the trail, refetch as the player moves without dr
 last shapes when offline.
 ```
 
-### Step 47: Walk + run mode; sprints aren't vehicles (decision first)
+### ✅ DONE · Step 47: Walk + run mode; sprints aren't vehicles (decision first)
 ```
 (a) People walk and run in one outing. Ask me: a third "Walk + run" type, or merge walk and run into one "On foot" type
 with the pace deciding what is shown. (Enum value, `capture_config` row, limits as for run, XP, history filters,
@@ -194,6 +339,8 @@ as a walk. Improve without letting cars through: propose new values and window l
 phone (motion says on foot, step cadence if step 48 exists) so a fast runner passes while a rickshaw in traffic doesn't.
 No honest activity may be flagged. Fixtures: 60 s and 3 min sprints, intervals, slow car. Check real trips with
 `scripts/field_report.py`.
+(c) Phase A review: `clean_trail` now drops one too-fast fix (`hops`) by the same max step speed (`max_speed_mps` /
+recorderConfig.maxPlausibleSpeedMps); new limits move both, and gps_jumps.test.sql + claimEstimateLoops.test.ts stay green.
 ```
 
 ### Step 48: Step count
@@ -203,9 +350,12 @@ Progress. Count only during the activity (paused time excluded). Propose the sou
 Android step counter through `modules/qabza-motion` or Health Connect) and which needs a new permission; steps must
 still count with the screen off. No permission or sensor = no steps shown, never a failed recording. Cycling shows
 none. Store the total on the activity (new column, upload field, export); update the privacy page's list of data.
+From step 47: if a cadence source exists, propose using it as on-foot evidence in the vehicle check (upload a
+per-segment "steps seen" hint like `activities.motion_on_foot`), so a slow rickshaw (4–6 m/s, no steps) is caught
+while a runner passes; never drop or flag on cadence alone.
 ```
 
-### Step 49: Pace on the Lock Screen and in the notification (iOS + Android)
+### ✅ DONE · Step 49: Pace on the Lock Screen and in the notification (iOS + Android)
 ```
 Show current pace (speed for cycling) in the iOS Live Activity (Lock Screen and Dynamic Island) and in the Android
 recording notification, next to the claim estimate, distance and time. I use an iPhone. Android's notification is
@@ -226,7 +376,7 @@ off route, arrived. Ask me first: spoken language, how early to announce, and wh
   there's a reason not to. Tests for the instruction timing and off-route logic.
 ```
 
-### Step 53: Push notifications reach the phone (Android + iOS)
+### ✅ DONE · Step 53: Push notifications reach the phone (Android + iOS)
 ```
 The in-app list works, but nothing arrives in the phone's notification bar, on Android or iPhone.
 Known causes:
@@ -244,6 +394,55 @@ Then on a real build: a push of each kind from a second account (taken batched, 
 badge → Badges, level → Profile, cold start from a tapped push), quiet hours, sign out stops pushes to that phone,
 uninstall removes the token (DeviceNotRegistered); the same on iPhone once APNs exists.
 ```
+
+### Phase B device check (after its last step)
+- From the Phase A review, first: on a real walk with the S22, the Mapbox dot and the recorder's follow camera keep up
+  (on the emulator the dot stays on the first fix). If not, fix it before anything else.
+- From Phase A, still owner-only: Step 52 on One UI (fresh install of 1.4.0+: "Qabza is recording" on the lock screen,
+  "Recording" channel listed), Step 42 on the S22 (lock screen, "Loop closed" channel) and on the iPhone (buzz + chip).
+- Phase A review (JS + `db push`): Account → Sign out while recording or paused asks "You're recording" (Cancel keeps
+  recording; Sign out and discard ends it, no notification left); not recording → signs out at once. Emulator: a run
+  of `closed-loop.gpx` with one `adb emu geo fix` ~12 m ahead mid-loop (then go on from there): the loop still closes
+  live and on the server.
+- Step 53 setup first (owner): Firebase project with the Android app `com.qabza.app` (FCM only); `GOOGLE_SERVICES_JSON`
+  as an EAS file env var (preview + production); FCM V1 key via `npx eas-cli@latest credentials -p android`; Expo
+  access token in Supabase Vault (`expo_push_access_token`); cloud `db push` of anything pending; a new 1.5.0 build
+  (`prebuild --clean`). Turn a type on → a row in `push_tokens` (platform android).
+- Step 53 Android (S22 + a second account on the emulator): a push of each kind arrives in the bar: taken (two takes
+  within an hour → one batched push), capture ready opens the activity, badge → Badges, level → Profile; tap from a
+  killed app (cold start) opens the same; quiet hours hold taken/badge/level (set `quiet_start` near now in
+  `private.notification_config` for the test, then put it back); sign out → no more pushes to that phone; uninstall →
+  next push's answer removes the token (DeviceNotRegistered). Account → Notifications: turning a type off shows no
+  error and no prompt; on a build without FCM, the first switch on says "can't receive" once and later switches don't
+  retry; onboarding with a box ticked and "Don't allow" shows the alert after joining.
+- Step 53 iPhone (free xtool build, 1.5.0): Account → Notifications shows the "can't receive push" line; turn a type
+  on → system prompt; with Qabza open, a take from the second account shows a banner within ~3 min; while recording
+  with the screen off, the same; close Qabza, get taken, reopen → one notice; overnight note whether iOS background
+  refresh ever showed one (Settings → General → Background App Refresh must be on); tapping opens the right screen.
+- Step 46 (JS only; existing installs see the background question one last time): fresh install on the S22, Start →
+  location "While using" → screen-off screen → Continue → Settings page, leave "Allow only while using" → back: the
+  next Start goes straight to recording (no screen), with "Your phone may stop recording when the screen is off ·
+  Change in settings" over Start; the link opens Qabza's location page; choose "Allow all the time" → the line is gone.
+  Same with "Not now" instead. Recording options and Account → "Keep recording with the screen off" show the state and
+  the button; recording with the screen off still works on "While using". Location "Don't allow": the next Start shows
+  no screen but the system prompt (Android asks twice), then "Location is off… Open settings" and Start opens Settings.
+  iPhone: "Allow While Using" → Continue → "Keep Only While Using" → line shows; "Allow Once" → note what the line says.
+  Note each platform's status after each answer (`getBackgroundPermissionsAsync`: granted / canAskAgain).
+- Step 46 map: the recorder shows my (magenta, solid) and others' (turquoise, dashed) territory under the trail and a
+  followed route, the trail stays readable over both; walking/cycling refetches about once per screen of travel (not
+  every ~100 m); airplane mode keeps the last shapes with no error.
+- Step 47 (JS + `db push`; existing installs migrate the local database on first open, a recording in progress keeps
+  its fixes): the recorder and route pickers show Walk · Run · Hybrid · Ride with the Hybrid icon (iOS mixed-cardio
+  figure, Android sprint) readable at large text; a Hybrid activity records, saves as "Afternoon hybrid", uploads,
+  captures, shows in history with the Hybrid filter chip, and (iPhone, Save to Health on) lands in Health as a run. A
+  real sprint (or the fastest minute the owner can run) recorded as a walk raises no flag; `field_report.py` shows the
+  60 s limit "9.5 (on foot)" when motion permission is on, 8.5 without.
+- Step 49 (app 1.6.0, new builds: iPhone via `ios-unsigned` + xtool, Android `prebuild --clean`): iPhone Lock Screen and
+  Dynamic Island (expanded) show Avg pace (Avg speed on Ride) after ~50 m, not before; pause → "Paused" in the pace
+  slot, resume → pace again; it updates about every 10 s, numbers fit at large text with a long time (1:00:00+) and
+  4-digit distance. S22: while recording the notification reads "Recording run" + "Claim estimate … · … km · m:ss /km"
+  with a counting clock; after a pause/resume the stats come back (no "Qabza is recording" left); swipe the notice
+  away (Android 14) → it stays away; Ride shows km/h; nothing in it names a place.
 
 ## Phase C: Offline and failure screens
 
@@ -452,7 +651,7 @@ keeping the project rules (theme tokens, strings in en.ts, RTL-safe, reduced mot
    offer the system "Turn on location" dialog (`Location.enableNetworkProviderAsync`), on iOS a short explanation +
    open Settings. Show a clear state ("Location is off": map, pre-start panel), re-check on app foreground, and
    never start a recording with it off. Goes through `locationAccess.ts` / `useLocationAccess` (+ tests).
-3. Push notifications: moved to step 53.
+3. ✅ DONE · Push notifications: moved to step 53.
 4. Android system navigation bar (3-button) is light grey over the dark app after the first launch / onboarding, with
    map labels showing through it; after an app restart it is dark. Make it follow the theme (dark scheme → dark bar,
    light → light) from the first screen on, and keep the map's content out from under it.
@@ -470,10 +669,12 @@ keeping the project rules (theme tokens, strings in en.ts, RTL-safe, reduced mot
    auto name ("Route 2.35 km" then "2.35 km"). When a route is selected the map strip doesn't fit the route to view.
 8. "Loop closed" shows for a drawn route whose capture adds no loop area (2.35 km route → 4.72 ha ≈ the 20 m corridor
    only): a tiny self-overlap at a snapped leg's start counts as a loop. Only say "Loop closed" when the loop adds area
-   (≥ the minimum loop area), in `project_route_capture` / save_route's `loop_closed`.
+   (≥ the minimum loop area), in `project_route_capture` / save_route's `loop_closed`. (Step 41: the owner chose that
+   any loop counts with its own area and no outer strip, so a found loop now always changes the projection; recheck
+   whether this route still shows a spurious loop after step 54.)
 9. Toggle rows (`ToggleRow`, "Snap to paths", Routes' "My routes" / "Territory"): tapping the label does nothing, only
    the small switch toggles. Make the whole row the touch target (one accessible switch).
-10. **Standing still claims land (game-breaking)**: a 1:41 recording without moving (distance 0 m) was captured as
+10. ✅ DONE · **Standing still claims land (game-breaking)**: a 1:41 recording without moving (distance 0 m) was captured as
     +400 m² (100 new, 300 taken from two other accounts). GPS jitter of a few metres becomes a 20 m corridor. Server:
     drop stationary jitter in `clean_trail` (e.g. fixes within the accuracy radius of the last kept fix don't extend
     the trail) and give no territory below a minimum moved distance (a `capture_config` value, e.g. 50 m, with a
@@ -541,6 +742,20 @@ Push delivery: moved to step 53 (do it first if still open).
 The Play Health Connect declaration lists exercise routes.
 ```
 
+### Step 55: iPhone push through APNs (start when the owner says the Apple account is paid; owner, 2026-12-10)
+```
+Step 53 left iPhone builds on a local fallback (`pushDelivery` = 'local': the phone shows the bell's rows itself while
+Qabza runs). With the paid Apple Developer Program: create an APNs key (Apple Developer → Keys, Apple Push
+Notifications service) and upload it with `cd apps/mobile && npx eas-cli@latest credentials -p ios` (or let EAS make
+it); set `EXPO_PUBLIC_IOS_PUSH=apns` for the signed iOS build (EAS env + apps/mobile/.env); build signed with the paid
+team (EAS Build or a signed workflow), keeping `aps-environment` (the `ios-unsigned` workflow strips it and pins the
+flag blank: keep that workflow as is for free-ID builds, or give it a paid-signing input). Then `refreshPushToken`
+registers an `ios` token and the server pushes as on Android; the local runner, its background task and the
+"can't receive push" line switch off by themselves (all keyed on `pushDelivery`). Check on the iPhone: each kind from a
+second account, taps open the right screen (also cold start), quiet hours, sign out stops pushes, uninstall →
+DeviceNotRegistered removes the token. Decide then whether to drop the local fallback code or keep it for free builds.
+```
+
 ---
 
 ## Progress
@@ -549,7 +764,77 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
 
 - Plan 2 (2026-12-09): written from the owner's real-use notes. Carried over: push fails on the preview build (26b-4
   item 3), step 31's Play Health Connect declaration must list exercise routes, cloud Disk IO fix is in (migration 24).
+- Step 40 (2026-12-09): `clean_trail` joins a pause/gap resumed within `capture_config.pause_join_distance_m` (30 m),
+  never across motion/step drops or upload cuts (`activities.trail_cuts_ms`, new; pre-step-40 rows with mock or
+  phone_vehicle flags never join). Phone mirror: `trailJoin.ts` (estimate + drawn trail). Migration 25 needs `db push`;
+  then the owner's paused walk can be re-run with `private.requeue_capture` (ask first). Step 44 got an owner addition:
+  close a loop against existing territory.
+- Step 52 (2026-12-09): cause from the code: notification permission never asked before recording, and expo-location's
+  channel is silent (IMPORTANCE_LOW, private on the lock screen) with a plain launch intent. Now: rationale once in the
+  start flow (Android, `qabza.notificationsAsked`); `modules/qabza-recording-notice` re-posts the service notification on
+  channel `qabza-recording` (no sound, lock screen public, tap → `qabza://record`). App 1.4.0: needs `prebuild --clean`
+  + a new build; no server change. Step 49 should update the notice through `recordingNotice.ts`.
+- 26b-4 item 10 (2026-12-09): `clean_trail` drops standing jitter inside each piece after step 40's joins
+  (`private.jitter_kept`: fix within its accuracy, clamped 5–15 m, of the last kept one) and returns nothing under
+  `capture_config.min_capture_distance_m` (50 m) → inbox `too_short` (existing reason, no new enum). Phone mirror in
+  `claimEstimate.ts`. Migration 26 needs `db push`; older pgTAP fixtures were lengthened past 50 m. JS-only on the app.
+- Step 41 (2026-12-09): capture area = `private.capture_area(lines, loops, half-width)`: loops (any size, no outer strip)
+  + corridor of trail farther than the half-width from any loop; zones cut after. Used by `capture_cells` (through
+  `trail_capture`, one `clean_trail` run) and `project_route_capture` (which now also projects nothing under 50 m).
+  Drifting laps: loop = innermost lap. Migration 27 needs `db push`; old territory unchanged. App unchanged (the
+  estimate is corridor-only until step 42, amended). New step 54: narrower corridor (decision first).
+- Step 54 (2026-12-09): owner chose ~10 m, one width for all: `corridor_half_width_m` = 5.5 (exactly 5 broke along grid
+  rows). "On a loop" is now its own distance, `loop_close_distance_m / 2` (10 m, new `capture_area` arg), else drifting
+  laps grew a ring; tail ends at that edge get a shortest-line link to the loop. Phone estimate 5.5; tour text 10 m.
+  Migration 28 needs `db push`; old territory unchanged. Leaderboard / contest tests now walk off the grid rows.
+- Step 42 (2026-12-09): the estimate mirrors capture_area on the phone's grid (`loopDetect.ts`: band holes; tails off
+  any loop + links; own zones out), within ~6 % of the server on fixtures/gpx; 3 h of laps cost 0.4 s. `liveClaim.ts`
+  is the one estimate per runtime, fed by the recorder sink (screen off) and the screen; first read in a runtime only
+  catches up (no repeat alerts after a restart). Alerts: haptic + `LoopClosedChip`, else `showLoopNotice` (local,
+  channel `qabza-loops`); `loopAlerts` option. JS only, no server change. iOS isn't asked for notification permission.
+- Step 43 (2026-12-10): cause confirmed: each owner's 6 m closing ran alone (filled neighbours' staircase corners, hid
+  their <12 m patches). `rebuild_territory_tiles` now shapes a tile's owners together: closed − (contested ∪ all cells)
+  + own cells. 200-player seed: overlap 268,222 m² → 0, rebuild 17.6 → 18.3 s, stored 3.3 → 3.0 MB, payload z15/z17
+  slightly smaller, z13 +29% (exact staircase borders). Migration 29 needs `db push` (it rebuilds all territory). Chip:
+  `useOwnCaptures` hook (shared with `useTerritories`) refreshes the stats when a capture finishes.
+- Step 46 (2026-12-10): every start question writes a `qabza.*Asked` flag on either answer (new: background,
+  location) and never returns; after that a short access is one quiet line over Start (`recordingAccess.ts`), and
+  Recording options + Account → screen-off guide (now on iOS too) show it with a path to Settings. Recorder draws
+  territory under the trail via `useTerritories(viewport, recordPrefetchShare)` (fetch grown 0.5 per side at zoom ≥ 14).
+  JS only, no server change; existing installs see the background question once more (no flag yet).
+- Step 53 (2026-12-10): Android needs only the owner's FCM setup (app.config already reads `GOOGLE_SERVICES_JSON`). UX:
+  only a switch turned on prompts/registers (`turnedOn`, else `kept`), a failed token isn't retried in the session,
+  onboarding alerts on a refused/failed choice. iPhone (owner: no paid account yet) = local fallback: `localPushes.ts` +
+  `localPushRunner.ts` (+ `expo-background-task`), off when `EXPO_PUBLIC_IOS_PUSH=apns`. APNs planned as step 55. App
+  1.5.0 (new native module): `prebuild --clean` + new builds; no server change.
+- Step 44 (2026-12-10, owner: land fence only): `private.land_enclosure` (called by `trail_capture`): my cells within
+  `capture_config.fence_reach_m` (1 km) of the trail, minus cells this activity won before (re-runs stable) + trail area +
+  ≤30 m links from piece ends = fence; its new holes (not holes of land or trail alone) are claimed, count as loop area.
+  Worker locks/defers over the reach too. Phone: `landFence.ts` + `my_cells_near` RPC (`useLiveClaimLand`, app open
+  only). `claimGrid.project` is now the exact ellipsoidal EPSG:6933 (it was spherical, ~0.4% off: server cell keys missed).
+  Migration 30 needs `db push`; JS only on the app. No 24 h trail-to-trail rule (the old trail is land by then).
+- Step 45 (2026-12-10, owner: no restore): zones stay strict (step 14), nothing is remembered inside a zone. Only text
+  changed: add/remove confirmations say the territory is gone for good (en + ur), Add zone is a destructive button.
+  No migration, no server change, JS only. This closes Phase A's steps: the Phase A device check is next.
+- Phase A device check (2026-12-10, emulator): every emulator item passes. Fixed on the way: the phone's land fence
+  (step 44) never closed live, held-back loop searches are flushed at a pause (`ClaimEstimator.flush`), the map chip's
+  Realtime channel reopens after a dropped connection (`keepWatching.ts`), the summary says "too short" like the inbox.
+  JS only, no server change. `scripts/device_check_gpx.py` makes the emulator routes. Next: "Phase A review" (owner).
+- Phase A review (2026-12-10): owner chose (b): migration 31 `gps_jump` (`hops` in `clean_trail`) + phone mirror in
+  `claimEstimate.ts` (held fix, `plausibleStep` in trailJoin.ts); needs `db push`. Sign out asks while recording/paused
+  (`hasUnfinishedActivity`). The emulator's Mapbox dot stalls even with free memory: S22 walk check heads the Phase B
+  device check. `.wslconfig` caps WSL at 4 GB. Local pgTAP: seasons/social/contest/borders fail on leftover local data
+  (same before this change; CI clean). Next: step 47.
+- Step 47 (2026-12-10, owner: third type "Hybrid", proposed limits + motion evidence): migrations 32 (`hybrid` enum,
+  alone) + 33 (`sprint_limits`: on-foot step 12.5 m/s, 60 s 8.5 / 9.5 with `activities.motion_on_foot`, 5 min 7 m/s;
+  hybrid = run's row). Phone: `maxPlausibleSpeedMps` 12.5, SQLite migration 7 copies `activities` with FKs off
+  (`tableCopies`). Needs `db push`; JS only (no version bump). Slow rickshaws stay the motion hint's job (step 48
+  amended: cadence as evidence). Local pgTAP: notifications also fails on leftover local data (CI clean).
+- Step 49 (2026-12-10): no new module: step 52's `qabza-recording-notice` got `update` (latest notice wins, chronometer,
+  never re-posts a hidden one), driven by `useLiveActivity` on Android via `recordingNotice.ts`. Pace = the recorder's
+  average (`pace` in the Live Activity content, `paceLabel` in the attributes, both Swift copies). Android has no notice
+  while paused (pausing stops the service). App 1.6.0 (native change): new builds; no server change.
 
 ---
 
-**Last Updated**: 2026-12-09
+**Last Updated**: 2026-12-10

@@ -14,6 +14,7 @@ export type Database = {
           id: string;
           inbox_dismissed_at: string | null;
           loop_area_m2: number | null;
+          motion_on_foot: boolean;
           moving_s: number;
           name: string | null;
           note: string | null;
@@ -25,6 +26,7 @@ export type Database = {
           started_at: string;
           status: Database['public']['Enums']['activity_status'];
           trail: unknown;
+          trail_cuts_ms: number[] | null;
           type: Database['public']['Enums']['activity_type'];
         };
         ComputedFields: never;
@@ -38,6 +40,7 @@ export type Database = {
           id?: string;
           inbox_dismissed_at?: string | null;
           loop_area_m2?: number | null;
+          motion_on_foot?: boolean;
           moving_s: number;
           name?: string | null;
           note?: string | null;
@@ -49,6 +52,7 @@ export type Database = {
           started_at: string;
           status?: Database['public']['Enums']['activity_status'];
           trail?: unknown;
+          trail_cuts_ms?: number[] | null;
           type: Database['public']['Enums']['activity_type'];
         };
         Update: {
@@ -61,6 +65,7 @@ export type Database = {
           id?: string;
           inbox_dismissed_at?: string | null;
           loop_area_m2?: number | null;
+          motion_on_foot?: boolean;
           moving_s?: number;
           name?: string | null;
           note?: string | null;
@@ -72,6 +77,7 @@ export type Database = {
           started_at?: string;
           status?: Database['public']['Enums']['activity_status'];
           trail?: unknown;
+          trail_cuts_ms?: number[] | null;
           type?: Database['public']['Enums']['activity_type'];
         };
         Relationships: [
@@ -603,6 +609,13 @@ export type Database = {
           times: number;
         }[];
       };
+      my_cells_near: {
+        Args: { p_lat: number; p_lng: number; p_radius_m: number };
+        Returns: {
+          cx: number[];
+          cy: number[];
+        }[];
+      };
       my_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
       my_friends: {
         Args: Record<PropertyKey, never>;
@@ -766,7 +779,7 @@ export type Database = {
         'mock_location' | 'vehicle_speed' | 'impossible_acceleration' | 'phone_vehicle';
       activity_source: 'phone' | 'health_connect' | 'healthkit';
       activity_status: 'pending' | 'processing' | 'done' | 'rejected' | 'failed';
-      activity_type: 'walk' | 'run' | 'cycle';
+      activity_type: 'walk' | 'run' | 'hybrid' | 'cycle';
       inbox_reason: 'capture_failed' | 'flagged' | 'privacy_zones' | 'too_short' | 'too_late';
       notification_kind: 'territory_taken' | 'capture_ready' | 'badge_earned' | 'level_up';
     };
@@ -883,7 +896,7 @@ export const Constants = {
       activity_flag: ['mock_location', 'vehicle_speed', 'impossible_acceleration', 'phone_vehicle'],
       activity_source: ['phone', 'health_connect', 'healthkit'],
       activity_status: ['pending', 'processing', 'done', 'rejected', 'failed'],
-      activity_type: ['walk', 'run', 'cycle'],
+      activity_type: ['walk', 'run', 'hybrid', 'cycle'],
       inbox_reason: ['capture_failed', 'flagged', 'privacy_zones', 'too_short', 'too_late'],
       notification_kind: ['territory_taken', 'capture_ready', 'badge_earned', 'level_up'],
     },

@@ -8,9 +8,10 @@ import { makeStyles, spacing, touch } from '@/theme';
 import { recorderConfig } from './recorderConfig';
 import { OptionToggleRow } from './OptionToggleRow';
 import { useRecordOptions } from './recordOptions';
+import { ScreenOffAccessRow } from './ScreenOffAccessRow';
 import { useMotionAccess } from './useMotionAccess';
 
-/** The Record tab's options sheet: countdown, keep the screen on, and the motion check's state. */
+/** The Record tab's options sheet: countdown, keep the screen on, loop alerts, screen-off recording and motion. */
 export function RecordOptionsScreen() {
   const styles = useStyles();
   const t = useStrings();
@@ -42,6 +43,13 @@ export function RecordOptionsScreen() {
         body={t.recordOptions.keepAwakeBody}
         options={options}
       />
+      <OptionToggleRow
+        option="loopAlerts"
+        label={t.recordOptions.loopAlerts}
+        body={t.recordOptions.loopAlertsBody}
+        options={options}
+      />
+      <ScreenOffAccessRow />
       <View style={styles.row}>
         <View style={styles.text}>
           <AppText variant="bodyStrong">{t.recordOptions.motion}</AppText>

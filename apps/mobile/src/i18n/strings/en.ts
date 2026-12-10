@@ -46,9 +46,9 @@ export const en = {
   },
   activityTypes: {
     /** Picker and history labels. */
-    label: { walk: 'Walk', run: 'Run', cycle: 'Ride' },
+    label: { walk: 'Walk', run: 'Run', hybrid: 'Hybrid', cycle: 'Ride' },
     /** Inside a sentence: "saves your ride". */
-    noun: { walk: 'walk', run: 'run', cycle: 'ride' },
+    noun: { walk: 'walk', run: 'run', hybrid: 'hybrid session', cycle: 'ride' },
     pickerLabel: 'Activity type',
   },
   welcome: {
@@ -93,6 +93,10 @@ export const en = {
     accountErrorIntro:
       'Check your connection and try again. If it keeps failing, sign out and back in.',
     signOut: 'Sign out',
+    signOutRecordingTitle: "You're recording",
+    signOutRecordingBody:
+      "Signing out ends this activity and deletes it from this phone. It won't be saved or claim anything.",
+    signOutRecordingConfirm: 'Sign out and discard',
     deleteAccount: 'Delete account',
     deleteHint: 'Permanently deletes your account and data after you confirm.',
     deleteConfirmTitle: 'Delete your account?',
@@ -166,7 +170,7 @@ export const en = {
     cards: {
       trail: {
         title: 'Claim by moving',
-        body: 'Walk, run or ride and a 20 m wide band along your route becomes your territory.',
+        body: 'Walk, run or ride and a 10 m wide band along your route becomes your territory.',
       },
       loops: {
         title: 'Close a loop',
@@ -241,7 +245,7 @@ export const en = {
     estimateSpoken: (area: string) => `Claim estimate ${area}. The server decides what you claim.`,
     startMoving: 'Start moving',
     options: 'Options',
-    optionsHint: 'Countdown, screen and motion check',
+    optionsHint: 'Countdown, screen, loop alerts and motion check',
     routeTitle: 'Route',
     routeNone: 'Free route',
     routeNoneBody: 'Go wherever you like, or pick one of your routes.',
@@ -287,8 +291,30 @@ export const en = {
     ],
     allowAlwaysIos: 'Always',
     allowAlwaysAndroid: 'Allow all the time',
+    /** Step 46: the quiet line on the pre-start panel when access is short (each question is asked only once). */
+    locationOffNotice: "Location is off, so Qabza can't record.",
+    allowLocation: 'Allow location',
+    screenOffNotice: 'Your phone may stop recording when the screen is off.',
     notificationTitle: 'Qabza is recording',
-    notificationBody: 'Your route is being recorded. Open Qabza to pause or finish.',
+    notificationBody: 'Your route is being recorded. Tap to pause or finish.',
+    /** Android's name for the recording notification's channel (system Settings → Notifications). */
+    notificationChannel: 'Recording',
+    /** Step 49: Android's recording notification while recording (estimate, distance, pace; never a place). */
+    notificationEstimate: (area: string) => `Claim estimate ${area}`,
+    notificationSeparator: ' · ',
+    /** Step 42: a loop closed while recording (estimate, never a place). */
+    loopClosed: (area: string) => `Loop closed · ≈ ${area}`,
+    loopClosedSpoken: (area: string) => `Loop closed, about ${area}. An estimate.`,
+    loopNoticeTitle: 'Loop closed',
+    loopNoticeBody: (area: string) =>
+      `About ${area} enclosed. An estimate: the server decides what you claim.`,
+    /** Android's name for the loop notice's channel. */
+    loopNoticeChannel: 'Loop closed',
+    notificationsTitle: 'Show that you are recording?',
+    notificationsPoints: [
+      'Android shows a quiet "Qabza is recording" notice in the notification shade and on the lock screen, so you can see and reach your activity at a glance.',
+      'You can say no: recording works the same. To turn it on later, open Settings → Apps → Qabza → Notifications.',
+    ],
   },
   recordOptions: {
     title: 'Recording options',
@@ -296,6 +322,9 @@ export const en = {
     countdownBody: (seconds: string) => `A ${seconds}-second countdown before recording begins.`,
     keepAwake: 'Keep the screen on',
     keepAwakeBody: 'While Qabza is open and recording. Uses more battery.',
+    loopAlerts: 'Loop alerts',
+    loopAlertsBody:
+      'A buzz and a message when you close a loop, or a notification when the screen is off.',
     motion: 'Motion check',
     motionOn: 'On. Stretches in a vehicle are left out automatically.',
     motionOff: 'Off. Turn it on so a vehicle trip never claims territory by mistake.',
@@ -304,6 +333,11 @@ export const en = {
     motionUnavailable: 'This phone has no motion sensor, so the speed checks alone apply.',
     turnOn: 'Turn on',
     openSettings: 'Open settings',
+    screenOff: 'Screen-off recording',
+    screenOffOn: 'On. Qabza keeps recording with the screen off or another app open.',
+    screenOffOff: (allowLabel: string) =>
+      `Limited. Your phone may stop a recording when the screen is off. Choose "${allowLabel}" for Qabza's location to keep it going.`,
+    screenOffAction: 'Change in settings',
   },
   save: {
     title: 'Save activity',
@@ -312,10 +346,25 @@ export const en = {
     noteHint: 'Only you can see it.',
     save: 'Save',
     autoName: {
-      morning: { walk: 'Morning walk', run: 'Morning run', cycle: 'Morning ride' },
-      afternoon: { walk: 'Afternoon walk', run: 'Afternoon run', cycle: 'Afternoon ride' },
-      evening: { walk: 'Evening walk', run: 'Evening run', cycle: 'Evening ride' },
-      night: { walk: 'Night walk', run: 'Night run', cycle: 'Night ride' },
+      morning: {
+        walk: 'Morning walk',
+        run: 'Morning run',
+        hybrid: 'Morning hybrid',
+        cycle: 'Morning ride',
+      },
+      afternoon: {
+        walk: 'Afternoon walk',
+        run: 'Afternoon run',
+        hybrid: 'Afternoon hybrid',
+        cycle: 'Afternoon ride',
+      },
+      evening: {
+        walk: 'Evening walk',
+        run: 'Evening run',
+        hybrid: 'Evening hybrid',
+        cycle: 'Evening ride',
+      },
+      night: { walk: 'Night walk', run: 'Night run', hybrid: 'Night hybrid', cycle: 'Night ride' },
     },
   },
   summary: {
@@ -336,7 +385,7 @@ export const en = {
     captureFailed:
       "We couldn't work out the territory for this activity, so it hasn't claimed anything.",
     noTerritory: 'No territory this time.',
-    tooRough: 'No territory this time: the GPS trail was too rough to count.',
+    tooShort: 'No territory this time: it was too short to cover any ground.',
     covered: (area: string) => `Covered ${area}`,
     newTerritory: (area: string) => `New territory: ${area}`,
     taken: (area: string) => `Taken from other players: ${area}`,
@@ -931,6 +980,10 @@ export const en = {
     someone: 'A player',
     territoryTakenTitle: 'Your land was taken',
     territoryTaken: (name: string, area: string) => `${name} took ${area} of your land.`,
+    territoryTakenOneOther: (name: string, area: string) =>
+      `${name} and 1 other player took ${area} of your land.`,
+    territoryTakenOthers: (name: string, others: string, area: string) =>
+      `${name} and ${others} other players took ${area} of your land.`,
     captureReadyTitle: 'Capture ready',
     captureReady: (area: string) => `You claimed ${area}. Open it to see the activity.`,
     captureReadyNothing: 'Your activity is processed. Open it to see what it earned.',
@@ -958,6 +1011,10 @@ export const en = {
     blocked:
       'Notifications are turned off for Qabza on this phone. Open settings and allow them, then try again.',
     unavailable: "This version of the app can't receive notifications yet. Your choice is saved.",
+    localOnly:
+      "This iPhone version can't receive push notifications. Instead, Qabza shows them while it's open or recording, or when your iPhone lets it check in the background, which can take hours. When Qabza is closed, they wait until you open it.",
+    onboardingProblemTitle: "Notifications aren't on yet",
+    onboardingProblemHint: 'You can try again in Account → Notifications.',
     saveFailed: "Couldn't save your choice. Check your connection and try again.",
     settingsLoadFailed: "Couldn't load your notification settings. Go back and try again.",
     openSettings: 'Open settings',
@@ -990,7 +1047,7 @@ export const en = {
     feedSaveFailed: "Couldn't save your feed setting. Check your connection and try again.",
     removeTitle: (name: string) => `Remove ${name}?`,
     removeBody:
-      'New activities will be stored and earn territory there again. What the zone already removed stays removed.',
+      "New activities will be stored and earn territory there again. The territory and routes this zone removed don't come back: walk there again to win the land back.",
     zoneName: (position: number) => `Zone ${String(position)}`,
     radius: (size: string) => `${size} radius`,
     removeHint: (name: string) => `Removes the privacy zone ${name} after you confirm.`,
@@ -1001,7 +1058,7 @@ export const en = {
     addHereHint: 'Asks you to confirm, then adds a privacy zone at the middle of the map.',
     addTitle: 'Add this privacy zone?',
     addBody:
-      'Your stored routes inside the circle are removed and the territory you hold there is released. This cannot be undone.',
+      "Your stored routes inside the circle are removed and the territory you hold there is released for good. Removing the zone later doesn't bring it back.",
     addConfirm: 'Add zone',
     export: 'Export my data',
     exportHint: 'Saves a file with everything Qabza stores about you.',

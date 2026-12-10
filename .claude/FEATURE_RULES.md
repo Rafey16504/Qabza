@@ -1,0 +1,153 @@
+# Feature Rules
+
+Per-feature rules split out of `CODING_PRACTICES.md` (not always loaded). Read the section for a feature before
+changing it; add a section when a new feature sets its own rules. `CODING_PRACTICES.md` still applies everywhere.
+
+---
+
+- **The player's own history reads through invoker RPCs** (`public.my_activities` keyset-paged, `my_activity`,
+  `my_stats`): RLS decides the rows, the stored simplified `route` goes out as GeoJSON (no fix times; null when zones hid
+  it all), area held = own cells × cell area. Times shown are the stored `moving_s` (each segment's first to last fix),
+  never wall-clock including pauses. History never reads the raw `trail` (it is deleted after 30 days).
+- **Anti-cheat drops and flags, never silently punishes**: the phone sends each fix's OS `mocked` flag and
+  `insert_activity` drops mocked fixes (splitting the trail there); `private.trail_motion` (vehicle speed, impossible
+  acceleration, tuned in `capture_config`) runs in `prepare_activity` (flags, from the full trail) and in `clean_trail`
+  (drops). Reasons live in `activities.flags` (copied to `capture_results.flags`) and every flag has a player-facing
+  sentence in `features/activity/activityFlags.ts`. A new check adds an `activity_flag` value and its sentence.
+  On-foot types (walk, run, hybrid) share one set of limits (step 47): `max_speed_mps` 12.5 (also clean_trail's
+  spike/hop checks and `recorderConfig.maxPlausibleSpeedMps`: move them together), 60 s `vehicle_speed_mps` 8.5 or
+  `vehicle_speed_on_foot_mps` 9.5 when `activities.motion_on_foot` (set at upload: a foot hint on every kept segment),
+  and `long_vehicle_speed_mps` 7 over `long_vehicle_window_s` 300. Any change keeps `sprint_limits.test.sql` green (60 s
+  and 3 min sprints, intervals pass; a slow car is caught). Never tighten speeds to catch slow traffic: that is the
+  motion hint's job. A new type copies a `capture_config` row and gets a label, noun, auto-names, icon, route target
+  and Health mapping (the typecheck lists every `Record<ActivityType, …>`), plus a local SQLite table copy
+  (`activityDb.ts` `tableCopies`) for the `type` check.
+- **Motion hints are hints** (`motionHints.ts`): the phone's motion samples (`modules/qabza-motion`) stay on the phone;
+  only a per-segment `foot | cycling | vehicle` goes with the upload. Only a confident (`motionMinConfidence`), sustained
+  (`motionMinVehicleSpanMs`) vehicle stretch becomes its own segment, which the server drops and flags `phone_vehicle`.
+  No permission or no module = no hints, never a failed recording.
+- **Activities stay write-protected**: clients have no update grant on `activities`; a player edit is a validated
+  owner-only RPC (`rename_activity`, `dismiss_inbox`: definer in `private`, acting on `auth.uid()` rows only). The inbox
+  reason comes from the server (`private.inbox_reason`, enum `public.inbox_reason`); each value has a sentence in
+  `t.inbox.reasons` (flagged rows show their flag sentences). "Earned" = new + taken + own cells kept. Dismiss sends the
+  ids on screen, never "all" blindly. Filters on `my_activities` are optional args; keyset paging stays the cursor.
+- **Recording notice (Android, step 52)**: expo-location's foreground-service notification is re-posted (same id) by
+  `modules/qabza-recording-notice` through `engine/recordingNotice.ts` only, from `expoLocationEngine` start / stop (and
+  `recoverActivity` when the engine is found running): channel `qabza-recording`, default importance, no sound or
+  vibration, public on the lock screen (so never a place in it), tap → `qabza://record`. The notification permission is
+  asked once in the start flow (`startSteps.ts`: background → notifications → motion → countdown, `qabza.notificationsAsked`);
+  a no never blocks recording; step 42 reuses the permission. Step 49: while recording, `useLiveActivity` re-words it
+  through `updateRecordingNotice` (the Live Activity's content and throttle, `recordingNoticeText`: estimate · distance ·
+  pace, time as a chronometer); the stats win over the engine's fixed text, `update` never re-posts a hidden or
+  swiped-away notice. Pausing stops the service, so Android shows no "Paused" notice; a swiped-away app leaves the last stats.
+- **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save or
+  Resume; nothing uploads before Save. The live big number is the local claim estimate (`claimEstimate.ts`: corridor +
+  loops by the server's rules on the same grid, own privacy zones out, loop search only on a revisit and throttled; fed
+  once per runtime by `liveClaim.ts` from the recorder sink and the screen, which flushes a held-back search while
+  paused or after a quiet throttle window; the land-fence search keeps retrying for `joinM + half + cell` after the trail
+  comes back to the land, since a fence only closes once the end is within the link distance), always
+  labelled and spoken as an estimate.
+- **Recording permissions are asked once (step 46)**: every one-time question (location on the recorder, background,
+  notifications, motion) writes its `qabza.*Asked` flag on either answer (`recordOptions.ts`) and never shows again; the
+  system's own state is not enough (Android leaves "While using" askable). After that a short access gives one quiet
+  line over Start (`recordingAccess.prestartNotice`, `PrestartNoticeLine`) whose action (and Start's, for location) is
+  the system prompt if it can still ask, else Settings (`screenOffAccess.ts`). Screen-off state + path to Settings also
+  in Recording options and Account → screen-off guide (`ScreenOffAccessRow`). "While using" still records with the
+  screen off (Android foreground service, iOS location indicator); "Always" keeps it going when the OS would stop it.
+- **Recording map territory (step 46)**: the recorder draws `territories_in_view` with the Capture tab's look under the
+  trail (and any followed route), through `useTerritories` with `territoryConfig.recordPrefetchShare` (fetch grown past
+  the view: refetch after ~a screen of travel); a failed fetch keeps the last shapes, quietly.
+- **Planned routes** (`features/routes`, `public.routes`): owner-only, written only through `save_route` /
+  `rename_route` (definer in `private`, `auth.uid()` rows), deleted by RLS; `prepare_route` cuts zones at insert and a
+  `privacy_zones` trigger cuts saved routes. Corridor + loop maths live once in `private.line_corridor` / `line_loops` /
+  `capture_area` (capture and `project_route_capture` both call them; the projection applies the 50 m minimum too). Snapping goes through `RoutingProvider` (`routing.ts`); only
+  `mapboxDirections.ts` calls the Directions API. The followed route lives on the phone (`qabza.followRoute`) and is
+  cleared on sign out. Auto-built loops (`autoLoop.ts`, pure, injected `path` / `project`) route a few candidates through
+  `RoutingProvider.path` (tuning in `autoLoopConfig`) and score only those with `project_route_capture`: never dozens.
+- **Progress is derived, never stored per player** (except the area-held peak, `private.area_held_bests`, kept by a
+  `capture_results` trigger): XP, levels, streaks, bests and challenges are computed by `private.my_progress` from
+  activities + capture results, tuned in `private.progress_config`; flagged or failed activities earn no XP and no
+  bests. Rivals come only from `private.activity_captures.from_owner_id` (set for `taken` cells) and go out as names +
+  area, never cells, places or times. The app shows server numbers (`streak_bonus_pct` too), never recomputes them.
+- **Social** (`features/social`, migration 16): friendships are written only by `request_friend` / `accept_friend`
+  (definer in `private`, `auth.uid()` rows) and deleted by RLS; players are found only by invite code, never by name.
+  Leaderboards come only from `public.leaderboard` / `leaderboard_regions` (definer behind invoker): names, picture
+  paths and areas, never ids, cells, places of activity or times. Boards: `week` / `season` (land gained, finished +
+  unflagged, since Monday / the 1st in `social_config.week_time_zone`) and `held` (`private.held_cells`). Places are cell boxes in
+  `private.regions` (names in both languages come from the server). Other players' pictures go through one batched
+  `avatarUrls` call per list.
+- **Feed** (`features/social`, migration 20): read only through `public.feed` (definer in `private` behind invoker):
+  finished, unflagged activities of the caller + friends, and under `everyone` players whose `feed_settings.public` is
+  on (written only by `set_feed_public`, off until they choose). A row carries name, picture path, type, activity name,
+  day, distance, moving time and land claimed only: never a route, place, cell, exact time, note or id (`entry_key` is
+  a hash). Offset paging capped by `private.feed_config` (`max_offset`, a time cursor would leak times); search matches
+  names only within rows the caller may already see, so it never finds new players.
+- **Seasons, competitions, badges, skins** (`features/seasons`, migration 17): non-cash only. Every board of "land
+  gained" reads `private.gained_cells(from, to, box)` (week / season / competitions / results); `board_cells` picks the
+  board. Finished seasons and city weeks are written once by `private.finalize_contests` (cron, after `results_grace`)
+  into `season_results` / `competition_results`; nothing else writes them. Badges are derived by `private.my_badges`
+  (milestones) + those results; each badge id has a name and a `badgeHow` in the strings and a `badgeMeasure`. Skins
+  are written only by `set_territory_skin` (refuses locked ones); a new skin = a `private.skins` row, a pattern in
+  `scripts/skin_patterns.py`, `skinIds` + `skinTiles`, and a name. Patterns draw under the territory outlines.
+- **Watch imports** (`features/sync`, migrations 18, 22–23): only `healthConnect.ts` imports `react-native-health-connect`
+  and only `healthKit.ts` imports `@kingstinct/react-native-healthkit` (ESLint); everything else uses `workoutSource`
+  (`workoutSync.ts`: this phone's store) and per-source settings / strings (`t.sync.stores[source]`). HealthKit is
+  read-only (no write string, no background delivery); Apple Watch sources map to `com.apple.health` (`healthKitAppId`). Imports upload through
+  `upload_activity` with `source` + `source_app`; the server refuses apps off `private.trusted_import_apps` (22023) and
+  overlaps with the player's activities (23P01). Never read a source the player hasn't turned on (`qabza.workoutSync`),
+  only workouts that start after `enabledAtMs`. The phone's `workout_imports` log holds times and app ids, never
+  routes; skipped workouts show in the inbox with a `t.sync.skipReasons` sentence. A new skip reason adds a sentence.
+  Health Connect's privacy-policy link opens `/legal/privacy` (`modules/qabza-health-intent` rewrites its intents).
+  The manifest declares `READ_EXERCISE_ROUTES` + `READ_EXERCISE_ROUTE` (never requested up front): without them Health
+  Connect refuses every per-workout route prompt unseen. Paged reads stop on a missing, empty or null `pageToken`.
+- **Apple Health write** (step 29b, iOS, opt-in): only finished Qabza recordings, written once at Save
+  (`healthExport.ts`, points read before the save so the upload can't delete them) through `healthKitWriter`;
+  `canWriteToHealth` refuses anything but `origin: 'recorder'` and imports skip Qabza's own bundle id (`isQabzaWorkout`),
+  so nothing loops. A failed write is logged, never fails the save.
+- **Live Activity** (step 29b, iOS): the SwiftUI widget lives in `targets/live-activity` (added at prebuild by
+  `@bacons/apple-targets`, no entitlements, no App Group: a free Apple ID can sign it); only `features/activity/liveActivity.ts`
+  calls `modules/qabza-live-activity`, driven by `useLiveActivity` in ActivityProvider. `QabzaRecordingAttributes.swift`
+  exists twice (module + target) and a test keeps them equal. Content is formatted words and numbers only (never a
+  place), the estimate always labelled; the clock counts natively (`timerStart`), other updates ≥ `liveActivityMinUpdateMs`
+  apart. Strings come from `en.ts` through the attributes; Swift holds no UI text. Pace (speed for cycling, step 49) is
+  the recorder's own average, hidden (nil) under `paceMinDistanceM`, "Paused" while paused; changing the attributes'
+  shape needs a version bump (an installed widget decodes the old shape).
+- **Notifications** (`features/notifications`, migration 19): rows in `public.notifications` are written only by the server
+  (capture trigger, `check_progress`), read through `my_notifications` (definer: the taker's name, never their activity,
+  cells or places), marked read with the ids on screen. Pushes are opt-in per type (`notification_settings`, written by
+  `set_notification_settings`); the app asks the system only after the player turns a type on. Only `pushClient.ts`
+  imports expo-notifications (ESLint). Push text is built in SQL (`due_pushes`), English, never with a location; data
+  carries the kind and, for capture ready, the player's own activity id. Batching, quiet hours and retention live in
+  `private.notification_config`. Sign out calls `forgetPushToken` first; a new kind adds an enum value, a row text, a
+  push text and a target in `pushData.ts`. Only a change that turns a type on prompts or registers (`turnedOn`;
+  turning one off returns `kept` and leaves the shown notice); a failed token stays failed for the session (no retry
+  per switch); onboarding explains a refused or failed choice in an alert after joining. **iPhone without APNs**
+  (`pushDelivery` = `local` unless `EXPO_PUBLIC_IOS_PUSH=apns`): no token; `localPushRunner` reads `my_notifications`
+  and `pickLocalNotices` shows new rows as local notices (types, batching, gap/cap and quiet hours mirrored, by the
+  phone's clock; first check on a phone shows nothing) at launch, on return, every 3 min while JS runs, and in an
+  `expo-background-task` task; sign out / all off stop the task and reset `qabza.localPushes`. The one local notification is the recorder's "loop closed" notice
+  (`showLoopNotice`, channel `qabza-loops`, vibrates, words + area only, data `loop_closed` → `/record`), posted by
+  `liveClaim.ts` only when the app isn't in front and the `loopAlerts` record option is on; in front it's one Success
+  haptic + `LoopClosedChip`. Laps don't repeat it (a loop is announced only if it shares no cell with an earlier one).
+- **iOS entitlements**: only what a feature needs. Expo adds Sign in with Apple whenever expo-apple-authentication is
+  installed, so `plugins/withoutAppleSignIn.ts` removes it unless `EXPO_PUBLIC_APPLE_SIGN_IN=on`; the `ios-unsigned`
+  workflow also strips push (and HealthKit on request) for free Apple ID / xtool installs. Every purpose string says why.
+- **Sign-in providers** (step 27): Google and Apple go through `signInWithIdToken` in `features/auth/api.ts`; only
+  `googleAuth.ts` / `appleAuth.ts` import their SDKs (ESLint). Apple uses a SHA-256 nonce; Google can't (Skip nonce
+  check on the provider). Each button shows only when its env is set (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`,
+  `EXPO_PUBLIC_APPLE_SIGN_IN=on`, iOS); every provider lands in the same onboarding (display name) via SessionGate. An
+  iOS build without `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (xtool installs) signs in to Google through Supabase's page in the
+  auth sheet (`googleBrowserAuth.ts`, PKCE, redirect `qabza://auth-callback`, which must be in Supabase's Redirect URLs).
+  Sign out (`AccountActions`) asks first only while an activity is recording or paused (`hasUnfinishedActivity`): it
+  discards local trails; a failed check asks too.
+- **Crash reports** go only through `lib/telemetry.ts` (Sentry, ESLint-enforced): off in dev and without a DSN; no PII,
+  screenshots, view trees, console breadcrumbs, request bodies or traces; every event and breadcrumb passes
+  `telemetryScrub.ts` (coordinates, fractional numbers, URL queries). `logCode` adds a code-only breadcrumb. New data
+  sent to Sentry needs the same review.
+- **The profile picture** is `avatars/<uid>/avatar.jpg` (private bucket, JPEG ≤ 512 KB, Storage RLS on that exact
+  path), resized to 512 px on the phone (`pickAvatar`). Storage files don't cascade: `deleteAccount` removes it
+  through the Storage API before `delete_account`, and stops if that fails.
+
+---
+
+**Last Updated**: 2026-12-10

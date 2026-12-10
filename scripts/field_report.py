@@ -25,7 +25,7 @@ COLUMNS = [
     ("gap_share", "time in gaps > 5 s %"),
     ("acc_p50", "accuracy p50 m"), ("acc_p90", "accuracy p90 m"), ("acc_max", "accuracy max m"),
     ("over_cutoff", "fixes over cutoff %"),
-    ("speed_p95", "30 s speed p95 m/s"), ("speed_max", "30 s speed max m/s"), ("vehicle_mps", "vehicle limit m/s"),
+    ("speed_p95", "30 s speed p95 m/s"), ("speed_max", "30 s speed max m/s"), ("vehicle_mps", "60 s vehicle limit m/s"),
     ("step_max", "fastest 1-fix step m/s"),
     ("covered", "covered m2"), ("new", "new m2"), ("taken", "taken m2"), ("loop", "loop m2"),
 ]
@@ -81,7 +81,8 @@ select concat_ws('|',
   round(per.acc_p50::numeric, 1), round(per.acc_p90::numeric, 1), round(per.acc_max::numeric, 1),
   round((100.0 * (select count(*) from unnest(a.accuracies_m) x where x is null or x > c.accuracy_cutoff_m)
          / a.point_count)::numeric, 1),
-  round(per.speed_p95::numeric, 2), round(per.speed_max::numeric, 2), c.vehicle_speed_mps,
+  round(per.speed_p95::numeric, 2), round(per.speed_max::numeric, 2),
+  case when a.motion_on_foot then c.vehicle_speed_on_foot_mps || ' (on foot)' else c.vehicle_speed_mps::text end,
   round(per.step_max::numeric, 1),
   round(coalesce(r.covered_m2, 0)::numeric), round(coalesce(r.new_m2, 0)::numeric),
   round(coalesce(r.taken_m2, 0)::numeric), round(coalesce(r.loop_area_m2, 0)::numeric))

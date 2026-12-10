@@ -11,10 +11,12 @@ const key = 'qabza.recordOptions';
 const recordOptionsSchema = z.object({
   countdown: z.boolean().catch(false),
   keepAwake: z.boolean().catch(false),
+  /** Step 42: a buzz + message when a loop closes, a notification with the screen off. */
+  loopAlerts: z.boolean().catch(true),
 });
 export type RecordOptions = z.infer<typeof recordOptionsSchema>;
 
-const defaults: RecordOptions = { countdown: false, keepAwake: false };
+const defaults: RecordOptions = { countdown: false, keepAwake: false, loopAlerts: true };
 
 let current = defaults;
 let loading: Promise<void> | null = null;
@@ -32,6 +34,12 @@ function load() {
     if (!changed) emit(stored);
   });
   return loading;
+}
+
+/** The options outside React (the background task's loop alerts). */
+export async function readRecordOptions(): Promise<RecordOptions> {
+  await load();
+  return current;
 }
 
 export function setRecordOption<K extends keyof RecordOptions>(
@@ -59,13 +67,29 @@ export function useRecordOptions(): RecordOptions {
   );
 }
 
-/** Whether the motion rationale was shown before (it appears once, ahead of the first Start). */
-const motionAskedKey = 'qabza.motionAsked';
+// Each one-time question is remembered once answered (or skipped), so it is never asked again (step 46). Its current
+// state lives in Recording options and Account.
+const askedFlag = (key: string) => ({
+  read: () => readPreference(key, z.boolean(), false),
+  write: () => writePreference(key, true),
+});
 
-export function readMotionAsked(): Promise<boolean> {
-  return readPreference(motionAskedKey, z.boolean(), false);
-}
+/** The motion rationale (once, ahead of the first Start). */
+const motionAsked = askedFlag('qabza.motionAsked');
+export const readMotionAsked = motionAsked.read;
+export const writeMotionAsked = motionAsked.write;
 
-export function writeMotionAsked(): Promise<void> {
-  return writePreference(motionAskedKey, true);
-}
+/** The notification rationale (Android: once, ahead of the first Start that needs it). */
+const notificationsAsked = askedFlag('qabza.notificationsAsked');
+export const readNotificationsAsked = notificationsAsked.read;
+export const writeNotificationsAsked = notificationsAsked.write;
+
+/** The screen-off (background location) rationale. */
+const backgroundAsked = askedFlag('qabza.backgroundAsked');
+export const readBackgroundAsked = backgroundAsked.read;
+export const writeBackgroundAsked = backgroundAsked.write;
+
+/** The recorder's location rationale (Allow or Not now). */
+const locationAsked = askedFlag('qabza.locationAsked');
+export const readLocationAsked = locationAsked.read;
+export const writeLocationAsked = locationAsked.write;

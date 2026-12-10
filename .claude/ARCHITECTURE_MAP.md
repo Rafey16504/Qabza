@@ -24,10 +24,12 @@ Qabza/
 │   │   ├── update-graphify/ # /update-graphify: code-only graph refresh in docs/graphify, its own commit
 │   │   └── prototype/ mobile-web/ write-swift/ full-output/
 │   ├── settings.json        # Hook registration + GRAPHIFY_OUT env
-│   ├── skill-guide.md       # Every skill + guide, when to use each, and by project phase (loaded via CLAUDE.md)
+│   ├── skill-guide.md       # Every skill + guide, when to use each, and by project phase (read on demand)
+│   ├── FEATURE_RULES.md     # Per-feature coding rules split from CODING_PRACTICES.md (read on demand)
+│   ├── settings.local.json  # personal, gitignored: skillOverrides that hide unused skills
 │   └── WORK_LOG.md          # Completed work, newest first (for the owner)
 ├── .github/workflows/
-│   ├── ci.yml               # PRs + main: checks job (typecheck, lint, format, test) + database job (supabase start with Storage, pgTAP, integration tests, types drift)
+│   ├── ci.yml               # PRs (not docs/marketing-only) + manual: checks job (typecheck, lint, format, test) + database job (supabase start with Storage, pgTAP, integration tests, types drift)
 │   └── ios-unsigned.yml     # manual: macOS runner prebuild + xcodebuild, signing off, push/Apple sign-in entitlements cut → .ipa for xtool
 ├── apps/
 │   └── mobile/              # @qabza/mobile: Expo SDK 58 dev build (Expo Router, NativeTabs), com.qabza.app
@@ -42,6 +44,8 @@ Qabza/
 │       │                    #   prebuild by @bacons/apple-targets (expo-target.config.js: dark palette colours, no entitlements)
 │       ├── modules/qabza-health-intent/ # local Android-only package: turns Health Connect's privacy-policy and
 │       │                    #   permission-usage intents into qabza://legal/privacy (ReactActivityLifecycleListener)
+│       ├── modules/qabza-recording-notice/ # local Expo module (Android): re-posts expo-location's recording notification
+│       │                    #   on our quiet channel (shade + lock screen, no sound), tap → qabza://record
 │       ├── modules/qabza-motion/ # local Expo module: background motion samples (Android Activity Recognition receiver →
 │       │                    #   SharedPreferences; iOS CoreMotion history query); permission via expo-location
 │       ├── plugins/         #   our config plugins (applied by wrapping in app.config.ts): withAndroidDialogTheme (Alert accent +
@@ -69,23 +73,31 @@ Qabza/
 │           │                #   · legal/[doc] (terms | privacy, any status, modal)
 │           ├── features/
 │           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
-│           │                #   Android foreground service); recorder.ts (engine singleton, lifecycle, launch recovery);
+│           │                #   Android foreground service) + engine/recordingNotice.ts (the only qabza-recording-notice binding);
+│           │                #   startSteps.ts (start-flow order, + test), NotificationRationale (Android, once); recorder.ts (engine singleton, lifecycle, launch recovery);
 │           │                #   activityDb.ts + activityStore.ts (expo-sqlite: activities, points); recorderConfig.ts (tuning);
 │           │                #   stats / gapDetector / format (+ tests); ActivityProvider + activityContext (useActivity),
 │           │                #   useLiveTrail; RecordScreen, ActivityControls, LiveStats, ActivityTypePicker, GpsLostBanner,
-│           │                #   BackgroundRationale, ActivitySummary; upload: uploadStore.ts (queue in SQLite), uploadPayload.ts
+│           │                #   BackgroundRationale, ActivitySummary; trailJoin.ts (pause/gap join rule: estimate + drawn
+│           │                #   trail lines, + test); upload: uploadStore.ts (queue in SQLite), uploadPayload.ts
 │           │                #   (local fixes → shared TrailUpload) + uploadPolicy.ts (backoff, permanent errors) (+ test),
 │           │                #   activityApi.ts (upload_activity RPC, + .integration.test.ts), uploadQueue.ts (runner, statuses),
 │           │                #   useUploadStatus, UploadStatusLine; capture result: captureApi.ts (fetch + Realtime watch,
 │           │                #   + test + .integration.test.ts), useCaptureResult, CaptureResultLine (summary sheet);
 │           │                #   activityFlags.ts (anti-cheat flags + player-facing reasons, + test);
-│           │                #   batteryGuide.ts (OEM battery-saver steps + dontkillmyapp links, + test), BatteryGuideScreen;
+│           │                #   batteryGuide.ts (OEM battery-saver steps + dontkillmyapp links, + test), BatteryGuideScreen (screen-off guide, both OSes);
 │           │                #   ClaimMoment (the claim: stamp + rise + Success haptic, reduced-motion aware);
-│           │                #   recording v2: PrestartPanel (type, RouteSlot, options, Start) + useStartFlow (rationales →
+│           │                #   recording v2: PrestartPanel (type, RouteSlot, notice slot, Start) + useStartFlow (rationales via StartRationale →
 │           │                #   StartCountdown), RecordingPanel (ClaimEstimateHero, LiveStats row, Pause / Resume +
 │           │                #   HoldToFinish), StartMovingChip (stationary.ts), SaveActivityScreen (autoName.ts, name + note),
-│           │                #   RecordOptionsScreen + OptionToggleRow + recordOptions.ts (qabza.recordOptions, qabza.motionAsked),
-│           │                #   KeepScreenAwake; claimEstimate.ts (live corridor cells), motionSensor.ts (qabza-motion binding,
+│           │                #   RecordOptionsScreen + OptionToggleRow + recordOptions.ts (qabza.recordOptions + every *Asked flag);
+│           │                #   step 46: recordingAccess.ts (ask once + pre-start notice, + test), useBackgroundAccess,
+│           │                #   screenOffAccess.ts (path to Settings), ScreenOffAccessRow, PrestartNoticeLine,
+│           │                #   KeepScreenAwake; claimEstimate.ts (live estimate: corridor + loops, zones out;
+│           │                #   claimGrid.ts grid maths, loopDetect.ts band holes = loops; + tests incl. claimEstimateLoops.test.ts
+│           │                #   on fixtures/gpx; landFence.ts = step 44's land fence, fed by useLiveClaimLand + landApi.ts
+│           │                #   (my_cells_near), + tests), liveClaim.ts (one estimate per runtime, fed by the recorder sink + screen; loop
+│           │                #   alerts: haptic + LoopClosedChip via useRecentLoop, or a local notice),  motionSensor.ts (qabza-motion binding,
 │           │                #   expo-location permission) + motionHints.ts (samples → spans → per-segment hints) +
 │           │                #   MotionRationale + useMotionAccess (all pure modules with tests); Live Activity (iOS):
 │           │                #   liveActivityContent.ts (pure: show / labels / content / throttle, + test), liveActivity.ts
@@ -135,7 +147,9 @@ Qabza/
 │           │                #   (my_notifications / unread / mark read / settings / push tokens, + .integration.test.ts),
 │           │                #   notificationText.ts, pushRegistration.ts (apply settings → prompt → token; refresh; forget on
 │           │                #   sign out; qabza.pushToken), notifications.test.ts, useNotifications (unread count, paged list),
-│           │                #   useNotificationSettings, usePushSetup (tabs: token refresh, tapped push → route),
+│           │                #   localPushes.ts (iPhone without APNs: which new rows to show, + .test.ts), localPushRunner.ts
+│           │                #   (fetch → show local; iOS background task, imported by index.ts; qabza.localPushes),
+│           │                #   useNotificationSettings, usePushSetup (tabs: token refresh, local polling, tapped push → route),
 │           │                #   NotificationBell (map header), NotificationsScreen + NotificationRow, NotificationSettingsScreen
 │           │   └── history/ #   historyApi.ts (my_activities with filters / my_activity / my_stats / rename_activity, + test +
 │           │                #   .integration.test.ts), historyPaging.ts (merge a reloaded first page, + test), historyFormat.ts +
@@ -170,7 +184,7 @@ Qabza/
 │           │                #   auto loops: autoLoop.ts (waypoints, candidates, pickLoop, buildLoop, + test), useAutoLoop,
 │           │                #   AutoLoopScreen, TargetDistanceStepper (routing.ts `path` = multi-point request)
 │           │   └── territory/ # territoryApi.ts (territories_in_view RPC + own-capture Realtime, + test + .integration.test.ts),
-│           │                #   territoryViewport.ts (needsRefetch, + test), territoryConfig.ts, useTerritories, TerritoryCard
+│           │                #   territoryViewport.ts (needsRefetch, prefetchViewport, + test), territoryConfig.ts, useTerritories, useOwnCaptures (capture-finished hook, reopened by keepWatching.ts + test after a channel error), TerritoryCard
 │           ├── i18n/        #   strings/en.ts (every user-facing string, `Strings` type) + strings/ur.ts (typed against it);
 │           │                #   language.ts (en|ur, device default, RTL reload guard, currentStrings for plain modules, + test),
 │           │                #   I18nProvider (qabza.language, forceRTL + reloadAppAsync) + i18nContext (useStrings, useLanguage),
@@ -243,6 +257,24 @@ Qabza/
 │   │                        #   22 healthkit source (activity_source + 'healthkit'); 23 trusted HealthKit bundle ids (+ Strava)
 │   │                        #   24 disk io (one capture worker, cron_config + nightly prune of cron.job_run_details,
 │   │                        #      idle notification passes skip the push steps)
+│   │                        #   25 pause joins (step 40: capture_config.pause_join_distance_m, activities.trail_cuts_ms
+│   │                        #      set at upload, clean_trail joins a pause/gap resumed close by, expire clears cuts)
+│   │                        #   26 stationary jitter (26b-4 item 10: capture_config.jitter_min/max_radius_m +
+│   │                        #      min_capture_distance_m, jitter_kept; clean_trail drops jitter, nothing under 50 m)
+│   │                        #   27 loop without padding (step 41: capture_area = loops + corridor of trail off any loop,
+│   │                        #      trail_capture, capture_cells + project_route_capture use it; projection 50 m minimum)
+│   │                        #   28 narrow corridor (step 54: corridor_half_width_m 5.5; capture_area gains p_on_loop_m =
+│   │                        #      loop_close_distance_m / 2 and links tail ends to the loop)
+│   │                        #   29 territory borders (step 43: rebuild_territory_tiles shapes a tile's owners together;
+│   │                        #      cell_shape + closed_shape replace smooth_cells; neighbours never overlap)
+│   │                        #   30 land fence (step 44: land_enclosure + polygon_holes, fence_reach_m; trail_capture adds
+│   │                        #      what a trail encloses with the owner's cells; worker locks/defers over the reach;
+│   │                        #      public.my_cells_near for the phone's estimate)
+│   │                        #   31 gps jump (Phase A review: clean_trail drops one fix whose step in is too fast when the
+│   │                        #      next fix is a plausible step from the one before; two in a row still split)
+│   │                        #   32 hybrid type (step 47: activity_type 'hybrid', alone so the next one can use it)
+│   │                        #   33 sprint limits (step 47: on-foot max_speed 12.5, 60 s vehicle 8.5 / 9.5 with
+│   │                        #      activities.motion_on_foot, 5 min long_vehicle 7 m/s; hybrid = run's capture_config)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +
@@ -255,6 +287,7 @@ Qabza/
 │                            #   skin_patterns.py (territory skin tiles, dark + light ink, 1x/2x/3x),
 │                            #   eas_env_sync.py (public env → EAS environments, or --github repo variables for ios-unsigned; values never printed),
 │                            #   graphify_fix.py (repairs docs/graphify after a graphify run),
+│                            #   device_check_gpx.py (extra emulator routes for a phase device check, into example/),
 │                            #   unicode_bold.py (LinkedIn post text: **marked** parts → Unicode bold)
 ├── .graphifyignore          # kept out of the knowledge graph: .claude/skills/
 ├── package.json             # npm workspaces (apps/*, packages/*), root scripts, Node 26 pin (volta + engines)

@@ -7,6 +7,24 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 - 2026-12-10: Build-in-public post 4 (first real build: standing still claimed land, the Disk IO limit) for LinkedIn and Instagram, a weekly "Can I cheat my own app?" reel plan, and a Unicode-bold script for LinkedIn text.
+- 2026-12-10: Step 49: pace (speed for cycling) on the iPhone Lock Screen / Dynamic Island and in Android's recording notification, which now follows the live stats (app 1.6.0).
+- 2026-12-10: Step 47: a Hybrid (walk + run) activity type, and sprints are no longer taken for vehicles (12.5 m/s step, 8.5/9.5 m/s over 60 s with the phone's on-foot hint, 7 m/s over 5 min).
+- 2026-12-10: CI uses fewer Actions minutes: it runs on PRs only (not again on main) and skips docs/marketing-only PRs.
+- 2026-12-10: Phase A review: one too-fast GPS fix no longer splits the trail (server + live estimate), Sign out asks first while recording, WSL capped at 4 GB.
+- 2026-12-10: Phase A device check on the emulator: all items pass; fixed the live estimate never showing a loop closed against your own land, a loop closed just before Pause missing from the number, the map's area chip staying stale after losing signal, and the summary calling a too-short walk "too rough".
+
+- 2026-12-10: Privacy zone confirmations now say removed territory is gone for good (step 45, owner chose no restore).
+- 2026-12-10: A walk now closes a loop against land you already hold: finish an open loop later, or fence an area with your own territory within 1 km, and the inside is claimed (rival land inside taken, privacy zones left out); the live estimate and "Loop closed" alert count it too.
+- 2026-12-10: Push notifications: turning a type off no longer asks or shows an error, a build that can't get push says so once, onboarding explains a refused or failed choice, and iPhone builds without a paid Apple account show notifications themselves while Qabza is open, recording or refreshed in the background.
+- 2026-12-10: Recording permission questions (location, screen-off, motion, notifications) are asked once and remembered; after that a quiet line over Start and a row in Recording options / Account lead to Settings, and the recording map shows your and other players' territory under the trail.
+- 2026-12-10: Neighbouring territories on the map no longer overlap or cross (shared borders follow the exact cell edge, small patches inside someone else's land stay visible), and the map's area chip updates as soon as a capture finishes.
+- 2026-12-09: The live claim estimate now counts closed loops (same rules as the server, privacy zones left out); closing a loop buzzes and shows its area, or sends a vibrating notification with the screen off, once per loop, with an option to turn it off.
+- 2026-12-09: Cut the context loaded into every Claude request: CLAUDE.md status shortened, per-feature rules moved to `.claude/FEATURE_RULES.md`, and the architecture map, quick start and skill guide are now read on demand.
+- 2026-12-09: The trail corridor is now about 10 m wide (5.5 m each side, was 20 m) for every activity type, so a 1 km walk claims about 1.1 ha; tails still reach their loop, drifting laps still count once, the live estimate and tour text match.
+- 2026-12-09: A closed loop now earns only the area it encloses (no 10 m strip outside it); the way to and from a loop keeps its corridor, laps count once, and drawn routes project the same way (nothing under 50 m).
+- 2026-12-09: Standing still no longer claims land: GPS jitter is ignored and an activity under 50 m of movement claims nothing ("too short" in the inbox); the live estimate stays 0 until then.
+- 2026-12-09: Android recording notification fixed: notification permission asked once before the first recording, and the notice is quiet, shows on the lock screen and opens the recorder when tapped.
+- 2026-12-09: A pause or GPS gap no longer breaks a loop: resumed within 30 m the trail joins (server capture, live estimate and drawn trail), never across anti-cheat drops.
 - 2026-12-09: Instagram slides and profile banner re-rendered at 4:5 so posts aren't cropped; posts 2 and 3 got their own cover art.
 - 2026-12-09: Build plan 2: fixes and features from real use plus the unfinished steps, in running order.
 - 2026-12-09: Knowledge graph repair script (markdown heading nodes, shared-import placeholders), run after every `/update-graphify`; skill guides kept out of the graph.

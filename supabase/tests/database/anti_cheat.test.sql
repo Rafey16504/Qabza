@@ -8,14 +8,14 @@ select is(
   (select array_agg(activity_type || ':' || vehicle_speed_mps || '/' || vehicle_window_s || '/' || max_accel_mps2
                     || '/' || accel_window_s order by activity_type)
      from private.capture_config),
-  array['walk:6/60/2/10', 'run:7/60/2/10', 'cycle:13/60/2/10'],
-  'vehicle speed per type, 60 s vehicle window, 2 m/s² over 10 s windows'
+  array['walk:8.5/60/2/10', 'run:8.5/60/2/10', 'hybrid:8.5/60/2/10', 'cycle:13/60/2/10'],
+  'vehicle speed per type (step 47: 8.5 m/s on foot), 60 s vehicle window, 2 m/s² over 10 s windows'
 );
 select ok(
   not has_function_privilege('authenticated',
-        'private.trail_motion(extensions.geography, real[], public.activity_type)', 'execute')
+        'private.trail_motion(extensions.geography, real[], public.activity_type, boolean)', 'execute')
     and not has_function_privilege('authenticated',
-        'private.motion_flags(extensions.geography, real[], public.activity_type)', 'execute')
+        'private.motion_flags(extensions.geography, real[], public.activity_type, boolean)', 'execute')
     and not has_function_privilege('authenticated', 'private.capture_result_flags()', 'execute'),
   'clients cannot run the motion checks'
 );
@@ -101,7 +101,7 @@ select is(
   'a jittery walk and a 4 m/s run raise no flag'
 );
 insert into results select 'walk', * from private.capture_activity((select id from acts where name = 'walk'));
-select cmp_ok((select captured from results where name = 'walk'), '>', 150, 'the honest walk captures its corridor');
+select cmp_ok((select captured from results where name = 'walk'), '>', 75, 'the honest walk captures its corridor (840 m, at least one row of cells)');
 
 -- Car trip: 5 minutes at 15 m/s recorded as a bike ride (each step is under cycling's 20 m/s step limit) -----------
 select pg_temp.route('car', 300, 'i * 15.0');
@@ -139,7 +139,7 @@ select ok(
 );
 select ok(
   (select bool_and(m.vehicle) from public.activities a,
-          private.trail_motion(a.trail, a.accuracies_m, a.type) m
+          private.trail_motion(a.trail, a.accuracies_m, a.type, a.motion_on_foot) m
     where a.id = (select id from acts where name = 'mixed') and m.ord between 200 and 280),
   'every fix in the middle of the drive is vehicle travel'
 );
@@ -155,7 +155,7 @@ select is(
 select ok(
   (select count(*) filter (where m.impossible_accel) between 10 and 25
           and bool_and(not m.impossible_accel) filter (where m.ord < 135 or m.ord > 166)
-     from public.activities a, private.trail_motion(a.trail, a.accuracies_m, a.type) m
+     from public.activities a, private.trail_motion(a.trail, a.accuracies_m, a.type, a.motion_on_foot) m
     where a.id = (select id from acts where name = 'jump')),
   'only the fixes within one accel window of the jump are caught'
 );
@@ -174,7 +174,7 @@ select is(
 );
 
 -- Mocked trails, uploaded through the RPC ------------------------------------------------------------------------
--- 20 fixes; `mocked` decides which ones the phone reported as mocked.
+-- 80 fixes (88 m: over the minimum capture distance); `mocked` decides which ones the phone reported as mocked.
 create function pg_temp.payload(p_mocked text)
 returns jsonb
 language plpgsql
@@ -186,7 +186,7 @@ begin
     select jsonb_agg(jsonb_build_object(
              'tsMs', 1764500000000 + i * 1000, 'lat', 31.6 + i * 0.00001, 'lng', 74.3, 'accuracyM', 5,
              'speedMps', 1.1, 'segment', 0, 'mocked', (%s)) order by i)
-      from generate_series(0, 19) i
+      from generate_series(0, 79) i
   $f$, p_mocked) into result;
   return result;
 end;
@@ -209,11 +209,11 @@ grant all on uploaded to authenticated;
 insert into uploaded
 select u.name, r.id, r.distance_m
   from uploads u,
-       public.upload_activity(gen_random_uuid(), 'walk', 1764500000000, 1764500019000, u.payload) r
+       public.upload_activity(gen_random_uuid(), 'walk', 1764500000000, 1764500079000, u.payload) r
  where u.name in ('all', 'some', 'none');
 
 select throws_ok(
-  $$select public.upload_activity(gen_random_uuid(), 'walk', 1764500000000, 1764500019000,
+  $$select public.upload_activity(gen_random_uuid(), 'walk', 1764500000000, 1764500079000,
                                   (select payload from uploads where name = 'garbage'))$$,
   '22P02', null,
   'a mocked value that is not a boolean is refused'
@@ -232,7 +232,7 @@ select is(
 select is(
   (select row(a.point_count, extensions.st_numgeometries(a.trail::extensions.geometry), cardinality(a.accuracies_m))
      from public.activities a where a.id = (select id from uploaded where name = 'some')),
-  row(17, 2, 17),
+  row(77, 2, 77),
   'mocked fixes are dropped and the trail is split where they were'
 );
 select cmp_ok(

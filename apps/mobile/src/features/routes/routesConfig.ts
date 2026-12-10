@@ -19,6 +19,12 @@ export const autoLoopConfig = {
   /** "Prefer new land" picks among loops within this share of the target (all of them if none are). */
   preferWithinShare: 0.25,
   minTargetM: 1000,
-  targetDefaultM: { walk: 3000, run: 5000, cycle: 15000 } satisfies Record<ActivityType, number>,
-  targetStepM: { walk: 500, run: 1000, cycle: 2500 } satisfies Record<ActivityType, number>,
+  targetDefaultM: { walk: 3000, run: 5000, hybrid: 4000, cycle: 15000 } satisfies Record<
+    ActivityType,
+    number
+  >,
+  targetStepM: { walk: 500, run: 1000, hybrid: 500, cycle: 2500 } satisfies Record<
+    ActivityType,
+    number
+  >,
 } as const;

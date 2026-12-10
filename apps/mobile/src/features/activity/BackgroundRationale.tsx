@@ -3,18 +3,18 @@ import { Button } from '@/components/ui/Button';
 import { FormScreen } from '@/components/ui/FormScreen';
 import { useStrings } from '@/i18n';
 
+import { allowAlwaysLabel } from './screenOffAccess';
+
 interface BackgroundRationaleProps {
   busy: boolean;
   onContinue: () => void;
   onNotNow: () => void;
 }
 
-/** Shown once, before the first activity, ahead of the system's background-location prompt. */
+/** Shown once (remembered on the phone), before the first activity, ahead of the system's background-location prompt. */
 export function BackgroundRationale({ busy, onContinue, onNotNow }: BackgroundRationaleProps) {
   const t = useStrings();
-  // The system dialog's own button name, which the player is about to see.
-  const allowLabel =
-    process.env.EXPO_OS === 'ios' ? t.record.allowAlwaysIos : t.record.allowAlwaysAndroid;
+  const allowLabel = allowAlwaysLabel(t.record);
   return (
     <FormScreen title={t.record.backgroundTitle}>
       <BulletList items={t.record.backgroundPoints(allowLabel)} />

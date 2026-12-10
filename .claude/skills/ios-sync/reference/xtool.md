@@ -44,8 +44,9 @@ checkout → Node 22 → `npm ci` → `npx expo prebuild --platform ios --clean`
   `gh variable set EXPO_PUBLIC_SUPABASE_URL --body https://<ref>.supabase.co`, likewise
   `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_API_URL`.
   The user runs these (values from their `apps/mobile/.env`); never print or log the values.
-- Private repo: macOS runners bill 10× against the free monthly Actions minutes; check
-  github.com/settings/billing if builds stop starting.
+- Private repo: macOS runners bill 10× against the free 3,000 monthly Actions minutes (one build ≈ 250-370), and a
+  $0 Actions budget stops runs once they're used up. Build only for real iPhone checks. If the minutes run out and a
+  build is needed, the owner may make the repo public for the build (Actions are free there), then private again.
 - Build fails on Xcode version: add `sudo xcode-select -s /Applications/Xcode_<ver>.app` before prebuild
   (runner images list their Xcodes), or change `runs-on` to a newer `macos-*` image.
 

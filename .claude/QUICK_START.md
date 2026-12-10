@@ -42,7 +42,8 @@ need Metro. A new route needs one `npx expo start` (or `npm run dev:mobile`) in 
 routes in `.expo/types/router.d.ts` before `npm run typecheck` accepts `router.push('/new-route')`. `apps/mobile/android/` is generated (gitignored) and `npm run android` does **not** re-apply new config
 plugins to an existing one: after adding a plugin run `cd apps/mobile && npx expo prebuild -p android --clean --no-install`
 first (symptom: Gradle "Could not find com.mapbox..."). First build takes ~15 min. The local native modules
-`apps/mobile/modules/qabza-motion` (Kotlin + Swift) and `qabza-health-intent` (Kotlin, Android only), autolinked from
+`apps/mobile/modules/qabza-motion` (Kotlin + Swift), `qabza-health-intent` and `qabza-recording-notice` (Kotlin, Android
+only), autolinked from
 `modules/`, also need that `prebuild --clean` after they change; a build without it records fine, just without motion hints. Health Connect (`react-native-health-connect`, step 26,
 minSdk 26 via `expo-build-properties`) also needs one `prebuild -p android --clean` before the next `npm run android`;
 the emulator needs the Health Connect app (Android 14+ has it built in) to test watch sync.
@@ -52,7 +53,10 @@ earlier than shown; the default start, now − 30 min, saves as shown), Add rout
 evenly over the session, so a few points over 30 min import but earn nothing (gaps > `max_gap_s`): fine for the import
 paths, not for a capture check. Tap SAVE directly (Back with the keyboard open leaves the form unsaved). For the trusted
 path, add the Toolbox to `private.trusted_import_apps` locally only (delete the row afterwards; never in a migration).
-A loop GPX at `--speed 2` breaks walking speed limits and claims no loop: play `closed-loop.gpx` at 1× as a walk.
+Play `closed-loop.gpx` (3 m/s) at 1× **as a run**: as a walk, the emulator's occasional late fix makes one 1 s step
+of ~7.5 m, over walk's 7 m/s step limit, so the server and the live estimate split the trail there and the loop never
+closes (seen 2026-12-10). Walk fixtures (1.4 m/s) are fine as walks, also at `--speed 2`. Device-check routes (pause
+halves, tails, squares, standing jitter, a second player's crossings): `python scripts/device_check_gpx.py`.
 
 **Release-like APK on a real phone (field tests)**: USB debugging on, phone in `adb devices`, local stack running.
 ```bash
@@ -77,6 +81,7 @@ python scripts/emu_ui.py list|tap|type|screenshot|wait   # drive the emulator by
                                                      #   exits 2 while an animation keeps the screen busy: use screenshot)
 python scripts/emu_ui.py sign-in EMAIL               # LOCAL only: welcome → code from Mailpit → signed in
 python scripts/gpx_fixtures.py                      # regenerate fixtures/gpx/*.gpx (synthetic Lahore routes, 1 fix/s)
+python scripts/device_check_gpx.py [--out DIR]       # extra device-check routes into example/device-check (gitignored)
 python scripts/gpx_playback.py fixtures/gpx/<f>.gpx # play a GPX into the emulator GPS in real time (--speed, --max-s;
                                                      #   --phone [--keep-mock] for a USB phone)
 python scripts/phone_mock.py prep|restore            # USB phone mock setup / cleanup (not reliable for recordings, see below)
@@ -140,12 +145,14 @@ cd apps/mobile && npx eas-cli@latest update --channel preview --environment prev
 ```
 eas.json needs eas-cli ≥ 28 (`npx eas-cli@latest` resolves it). Sentry check: in a **preview** build, Account → "Send a
 test crash report" (shown only on the preview channel with a DSN) crashes the app; the event lands in the EU project.
-**Push notifications (step 28; delivery set up and tested in step 31)**, one-time owner setup: create a Firebase project with the Android app `com.qabza.app`,
+**Push notifications (step 28; Android delivery set up in step 53)**, one-time owner setup: create a Firebase project with the Android app `com.qabza.app`,
 download `google-services.json` and add it as an EAS **file** env var `GOOGLE_SERVICES_JSON` (preview + production,
 never committed); upload the Firebase service-account key (FCM V1) with `cd apps/mobile && npx eas-cli@latest credentials
 -p android`; create an Expo access token (expo.dev → Access tokens, with "Enhanced push security" on) and store it in
 Supabase Vault as `expo_push_access_token` (dashboard → Vault, or `select vault.create_secret('<token>',
-'expo_push_access_token')` in the SQL editor). Push tokens differ per build: test on a preview build.
+'expo_push_access_token')` in the SQL editor). Push tokens differ per build: test on a preview build. Check:
+`select platform, updated_at from public.push_tokens` in the cloud SQL editor after turning a type on. iPhone builds
+leave `EXPO_PUBLIC_IOS_PUSH` blank (no APNs: the phone shows notifications itself); `apns` needs the paid Apple account.
 
 **API proxy (Jazz blocks `*.supabase.co`, tested 2026-12-06)**: cloud builds use `https://qabza.abdulrafey16504.workers.dev`
 (`API_PROXY_URL` in `scripts/eas_env_sync.py`), a Cloudflare Worker forwarding everything to Supabase. Its source is

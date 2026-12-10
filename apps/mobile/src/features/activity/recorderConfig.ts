@@ -22,8 +22,12 @@ export const recorderConfig = {
   displayAccuracyCutoffM: 30,
   /** Live distance only grows once the player has moved this far from the last counted fix (hides standing jitter). */
   displayMinStepM: 5,
-  /** Faster than this between two fixes is a GPS jump (or a vehicle): that step adds no distance. */
-  maxPlausibleSpeedMps: { walk: 7, run: 10, cycle: 20 } satisfies Record<ActivityType, number>,
+  /** Faster than this between two fixes is a GPS jump (or a vehicle): that step adds no distance. The server's
+   * capture_config.max_speed_mps (step 47: 12.5 m/s on foot, so a sprint is never a jump). */
+  maxPlausibleSpeedMps: { walk: 12.5, run: 12.5, hybrid: 12.5, cycle: 20 } satisfies Record<
+    ActivityType,
+    number
+  >,
   /** On upload, a fix older than the activity's start by more than this is a stale cached location: dropped. */
   staleFixToleranceMs: 30_000,
   /** Upload retry backoff: first wait, doubling per failed attempt up to the cap. The cap is short so a phone that
@@ -43,9 +47,34 @@ export const recorderConfig = {
   /** "Start moving" shows when the counted fixes of the last window moved less than this. */
   stationaryWindowMs: 20_000,
   stationaryMaxMoveM: 10,
-  /** The live claim estimate: half the corridor width the server starts with (game-design.md §2), and its grid. */
-  estimateCorridorHalfWidthM: 10,
+  /** A pause or a gap (gpsLostAfterMs) is bridged when the player resumes within this distance of where they stopped:
+   * the server's capture_config.pause_join_distance_m (step 40), so a loop with a pause in it still closes. */
+  pauseJoinDistanceM: 30,
+  /** The live claim estimate: the server's capture_config.corridor_half_width_m (5.5 m, step 54: an ~11 m corridor, the
+   * narrowest that never breaks on the 10 m grid; game-design.md §2), and its grid. */
+  estimateCorridorHalfWidthM: 5.5,
   estimateCellSizeM: 10,
+  /** Loops in the estimate (step 42): the server's capture_config.loop_close_distance_m. A loop closes where the
+   * trail comes back within this of itself; trail within half of it of a loop is "on" the loop (no corridor). */
+  estimateLoopCloseDistanceM: 20,
+  /** Loops are searched for only after the trail comes back near ground it covered at least this much trail earlier,
+   * and at most once per this many seconds of fixes, so a long activity stays cheap. */
+  estimateLoopRevisitGapM: 60,
+  estimateLoopCheckEveryS: 5,
+  /** Land fences in the estimate (step 44): the server's capture_config.fence_reach_m (own cells this close to the trail
+   * fence it in). The player's cells are fetched within estimateLandFetchRadiusM of where they are, again once they
+   * move estimateLandRefetchM from that point (so the reach stays inside what was fetched). */
+  estimateFenceReachM: 1000,
+  estimateLandFetchRadiusM: 2500,
+  estimateLandRefetchM: 1200,
+  /** How long the "Loop closed" message stays on the recorder. */
+  loopMessageMs: 5_000,
+  /** A fix within its accuracy (clamped to these) of the last counted fix is standing jitter and adds no ground: the
+   * server's capture_config.jitter_min_radius_m / jitter_max_radius_m (step 26b-4 item 10). */
+  jitterMinRadiusM: 5,
+  jitterMaxRadiusM: 15,
+  /** The estimate stays 0 until the counted trail is this long: the server's capture_config.min_capture_distance_m. */
+  minClaimDistanceM: 50,
   /** Finish needs a hold this long (no accidental stops mid-run). */
   holdToFinishMs: 1_200,
   /** The optional countdown before recording starts. */
