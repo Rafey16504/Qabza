@@ -93,6 +93,10 @@ export const en = {
     accountErrorIntro:
       'Check your connection and try again. If it keeps failing, sign out and back in.',
     signOut: 'Sign out',
+    signOutRecordingTitle: "You're recording",
+    signOutRecordingBody:
+      "Signing out ends this activity and deletes it from this phone. It won't be saved or claim anything.",
+    signOutRecordingConfirm: 'Sign out and discard',
     deleteAccount: 'Delete account',
     deleteHint: 'Permanently deletes your account and data after you confirm.',
     deleteConfirmTitle: 'Delete your account?',

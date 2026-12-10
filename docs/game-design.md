@@ -101,7 +101,11 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - Low reported accuracy → **award less, never more.** Uncertain points don't widen the corridor; they are dropped or
   their segment earns nothing.
 - Indoor and urban-canyon capture is **best effort**; never promise precise indoor tracking.
-- Speed and jump checks reject impossible movement (vehicles, GPS teleports).
+- Speed and jump checks reject impossible movement (vehicles, GPS teleports). A lone spike (too fast in and out) is
+  dropped. **One GPS jump (Phase A review, owner 2026-12-10)**: a fix that jumps the line forward (too fast in, the
+  trail goes on from it) is dropped when the next fix is a plausible step from the fix before it, so a loop with one
+  such jump still closes; two jumps in a row, or a real drive, still split the trail. Dropped like a spike, so a pause
+  is never joined across it. The phone's estimate mirrors it (claimEstimate.ts holds the fast fix one fix).
 - **Anti-cheat (decided, step 15)**: caught fixes earn nothing and the activity is **flagged with the reason shown to
   the player**, never silently punished. Mock-location fixes (the phone's per-fix flag) are dropped at upload and the
   rest of the activity still counts (owner's call over voiding it). Vehicle speed = straight-line speed held over both

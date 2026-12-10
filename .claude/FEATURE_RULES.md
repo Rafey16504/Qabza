@@ -125,6 +125,8 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   `EXPO_PUBLIC_APPLE_SIGN_IN=on`, iOS); every provider lands in the same onboarding (display name) via SessionGate. An
   iOS build without `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (xtool installs) signs in to Google through Supabase's page in the
   auth sheet (`googleBrowserAuth.ts`, PKCE, redirect `qabza://auth-callback`, which must be in Supabase's Redirect URLs).
+  Sign out (`AccountActions`) asks first only while an activity is recording or paused (`hasUnfinishedActivity`): it
+  discards local trails; a failed check asks too.
 - **Crash reports** go only through `lib/telemetry.ts` (Sentry, ESLint-enforced): off in dev and without a DSN; no PII,
   screenshots, view trees, console breadcrumbs, request bodies or traces; every event and breadcrumb passes
   `telemetryScrub.ts` (coordinates, fractional numbers, URL queries). `logCode` adds a code-only breadcrumb. New data

@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-10: Phase A review: one too-fast GPS fix no longer splits the trail (server + live estimate), Sign out asks first while recording, WSL capped at 4 GB.
 - 2026-12-10: Phase A device check on the emulator: all items pass; fixed the live estimate never showing a loop closed against your own land, a loop closed just before Pause missing from the number, the map's area chip staying stale after losing signal, and the summary calling a too-short walk "too rough".
 
 - 2026-12-10: Privacy zone confirmations now say removed territory is gone for good (step 45, owner chose no restore).

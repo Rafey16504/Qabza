@@ -20,7 +20,7 @@ them, they show real streets).
 | A7 | 43 | ~~Territory borders overlap; stale area chip~~ done | |
 | A8 | 44 | ~~Close a loop with a second activity (+ against my territory)~~ done: closes against my land | yes |
 | A9 | 45 | ~~Removing a privacy zone gives the territory back~~ done: owner chose no restore, clearer warnings | yes |
-| A-R | Phase A review | Owner items from the Phase A device check (emulator part done 2026-12-10): one game rule, S22 + iPhone checks | yes |
+| A-R | Phase A review | ~~Owner items from the Phase A device check~~ done: one GPS jump dropped, sign-out confirm, phone checks moved to B | yes |
 | B1 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done (ahead of phase A, by mistake) | |
 | B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
 | B3 | 47 | Walk + run mode; sprints aren't vehicles | yes |
@@ -295,6 +295,21 @@ All emulator items pass, after three fixes made in the check (PR `fix/phase-a-de
    and Docker project on the PC, so it's your call.
 ```
 
+### Phase A review results (owner, 2026-12-10)
+1. Owner chose (b): `clean_trail` drops one too-fast fix when the next fix is a plausible step from the one before
+   (migration 31 `gps_jump`, `gps_jumps.test.sql`); two in a row still split. Phone: `claimEstimate.ts` holds the fix
+   one fix (`claimEstimateLoops.test.ts`, same fixture). Needs `db push`.
+2. Retested on the emulator with free memory: the Mapbox dot still stays on the first fix (map pans, recentre goes back
+   to it), while Android's fused location and the recorder get every fix; Play services logs "location delivery
+   blocked - too fast / too close". Not the memory. Likely the emulator's teleporting fixes, not proven: check on a real
+   S22 walk (first item of the Phase B device check). If it stalls there, a fix step goes first (feed the puck from
+   our own expo-location fixes).
+3. Yes: Account → Sign out asks "You're recording" (Sign out and discard / Cancel) while an activity is recording or
+   paused; otherwise signs out as before.
+4. Not checked yet: moved to the Phase B device check.
+5. Done: `%USERPROFILE%\.wslconfig` caps WSL at 4 GB; the Supabase stack needs ~2.2 GB and ran fine after
+   `wsl --shutdown` + Docker restart.
+
 ## Phase B: Recording
 
 ### ✅ DONE · Step 46: Ask for screen-off recording once; territory on the recording map
@@ -322,6 +337,8 @@ as a walk. Improve without letting cars through: propose new values and window l
 phone (motion says on foot, step cadence if step 48 exists) so a fast runner passes while a rickshaw in traffic doesn't.
 No honest activity may be flagged. Fixtures: 60 s and 3 min sprints, intervals, slow car. Check real trips with
 `scripts/field_report.py`.
+(c) Phase A review: `clean_trail` now drops one too-fast fix (`hops`) by the same max step speed (`max_speed_mps` /
+recorderConfig.maxPlausibleSpeedMps); new limits move both, and gps_jumps.test.sql + claimEstimateLoops.test.ts stay green.
 ```
 
 ### Step 48: Step count
@@ -374,6 +391,14 @@ uninstall removes the token (DeviceNotRegistered); the same on iPhone once APNs 
 ```
 
 ### Phase B device check (after its last step)
+- From the Phase A review, first: on a real walk with the S22, the Mapbox dot and the recorder's follow camera keep up
+  (on the emulator the dot stays on the first fix). If not, fix it before anything else.
+- From Phase A, still owner-only: Step 52 on One UI (fresh install of 1.4.0+: "Qabza is recording" on the lock screen,
+  "Recording" channel listed), Step 42 on the S22 (lock screen, "Loop closed" channel) and on the iPhone (buzz + chip).
+- Phase A review (JS + `db push`): Account → Sign out while recording or paused asks "You're recording" (Cancel keeps
+  recording; Sign out and discard ends it, no notification left); not recording → signs out at once. Emulator: a run
+  of `closed-loop.gpx` with one `adb emu geo fix` ~12 m ahead mid-loop (then go on from there): the loop still closes
+  live and on the server.
 - Step 53 setup first (owner): Firebase project with the Android app `com.qabza.app` (FCM only); `GOOGLE_SERVICES_JSON`
   as an EAS file env var (preview + production); FCM V1 key via `npx eas-cli@latest credentials -p android`; Expo
   access token in Supabase Vault (`expo_push_access_token`); cloud `db push` of anything pending; a new 1.5.0 build
@@ -778,6 +803,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   (step 44) never closed live, held-back loop searches are flushed at a pause (`ClaimEstimator.flush`), the map chip's
   Realtime channel reopens after a dropped connection (`keepWatching.ts`), the summary says "too short" like the inbox.
   JS only, no server change. `scripts/device_check_gpx.py` makes the emulator routes. Next: "Phase A review" (owner).
+- Phase A review (2026-12-10): owner chose (b): migration 31 `gps_jump` (`hops` in `clean_trail`) + phone mirror in
+  `claimEstimate.ts` (held fix, `plausibleStep` in trailJoin.ts); needs `db push`. Sign out asks while recording/paused
+  (`hasUnfinishedActivity`). The emulator's Mapbox dot stalls even with free memory: S22 walk check heads the Phase B
+  device check. `.wslconfig` caps WSL at 4 GB. Local pgTAP: seasons/social/contest/borders fail on leftover local data
+  (same before this change; CI clean). Next: step 47.
 
 ---
 

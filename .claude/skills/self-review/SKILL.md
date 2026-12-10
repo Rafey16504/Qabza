@@ -68,6 +68,8 @@ Loops come from one cleaned piece at a time; a pause/gap is one piece only when 
 and the phone's `trailJoin.ts` mirrors that rule. Jitter (within the accuracy radius of the last kept fix) is dropped
 inside each piece after joins, and under `min_capture_distance_m` of cleaned trail nothing is captured; capture test
 fixtures must walk ≥ 50 m, and `claimEstimate.ts` mirrors both.
+A new rule that drops fixes in `clean_trail` (e.g. one-jump `hops`) counts in the dropped tally (blocks joins), is
+mirrored in `claimEstimate.ts` fed fix by fix (a held fix may wait for the next), and agrees with it across gaps/pauses.
 Capture SQL that walks every fix: time it on a six-hour trail (21,600 fixes) against the previous version; never
 subscript a geometry array per row in SQL (`arr[k]` on a varlena array is O(n) each: 2 s became 2 min). The capture area comes only from
 `private.capture_area` (loops with no outer strip + corridor of trail farther than `loop_close_distance_m / 2` from any
@@ -245,6 +247,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-10: New fix-drop rules: dropped tally, phone mirror fed fix by fix, same answer across gaps (Phase A review).
 - 2026-12-10: Estimator fed fix by fix + flush at pause; Realtime watchers recover after a dropped connection (Phase A device check).
 - 2026-12-10: Land fence: phone grid must equal the server's by key; fence cost checks (step 44).
 - 2026-12-10: Push UX + iPhone local fallback without APNs (step 53).

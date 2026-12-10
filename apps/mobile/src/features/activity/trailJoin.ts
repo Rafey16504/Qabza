@@ -7,9 +7,15 @@ import { haversineM, type StatPoint } from './stats';
 
 // When the live trail runs on from one fix to the next: the phone's copy of the server's join rule (private.clean_trail,
 // game-design.md §2). A pause (new segment) or a gap without fixes is bridged only when the player resumed within
-// pauseJoinDistanceM of where they stopped; a step faster than the type allows is never bridged. The server also
+// pauseJoinDistanceM of where they stopped; a step faster than the type allows is never bridged (but one fast fix is
+// dropped when the next fix is a plausible step from the fix before it: claimEstimate.ts holds it). The server also
 // refuses to join across fixes it drops as cheating (vehicle travel, mocked fixes); the phone can't see those, which
 // is one more reason the live number is only an estimate.
+
+/** Whether moving `stepM` metres in `dtS` seconds is possible for the type (the server's private.step_ok speed test). */
+export function plausibleStep(stepM: number, dtS: number, type: ActivityType): boolean {
+  return dtS > 0 && stepM / dtS <= recorderConfig.maxPlausibleSpeedMps[type];
+}
 
 /** Whether a fix `stepM` metres and `dtS` seconds after the previous one continues the same line. */
 export function continuesTrail(
@@ -18,7 +24,7 @@ export function continuesTrail(
   sameSegment: boolean,
   type: ActivityType,
 ): boolean {
-  if (dtS <= 0 || stepM / dtS > recorderConfig.maxPlausibleSpeedMps[type]) return false;
+  if (!plausibleStep(stepM, dtS, type)) return false;
   const broken = !sameSegment || dtS * 1000 > recorderConfig.gpsLostAfterMs;
   return !broken || stepM <= recorderConfig.pauseJoinDistanceM;
 }
