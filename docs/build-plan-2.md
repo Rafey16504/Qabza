@@ -31,7 +31,8 @@ them, they show real streets).
 | Deferred | 30, 31, 55 | Pro tier, store release, iPhone APNs push (when the owner says the Apple account is paid) | |
 
 **Phase by phase (owner, 2026-12-10)**: finish every step of a phase (and its device check) before starting the next
-phase; the next step is always the first open row of the earliest open phase.
+phase; the next step is always the first open row of the earliest open phase. A finished step's heading starts with
+"✅ DONE ·" (the step adds it when it merges).
 
 32 is research that amends 33–36: run it before them if you want its ideas.
 
@@ -69,7 +70,7 @@ Session rules block (with <N> filled in) followed by that step's prompt, includi
 
 ## Phase A: Capture correctness
 
-### Step 40: A pause or short GPS gap no longer breaks a loop (bug)
+### ✅ DONE · Step 40: A pause or short GPS gap no longer breaks a loop (bug)
 ```
 Bug: I paused during a walk, resumed from the same place, walked the loop fully, and got only the corridor.
 Screenshots: example/build-plan-2/paused-loop-map.png (outline closed, hollow inside) and
@@ -91,7 +92,7 @@ farther away, nothing is bridged and it doesn't enclose. Apply the same to a sho
   /self-review (step 41 does the same for "corridor ∪ loops").
 ```
 
-### Step 52: Android shows no recording notification (bug)
+### ✅ DONE · Step 52: Android shows no recording notification (bug)
 ```
 On iPhone, a running recording shows in the notification area and on the Lock Screen (the Live Activity). On Android it
 shows in neither, with the app in the background or the phone locked.
@@ -107,7 +108,7 @@ screen settings (a silent channel can be left off the lock screen).
 - Step 49 adds live numbers to it; step 42's "loop closed" notification needs the same permission.
 ```
 
-### Step 41: A closed loop earns the loop, not the strip outside it (decision first for loose ends)
+### ✅ DONE · Step 41: A closed loop earns the loop, not the strip outside it (decision first for loose ends)
 ```
 I walked one loop: the loop area was 1.35 ha but the activity claimed over 2 ha. The extra is the corridor: capture is
 corridor ∪ loops, and the corridor reaches 10 m either side of the line, so every loop also gets a 10 m strip outside it.
@@ -125,7 +126,7 @@ Also: the minimum a loop must enclose (`min_loop_area_m2` is 0; 26b-4 item 8 sho
 - Update docs/game-design.md §2 (tell me what changed).
 ```
 
-### Step 54: Narrower trail corridor (decision first)
+### ✅ DONE · Step 54: Narrower trail corridor (decision first)
 ```
 Owner (2026-12-09, from step 41): the trail corridor is 20 m (10 m each side, capture_config.corridor_half_width_m);
 make it narrower, e.g. 10 m or 5 m total. Decide with me first: the width (per activity type or one for all), and
@@ -138,7 +139,7 @@ road and one loop with a tail would claim at 20 / 10 / 5 m (pgTAP fixtures, numb
 - Territory already captured stays as it is. Update docs/game-design.md §2 and open question 4.
 ```
 
-### Step 42: Live number includes loops; haptic and notification when a loop closes
+### ✅ DONE · Step 42: Live number includes loops; haptic and notification when a loop closes
 ```
 While recording, finishing a loop doesn't change the number: it showed about 2 ha, then 4–5 ha after saving. The live
 estimate (`claimEstimate.ts`) counts only the corridor. Needs steps 40 and 41 (same rules on the phone).
@@ -156,7 +157,7 @@ estimate (`claimEstimate.ts`) counts only the corridor. Needs steps 40 and 41 (s
 - Tests with fixtures/gpx: closed loop, figure-eight (two loops), laps (one), no loop.
 ```
 
-### Step 43: Territory borders overlap; stale area chip
+### ✅ DONE · Step 43: Territory borders overlap; stale area chip
 ```
 (a) Screenshots example/build-plan-2/overlap-borders.png and overlap-patches.png: my outline and another player's cross
 each other and their fills overlap. Ownership can't overlap (one owner per cell, `public.cells`), so this is drawing:
@@ -238,7 +239,7 @@ export, docs/game-design.md §5.
 
 ## Phase B: Recording
 
-### Step 46: Ask for screen-off recording once; territory on the recording map
+### ✅ DONE · Step 46: Ask for screen-off recording once; territory on the recording map
 ```
 (a) Recording with the screen off or another app open is the core of the app, but I'm asked again and again. Cause:
 `useStartFlow` shows BackgroundRationale whenever background access is `undetermined`, and "Not now" leaves it that
@@ -295,7 +296,7 @@ off route, arrived. Ask me first: spoken language, how early to announce, and wh
   there's a reason not to. Tests for the instruction timing and off-route logic.
 ```
 
-### Step 53: Push notifications reach the phone (Android + iOS)
+### ✅ DONE · Step 53: Push notifications reach the phone (Android + iOS)
 ```
 The in-app list works, but nothing arrives in the phone's notification bar, on Android or iPhone.
 Known causes:
@@ -573,7 +574,7 @@ keeping the project rules (theme tokens, strings in en.ts, RTL-safe, reduced mot
    whether this route still shows a spurious loop after step 54.)
 9. Toggle rows (`ToggleRow`, "Snap to paths", Routes' "My routes" / "Territory"): tapping the label does nothing, only
    the small switch toggles. Make the whole row the touch target (one accessible switch).
-10. **Standing still claims land (game-breaking)**: a 1:41 recording without moving (distance 0 m) was captured as
+10. ✅ DONE · **Standing still claims land (game-breaking)**: a 1:41 recording without moving (distance 0 m) was captured as
     +400 m² (100 new, 300 taken from two other accounts). GPS jitter of a few metres becomes a 20 m corridor. Server:
     drop stationary jitter in `clean_trail` (e.g. fixes within the accuracy radius of the last kept fix don't extend
     the trail) and give no territory below a minimum moved distance (a `capture_config` value, e.g. 50 m, with a
