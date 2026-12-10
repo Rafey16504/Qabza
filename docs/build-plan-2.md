@@ -32,8 +32,9 @@ them, they show real streets).
 | Deferred | 30, 31, 55 | Pro tier, store release, iPhone APNs push (when the owner says the Apple account is paid) | |
 
 **Phase by phase (owner, 2026-12-10)**: finish every step of a phase (and its device check) before starting the next
-phase; the next step is always the first open row of the earliest open phase. A finished step's heading starts with
-"✅ DONE ·" (the step adds it when it merges).
+phase; the next step is always the first open row of the earliest open phase. Every finished prompt (step, device
+check, review, or a numbered item inside a list step) starts with "✅ DONE ·" and its Order row is struck through
+with "done", both added in the same PR that finishes it (owner, 2026-12-10).
 
 32 is research that amends 33–36: run it before them if you want its ideas.
 
@@ -58,7 +59,8 @@ Token rules:
 - Don't re-explain plans back to me; act, then summarise briefly.
 Workflow: Analyze -> Design -> Develop -> Test. Branch `step-<N>-<slug>` from the latest main. For a bug, write the
 failing test first. Tests must pass. Run /self-review and fix every 🔴/🟡. Update the docs per CLAUDE.md rule 1, add a
-WORK_LOG line, and append a ≤5-line handoff to "Progress". Commit on the step branch (never on main), push, open a PR,
+WORK_LOG line, append a ≤5-line handoff to "Progress", and mark the step done ("✅ DONE ·" at the start of its
+heading, its Order row struck through with "done"). Commit on the step branch (never on main), push, open a PR,
 and merge it yourself once CI is green and /self-review is clean.
 A step marked "decision first": stop and ask me with options (and your recommendation) before building.
 No device test inside a step: add what to check on a device to the phase's "Device check" list.
@@ -205,7 +207,7 @@ Then: migration + pgTAP (restore, taken by another meanwhile, overlapping zones,
 export, docs/game-design.md §5.
 ```
 
-### Phase A device check (after its last step)
+### ✅ DONE · Phase A device check (after its last step)
 - Step 45 (app JS only): Account → Privacy zones → add a zone: the confirmation says the territory is released for good
   and removing the zone won't bring it back, with the Add button in red on iOS; remove it: the confirmation says the
   removed territory doesn't come back. Text fits without clipping at the largest font size.
@@ -275,7 +277,7 @@ All emulator items pass, after three fixes made in the check (PR `fix/phase-a-de
   channel "Recording" (default importance, no sound or vibration, public on the lock screen), tap from another app →
   recorder, gone on Pause, after Save and after sign out mid-recording.
 
-### Phase A review (owner, before Phase B)
+### ✅ DONE · Phase A review (owner, before Phase B)
 ```
 1. Decision (game rule): one GPS fix that jumps the line forward (faster than the type's max step: 7 m/s walk, 10 run)
    splits the trail on the server (private.clean_trail: the step fails step_ok, only out-and-back spikes are dropped),
@@ -634,7 +636,7 @@ keeping the project rules (theme tokens, strings in en.ts, RTL-safe, reduced mot
    offer the system "Turn on location" dialog (`Location.enableNetworkProviderAsync`), on iOS a short explanation +
    open Settings. Show a clear state ("Location is off": map, pre-start panel), re-check on app foreground, and
    never start a recording with it off. Goes through `locationAccess.ts` / `useLocationAccess` (+ tests).
-3. Push notifications: moved to step 53.
+3. ✅ DONE · Push notifications: moved to step 53.
 4. Android system navigation bar (3-button) is light grey over the dark app after the first launch / onboarding, with
    map labels showing through it; after an app restart it is dark. Make it follow the theme (dark scheme → dark bar,
    light → light) from the first screen on, and keep the map's content out from under it.
