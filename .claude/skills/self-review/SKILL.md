@@ -166,7 +166,7 @@ Recorder: only `engine/expoLocationEngine.ts` touches expo-location's task; each
 reads it · every lifecycle path (start/pause/resume/finish, and an *interrupted* activity: expo restarts the task
 at launch in a separate headless runtime, so `isRunning()` is not proof it survived) banks time and bumps the segment correctly · Android notices: a channel's importance can't be raised once created (use a new channel id), a lock-screen-public notice
 holds no place, the notification permission is asked before the first recording needs it, and the notice goes when
-recording stops (no late re-post) · a permission question writes its `qabza.*Asked` flag on either answer and is
+recording stops (no late re-post); a live re-word (`update`, step 49) never re-posts a hidden or swiped-away notice and its stats win over the engine's fixed text · a permission question writes its `qabza.*Asked` flag on either answer and is
 never re-shown from system state alone (Android keeps "While using" askable); later, a quiet line, not a screen · emulator check with
 `scripts/gpx_playback.py`, app backgrounded and screen off (`KEYCODE_SLEEP`) · local trails wiped on sign out.
 Live estimate (step 42): one estimator per JS runtime (`liveClaim.ts`), fed by the sink and the screen through one queue;
@@ -193,7 +193,7 @@ keep automatic content insets (`useTabBarInset` = 0), map overlays use `NativeTa
 `t.sync.stores[source]` and per-source settings, never a hard-coded store.
 iOS extras (step 29b): an app extension or library that needs an App Group can't run on a free Apple ID (check the
 library's storage before adopting it) · a Live Activity carries words/numbers only and its attributes file stays equal in
-module + target (test) · anything written to a health store is the player's own recording only, and imports skip Qabza's
+module + target (test); a changed attributes shape bumps the app version, and Kotlin/Swift edits get a compile check (`gradlew :<module>:compileDebugKotlin` on a prebuilt `android/`; iOS only via `ios-unsigned`) · anything written to a health store is the player's own recording only, and imports skip Qabza's
 own bundle id, so nothing loops · Windows can't prebuild iOS: the `ios-unsigned` run is the build check.
 A `PressableScale` in a row shrinks through `layoutStyle` (flex in `style` never reaches the row): screenshot docks and
 button rows in their longest state (recording, large text) · a `ShapeSource` with `onPress` swallows map taps, so it
@@ -251,6 +251,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-10: Live re-words of the Android notice, Live Activity attribute shape changes, native compile checks (step 49).
 - 2026-12-10: Speed limits move server + phone together; a new activity type's enum, config row and SQLite copy (step 47).
 - 2026-12-10: New fix-drop rules: dropped tally, phone mirror fed fix by fix, same answer across gaps (Phase A review).
 - 2026-12-10: Estimator fed fix by fix + flush at pause; Realtime watchers recover after a dropped connection (Phase A device check).

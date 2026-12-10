@@ -6,6 +6,7 @@ struct LiveActivityLabels: Record {
   @Field var estimateLabel: String = ""
   @Field var distanceLabel: String = ""
   @Field var timeLabel: String = ""
+  @Field var paceLabel: String = ""
 }
 
 struct LiveActivityContent: Record {
@@ -15,6 +16,8 @@ struct LiveActivityContent: Record {
   @Field var estimateSpoken: String = ""
   @Field var distance: String = ""
   @Field var elapsed: String = ""
+  /// Null while it's still hidden (the first metres).
+  @Field var pace: String? = nil
   /// Epoch ms; null while paused.
   @Field var timerStartMs: Double? = nil
 }
@@ -42,7 +45,8 @@ public class QabzaLiveActivityModule: Module {
         symbol: labels.symbol,
         estimateLabel: labels.estimateLabel,
         distanceLabel: labels.distanceLabel,
-        timeLabel: labels.timeLabel
+        timeLabel: labels.timeLabel,
+        paceLabel: labels.paceLabel
       )
       _ = try Activity.request(
         attributes: attributes,
@@ -73,6 +77,7 @@ public class QabzaLiveActivityModule: Module {
       estimateSpoken: content.estimateSpoken,
       distance: content.distance,
       elapsed: content.elapsed,
+      pace: content.pace,
       timerStart: content.timerStartMs.map { Date(timeIntervalSince1970: $0 / 1000) }
     )
   }

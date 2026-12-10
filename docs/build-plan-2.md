@@ -24,7 +24,7 @@ them, they show real streets).
 | B1 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done (ahead of phase A, by mistake) | |
 | B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
 | B3 | 47 | ~~Walk + run mode; sprints aren't vehicles~~ done: Hybrid type, sprint limits | yes |
-| B4 | 49, 48, 50 | Pace on lock screen / notification; step count; voice directions | some |
+| B4 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; step count; voice directions | some |
 | C1 | 36 | Offline use and "something is wrong" screens | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
 | E1 | 32, 33, 34, 35 | INTVL study; colours; globe; free-hand routes | some |
@@ -355,7 +355,7 @@ per-segment "steps seen" hint like `activities.motion_on_foot`), so a slow ricks
 while a runner passes; never drop or flag on cadence alone.
 ```
 
-### Step 49: Pace on the Lock Screen and in the notification (iOS + Android)
+### ✅ DONE · Step 49: Pace on the Lock Screen and in the notification (iOS + Android)
 ```
 Show current pace (speed for cycling) in the iOS Live Activity (Lock Screen and Dynamic Island) and in the Android
 recording notification, next to the claim estimate, distance and time. I use an iPhone. Android's notification is
@@ -437,6 +437,12 @@ uninstall removes the token (DeviceNotRegistered); the same on iPhone once APNs 
   captures, shows in history with the Hybrid filter chip, and (iPhone, Save to Health on) lands in Health as a run. A
   real sprint (or the fastest minute the owner can run) recorded as a walk raises no flag; `field_report.py` shows the
   60 s limit "9.5 (on foot)" when motion permission is on, 8.5 without.
+- Step 49 (app 1.6.0, new builds: iPhone via `ios-unsigned` + xtool, Android `prebuild --clean`): iPhone Lock Screen and
+  Dynamic Island (expanded) show Avg pace (Avg speed on Ride) after ~50 m, not before; pause → "Paused" in the pace
+  slot, resume → pace again; it updates about every 10 s, numbers fit at large text with a long time (1:00:00+) and
+  4-digit distance. S22: while recording the notification reads "Recording run" + "Claim estimate … · … km · m:ss /km"
+  with a counting clock; after a pause/resume the stats come back (no "Qabza is recording" left); swipe the notice
+  away (Android 14) → it stays away; Ride shows km/h; nothing in it names a place.
 
 ## Phase C: Offline and failure screens
 
@@ -824,6 +830,10 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   hybrid = run's row). Phone: `maxPlausibleSpeedMps` 12.5, SQLite migration 7 copies `activities` with FKs off
   (`tableCopies`). Needs `db push`; JS only (no version bump). Slow rickshaws stay the motion hint's job (step 48
   amended: cadence as evidence). Local pgTAP: notifications also fails on leftover local data (CI clean).
+- Step 49 (2026-12-10): no new module: step 52's `qabza-recording-notice` got `update` (latest notice wins, chronometer,
+  never re-posts a hidden one), driven by `useLiveActivity` on Android via `recordingNotice.ts`. Pace = the recorder's
+  average (`pace` in the Live Activity content, `paceLabel` in the attributes, both Swift copies). Android has no notice
+  while paused (pausing stops the service). App 1.6.0 (native change): new builds; no server change.
 
 ---
 

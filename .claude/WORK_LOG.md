@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-10: Step 49: pace (speed for cycling) on the iPhone Lock Screen / Dynamic Island and in Android's recording notification, which now follows the live stats (app 1.6.0).
 - 2026-12-10: Step 47: a Hybrid (walk + run) activity type, and sprints are no longer taken for vehicles (12.5 m/s step, 8.5/9.5 m/s over 60 s with the phone's on-foot hint, 7 m/s over 5 min).
 - 2026-12-10: CI uses fewer Actions minutes: it runs on PRs only (not again on main) and skips docs/marketing-only PRs.
 - 2026-12-10: Phase A review: one too-fast GPS fix no longer splits the trail (server + live estimate), Sign out asks first while recording, WSL capped at 4 GB.

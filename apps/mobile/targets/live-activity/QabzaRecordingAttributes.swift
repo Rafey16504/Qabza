@@ -14,13 +14,17 @@ struct QabzaRecordingAttributes: ActivityAttributes {
     var distance: String
     /// Moving time as text, shown while paused.
     var elapsed: String
+    /// "5:30 /km" ("18.4 km/h" cycling), "Paused" while paused; nil (hidden) over the first metres.
+    var pace: String?
     /// While recording: now minus the moving time, so the system counts the clock up without updates.
     var timerStart: Date?
   }
 
-  /// SF Symbol for the activity type (figure.walk / figure.run / figure.outdoor.cycle).
+  /// SF Symbol for the activity type (figure.walk / figure.run / figure.mixed.cardio / figure.outdoor.cycle).
   var symbol: String
   var estimateLabel: String
   var distanceLabel: String
   var timeLabel: String
+  /// "Avg pace", or "Avg speed" for cycling.
+  var paceLabel: String
 }

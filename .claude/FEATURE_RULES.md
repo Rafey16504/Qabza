@@ -36,7 +36,10 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   `recoverActivity` when the engine is found running): channel `qabza-recording`, default importance, no sound or
   vibration, public on the lock screen (so never a place in it), tap → `qabza://record`. The notification permission is
   asked once in the start flow (`startSteps.ts`: background → notifications → motion → countdown, `qabza.notificationsAsked`);
-  a no never blocks recording. Step 49 updates this notice, step 42 reuses the permission.
+  a no never blocks recording; step 42 reuses the permission. Step 49: while recording, `useLiveActivity` re-words it
+  through `updateRecordingNotice` (the Live Activity's content and throttle, `recordingNoticeText`: estimate · distance ·
+  pace, time as a chronometer); the stats win over the engine's fixed text, `update` never re-posts a hidden or
+  swiped-away notice. Pausing stops the service, so Android shows no "Paused" notice; a swiped-away app leaves the last stats.
 - **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save or
   Resume; nothing uploads before Save. The live big number is the local claim estimate (`claimEstimate.ts`: corridor +
   loops by the server's rules on the same grid, own privacy zones out, loop search only on a revisit and throttled; fed
@@ -106,7 +109,9 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   calls `modules/qabza-live-activity`, driven by `useLiveActivity` in ActivityProvider. `QabzaRecordingAttributes.swift`
   exists twice (module + target) and a test keeps them equal. Content is formatted words and numbers only (never a
   place), the estimate always labelled; the clock counts natively (`timerStart`), other updates ≥ `liveActivityMinUpdateMs`
-  apart. Strings come from `en.ts` through the attributes; Swift holds no UI text.
+  apart. Strings come from `en.ts` through the attributes; Swift holds no UI text. Pace (speed for cycling, step 49) is
+  the recorder's own average, hidden (nil) under `paceMinDistanceM`, "Paused" while paused; changing the attributes'
+  shape needs a version bump (an installed widget decodes the old shape).
 - **Notifications** (`features/notifications`, migration 19): rows in `public.notifications` are written only by the server
   (capture trigger, `check_progress`), read through `my_notifications` (definer: the taker's name, never their activity,
   cells or places), marked read with the ids on screen. Pushes are opt-in per type (`notification_settings`, written by
