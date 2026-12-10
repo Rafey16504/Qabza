@@ -14,10 +14,10 @@ claims the area a closed loop encloses. Ownership is kept internally on a fine g
 captures become contests instead of whole-polygon steals; players see smooth territory on the map. Launches in
 Pakistan first.
 
-**Status**: Steps 1–29b plus 40–47, 52, 53 and 54 are done: recording (background GPS, SQLite-first, upload queue, a live estimate with loops + loop alerts), server
+**Status**: Steps 1–29b plus 40–47, 49, 52, 53 and 54 are done: recording (background GPS, SQLite-first, upload queue, a live estimate with loops + loop alerts), server
 capture in PostGIS (10 m grid, ~10 m corridor, loops, loops closed against own land, one GPS jump forgiven, sprint-safe vehicle checks + a Hybrid (walk + run) type, contest = newest claim wins, pg_cron worker), territory map,
 history, inbox, privacy zones + 30-day raw-trail retention, anti-cheat, routes + auto loops, progress, social, feed,
-seasons, notifications (iPhone: local fallback until a paid Apple account), watch imports (Health Connect, HealthKit), iOS Live Activity, the "Truck Art" design (R1–R3:
+seasons, notifications (iPhone: local fallback until a paid Apple account), watch imports (Health Connect, HealthKit), iOS Live Activity + Android notice with live stats and pace, the "Truck Art" design (R1–R3:
 tabs Me · Capture · Social), cloud Supabase (Free, Mumbai, behind a Cloudflare Worker proxy), Google/Apple sign-in,
 Sentry and EAS. Urdu is paused (English only). Owner-only iPhone, Google sign-in and Sentry checks are still open.
 What each finished step built is in `docs/build-plan.md`; the next step is in the "Order" table of

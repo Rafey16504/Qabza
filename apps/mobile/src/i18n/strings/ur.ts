@@ -310,6 +310,9 @@ export const ur: Strings = {
     notificationTitle: 'قبضہ ریکارڈ کر رہا ہے',
     notificationBody: 'آپ کا راستہ ریکارڈ ہو رہا ہے۔ وقفے یا ختم کرنے کے لیے ٹیپ کریں۔',
     notificationChannel: 'ریکارڈنگ',
+    /** Step 49: Android's recording notification while recording (estimate, distance, pace; never a place). */
+    notificationEstimate: (area: string) => `قبضے کا اندازہ ${area}`,
+    notificationSeparator: '، ',
     loopClosed: (area: string) => `لوپ مکمل · ≈ ${area}`,
     loopClosedSpoken: (area: string) => `لوپ مکمل، تقریباً ${area}۔ یہ اندازہ ہے۔`,
     loopNoticeTitle: 'لوپ مکمل',

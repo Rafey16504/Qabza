@@ -299,6 +299,9 @@ export const en = {
     notificationBody: 'Your route is being recorded. Tap to pause or finish.',
     /** Android's name for the recording notification's channel (system Settings → Notifications). */
     notificationChannel: 'Recording',
+    /** Step 49: Android's recording notification while recording (estimate, distance, pace; never a place). */
+    notificationEstimate: (area: string) => `Claim estimate ${area}`,
+    notificationSeparator: ' · ',
     /** Step 42: a loop closed while recording (estimate, never a place). */
     loopClosed: (area: string) => `Loop closed · ≈ ${area}`,
     loopClosedSpoken: (area: string) => `Loop closed, about ${area}. An estimate.`,

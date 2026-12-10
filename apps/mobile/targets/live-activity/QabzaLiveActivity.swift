@@ -2,7 +2,8 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-// The recording's Live Activity: the claim estimate (always labelled as one), distance and moving time. Glanceable:
+// The recording's Live Activity: the claim estimate (always labelled as one), distance, moving time and pace (speed
+// for cycling, hidden over the first metres). Glanceable:
 // big numbers, no buttons; tapping opens the recorder. Colours come from the app's dark palette
 // (expo-target.config.js), so it reads the same on the Lock Screen in light and dark mode.
 
@@ -31,7 +32,13 @@ struct QabzaRecordingLiveActivity: Widget {
           Stat(label: context.attributes.timeLabel, value: nil, state: context.state)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          Estimate(label: context.attributes.estimateLabel, state: context.state, size: 28)
+          HStack(alignment: .bottom) {
+            Estimate(label: context.attributes.estimateLabel, state: context.state, size: 28)
+            Spacer(minLength: 8)
+            if let pace = context.state.pace {
+              Stat(label: context.attributes.paceLabel, value: pace)
+            }
+          }
         }
       } compactLeading: {
         Image(systemName: context.state.paused ? "pause.fill" : context.attributes.symbol)
@@ -64,11 +71,14 @@ private struct LockScreenView: View {
           .font(.subheadline.weight(.semibold))
           .foregroundStyle(Color("laText"))
       }
-      HStack(alignment: .bottom) {
+      HStack(alignment: .bottom, spacing: 10) {
         Estimate(label: attributes.estimateLabel, state: state, size: 34)
-        Spacer(minLength: 12)
+        Spacer(minLength: 8)
         Stat(label: attributes.distanceLabel, value: state.distance)
         Stat(label: attributes.timeLabel, value: nil, state: state)
+        if let pace = state.pace {
+          Stat(label: attributes.paceLabel, value: pace)
+        }
       }
     }
     .padding(16)

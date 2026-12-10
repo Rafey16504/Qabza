@@ -9,6 +9,7 @@ import {
   liveActivityContent,
   liveActivityLabels,
   liveActivityNeedsUpdate,
+  recordingNoticeText,
   showsLiveActivity,
 } from './liveActivityContent';
 import { recorderConfig } from './recorderConfig';
@@ -76,7 +77,54 @@ describe('liveActivityContent', () => {
       estimateLabel: en.record.claimEstimate,
       distanceLabel: en.record.stats.distance,
       timeLabel: en.record.stats.time,
+      paceLabel: en.record.stats.avgSpeed,
     });
+    expect(liveActivityLabels('hybrid', en).paceLabel).toBe(en.record.stats.avgPace);
+  });
+});
+
+describe('pace', () => {
+  it('shows the recorder pace for walk, run and hybrid', () => {
+    // 3421 m in 754 s = 220.4 s/km.
+    expect(liveActivityContent(input(), en).pace).toBe(`3:40 ${en.units.perKm}`);
+    expect(liveActivityContent(input({ type: 'hybrid' }), en).pace).toBe(`3:40 ${en.units.perKm}`);
+  });
+  it('shows speed for cycling', () => {
+    expect(liveActivityContent(input({ type: 'cycle' }), en).pace).toBe(`16.3 ${en.units.kmh}`);
+  });
+  it('stays hidden under paceMinDistanceM', () => {
+    const short = { ...input(), distanceM: recorderConfig.paceMinDistanceM - 1 };
+    expect(liveActivityContent(short, en).pace).toBeNull();
+  });
+  it('says Paused while paused', () => {
+    const paused = liveActivityContent(input({ status: 'paused', runStartedAtMs: null }), en);
+    expect(paused.pace).toBe(en.record.paused);
+  });
+});
+
+describe('recordingNoticeText', () => {
+  it('words the Android notification from the same content, the clock as a chronometer', () => {
+    const content = liveActivityContent(input(), en);
+    expect(recordingNoticeText(content, en)).toEqual({
+      title: en.record.recording(en.activityTypes.noun.run),
+      body: [
+        en.record.notificationEstimate(content.estimate),
+        content.distance,
+        content.pace ?? '',
+      ].join(en.record.notificationSeparator),
+      chronometerStartMs: t0 + 120_000 - 60_000,
+    });
+  });
+  it('leaves pace out while hidden and puts the time in while paused', () => {
+    const short = liveActivityContent({ ...input(), distanceM: 10 }, en);
+    expect(recordingNoticeText(short, en).body.split(en.record.notificationSeparator)).toHaveLength(
+      2,
+    );
+    const paused = liveActivityContent(input({ status: 'paused', runStartedAtMs: null }), en);
+    const text = recordingNoticeText(paused, en);
+    expect(text.body).toContain('12:34');
+    expect(text.body).not.toContain(en.record.paused);
+    expect(text.chronometerStartMs).toBeNull();
   });
 });
 
@@ -91,6 +139,13 @@ describe('liveActivityNeedsUpdate', () => {
     const moved = { ...content, distance: '3.50 km' };
     expect(liveActivityNeedsUpdate(sent, moved, t0 + 1000)).toBe(false);
     expect(liveActivityNeedsUpdate(sent, moved, t0 + recorderConfig.liveActivityMinUpdateMs)).toBe(
+      true,
+    );
+  });
+  it('throttles pace changes like the other numbers', () => {
+    const slower = { ...content, pace: '9:00 /km' };
+    expect(liveActivityNeedsUpdate(sent, slower, t0 + 1000)).toBe(false);
+    expect(liveActivityNeedsUpdate(sent, slower, t0 + recorderConfig.liveActivityMinUpdateMs)).toBe(
       true,
     );
   });
