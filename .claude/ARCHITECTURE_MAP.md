@@ -95,7 +95,8 @@ Qabza/
 │           │                #   screenOffAccess.ts (path to Settings), ScreenOffAccessRow, PrestartNoticeLine,
 │           │                #   KeepScreenAwake; claimEstimate.ts (live estimate: corridor + loops, zones out;
 │           │                #   claimGrid.ts grid maths, loopDetect.ts band holes = loops; + tests incl. claimEstimateLoops.test.ts
-│           │                #   on fixtures/gpx), liveClaim.ts (one estimate per runtime, fed by the recorder sink + screen; loop
+│           │                #   on fixtures/gpx; landFence.ts = step 44's land fence, fed by useLiveClaimLand + landApi.ts
+│           │                #   (my_cells_near), + tests), liveClaim.ts (one estimate per runtime, fed by the recorder sink + screen; loop
 │           │                #   alerts: haptic + LoopClosedChip via useRecentLoop, or a local notice),  motionSensor.ts (qabza-motion binding,
 │           │                #   expo-location permission) + motionHints.ts (samples → spans → per-segment hints) +
 │           │                #   MotionRationale + useMotionAccess (all pure modules with tests); Live Activity (iOS):
@@ -266,6 +267,9 @@ Qabza/
 │   │                        #      loop_close_distance_m / 2 and links tail ends to the loop)
 │   │                        #   29 territory borders (step 43: rebuild_territory_tiles shapes a tile's owners together;
 │   │                        #      cell_shape + closed_shape replace smooth_cells; neighbours never overlap)
+│   │                        #   30 land fence (step 44: land_enclosure + polygon_holes, fence_reach_m; trail_capture adds
+│   │                        #      what a trail encloses with the owner's cells; worker locks/defers over the reach;
+│   │                        #      public.my_cells_near for the phone's estimate)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +

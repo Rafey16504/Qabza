@@ -58,6 +58,15 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   stretch, impossible step, mocked fix, phone_vehicle segment). **No minimum loop size** (`min_loop_area_m2` stays as
   a knob, 0): a loop is found when its 20 m closing band leaves a hole, and then counts with its own area only. Enclosed area is recorded per
   activity (`activities.loop_area_m2`).
+- **Closing against my own land (step 44, owner 2026-12-10)**: the land I hold within **1 km** of a new trail
+  (`fence_reach_m`) fences together with that trail's area, each trail end within **30 m** of the land linked to it.
+  Any area this fence encloses that neither the land nor the trail enclosed alone is claimed by the new activity at
+  its time, like a loop (counted as loop area; rival cells inside are taken, most recent claim wins). This is also how
+  a loop left open is finished later: the first walk's strip is my land by then, so there is no time window and any
+  activity type closes against any. Fence land = cells I hold when the capture runs (a rival's take breaks the fence;
+  a late-uploaded older rival walk doesn't break it after the fact), never cells the activity itself won on an earlier
+  run. Privacy zones hold no land and no trail, so a zone on the fence breaks it and a zone inside is cut out. The live
+  estimate mirrors it with my cells fetched around me (app open, online); planned-route projections don't use it.
 - **Standing still earns nothing (step 26b-4 item 10, 2026-12-09)**: inside each cleaned piece, a fix within its
   accuracy radius (clamped to **5–15 m**, `jitter_min_radius_m` / `jitter_max_radius_m`) of the last kept fix is jitter
   and doesn't extend the trail, and an activity whose cleaned trail is shorter than **50 m** (`min_capture_distance_m`)

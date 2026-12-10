@@ -1,6 +1,7 @@
 import type { ActivityType } from '@qabza/shared';
 
 import { cellKey, forCellsNearSegment, parseKey, project, type XY } from './claimGrid';
+import { createLandFence, type FenceResult } from './landFence';
 import { findLoops, type LoopCells } from './loopDetect';
 import { recorderConfig } from './recorderConfig';
 import type { StatPoint } from './stats';
@@ -9,7 +10,8 @@ import { continuesTrail } from './trailJoin';
 // The live "claim estimate": roughly what the server's capture_area would claim (game-design.md §2), counted on the
 // same kind of grid (10 m cells in EPSG:6933, a cell counts when its centre is inside). Loops earn what they enclose;
 // trail on a loop earns no corridor; other trail keeps its corridor, tail ends linked to the loop; the player's own
-// privacy zones are left out. It is only an estimate, shown as one: the server decides (anti-cheat, contests and its
+// privacy zones are left out; the trail also closes loops against the player's own land (step 44, landFence.ts). It
+// is only an estimate, shown as one: the server decides (anti-cheat, contests and its
 // exact geometry are not in it).
 
 const jitterRadiusM = (accuracyM: number) =>
@@ -32,6 +34,10 @@ export interface ClaimEstimator {
   areaM2: () => number;
   /** The player's privacy zones: cells inside them aren't counted. */
   setZones: (zones: readonly EstimateZone[]) => void;
+  /** The player's own cells around them: the trail closes loops against them too (step 44). */
+  setLand: (cells: ReadonlySet<string>) => void;
+  /** The last counted fix, or null before the first. */
+  position: () => { lat: number; lng: number } | null;
 }
 
 /** One cleaned piece of trail (pieces break where a pause or gap isn't joined): loops come from one piece at a time. */
@@ -44,6 +50,9 @@ interface Piece {
   pending: boolean;
   /** The band gained cells since the last loop search (no new band cell, no new or changed hole). */
   grew: boolean;
+  /** Where the piece starts and (so far) ends: ends near the player's land are linked to it. */
+  start: XY;
+  end: XY;
 }
 
 const cell = recorderConfig.estimateCellSizeM;
@@ -55,6 +64,9 @@ const growM = closeHalf + cell / 4;
 const sampleStepM = 2;
 // A sample this much past onLoopM is a tail end: it is joined to the loop.
 const linkSlackM = sampleStepM + 1;
+const joinM = recorderConfig.pauseJoinDistanceM;
+const fenceOffLandM = 20;
+const noFence: FenceResult = { holes: [], links: new Set() };
 
 /**
  * Counts grid cells like private.clean_trail + capture_area: it skips inaccurate fixes, bridges a pause or gap only
@@ -79,6 +91,18 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
   let lastCheckMs = -Infinity;
   let cachedAreaM2: number | null = null;
   let events: ClosedLoop[] = [];
+  const fence = createLandFence({
+    cellM: cell,
+    halfWidthM: half,
+    joinM,
+    reachM: recorderConfig.estimateFenceReachM,
+  });
+  let fenced = noFence;
+  // The trail came back to the land after at least fenceOffLandM off it, since the last fence search (only then can a
+  // new hole close: walking along or over the land encloses nothing new).
+  let landTouched = false;
+  let offLandM = 0;
+  let lastFenceMs = -Infinity;
 
   const inZone = (key: string) => {
     if (zones.length === 0) return false;
@@ -142,6 +166,13 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
     for (let i = 1; i <= n; i++) {
       const s = { x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n };
       if (addSample(s) && loopCells.size > 0) tailFrom(s);
+      if (fence.hasLand()) {
+        if (!fence.nearLand(s, joinM + half)) offLandM += sampleStepM;
+        else {
+          if (offLandM >= fenceOffLandM) landTouched = true;
+          offLandM = 0;
+        }
+      }
     }
   };
 
@@ -156,8 +187,13 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
       for (const list of samples.values()) for (const sample of list) tailFrom(sample);
       cachedAreaM2 = null;
     }
-    for (const loop of piece.loops) {
-      const cells = [...loop];
+    announce(piece.loops);
+  };
+
+  /** Queues a "loop closed" event for each area no earlier event covered. */
+  const announce = (areas: readonly Set<string>[]) => {
+    for (const area of areas) {
+      const cells = [...area];
       if (cells.some((key) => announced.has(key))) {
         for (const key of cells) announced.add(key);
         continue;
@@ -168,7 +204,17 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
     }
   };
 
-  const startPiece = () => {
+  const searchFence = () => {
+    landTouched = false;
+    fenced = fence.enclose(
+      new Set([...loopCells, ...tailCells]),
+      pieces.flatMap((p) => [p.start, p.end]),
+    );
+    cachedAreaM2 = null;
+    announce(fenced.holes);
+  };
+
+  const startPiece = (at: XY) => {
     const last = pieces.at(-1);
     if (last?.pending && last.grew) searchLoops(last);
     pieces.push({
@@ -177,6 +223,8 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
       loops: [],
       pending: false,
       grew: false,
+      start: at,
+      end: at,
     });
   };
 
@@ -184,6 +232,7 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
     const piece = pieces.at(-1);
     if (!piece) return;
     piece.lengthM += stepM;
+    piece.end = b;
     const at = piece.lengthM;
     forCellsNearSegment(a, b, closeHalf, cell, (cx, cy) => {
       const key = cellKey(cx, cy);
@@ -215,7 +264,7 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
         previous = projected;
         if (!continues || kept === null) {
           kept = projected;
-          startPiece();
+          startPiece(projected);
           continue;
         }
         const stepM = Math.hypot(projected.x - kept.x, projected.y - kept.y);
@@ -235,6 +284,14 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
         lastCheckMs = lastMs;
         searchLoops(piece);
       }
+      if (
+        landTouched &&
+        lastMs !== undefined &&
+        lastMs - lastFenceMs >= recorderConfig.estimateLoopCheckEveryS * 1000
+      ) {
+        lastFenceMs = lastMs;
+        searchFence();
+      }
       return events;
     },
     areaM2: () => {
@@ -243,6 +300,11 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
         let count = 0;
         for (const key of loopCells) if (!inZone(key)) count++;
         for (const key of tailCells) if (!loopCells.has(key) && !inZone(key)) count++;
+        const counted = (key: string) => loopCells.has(key) || tailCells.has(key) || inZone(key);
+        for (const hole of fenced.holes) for (const key of hole) if (!counted(key)) count++;
+        for (const key of fenced.links) {
+          if (!counted(key) && !fenced.holes.some((h) => h.has(key))) count++;
+        }
         cachedAreaM2 = count * cell * cell;
       }
       return cachedAreaM2;
@@ -254,5 +316,12 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
       });
       cachedAreaM2 = null;
     },
+    setLand: (cells) => {
+      fence.setLand(cells);
+      fenced = noFence;
+      landTouched = fence.hasLand() && kept !== null;
+      cachedAreaM2 = null;
+    },
+    position: () => (kept === null ? null : { lat: kept.lat, lng: kept.lng }),
   };
 }

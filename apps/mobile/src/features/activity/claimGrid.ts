@@ -8,15 +8,25 @@ export interface XY {
   y: number;
 }
 
-const earthRadiusM = 6_371_007.2;
-const cos30 = Math.cos(Math.PI / 6);
+// EPSG:6933 (EASE-Grid 2.0): Lambert cylindrical equal-area on the WGS84 ellipsoid, standard parallel 30°. Exact, so
+// the phone's cell keys equal the server's (the land fence reads server cells by key).
+const semiMajorM = 6_378_137;
+const e2 = 0.006_694_379_990_141_3;
+const e = Math.sqrt(e2);
 const toRad = (deg: number) => (deg * Math.PI) / 180;
+const sin30 = Math.sin(Math.PI / 6);
+const k0 = Math.cos(Math.PI / 6) / Math.sqrt(1 - e2 * sin30 * sin30);
+
+const q = (sinPhi: number) =>
+  (1 - e2) *
+  (sinPhi / (1 - e2 * sinPhi * sinPhi) -
+    (1 / (2 * e)) * Math.log((1 - e * sinPhi) / (1 + e * sinPhi)));
 
 /** Lambert cylindrical equal-area, standard parallel 30° (EPSG:6933), in metres. */
 export function project(point: Pick<StatPoint, 'lat' | 'lng'>): XY {
   return {
-    x: earthRadiusM * toRad(point.lng) * cos30,
-    y: (earthRadiusM * Math.sin(toRad(point.lat))) / cos30,
+    x: semiMajorM * k0 * toRad(point.lng),
+    y: (semiMajorM * q(Math.sin(toRad(point.lat)))) / (2 * k0),
   };
 }
 

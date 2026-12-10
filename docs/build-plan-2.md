@@ -18,7 +18,7 @@ them, they show real streets).
 | A5 | 54 | ~~Narrower trail corridor~~ done: ~10 m (5.5 m each side) | width |
 | A6 | 42 | ~~Live number includes loops; haptic + notification when one closes~~ done | |
 | A7 | 43 | ~~Territory borders overlap; stale area chip~~ done | |
-| A8 | 44 | Close a loop with a second activity (+ against my territory) | yes |
+| A8 | 44 | ~~Close a loop with a second activity (+ against my territory)~~ done: closes against my land | yes |
 | A9 | 45 | Removing a privacy zone gives the territory back | yes |
 | B1 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done (ahead of phase A, by mistake) | |
 | B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
@@ -170,7 +170,7 @@ refreshes the chip only when the map comes back into view: check that's the caus
 arrives, like the territory layer does.
 ```
 
-### Step 44: Close a loop with a second activity (decision first)
+### ✅ DONE · Step 44: Close a loop with a second activity (decision first)
 ```
 If I stop a run a little short of closing a loop and later walk just the missing part, do I get the area? Today: no,
 loops are found inside one activity only. Ask me before building. Recommendation: yes, but bounded, because with no
@@ -197,7 +197,8 @@ Adding a zone over territory I had marked removes that part (wanted). Removing o
 `private.apply_privacy_zone` deletes the cells, their capture records and the trail fixes (step 14's strict zones).
 Ask me before building. Recommendation: remember only the released cells (owner-only, tied to the zone, never trail
 points or routes) and give them back when the zone is removed, unless someone else has claimed them since. Say so on
-the add and remove confirmations. Territory already removed before this step can't be recovered.
+the add and remove confirmations. Territory already removed before this step can't be recovered. Since step 44, cells
+I hold are also fence land (private.land_enclosure): restored cells fence again; nothing else to change there.
 Then: migration + pgTAP (restore, taken by another meanwhile, overlapping zones, account deletion), territory rebuild,
 export, docs/game-design.md §5.
 ```
@@ -236,6 +237,12 @@ export, docs/game-design.md §5.
   territory (and a short strip through the middle of it): the map shows no crossing outlines or overlapping fills, the
   strip shows as the first player's patch, and a lone player's territory still looks rounded. After a walk, stay on
   the Capture tab: the "… yours" chip changes to the new total within ~10–20 s of the capture finishing (no tab switch).
+- Step 44 (after `db push`; app JS only): on the emulator, walk three sides of a ~200 m square (east, north, west legs of
+  `closed-loop.gpx`-sized steps) and save; once captured, start a second walk at the open corner and walk the missing
+  side, with the record screen open: when it reaches the first walk's strip the number jumps by about the square's area
+  with one buzz and "Loop closed"; the saved result is close to it and the map fills the square. Stop the second walk
+  60 m short instead: no jump, only its strip. Ending ~25 m short still closes. With a privacy zone inside the square,
+  the zone stays empty. With a second account first crossing one of the three sides, the fence is broken: no fill.
 
 ## Phase B: Recording
 
@@ -707,6 +714,12 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   onboarding alerts on a refused/failed choice. iPhone (owner: no paid account yet) = local fallback: `localPushes.ts` +
   `localPushRunner.ts` (+ `expo-background-task`), off when `EXPO_PUBLIC_IOS_PUSH=apns`. APNs planned as step 55. App
   1.5.0 (new native module): `prebuild --clean` + new builds; no server change.
+- Step 44 (2026-12-10, owner: land fence only): `private.land_enclosure` (called by `trail_capture`): my cells within
+  `capture_config.fence_reach_m` (1 km) of the trail, minus cells this activity won before (re-runs stable) + trail area +
+  ≤30 m links from piece ends = fence; its new holes (not holes of land or trail alone) are claimed, count as loop area.
+  Worker locks/defers over the reach too. Phone: `landFence.ts` + `my_cells_near` RPC (`useLiveClaimLand`, app open
+  only). `claimGrid.project` is now the exact ellipsoidal EPSG:6933 (it was spherical, ~0.4% off: server cell keys missed).
+  Migration 30 needs `db push`; JS only on the app. No 24 h trail-to-trail rule (the old trail is land by then).
 
 ---
 

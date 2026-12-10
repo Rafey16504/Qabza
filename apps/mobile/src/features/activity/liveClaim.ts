@@ -29,6 +29,7 @@ interface Current {
 
 let current: Current | null = null;
 let zones: readonly EstimateZone[] = [];
+let land: ReadonlySet<string> = new Set();
 let queue: Promise<void> = Promise.resolve();
 const loopListeners = new Set<(loop: ClosedLoop) => void>();
 
@@ -44,6 +45,7 @@ async function feed(): Promise<void> {
       catchingUp: true,
     };
     current.estimator.setZones(zones);
+    current.estimator.setLand(land);
   }
   const fresh = await getPointsAfter(db, activity.id, current.lastId);
   const last = fresh.at(-1);
@@ -73,10 +75,22 @@ export function setLiveClaimZones(next: readonly EstimateZone[]): void {
   current?.estimator.setZones(next);
 }
 
-/** Sign out: forget the estimate and the zones. */
+/** The player's own cells around them (fetched while recording); the trail closes loops against them too. */
+export function setLiveClaimLand(next: ReadonlySet<string>): void {
+  land = next;
+  current?.estimator.setLand(next);
+}
+
+/** Where the estimated activity's trail last counted a fix, or null. */
+export function liveClaimPosition(activityId: string): { lat: number; lng: number } | null {
+  return current?.activityId === activityId ? current.estimator.position() : null;
+}
+
+/** Sign out: forget the estimate, the zones and the land. */
 export function resetLiveClaim(): void {
   current = null;
   zones = [];
+  land = new Set();
 }
 
 /** The open app shows a closed loop itself (haptic + message). Returns the unsubscribe. */
