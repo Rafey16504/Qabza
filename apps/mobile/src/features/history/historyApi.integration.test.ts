@@ -117,6 +117,7 @@ describe('history and stats (local stack)', () => {
       areaHeldM2: 0,
       activityCount: 0,
       distanceM: 0,
+      steps: 0,
     });
   }, 120_000);
 

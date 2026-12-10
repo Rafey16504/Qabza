@@ -25,7 +25,7 @@ them, they show real streets).
 | B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
 | B3 | 47 | ~~Walk + run mode; sprints aren't vehicles~~ done: Hybrid type, sprint limits | yes |
 | B4 | 56 | ~~Old builds must update: a blocking "Update Qabza" screen (owner, urgent)~~ done: by hand, `version` in the DB, uploads refused | yes |
-| B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; step count; voice directions | some |
+| B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; ~~step count~~ done: step sensor + CMPedometer, cadence hints; voice directions | some |
 | C1 | 36 | Offline use and "something is wrong" screens | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
 | E1 | 32, 33, 34, 35 | INTVL study; colours; globe; free-hand routes | some |
@@ -344,7 +344,7 @@ No honest activity may be flagged. Fixtures: 60 s and 3 min sprints, intervals, 
 recorderConfig.maxPlausibleSpeedMps); new limits move both, and gps_jumps.test.sql + claimEstimateLoops.test.ts stay green.
 ```
 
-### Step 48: Step count
+### ✅ DONE · Step 48: Step count
 ```
 Show the number of steps: live while recording, on the save screen, summary and activity detail, and totals in
 Progress. Count only during the activity (paused time excluded). Propose the source per platform first (iOS CMPedometer;
@@ -486,6 +486,13 @@ Rules:
   it; airplane mode with no block seen yet → app opens normally; block seen once, then airplane mode → still blocked;
   minimum raised during a recording → no screen until Save/Discard, then it appears within ~5 s; an activity saved
   while blocked stays "waiting" (not rejected) and uploads once the minimum is lowered.
+- Step 48 (app 1.7.0, native change: new builds; `db push` first): with motion permission on, a walk shows "N steps"
+  under the live stats and it keeps climbing with the screen off (check after 2–3 min locked); pause → walk around →
+  resume: the paused steps don't count; the save screen, summary, activity detail and Progress "Steps" tile show it; a
+  ride shows no steps; permission off (or on a phone without a step counter) → no steps line anywhere and the recording
+  saves normally. iPhone the same (Motion & Fitness). Kill the app mid-walk, reopen: steps keep counting. A real
+  rickshaw/car ride at 4–8 m/s recorded as a walk (owner, optional): `field_report.py` shows the stretch dropped as a
+  vehicle; a run with intervals is never flagged.
 
 ## Phase C: Offline and failure screens
 
@@ -882,6 +889,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   QB426, retried by both queues). App: `features/app-update` (`UpdateGate` at the root, `qabza.minAppVersion`, waits for a
   recording). Needs `db push`. JS only (config `version` = native, so no expo-application, no bump): only builds/updates
   from this step on have the check; older installs never block. Set it with `scripts/set_min_app_version.py --cloud`.
+- Step 48 (2026-12-10, owner: step sensor, cadence + weak motion): `qabza-motion` counts steps (Android StepListener →
+  StepStore, iOS CMPedometer, same permission); `stepHints.ts` turns 30 s buckets into foot / vehicle spans saved with the
+  motion spans, so the server needed no new anti-cheat logic, only `activities.steps` (migration 35, `db push`). App 1.7.0
+  (native): new builds. Urdu is archived (PR #78, owner: English only): never edit Urdu strings. Local pgTAP: the same
+  leftover-data failures (seasons/social/contest/borders/notifications), CI clean.
 
 ---
 

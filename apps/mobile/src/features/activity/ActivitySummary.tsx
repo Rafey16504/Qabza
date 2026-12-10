@@ -20,7 +20,7 @@ import { useUploadStatus } from './useUploadStatus';
  */
 export function ActivitySummary() {
   const t = useStrings();
-  const { activity, points, distanceM, elapsedMs, dismissSummary } = useActivity();
+  const { activity, points, distanceM, elapsedMs, steps, dismissSummary } = useActivity();
   const uploadStatus = useUploadStatus(activity?.id ?? null);
   if (!activity) return null;
   const serverId = uploadStatus === 'uploaded' ? getServerActivityId(activity.id) : undefined;
@@ -34,7 +34,7 @@ export function ActivitySummary() {
         {activity.name ?? t.summary.title}
       </AppText>
       {points.length > 0 && <CaptureResultLine activityId={activity.id} />}
-      <LiveStats type={activity.type} distanceM={distanceM} elapsedMs={elapsedMs} />
+      <LiveStats type={activity.type} distanceM={distanceM} elapsedMs={elapsedMs} steps={steps} />
       {note !== null && (
         <AppText variant="label" style={styles.center}>
           {note}

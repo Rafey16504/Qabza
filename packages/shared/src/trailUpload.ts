@@ -6,6 +6,9 @@ import { activityTypeSchema, trailPointSchema } from './trailPoint';
 /** Six hours at one fix a second. public.upload_activity enforces the same limit. */
 export const maxUploadPoints = 21_600;
 
+/** More steps than six hours at 9 a second can't be real. public.upload_activity enforces the same limit. */
+export const maxUploadSteps = 200_000;
+
 /** A fix as uploaded: the shared TrailPoint plus its segment (bumped on every resume, so a pause is never bridged). */
 export const uploadPointSchema = z.strictObject({
   ...trailPointSchema.shape,
@@ -38,6 +41,8 @@ export const trailUploadSchema = z
     note: activityNoteSchema.optional(),
     /** Set for a workout imported from a watch app; left out for a phone recording. */
     source: importSourceSchema.optional(),
+    /** Steps the phone counted over the running stretches (step 48); left out when none, for cycling and imports. */
+    steps: z.number().int().positive().max(maxUploadSteps).optional(),
   })
   .superRefine((upload, ctx) => {
     if (upload.endedAtMs < upload.startedAtMs) {
@@ -61,6 +66,13 @@ export const trailUploadSchema = z
     }
     if (upload.source && upload.motion) {
       ctx.addIssue({ code: 'custom', path: ['motion'], message: 'Imports carry no motion hints' });
+    }
+    if (upload.steps !== undefined && (upload.source || upload.type === 'cycle')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['steps'],
+        message: 'Only on-foot recordings carry steps',
+      });
     }
     const hinted = new Set<number>();
     for (const [index, hint] of (upload.motion ?? []).entries()) {

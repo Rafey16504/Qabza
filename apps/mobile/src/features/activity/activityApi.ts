@@ -12,7 +12,7 @@ export interface UploadedActivity {
 }
 
 /**
- * Uploads a finished trail (with its motion hints, name, note and import source when set). Idempotent per clientId:
+ * Uploads a finished trail (with its motion hints, step total, name, note and import source when set). Idempotent per clientId:
  * a retry returns the activity the server already stored. `build` is this phone's app build: the server refuses
  * builds under its minimum with QB426 (step 56), which the queue retries after the update instead of dropping.
  */
@@ -29,6 +29,7 @@ export async function uploadTrail(
       ended_at_ms: upload.endedAtMs,
       points: upload.points,
       ...(upload.motion && { motion: upload.motion }),
+      ...(upload.steps !== undefined && { steps: upload.steps }),
       ...(upload.name !== undefined && { name: upload.name }),
       ...(upload.note !== undefined && { note: upload.note }),
       ...(upload.source && { source: upload.source.kind, source_app: upload.source.app }),

@@ -45,6 +45,7 @@ export function RecordingPanel() {
         type={activity.type}
         distanceM={recorder.distanceM}
         elapsedMs={recorder.elapsedMs}
+        steps={recorder.steps}
       />
       <FormError message={recorder.error} />
       {phase === 'active' && !paused ? (

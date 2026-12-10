@@ -16,6 +16,7 @@ export interface QueuedUpload {
   name: string | null;
   note: string | null;
   motion: MotionSpan[];
+  steps: number | null;
 }
 
 interface QueuedRow {
@@ -27,6 +28,7 @@ interface QueuedRow {
   name: string | null;
   note: string | null;
   motion_json: string | null;
+  steps: number | null;
 }
 
 /** Stored spans, or none when missing or unreadable (a hint is never worth failing an upload over). */
@@ -43,7 +45,8 @@ function parseMotion(json: string | null): MotionSpan[] {
 /** Finished activities waiting to upload whose retry time has come, oldest first. */
 export async function getDueUploads(db: SQLiteDatabase, nowMs: number): Promise<QueuedUpload[]> {
   const rows = await db.getAllAsync<QueuedRow>(
-    `select id, type, started_at_ms, ended_at_ms, upload_attempts, name, note, motion_json from activities
+    `select id, type, started_at_ms, ended_at_ms, upload_attempts, name, note, motion_json, steps
+       from activities
       where upload_state = 'queued' and status = 'finished' and ended_at_ms is not null
         and coalesce(next_upload_at_ms, 0) <= ?
       order by ended_at_ms`,
@@ -58,6 +61,7 @@ export async function getDueUploads(db: SQLiteDatabase, nowMs: number): Promise<
     name: row.name,
     note: row.note,
     motion: parseMotion(row.motion_json),
+    steps: row.steps,
   }));
 }
 

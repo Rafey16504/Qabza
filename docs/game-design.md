@@ -114,8 +114,10 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   One fix to the next: 12.5 m/s on foot, 20 cycling (step 47, owner 2026-12-10: a 60 s or 3 min sprint at 2 min/km and
   intervals pass; the 800 m world record is 7.9 m/s, the 2000 m 7.04). Impossible acceleration = speed over the 10 s
   before vs after a fix differing by > 2 m/s². Lone GPS spikes are not flagged. A slow rickshaw (4–6 m/s) is a runner's
-  speed: only the phone's vehicle hint catches it (step cadence after step 48); the speeds are never tightened for it,
-  since no honest activity may be flagged.
+  speed: the phone's vehicle hint catches it, and since step 48 so does step cadence: on foot, 2+ minutes at 4–8 m/s
+  with no steps (and steps again after) while the motion sensor didn't say on foot is dropped like a vehicle stretch (never on cadence alone,
+  only when the phone counted steps at all). Steps also count as on-foot evidence for the 9.5 m/s limit. The speeds are
+  never tightened for it, since no honest activity may be flagged.
 - **Phone motion hint (step 19)**: with the player's permission (own rationale first; saying no changes nothing), the
   phone's motion sensor marks stretches as on foot / cycling / in a vehicle. A confident vehicle stretch of at least a
   minute is dropped at upload and the activity is flagged `phone_vehicle` with the reason shown; foot / cycling are

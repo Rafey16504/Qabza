@@ -2,9 +2,11 @@ import CoreMotion
 import ExpoModulesCore
 
 /// iOS keeps its own motion history (Motion & Fitness), so there is nothing to start or store: samples are queried
-/// for the activity's span when it is saved. Permission is asked through expo-location.
+/// for the activity's span when it is saved, and steps (CMPedometer) for any recorded range. Permission (Motion &
+/// Fitness, for both) is asked through expo-location.
 public class QabzaMotionModule: Module {
   private let manager = CMMotionActivityManager()
+  private let pedometer = CMPedometer()
   /// Matches recorderConfig.motionUpdateIntervalMs (Android's polling interval), well under motionSampleTtlMs.
   private static let repeatMs: Double = 10_000
 
@@ -14,6 +16,34 @@ public class QabzaMotionModule: Module {
     AsyncFunction("startAsync") { (_: Double) in }
     AsyncFunction("stopAsync") {}
     AsyncFunction("clearAsync") { (_: Double) in }
+
+    // Steps inside each [fromMs, toMs] range; nil when step counting is unavailable or not allowed.
+    AsyncFunction("stepCountsAsync") { (ranges: [[Double]], promise: Promise) in
+      guard CMPedometer.isStepCountingAvailable(), CMPedometer.authorizationStatus() == .authorized else {
+        promise.resolve(nil)
+        return
+      }
+      var counts = [Double](repeating: 0, count: ranges.count)
+      var failed = false
+      let lock = NSLock()
+      let group = DispatchGroup()
+      for (index, range) in ranges.enumerated() {
+        guard range.count == 2, range[1] > range[0] else { continue }
+        group.enter()
+        let from = Date(timeIntervalSince1970: range[0] / 1000)
+        let to = Date(timeIntervalSince1970: range[1] / 1000)
+        self.pedometer.queryPedometerData(from: from, to: to) { data, error in
+          lock.lock()
+          if error != nil { failed = true } else { counts[index] = data?.numberOfSteps.doubleValue ?? 0 }
+          lock.unlock()
+          group.leave()
+        }
+      }
+      group.notify(queue: .main) {
+        // A failed range would read as "no steps": report nothing rather than a wrong count.
+        promise.resolve(failed ? nil : counts)
+      }
+    }
 
     AsyncFunction("samplesAsync") { (fromMs: Double, toMs: Double, promise: Promise) in
       guard CMMotionActivityManager.isActivityAvailable(),

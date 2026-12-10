@@ -61,8 +61,20 @@ describe('trailUploadSchema', () => {
         motion: [{ segment: 0, kind: 'foot' }],
       },
     ],
+    ['zero steps', { steps: 0 }],
+    ['fractional steps', { steps: 10.5 }],
+    ['too many steps', { steps: 200_001 }],
+    ['steps on a ride', { type: 'cycle', steps: 100 }],
+    [
+      'an import with steps',
+      { source: { kind: 'healthkit', app: 'com.apple.health' }, steps: 100 },
+    ],
   ])('rejects %s', (_label, patch) => {
     expect(trailUploadSchema.safeParse({ ...valid, ...patch }).success).toBe(false);
+  });
+
+  it('accepts a step total on foot', () => {
+    expect(trailUploadSchema.parse({ ...valid, type: 'hybrid', steps: 4210 }).steps).toBe(4210);
   });
 
   it('accepts motion hints, a name and a note (trimmed)', () => {

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { useStrings } from '@/i18n';
+import { groupThousands } from '@/lib/formatNumber';
 import { makeStyles, spacing } from '@/theme';
 
 import { formatDistance, formatDuration, formatPace, formatSpeed } from './format';
@@ -12,13 +13,20 @@ interface LiveStatsProps {
   type: ActivityType;
   distanceM: number;
   elapsedMs: number;
+  /** Shown under the row when the phone counts steps (step 48); null hides it (no sensor, cycling). */
+  steps?: number | null;
 }
 
 /**
  * Glanceable distance / time / pace (speed for cycling) row, under the claimed area or its estimate (the biggest
- * number on screen). Tabular digits so they don't jiggle.
+ * number on screen), with the step count under it when there is one. Tabular digits so they don't jiggle.
  */
-export function LiveStats({ type: activityType, distanceM, elapsedMs }: LiveStatsProps) {
+export function LiveStats({
+  type: activityType,
+  distanceM,
+  elapsedMs,
+  steps = null,
+}: LiveStatsProps) {
   const styles = useStyles();
   const t = useStrings();
   const distance = formatDistance(distanceM, t.units);
@@ -72,6 +80,11 @@ export function LiveStats({ type: activityType, distanceM, elapsedMs }: LiveStat
           </View>
         ))}
       </View>
+      {steps !== null && activityType !== 'cycle' ? (
+        <AppText variant="label" maxFontSizeMultiplier={heroMaxScale} style={styles.steps}>
+          {t.record.stats.steps(groupThousands(steps), steps)}
+        </AppText>
+      ) : null}
     </View>
   );
 }
@@ -84,6 +97,7 @@ const useStyles = makeStyles(() =>
     container: { gap: spacing.sm },
     row: { flexDirection: 'row', gap: spacing.md },
     stat: { flex: 1, alignItems: 'center' },
+    steps: { textAlign: 'center', fontVariant: ['tabular-nums'] },
     valueRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',

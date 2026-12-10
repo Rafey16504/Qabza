@@ -97,6 +97,9 @@ keys off (`activityDb.ts` `tableCopies`: a plain drop cascades away every stored
 Motion hints: only confident, sustained vehicle stretches split and drop; a native sensor's sample cadence matches what
 `motionSpans` assumes on both platforms (iOS reports changes only) · new `activities` columns can make `join ... using`
 queries in older pgTAP files ambiguous: run the whole `test:db`.
+Sensor evidence that can drop fixes (step 48 cadence): a sensor that stops reporting must read as "unknown", never as
+"nothing happened" (a step-free tail with no steps after it never becomes a vehicle) · it needs a second signal to agree
+(motion not on foot) · the client may only lose land with it; anything it raises (on-foot limit) matches the motion hint.
 Imports / new trail sources: capture drops fixes with a null accuracy (null never passes the cutoff), so a source
 without accuracies must store a configured value (`import_unknown_accuracy_m`) or it silently earns nothing · imports
 pass the trusted-app and overlap checks server-side (22023 / 23P01), never only on the phone.
@@ -211,10 +214,10 @@ with `--read-only` · an EAS run can delete `package-lock.json` or regenerate ty
 Auth-gated UI: navigation follows `useAuth().status` guards (no manual redirects after sign-in/out) · errors shown
 via `features/auth/errors.ts`, never raw `error.message` · sign-out still works offline · consent boxes start unticked.
 
-i18n + RTL (step 18): every player-facing word comes from `src/i18n/strings/en.ts` with its Urdu twin in `ur.ts`
-(Western digits, Urdu units) · helpers take `t`, state keeps keys not sentences, Zod issues go through `issueMessage` ·
-start/end only, text through `AppText`, no directional icons (`i18n/sourceChecks.test.ts`) · a new route needs one
-`expo start` to regenerate typed routes · Urdu screens walked on a device (Nastaliq clipping, mirrored layout).
+i18n (step 18; English only since 2026-12-10): every player-facing word comes from `src/i18n/strings/en.ts`; any edit
+to the archived Urdu strings (`apps/mobile/archive/urdu`) is 🟡 · helpers take `t`, state keeps keys not sentences, Zod
+issues go through `issueMessage` · start/end only, text through `AppText`, no directional icons
+(`i18n/sourceChecks.test.ts`) · a new route needs one `expo start` to regenerate typed routes.
 
 **Design system** — no hex, `fontSize` or spacing literals outside `src/theme/` (grep the diff) · new colour pairs or
 map colours added to `theme/colors.test.ts` · tappables use `PressableScale`/`Button` · motion has a reduced-motion
@@ -252,6 +255,8 @@ If the review (or later PR feedback) taught something a future review should che
 section of step 4 and a dated line to the changelog. Remove lines that turned out wrong.
 
 ## Changelog
+
+- 2026-12-10: Sensor evidence that drops fixes: a silent sensor is unknown, two signals agree (step 48); i18n is English only.
 
 - 2026-12-10: anon-callable RPCs and deliberate retry/permanent classing of new upload error codes (step 56).
 - 2026-12-10: Live re-words of the Android notice, Live Activity attribute shape changes, native compile checks (step 49).

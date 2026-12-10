@@ -13,8 +13,8 @@ import expo.modules.kotlin.modules.ModuleDefinition
 /**
  * Background motion samples for the recorder: Activity Recognition updates go to MotionReceiver (declared in the
  * manifest, so they arrive with the screen off) while an activity records; the app reads them back by time span.
- * Permission (ACTIVITY_RECOGNITION) is asked through expo-location; without it, start rejects and the app records
- * without hints.
+ * The step counter (StepListener) runs over the same spans. Permission (ACTIVITY_RECOGNITION) is asked through
+ * expo-location; without it, start rejects and the app records without hints or steps.
  */
 class QabzaMotionModule : Module() {
   private val context: Context
@@ -24,6 +24,7 @@ class QabzaMotionModule : Module() {
     Name("QabzaMotion")
 
     AsyncFunction("startAsync") { intervalMs: Double, promise: Promise ->
+      StepListener.start(context)
       try {
         ActivityRecognition.getClient(context)
           .requestActivityUpdates(intervalMs.toLong(), pendingIntent(context))
@@ -35,6 +36,7 @@ class QabzaMotionModule : Module() {
     }
 
     AsyncFunction("stopAsync") { promise: Promise ->
+      StepListener.stop()
       try {
         ActivityRecognition.getClient(context)
           .removeActivityUpdates(pendingIntent(context))
@@ -51,6 +53,12 @@ class QabzaMotionModule : Module() {
 
     AsyncFunction("clearAsync") { beforeMs: Double ->
       MotionStore.clear(context, beforeMs.toLong())
+      StepStore.clear(context, beforeMs.toLong())
+    }
+
+    // Steps inside each [fromMs, toMs] range; null when the phone has no step counter or the permission is off.
+    AsyncFunction("stepCountsAsync") { ranges: List<List<Double>> ->
+      if (StepListener.available(context)) StepStore.counts(context, ranges) else null
     }
   }
 

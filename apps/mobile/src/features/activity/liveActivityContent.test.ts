@@ -26,6 +26,7 @@ const activity = (patch: Partial<LocalActivity> = {}): LocalActivity => ({
   runStartedAtMs: t0 + 120_000,
   segment: 1,
   name: null,
+  steps: null,
   ...patch,
 });
 const input = (patch: Partial<LocalActivity> = {}) => ({

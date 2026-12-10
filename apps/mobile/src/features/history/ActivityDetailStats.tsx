@@ -11,13 +11,14 @@ import {
 import { paceSPerKm, speedKmh } from '@/features/activity/stats';
 import { useStrings } from '@/i18n';
 import { formatArea } from '@/lib/formatArea';
+import { groupThousands } from '@/lib/formatNumber';
 import { useScaledBasis } from '@/lib/useScaledBasis';
 import { makeStyles, spacing } from '@/theme';
 
 import type { ActivityDetail } from './historyApi';
 import { activityStatusText } from './activityStatusText';
 
-/** Distance, moving time, pace (speed for rides), then the capture breakdown or where capture stands. */
+/** Distance, moving time, pace (speed for rides), steps when counted, then the capture breakdown or where capture stands. */
 export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) {
   const styles = useStyles();
   const t = useStrings();
@@ -38,6 +39,9 @@ export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) 
           value: formatPace(paceSPerKm(activity.distanceM, movingMs)),
           unit: t.units.perKm,
         },
+    ...(activity.steps === null
+      ? []
+      : [{ label: t.detail.steps, value: groupThousands(activity.steps), unit: undefined }]),
   ];
   const area = (m2: number) => formatArea(m2, t.units);
   const capture = activity.capture;

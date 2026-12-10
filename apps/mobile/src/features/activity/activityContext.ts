@@ -22,6 +22,8 @@ export interface ActivityState {
   points: StoredPoint[];
   distanceM: number;
   elapsedMs: number;
+  /** Steps over the running stretches (step 48); null when the phone can't count them or for cycling. */
+  steps: number | null;
   /** Local estimate of what the trail could claim (corridor + loops); the server decides. */
   claimEstimateM2: number;
   /** The last loop closed while the app was open (`id` grows per loop), for the on-screen message. */

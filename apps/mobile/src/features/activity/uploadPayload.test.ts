@@ -16,6 +16,7 @@ const activity: QueuedUpload = {
   name: null,
   note: null,
   motion: [],
+  steps: null,
 };
 let nextId = 1;
 const fix = (offsetMs: number, segment = 0): StoredPoint => ({
@@ -64,6 +65,19 @@ describe('buildTrailUpload', () => {
       { segment: 1, kind: 'vehicle' },
       { segment: 2, kind: 'foot' },
     ]);
+  });
+
+  it('sends the step total on foot, never on a ride or when it is out of range', () => {
+    const points = [fix(1000), fix(2000)];
+    const steps = (patch: Partial<QueuedUpload>) => {
+      const result = buildTrailUpload({ ...activity, ...patch }, points);
+      return result.kind === 'ready' ? result.upload.steps : 'not ready';
+    };
+    expect(steps({ steps: 1234 })).toBe(1234);
+    expect(steps({ steps: null })).toBeUndefined();
+    expect(steps({ type: 'cycle', steps: 1234 })).toBeUndefined();
+    expect(steps({ steps: 0 })).toBeUndefined();
+    expect(steps({ steps: 10_000_000 })).toBeUndefined();
   });
 
   it('is empty with no fixes, one fix, or only single-fix segments', () => {

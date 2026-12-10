@@ -93,6 +93,7 @@ export function SaveActivityScreen() {
             type={activity.type}
             distanceM={recorder.distanceM}
             elapsedMs={recorder.elapsedMs}
+            steps={recorder.steps}
           />
           <TextField
             label={t.save.note}
