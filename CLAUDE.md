@@ -21,7 +21,7 @@ seasons, notifications (iPhone: local fallback until a paid Apple account), watc
 tabs Me · Capture · Social), cloud Supabase (Free, Mumbai, behind a Cloudflare Worker proxy), Google/Apple sign-in,
 Sentry and EAS. Urdu is paused (English only). Owner-only iPhone, Google sign-in and Sentry checks are still open.
 What each finished step built is in `docs/build-plan.md`; the next step is in the "Order" table of
-`docs/build-plan-2.md`, phase by phase (phase A's steps are done; its device check is due, then step 47). Git repo on GitHub (`main`). The design is
+`docs/build-plan-2.md`, phase by phase (phase A and its emulator device check are done; the owner's "Phase A review" is next, then step 47). Git repo on GitHub (`main`). The design is
 in `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
 docs and skills came from an earlier project (MacroFix); anything there that names a missing file describes the
 intended setup.

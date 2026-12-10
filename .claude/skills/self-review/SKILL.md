@@ -169,13 +169,16 @@ the ground covered, not the duration (time 3 h of drifting laps); loop alerts ca
 Phone code that matches server cells by key uses `claimGrid.project` (exact ellipsoidal EPSG:6933, tested against
 PostGIS values) and is integration-tested with real server cells · land-fence searches (step 44) run only when the trail
 returns to land, timed on 3 h over dense land; server fence timed with ~30k land cells against no land.
+Estimator tests feed fixes one by one as the phone does, not only in one batch (a single batch hid a fence that never
+closed live); a search the throttle holds back is flushed once fixes stop (pause), so the number is right before Save.
 Uploads: trails reach the server only via the `upload_activity` RPC (no client insert grant), idempotent per client
 id; the queue retries transient errors and stops on validation codes; logs carry error codes, never payloads; local
 points are deleted only after the server confirms · emulator check offline→online with
 `adb shell cmd connectivity airplane-mode enable|disable` · integration tests (`npm run test:integration`) pass.
 A screen that refetches on return reads `useIsFocused` and forgets its last fetch while away (no setState in a focus effect).
 History/profile: own data only through the invoker `my_*` RPCs (pgTAP: another player's id returns nothing) · a screen
-mounted twice (two maps) must not share a Realtime topic · a refresh on focus must not cut a paged list back to page 1 ·
+mounted twice (two maps) must not share a Realtime topic · a screen-long Realtime watcher recovers from a dropped
+connection (reopen with backoff via `keepWatching`, or poll): test offline→online on the emulator · a refresh on focus must not cut a paged list back to page 1 ·
 a filtered list resets (never merges) when its filter changes · bulk actions (dismiss all) send the ids on screen · styled `Pressable` navigates with `router.push` (`Link asChild` drops function styles) · stress the UI with
 `scripts/seed_history.py` (empty, 1,284 rows, 40-char name, huge totals), then `--clear`.
 iOS (step 29): new entitlements a free Apple ID can't sign are stripped in `ios-unsigned.yml` (Expo can add one just
@@ -242,6 +245,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-10: Estimator fed fix by fix + flush at pause; Realtime watchers recover after a dropped connection (Phase A device check).
 - 2026-12-10: Land fence: phone grid must equal the server's by key; fence cost checks (step 44).
 - 2026-12-10: Push UX + iPhone local fallback without APNs (step 53).
 - 2026-12-10: Permission questions asked once (flag on any answer), quiet line after (step 46).

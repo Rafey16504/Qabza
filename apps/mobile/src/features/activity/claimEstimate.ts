@@ -31,6 +31,9 @@ export interface EstimateZone {
 export interface ClaimEstimator {
   /** Feeds fixes in recorded order (only new ones each time); returns the loops these fixes closed. */
   add: (points: readonly StatPoint[]) => ClosedLoop[];
+  /** Runs a loop or land-fence search that `add` held back (it searches at most every estimateLoopCheckEveryS of fix
+   * time, so a loop closed just before the fixes stop, as at a pause, would wait for a fix that never comes). */
+  flush: () => ClosedLoop[];
   areaM2: () => number;
   /** The player's privacy zones: cells inside them aren't counted. */
   setZones: (zones: readonly EstimateZone[]) => void;
@@ -66,6 +69,9 @@ const sampleStepM = 2;
 const linkSlackM = sampleStepM + 1;
 const joinM = recorderConfig.pauseJoinDistanceM;
 const fenceOffLandM = 20;
+// Coming back, the trail is "near" the land from joinM + half out; a fence only closes once the trail end is within the
+// link distance or its corridor touches the land, so searches go on for this far along the land after the return.
+const fenceRetryM = joinM + half + cell;
 const noFence: FenceResult = { holes: [], links: new Set() };
 
 /**
@@ -102,6 +108,8 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
   // new hole close: walking along or over the land encloses nothing new).
   let landTouched = false;
   let offLandM = 0;
+  // Metres walked near the land since the trail came back to it (null: not just back).
+  let backOnLandM: number | null = null;
   let lastFenceMs = -Infinity;
 
   const inZone = (key: string) => {
@@ -169,7 +177,10 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
       if (fence.hasLand()) {
         if (!fence.nearLand(s, joinM + half)) offLandM += sampleStepM;
         else {
-          if (offLandM >= fenceOffLandM) landTouched = true;
+          if (offLandM >= fenceOffLandM) backOnLandM = 0;
+          else if (backOnLandM !== null) backOnLandM += sampleStepM;
+          if (backOnLandM !== null && backOnLandM <= fenceRetryM) landTouched = true;
+          else backOnLandM = null;
           offLandM = 0;
         }
       }
@@ -292,6 +303,13 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
         lastFenceMs = lastMs;
         searchFence();
       }
+      return events;
+    },
+    flush: () => {
+      events = [];
+      const piece = pieces.at(-1);
+      if (piece?.pending && piece.grew) searchLoops(piece);
+      if (landTouched) searchFence();
       return events;
     },
     areaM2: () => {
