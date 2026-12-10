@@ -19,7 +19,7 @@ them, they show real streets).
 | A6 | 42 | ~~Live number includes loops; haptic + notification when one closes~~ done | |
 | A7 | 43 | ~~Territory borders overlap; stale area chip~~ done | |
 | A8 | 44 | ~~Close a loop with a second activity (+ against my territory)~~ done: closes against my land | yes |
-| A9 | 45 | Removing a privacy zone gives the territory back | yes |
+| A9 | 45 | ~~Removing a privacy zone gives the territory back~~ done: owner chose no restore, clearer warnings | yes |
 | B1 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done (ahead of phase A, by mistake) | |
 | B2 | 53 | ~~Push notifications don't arrive~~ done (ahead of phase A, by mistake) | |
 | B3 | 47 | Walk + run mode; sprints aren't vehicles | yes |
@@ -191,7 +191,8 @@ made of old territory + new trail encloses; a fence with a gap doesn't; taken la
 Ask me what to do before implementing anything (timing and feasibility of all mentioned in this step)
 ```
 
-### Step 45: Removing a privacy zone gives the territory back (decision first)
+### ✅ DONE · Step 45: Removing a privacy zone gives the territory back (decision first)
+Owner (2026-12-10): no restore. Zones stay strict; only the add/remove confirmations say the loss is permanent.
 ```
 Adding a zone over territory I had marked removes that part (wanted). Removing or moving the zone doesn't bring it back:
 `private.apply_privacy_zone` deletes the cells, their capture records and the trail fixes (step 14's strict zones).
@@ -204,6 +205,9 @@ export, docs/game-design.md §5.
 ```
 
 ### Phase A device check (after its last step)
+- Step 45 (app JS only): Account → Privacy zones → add a zone: the confirmation says the territory is released for good
+  and removing the zone won't bring it back, with the Add button in red on iOS; remove it: the confirmation says the
+  removed territory doesn't come back. Text fits without clipping at the largest font size.
 - Step 40: on the emulator, record `closed-loop.gpx` at 1× as a walk, Pause about halfway, wait a minute, Resume at the
   same spot, play the rest: the summary shows loop area (not only the ~20 m corridor), the live estimate doesn't drop
   at the resume, the drawn trail is one line. Repeat resuming ~100 m further on (`adb emu geo fix`): no loop, the
@@ -720,6 +724,9 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   Worker locks/defers over the reach too. Phone: `landFence.ts` + `my_cells_near` RPC (`useLiveClaimLand`, app open
   only). `claimGrid.project` is now the exact ellipsoidal EPSG:6933 (it was spherical, ~0.4% off: server cell keys missed).
   Migration 30 needs `db push`; JS only on the app. No 24 h trail-to-trail rule (the old trail is land by then).
+- Step 45 (2026-12-10, owner: no restore): zones stay strict (step 14), nothing is remembered inside a zone. Only text
+  changed: add/remove confirmations say the territory is gone for good (en + ur), Add zone is a destructive button.
+  No migration, no server change, JS only. This closes Phase A's steps: the Phase A device check is next.
 
 ---
 

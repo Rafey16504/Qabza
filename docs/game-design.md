@@ -268,7 +268,9 @@ A GPS trail reveals where someone lives, works and runs every day.
 - **Privacy zones**: circles of 100–1000 m (up to 5 per player) around places the player marks. Fixes inside a zone
   are dropped on the server before the trail is stored (the line is split there), capture never claims a cell whose
   centre is inside one, and adding a zone also strips stored trails and routes and releases the player's own cells
-  inside it (other players' cells are untouched); saved planned routes are cut too (a route left empty is deleted). Removing a zone restores nothing. No random offset of the centre.
+  inside it (other players' cells are untouched); saved planned routes are cut too (a route left empty is deleted). Removing a zone restores nothing (owner, step 45: kept
+  strict, nothing is remembered inside a zone; the add and remove confirmations say the territory is gone for good).
+  No random offset of the centre.
 - Location is recorded only while an activity is running, with a visible indicator.
 - **Store the minimum**: every activity keeps a simplified route (5 m tolerance, no fix times, zones cut out) for the
   history map until the account is deleted. The raw trail (fixes, times, accuracies) is deleted 30 days after the
