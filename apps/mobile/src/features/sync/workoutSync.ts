@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { uploadTrail } from '@/features/activity/activityApi';
 import { getActivityDb } from '@/features/activity/activityDb';
 import { autoName } from '@/features/activity/autoName';
+import { currentAppBuild } from '@/features/app-update/appBuild';
 import { currentStrings } from '@/i18n/language';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
@@ -193,7 +194,7 @@ async function apply(
       // Saved before sending, so a lost answer is retried under the same client id (the server is idempotent).
       await saveImport(db, { ...row, state: 'pending' });
       try {
-        await uploadTrail(supabase, upload);
+        await uploadTrail(supabase, upload, currentAppBuild());
       } catch (error) {
         const reason = skipReasonForError(error);
         if (reason === null) {

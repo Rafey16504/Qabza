@@ -486,6 +486,13 @@ export type Database = {
         Args: { label?: string; lat: number; lng: number; radius_m: number };
         Returns: string;
       };
+      app_min_version: {
+        Args: { platform: string };
+        Returns: {
+          min_version: string;
+          store_url: string;
+        }[];
+      };
       competitions: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -757,6 +764,8 @@ export type Database = {
       upload_activity: {
         Args: {
           activity_type: Database['public']['Enums']['activity_type'];
+          app_platform?: string;
+          app_version?: string;
           client_id: string;
           ended_at_ms: number;
           motion?: Json;

@@ -96,6 +96,9 @@ python scripts/skin_patterns.py [--check]           # render territory skin tile
 python scripts/eas_env_sync.py [--env NAME] [--dry-run]  # public env (cloud Supabase + apps/mobile/.env) → EAS environments
 python scripts/eas_env_sync.py --github [--dry-run]     # same EXPO_PUBLIC_* values → GitHub repo variables (ios-unsigned)
 python scripts/unicode_bold.py DRAFT.md -o POST.txt # LinkedIn text: **marked** parts → Unicode bold (marketing posts)
+python scripts/set_min_app_version.py --show [--cloud]                      # lowest app version + store link per platform
+python scripts/set_min_app_version.py --platform android|ios|both --min X.Y.Z [--store-url URL] [--cloud]
+                                                     # builds under it see only "Update Qabza" (by hand, only when old builds must go)
 ```
 Git Bash rewrites `/sdcard/...` paths for adb; set `MSYS_NO_PATHCONV=1` when calling adb directly.
 

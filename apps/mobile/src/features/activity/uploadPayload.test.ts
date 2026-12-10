@@ -106,6 +106,8 @@ describe('upload policy', () => {
       false,
     );
     expect(isPermanentUploadError({ code: '42501' })).toBe(false);
+    // Step 56: a build under the server's minimum keeps its trail and uploads after the update.
+    expect(isPermanentUploadError({ code: 'QB426' })).toBe(false);
     expect(isPermanentUploadError(new Error('offline'))).toBe(false);
     expect(isPermanentUploadError(null)).toBe(false);
   });

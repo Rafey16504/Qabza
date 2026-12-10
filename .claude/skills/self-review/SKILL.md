@@ -133,7 +133,9 @@ Seasons/competitions: every "land gained" board reads `private.gained_cells` (no
 are written only by `finalize_contests` (idempotent, tested with a `p_now`); new private player tables join the
 `account_deletion` cascade test; a new cron job is added to the contest "no decay" exclusions only if it never changes
 ownership · skins draw under the territory outlines and a changed `territories_in_view` result updates its pgTAP shape.
-A changed RPC signature (drop + create) breaks `has_function_privilege('…(old args)')` strings in older pgTAP files: grep
+Anything `anon` may call (step 56: `app_min_version`) is one named function with a written reason, returns no player
+data, and pgTAP asserts anon still reaches nothing else · a new client error code (e.g. `QB426`) is classed in
+`uploadPolicy.ts` as retry or permanent on purpose, tested in both upload queues' paths. A changed RPC signature (drop + create) breaks `has_function_privilege('…(old args)')` strings in older pgTAP files: grep
 `supabase/tests` for the old signature · player edits on `activities` go through owner-only RPCs (no update grant).
 Notifications: rows written only by the server, read through definer RPCs that return names/areas (never another
 player's activity id); pushes opt-in per type with no location in text or data, timing tested with a `p_now`; pgTAP that
@@ -251,6 +253,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-10: anon-callable RPCs and deliberate retry/permanent classing of new upload error codes (step 56).
 - 2026-12-10: Live re-words of the Android notice, Live Activity attribute shape changes, native compile checks (step 49).
 - 2026-12-10: Speed limits move server + phone together; a new activity type's enum, config row and SQLite copy (step 47).
 - 2026-12-10: New fix-drop rules: dropped tally, phone mirror fed fix by fix, same answer across gaps (Phase A review).
