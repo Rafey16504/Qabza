@@ -29,7 +29,7 @@ Qabza/
 │   ├── settings.local.json  # personal, gitignored: skillOverrides that hide unused skills
 │   └── WORK_LOG.md          # Completed work, newest first (for the owner)
 ├── .github/workflows/
-│   ├── ci.yml               # PRs + main: checks job (typecheck, lint, format, test) + database job (supabase start with Storage, pgTAP, integration tests, types drift)
+│   ├── ci.yml               # PRs (not docs/marketing-only) + manual: checks job (typecheck, lint, format, test) + database job (supabase start with Storage, pgTAP, integration tests, types drift)
 │   └── ios-unsigned.yml     # manual: macOS runner prebuild + xcodebuild, signing off, push/Apple sign-in entitlements cut → .ipa for xtool
 ├── apps/
 │   └── mobile/              # @qabza/mobile: Expo SDK 58 dev build (Expo Router, NativeTabs), com.qabza.app

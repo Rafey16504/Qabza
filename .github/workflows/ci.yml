@@ -1,9 +1,16 @@
 name: CI
 
+# PRs only: main changes only through merged PRs, so a run on the push to main would repeat the PR's run. PRs that
+# touch only docs or marketing skip CI (main requires no status checks, so they never wait on it). Private repo: every
+# run spends the free monthly Actions minutes.
 on:
   pull_request:
-  push:
-    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.claude/**'
+      - 'marketing/**'
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
