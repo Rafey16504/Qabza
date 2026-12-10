@@ -3,18 +3,20 @@ import { Alert, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
-import { discardLocalActivities } from '@/features/activity/recorder';
+import { discardLocalActivities, hasUnfinishedActivity } from '@/features/activity/recorder';
 import { forgetPushToken } from '@/features/notifications/pushRegistration';
 import { clearFollowedRoute } from '@/features/routes/followedRoute';
 import { clearSyncSettings } from '@/features/sync/syncSettings';
 import { useStrings } from '@/i18n';
+import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
 import { spacing } from '@/theme';
 
 import { deleteAccount, signOut } from './api';
 import { authErrorMessage } from './errors';
 
-/** Sign out and delete account. Deleting takes one tap plus one confirmation, as easy as signing up. */
+/** Sign out and delete account. Deleting takes one tap plus one confirmation, as easy as signing up. Signing out asks
+ * first only while an activity is recording or paused, since it discards it. */
 export function AccountActions() {
   const t = useStrings();
   const [busy, setBusy] = useState<'signOut' | 'delete' | null>(null);
@@ -40,6 +42,25 @@ export function AccountActions() {
     }
   };
 
+  const confirmSignOut = async () => {
+    const recording = await hasUnfinishedActivity().catch((cause: unknown) => {
+      logCode('Checking for a recording failed', cause);
+      return true;
+    });
+    if (!recording) {
+      void run('signOut');
+      return;
+    }
+    Alert.alert(t.auth.signOutRecordingTitle, t.auth.signOutRecordingBody, [
+      { text: t.common.cancel, style: 'cancel' },
+      {
+        text: t.auth.signOutRecordingConfirm,
+        style: 'destructive',
+        onPress: () => void run('signOut'),
+      },
+    ]);
+  };
+
   const confirmDelete = () => {
     Alert.alert(t.auth.deleteConfirmTitle, t.auth.deleteConfirmBody, [
       { text: t.common.cancel, style: 'cancel' },
@@ -55,7 +76,7 @@ export function AccountActions() {
         variant="secondary"
         busy={busy === 'signOut'}
         disabled={busy !== null}
-        onPress={() => void run('signOut')}
+        onPress={() => void confirmSignOut()}
       />
       <Button
         label={t.auth.deleteAccount}

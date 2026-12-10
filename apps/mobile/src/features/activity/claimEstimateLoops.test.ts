@@ -45,6 +45,16 @@ const laps: StatPoint[] = [0, 1, 2].flatMap((k) =>
   }),
 );
 
+/** From fix `at` on, each fix sits where the walk was `skip` fixes later: the GPS jumps ahead along the route and the
+ * trail goes on from there (as gps_jumps.test.sql's skipped steps). */
+function jumpAhead(points: readonly StatPoint[], at: number, skip: number): StatPoint[] {
+  return points.flatMap((p, i) => {
+    if (i < at) return [p];
+    const ahead = points[i + skip];
+    return ahead ? [{ ...ahead, tsMs: p.tsMs }] : [];
+  });
+}
+
 function run(points: readonly StatPoint[], batch = points.length) {
   const estimate = createClaimEstimator('run');
   const loops: ClosedLoop[] = [];
@@ -107,6 +117,17 @@ describe('loops in the claim estimate', () => {
   it('a pause resumed close by still closes the loop', () => {
     const paused = loop.map((p, i) => (i < 300 ? p : { ...p, segment: 1, tsMs: p.tsMs + 120_000 }));
     expect(run(paused, 1).loops).toHaveLength(1);
+  });
+
+  it('one GPS jump (a too-fast fix) does not lose the loop; two in a row do (as gps_jumps.test.sql)', () => {
+    // The loop's fixes are ~3 m apart. Fix 300 lands 3 fixes ahead (12 m in 1 s, over run's 10 m/s) and the run goes on
+    // from there: 15 m in 2 s from fix 299 is plausible, so only fix 300 is dropped, as private.clean_trail does.
+    const oneJump = jumpAhead(loop, 300, 3);
+    expect(run(oneJump, 1).loops).toHaveLength(1);
+    expect(run(oneJump).loops).toHaveLength(1);
+    expect(near(run(oneJump).estimate.areaM2(), run(loop).estimate.areaM2(), 0.02)).toBe(true);
+    // Fix 301 jumps 6 fixes more: neither fast fix is a plausible step from the fix before the other.
+    expect(run(jumpAhead(oneJump, 301, 6), 1).loops).toHaveLength(0);
   });
 
   it('leaves the player’s privacy zones out', () => {

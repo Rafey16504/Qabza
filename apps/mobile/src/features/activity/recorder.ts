@@ -143,6 +143,11 @@ export async function recoverActivity(): Promise<Recovery> {
   return { kind: 'interrupted', activity: await mustGet(activity.id) };
 }
 
+/** Whether an activity is recording or paused on this phone (signing out would discard it). */
+export async function hasUnfinishedActivity(): Promise<boolean> {
+  return (await getUnfinishedActivity(await getActivityDb())) !== null;
+}
+
 /** Sign out / account deletion: stop recording and delete every local trail. */
 export async function discardLocalActivities(): Promise<void> {
   await recorderEngine.stop();

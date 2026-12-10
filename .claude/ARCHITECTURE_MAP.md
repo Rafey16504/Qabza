@@ -270,6 +270,8 @@ Qabza/
 │   │                        #   30 land fence (step 44: land_enclosure + polygon_holes, fence_reach_m; trail_capture adds
 │   │                        #      what a trail encloses with the owner's cells; worker locks/defers over the reach;
 │   │                        #      public.my_cells_near for the phone's estimate)
+│   │                        #   31 gps jump (Phase A review: clean_trail drops one fix whose step in is too fast when the
+│   │                        #      next fix is a plausible step from the one before; two in a row still split)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +

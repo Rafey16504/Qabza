@@ -5,7 +5,7 @@ import { createLandFence, type FenceResult } from './landFence';
 import { findLoops, type LoopCells } from './loopDetect';
 import { recorderConfig } from './recorderConfig';
 import type { StatPoint } from './stats';
-import { continuesTrail } from './trailJoin';
+import { continuesTrail, plausibleStep } from './trailJoin';
 
 // The live "claim estimate": roughly what the server's capture_area would claim (game-design.md §2), counted on the
 // same kind of grid (10 m cells in EPSG:6933, a cell counts when its centre is inside). Loops earn what they enclose;
@@ -76,7 +76,8 @@ const noFence: FenceResult = { holes: [], links: new Set() };
 
 /**
  * Counts grid cells like private.clean_trail + capture_area: it skips inaccurate fixes, bridges a pause or gap only
- * when resumed close by (trailJoin.ts), draws no line across an impossible jump, ignores fixes within their accuracy
+ * when resumed close by (trailJoin.ts), draws no line across an impossible jump (one jumped fix is dropped when the
+ * next is reachable from the fix before), ignores fixes within their accuracy
  * of the last counted one (standing jitter) and shows 0 until the counted trail reaches minClaimDistanceM. Loops are
  * searched for only when the trail returns near ground it covered earlier, at most every estimateLoopCheckEveryS.
  */
@@ -85,6 +86,8 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
   // `previous` is the last accurate fix (where a pause or gap is judged from); `kept` the last one the line runs to.
   let previous: Projected | null = null;
   let kept: Projected | null = null;
+  // A fix whose step in was too fast, until the next fix decides whether it was one GPS jump (dropped).
+  let held: { fix: Projected; accuracyM: number } | null = null;
   let movedM = 0;
   const pieces: Piece[] = [];
   let loopCells = new Set<string>();
@@ -257,32 +260,64 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
     cachedAreaM2 = null;
   };
 
+  /** Whether `b` is a step in the same segment that the type can make from `a`. */
+  const sameSegmentStep = (a: Projected, b: Projected) =>
+    a.segment === b.segment &&
+    plausibleStep(Math.hypot(b.x - a.x, b.y - a.y), (b.tsMs - a.tsMs) / 1000, type);
+
+  /** Adds an accurate fix to the line (a new piece where the trail doesn't continue). */
+  const place = (projected: Projected, accuracyM: number) => {
+    const continues =
+      previous !== null &&
+      continuesTrail(
+        Math.hypot(projected.x - previous.x, projected.y - previous.y),
+        (projected.tsMs - previous.tsMs) / 1000,
+        previous.segment === projected.segment,
+        type,
+      );
+    previous = projected;
+    if (!continues || kept === null) {
+      kept = projected;
+      startPiece(projected);
+      return;
+    }
+    const stepM = Math.hypot(projected.x - kept.x, projected.y - kept.y);
+    if (stepM < jitterRadiusM(accuracyM)) return;
+    addSegment(kept, projected, stepM);
+    movedM += stepM;
+    kept = projected;
+  };
+
+  /** One GPS jump: a fix too fast from the last waits for the next, which drops it when it is a plausible step from the
+   * fix before (no gap between), as private.clean_trail's hops; otherwise it is placed (and splits) as before. */
+  const consider = (projected: Projected, accuracyM: number) => {
+    if (held !== null) {
+      const hop = held;
+      held = null;
+      const bridged =
+        previous !== null &&
+        projected.tsMs - previous.tsMs <= recorderConfig.gpsLostAfterMs &&
+        sameSegmentStep(previous, projected);
+      if (!bridged) place(hop.fix, hop.accuracyM);
+    }
+    if (
+      previous !== null &&
+      previous.segment === projected.segment &&
+      !sameSegmentStep(previous, projected)
+    ) {
+      held = { fix: projected, accuracyM };
+      return;
+    }
+    place(projected, accuracyM);
+  };
+
   return {
     add: (points) => {
       events = [];
       for (const point of points) {
         if (point.accuracyM === null || point.accuracyM > recorderConfig.displayAccuracyCutoffM)
           continue;
-        const projected = { ...point, ...project(point) };
-        const continues =
-          previous !== null &&
-          continuesTrail(
-            Math.hypot(projected.x - previous.x, projected.y - previous.y),
-            (point.tsMs - previous.tsMs) / 1000,
-            previous.segment === point.segment,
-            type,
-          );
-        previous = projected;
-        if (!continues || kept === null) {
-          kept = projected;
-          startPiece(projected);
-          continue;
-        }
-        const stepM = Math.hypot(projected.x - kept.x, projected.y - kept.y);
-        if (stepM < jitterRadiusM(point.accuracyM)) continue;
-        addSegment(kept, projected, stepM);
-        movedM += stepM;
-        kept = projected;
+        consider({ ...point, ...project(point) }, point.accuracyM);
       }
       const piece = pieces.at(-1);
       const lastMs = points.at(-1)?.tsMs;
