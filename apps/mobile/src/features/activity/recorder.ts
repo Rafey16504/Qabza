@@ -19,18 +19,26 @@ import { createExpoLocationEngine } from './engine/expoLocationEngine';
 import { interruptedAt } from './gapDetector';
 import { feedLiveClaim, resetLiveClaim } from './liveClaim';
 import { clearMotion, startMotion, stopMotion, takeMotionSpans } from './motionSensor';
+import { readSteps, stepOutcome } from './stepCount';
 import type { LocalActivity } from './types';
+import { getUploadPoints } from './uploadStore';
 
 // Imported first by index.ts so the background task is defined before anything else runs. Every fix is written
 // to SQLite here, before the screen or anything else sees it.
 // Tags every fix with the JS runtime that stored it. expo-task-manager restarts a killed engine at the next launch
 // in its own headless runtime, so a long silence between two runtimes' fixes is how recovery spots a killed app.
 const runtimeId = randomUUID();
+// The motion sampler and step counter don't survive a killed app: the first stored fix of a runtime restarts them.
+let motionResumed = false;
 
 export const recorderEngine = createExpoLocationEngine(async (points) => {
   const stored = await appendPoints(await getActivityDb(), points, runtimeId);
   // The estimate (and its loop alerts) follows the stored fixes, with the screen off too.
   if (stored > 0) void feedLiveClaim();
+  if (stored > 0 && !motionResumed) {
+    motionResumed = true;
+    void startMotion();
+  }
   // Fixes with nothing recording mean the engine outlived its activity (crash between steps): stop it.
   if (stored === 0 && points.length > 0) {
     const db = await getActivityDb();
@@ -76,8 +84,9 @@ export async function resumeRecording(activity: LocalActivity): Promise<LocalAct
 }
 
 /**
- * Saves (finishes) a paused activity with the player's name and note, and the phone's motion spans for the upload's
- * hints (an interrupted one was already paused at its last fix by recoverActivity). The details are written before
+ * Saves (finishes) a paused activity with the player's name and note, its step total, and the phone's motion spans
+ * plus step cadence spans for the upload's hints (an interrupted one was already paused at its last fix by
+ * recoverActivity). Steps are read before the motion samples are cleared. The details are written before
  * the activity turns finished, so the upload queue never sees it without them.
  */
 export async function saveRecording(
@@ -88,10 +97,15 @@ export async function saveRecording(
   await recorderEngine.stop();
   await stopMotion();
   const endMs = Date.now();
-  const spans = await takeMotionSpans(activity.startedAtMs, endMs);
+  const points = await getUploadPoints(db, activity.id);
+  const stepRead = await readSteps(activity.type, points);
+  const motionSpans = await takeMotionSpans(activity.startedAtMs, endMs);
+  const steps = stepOutcome(points, stepRead, motionSpans);
+  const spans = [...motionSpans, ...steps.spans];
   await setActivityDetails(db, activity.id, {
     ...details,
     motionJson: spans.length > 0 ? JSON.stringify(spans) : null,
+    steps: steps.total,
   });
   await finishActivity(db, activity.id, endMs);
   return mustGet(activity.id);

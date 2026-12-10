@@ -15,7 +15,7 @@ interface ProfileStatsProps {
   stats: Stats | null;
 }
 
-/** Area held (the headline, same number as the territory card), then activities and lifetime distance. */
+/** Area held (the headline, same number as the territory card), then activities, lifetime distance and steps. */
 export function ProfileStats({ stats }: ProfileStatsProps) {
   const t = useStrings();
   const tileBasis = useScaledBasis(tileBasisPt);
@@ -36,6 +36,12 @@ export function ProfileStats({ stats }: ProfileStatsProps) {
       key: 'distance',
       label: t.profile.distance,
       value: stats ? formatTotalDistance(stats.distanceM, t.units) : '–',
+      hero: false,
+    },
+    {
+      key: 'steps',
+      label: t.profile.steps,
+      value: stats ? groupThousands(stats.steps) : '–',
       hero: false,
     },
   ];

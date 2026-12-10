@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-10: Step 48: step count (live, save, summary, detail, Progress total), stored per activity; step cadence helps catch slow vehicles.
 - 2026-12-10: English only: Urdu strings archived in apps/mobile/archive/urdu (out of the build, lint and tests), Urdu tests removed.
 - 2026-12-10: Step 56: builds under a server minimum (set by hand per platform) show only "Update Qabza" and can't upload; fails open, waits for a recording.
 - 2026-12-10: Post 4 media: a 5-slide carousel (Instagram PNGs, LinkedIn PDF) drawn by a script, with alt text.

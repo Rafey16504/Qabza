@@ -109,6 +109,8 @@ const migrations: string[] = [
    alter table activities_new rename to activities;
    create index activities_status on activities (status);
    create index activities_upload on activities (upload_state, next_upload_at_ms);`,
+  // 8: the step total counted at save (step 48); null when the phone counted none or for cycling.
+  `alter table activities add column steps integer;`,
 ];
 
 /** Migrations that copy a table other tables reference: they run with foreign keys off (SQLite only switches them

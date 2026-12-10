@@ -47,7 +47,8 @@ Qabza/
 │       ├── modules/qabza-recording-notice/ # local Expo module (Android): re-posts expo-location's recording notification
 │       │                    #   on our quiet channel (shade + lock screen, no sound), tap → qabza://record
 │       ├── modules/qabza-motion/ # local Expo module: background motion samples (Android Activity Recognition receiver →
-│       │                    #   SharedPreferences; iOS CoreMotion history query); permission via expo-location
+│       │                    #   SharedPreferences; iOS CoreMotion history query) + steps (step 48: Android StepListener →
+│       │                    #   StepStore readings, iOS CMPedometer; stepCountsAsync per range); permission via expo-location
 │       ├── plugins/         #   our config plugins (applied by wrapping in app.config.ts): withAndroidDialogTheme (Alert accent +
 │       │                    #   surface per scheme), withLocalCleartext (http only when the Supabase URL is http: field-test APKs),
 │       │                    #   withoutAppleSignIn (drops the entitlement Expo adds for expo-apple-authentication unless sign-in is on);
@@ -104,6 +105,8 @@ Qabza/
 │           │                #   (my_cells_near), + tests), liveClaim.ts (one estimate per runtime, fed by the recorder sink + screen; loop
 │           │                #   alerts: haptic + LoopClosedChip via useRecentLoop, or a local notice),  motionSensor.ts (qabza-motion binding,
 │           │                #   expo-location permission) + motionHints.ts (samples → spans → per-segment hints) +
+│           │                #   steps: stepHints.ts (pure: stretches, 30 s buckets, total, cadence foot/vehicle spans, + test),
+│           │                #   stepCount.ts (live / save reads), useLiveSteps (recorder, save, summary) +
 │           │                #   MotionRationale + useMotionAccess (all pure modules with tests); Live Activity (iOS):
 │           │                #   liveActivityContent.ts (pure: show / labels / content / throttle, + test), liveActivity.ts
 │           │                #   (the only qabza-live-activity binding), useLiveActivity (ActivityProvider drives it)
@@ -282,6 +285,8 @@ Qabza/
 │   │                        #      activities.motion_on_foot, 5 min long_vehicle 7 m/s; hybrid = run's capture_config)
 │   │                        #   34 app min version (step 56: private.app_min_versions per platform + store link; anon may
 │   │                        #      call public.app_min_version; upload_activity takes app_platform/app_version, QB426 under it)
+│   │                        #   35 step count (step 48: activities.steps, upload_activity `steps` via private.set_upload_steps
+│   │                        #      (phone, on foot, once, ≤ 9/s); my_activity, my_stats and the export return it)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +

@@ -24,6 +24,7 @@ import { activeElapsedMs, trailDistanceM } from './stats';
 import type { LocalActivity } from './types';
 import { kickUploads, startUploadQueue } from './uploadQueue';
 import { useLiveActivity } from './useLiveActivity';
+import { useLiveSteps } from './useLiveSteps';
 import { useLiveTrail } from './useLiveTrail';
 
 /** Recorder state for the tabs: recovers an unfinished activity at launch and runs the live screen's data. */
@@ -157,6 +158,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
 
   const distanceM = activity ? trailDistanceM(trail.points, activity.type) : 0;
   const elapsedMs = activity ? activeElapsedMs(activity, trail.nowMs) : 0;
+  const steps = useLiveSteps(activity, trail.points);
   useLiveActivity({
     phase,
     activity,
@@ -171,6 +173,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     points: trail.points,
     distanceM,
     elapsedMs,
+    steps,
     claimEstimateM2: trail.claimEstimateM2,
     closedLoop,
     stationary:

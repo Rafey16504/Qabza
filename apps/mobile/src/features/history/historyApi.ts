@@ -30,6 +30,8 @@ export interface ActivitySummaryRow {
 export interface ActivityDetail extends ActivitySummaryRow {
   /** The private note written when saving it. */
   note: string | null;
+  /** Steps the phone counted (step 48); null for rides, imports, older activities and phones without a count. */
+  steps: number | null;
   /** Null until capture is done. */
   capture: {
     coveredM2: number;
@@ -49,6 +51,8 @@ export interface ProfileStats {
   areaHeldM2: number;
   activityCount: number;
   distanceM: number;
+  /** Lifetime steps over every activity that has a count (step 48). */
+  steps: number;
 }
 
 /** Where the next page starts: the last row seen. */
@@ -153,6 +157,7 @@ const detailRow = baseRow.extend({
   too_late_m2: area.nullable(),
   loop_area_m2: area.nullable(),
   note: z.string().nullish(),
+  steps: z.number().int().nonnegative().nullish(),
   trail: multiLineStringSchema.nullable(),
 });
 
@@ -165,6 +170,7 @@ export function parseActivityDetail(row: unknown): ActivityDetail | null {
   return {
     ...toSummary(d),
     note: d.note ?? null,
+    steps: d.steps ?? null,
     capture: captured
       ? {
           coveredM2: d.covered_m2 ?? 0,
@@ -213,6 +219,7 @@ const statsRow = z.object({
   area_held_m2: z.number().nonnegative(),
   activity_count: z.number().int().nonnegative(),
   distance_m: z.number().nonnegative(),
+  steps: z.number().int().nonnegative(),
 });
 
 export async function fetchProfileStats(client: QabzaClient): Promise<ProfileStats> {
@@ -223,6 +230,7 @@ export async function fetchProfileStats(client: QabzaClient): Promise<ProfileSta
     areaHeldM2: row.area_held_m2,
     activityCount: row.activity_count,
     distanceM: row.distance_m,
+    steps: row.steps,
   };
 }
 

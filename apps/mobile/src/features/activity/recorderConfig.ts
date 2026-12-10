@@ -44,6 +44,16 @@ export const recorderConfig = {
   motionSampleTtlMs: 60_000,
   /** Only a vehicle stretch at least this long is split off and dropped (a bumpy bike or a lurch isn't a bus). */
   motionMinVehicleSpanMs: 60_000,
+  /** Steps (step 48): the live count refreshes this often, and the save splits each running stretch into buckets
+   * this long for the cadence hints. */
+  stepRefreshMs: 5_000,
+  stepBucketMs: 30_000,
+  /** On foot, a stretch at least this long with no steps at a runner's speed (min–max, m/s) while the motion sensor
+   * didn't say on foot is a slow vehicle (a rickshaw in traffic): split off and dropped like a vehicle span. Faster
+   * stretches are the speed checks' job. Only when the phone counted steps for the activity at all. */
+  stepFreeVehicleMinMs: 120_000,
+  stepFreeVehicleMinSpeedMps: 4,
+  stepFreeVehicleMaxSpeedMps: 8,
   /** "Start moving" shows when the counted fixes of the last window moved less than this. */
   stationaryWindowMs: 20_000,
   stationaryMaxMoveM: 10,

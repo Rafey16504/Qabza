@@ -26,6 +26,14 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   only a per-segment `foot | cycling | vehicle` goes with the upload. Only a confident (`motionMinConfidence`), sustained
   (`motionMinVehicleSpanMs`) vehicle stretch becomes its own segment, which the server drops and flags `phone_vehicle`.
   No permission or no module = no hints, never a failed recording.
+- **Steps (step 48)**: counted by the same module and permission (Android `TYPE_STEP_COUNTER` via `StepListener` /
+  `StepStore`, readings kept only while recording; iOS `CMPedometer` queried by range) over the running stretches
+  (`stepHints.runningStretches`: each segment's first to last fix, so pauses never count). Live on the recorder, save and
+  summary (`useLiveSteps`), stored at Save (`activities.steps` locally and on the server; null = not counted, a zero
+  count is null too), never for cycling or imports. Cadence becomes hints on the phone only (`cadenceSpans`): a 30 s
+  bucket with a step is `foot`; ≥ 2 min step-free at 4–8 m/s where motion didn't say foot, with steps again after it, is `vehicle` (only when the
+  activity counted steps at all). Only the total and the segment hints are uploaded; the server stores a count only on
+  a phone recording on foot, once, and never above 9 steps/s (`private.set_upload_steps`).
 - **Activities stay write-protected**: clients have no update grant on `activities`; a player edit is a validated
   owner-only RPC (`rename_activity`, `dismiss_inbox`: definer in `private`, acting on `auth.uid()` rows only). The inbox
   reason comes from the server (`private.inbox_reason`, enum `public.inbox_reason`); each value has a sentence in

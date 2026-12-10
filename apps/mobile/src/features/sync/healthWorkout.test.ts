@@ -17,6 +17,7 @@ const finished: LocalActivity = {
   runStartedAtMs: null,
   segment: 0,
   name: 'Morning walk',
+  steps: null,
 };
 const point = (i: number, patch: Partial<StoredPoint> = {}): StoredPoint => ({
   id: i + 1,

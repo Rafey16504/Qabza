@@ -20,6 +20,7 @@ interface ActivityRow {
   run_started_at_ms: number | null;
   segment: number;
   name: string | null;
+  steps: number | null;
 }
 
 interface PointRow {
@@ -43,6 +44,7 @@ const toActivity = (row: ActivityRow): LocalActivity => ({
   runStartedAtMs: row.run_started_at_ms,
   segment: row.segment,
   name: row.name,
+  steps: row.steps,
 });
 
 const toPoint = (row: PointRow): StoredPoint => ({
@@ -120,13 +122,14 @@ export async function resumeActivity(db: SQLiteDatabase, id: string, nowMs: numb
 export async function setActivityDetails(
   db: SQLiteDatabase,
   id: string,
-  details: { name: string; note: string | null; motionJson: string | null },
+  details: { name: string; note: string | null; motionJson: string | null; steps: number | null },
 ): Promise<void> {
   await db.runAsync(
-    'update activities set name = ?, note = ?, motion_json = ? where id = ?',
+    'update activities set name = ?, note = ?, motion_json = ?, steps = ? where id = ?',
     details.name,
     details.note,
     details.motionJson,
+    details.steps,
     id,
   );
 }

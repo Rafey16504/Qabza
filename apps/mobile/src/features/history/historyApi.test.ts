@@ -75,6 +75,8 @@ describe('parseActivityDetail', () => {
     const parsed = parseActivityDetail({ ...detail, name: 'Night ride', note: 'Windy' });
     expect(parsed).toMatchObject({ name: 'Night ride', note: 'Windy' });
     expect(parseActivityDetail(detail)?.note).toBeNull();
+    expect(parseActivityDetail(detail)?.steps).toBeNull();
+    expect(parseActivityDetail({ ...detail, steps: 5120 })?.steps).toBe(5120);
   });
 
   it('keeps segments apart and swaps lng/lat into LatLng', () => {

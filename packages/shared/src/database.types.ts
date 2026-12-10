@@ -25,6 +25,7 @@ export type Database = {
           source_app: string | null;
           started_at: string;
           status: Database['public']['Enums']['activity_status'];
+          steps: number | null;
           trail: unknown;
           trail_cuts_ms: number[] | null;
           type: Database['public']['Enums']['activity_type'];
@@ -51,6 +52,7 @@ export type Database = {
           source_app?: string | null;
           started_at: string;
           status?: Database['public']['Enums']['activity_status'];
+          steps?: number | null;
           trail?: unknown;
           trail_cuts_ms?: number[] | null;
           type: Database['public']['Enums']['activity_type'];
@@ -76,6 +78,7 @@ export type Database = {
           source_app?: string | null;
           started_at?: string;
           status?: Database['public']['Enums']['activity_status'];
+          steps?: number | null;
           trail?: unknown;
           trail_cuts_ms?: number[] | null;
           type?: Database['public']['Enums']['activity_type'];
@@ -600,6 +603,7 @@ export type Database = {
           note: string;
           started_at: string;
           status: Database['public']['Enums']['activity_status'];
+          steps: number;
           taken_m2: number;
           too_late_m2: number;
           trail: Json;
@@ -716,6 +720,7 @@ export type Database = {
           activity_count: number;
           area_held_m2: number;
           distance_m: number;
+          steps: number;
         }[];
       };
       project_route_capture: {
@@ -775,6 +780,7 @@ export type Database = {
           source?: Database['public']['Enums']['activity_source'];
           source_app?: string;
           started_at_ms: number;
+          steps?: number;
         };
         Returns: {
           distance_m: number;

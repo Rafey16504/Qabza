@@ -31,7 +31,7 @@ select ok(
   'the private helpers are not callable by anon'
 );
 select ok(
-  not has_function_privilege('anon', 'public.upload_activity(uuid, public.activity_type, bigint, bigint, jsonb, jsonb, text, text, public.activity_source, text, text, text)', 'execute'),
+  not has_function_privilege('anon', 'public.upload_activity(uuid, public.activity_type, bigint, bigint, jsonb, jsonb, text, text, public.activity_source, text, text, text, integer)', 'execute'),
   'anon still cannot upload'
 );
 
