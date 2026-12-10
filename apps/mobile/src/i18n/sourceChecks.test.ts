@@ -40,11 +40,7 @@ describe('user-facing text', () => {
   // Not player-facing: developer logs, error causes, map style names and font stacks, brand lockup.
   const exempt =
     /console\.|logCode\(|new Error\(|throw |reloadAppAsync\(|\.includes\(|'(?:DIN Pro|Arial Unicode)/;
-  const exemptFiles = new Set([
-    'i18n/strings/en.ts',
-    'i18n/strings/ur.ts',
-    'features/map/qabzaMapStyle.ts',
-  ]);
+  const exemptFiles = new Set(['i18n/strings/en.ts', 'features/map/qabzaMapStyle.ts']);
 
   it('lives in the strings modules, not in components', () => {
     const found = files.flatMap(({ name, lines }) =>

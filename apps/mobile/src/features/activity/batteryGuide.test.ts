@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { en } from '@/i18n/strings/en';
-import { ur } from '@/i18n/strings/ur';
 
 import { batteryGuides, batteryVendorFor, guidesFor } from './batteryGuide';
 
@@ -38,10 +37,9 @@ describe('guidesFor', () => {
 });
 
 describe('battery steps', () => {
-  it('has steps for every guide in both languages', () => {
+  it('has steps for every guide', () => {
     for (const guide of batteryGuides) {
       expect(en.battery.steps[guide.vendor].length).toBeGreaterThan(0);
-      expect(ur.battery.steps[guide.vendor]).toHaveLength(en.battery.steps[guide.vendor].length);
     }
   });
 });

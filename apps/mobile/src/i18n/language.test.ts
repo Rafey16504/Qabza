@@ -11,7 +11,6 @@ import {
   setCurrentLanguage,
 } from './language';
 import { en } from './strings/en';
-import { ur } from './strings/ur';
 
 describe('offeredLanguage', () => {
   it('keeps an offered language and turns a paused one into English', () => {
@@ -52,9 +51,9 @@ describe('needsDirectionReload', () => {
 });
 
 describe('currentStrings', () => {
-  it('follows the language set for plain modules', () => {
+  it('follows the language set for plain modules; Urdu (archived) reads English', () => {
     setCurrentLanguage('ur');
-    expect(currentStrings()).toBe(ur);
+    expect(currentStrings()).toBe(en);
     setCurrentLanguage('en');
     expect(currentStrings()).toBe(en);
   });

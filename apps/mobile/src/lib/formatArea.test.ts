@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { en } from '@/i18n/strings/en';
-import { ur } from '@/i18n/strings/ur';
 
 import { formatArea, formatAreaParts } from './formatArea';
 
@@ -33,12 +32,5 @@ describe('formatAreaParts', () => {
     expect(formatAreaParts(850.7, en.units)).toEqual({ value: '850', unit: 'm²' });
     expect(formatAreaParts(12_599, en.units)).toEqual({ value: '1.25', unit: 'ha' });
     expect(formatAreaParts(12_345_678_901, en.units)).toEqual({ value: '12,345.67', unit: 'km²' });
-  });
-});
-
-describe('formatArea in Urdu', () => {
-  it('keeps Western digits and grouping with Urdu units', () => {
-    expect(formatArea(12_599, ur.units)).toBe('1.25 ہیکٹر');
-    expect(formatArea(9_999, ur.units)).toBe('9,999 مربع میٹر');
   });
 });

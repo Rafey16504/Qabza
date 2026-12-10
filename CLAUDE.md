@@ -20,7 +20,7 @@ history, inbox, privacy zones + 30-day raw-trail retention, anti-cheat, routes +
 seasons, notifications (iPhone: local fallback until a paid Apple account), a forced "Update Qabza" screen for builds under a
 server minimum, watch imports (Health Connect, HealthKit), iOS Live Activity + Android notice with live stats and pace, the "Truck Art" design (R1–R3:
 tabs Me · Capture · Social), cloud Supabase (Free, Mumbai, behind a Cloudflare Worker proxy), Google/Apple sign-in,
-Sentry and EAS. Urdu is paused (English only). Owner-only iPhone, Google sign-in and Sentry checks are still open.
+Sentry and EAS. English only (Urdu strings archived in `apps/mobile/archive/urdu`, not maintained). Owner-only iPhone, Google sign-in and Sentry checks are still open.
 What each finished step built is in `docs/build-plan.md`; the next step is in the "Order" table of
 `docs/build-plan-2.md`, phase by phase (phase A, its emulator device check and the owner's Phase A review are done; phase B is under way). Git repo on GitHub (`main`). The design is
 in `docs/game-design.md` (decided mechanics, PostGIS approach, privacy defaults and the open questions). The `.claude/`
