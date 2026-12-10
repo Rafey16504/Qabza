@@ -6,6 +6,7 @@ Format: `- YYYY-MM-DD: what was done`
 ---
 
 ## 2026-12
+- 2026-12-10: Build-in-public post 4 (first real build: standing still claimed land, the Disk IO limit) for LinkedIn and Instagram, a weekly "Can I cheat my own app?" reel plan, and a Unicode-bold script for LinkedIn text.
 - 2026-12-09: Instagram slides and profile banner re-rendered at 4:5 so posts aren't cropped; posts 2 and 3 got their own cover art.
 - 2026-12-09: Build plan 2: fixes and features from real use plus the unfinished steps, in running order.
 - 2026-12-09: Knowledge graph repair script (markdown heading nodes, shared-import placeholders), run after every `/update-graphify`; skill guides kept out of the graph.

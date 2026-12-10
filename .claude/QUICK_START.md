@@ -90,6 +90,7 @@ python scripts/graphify_fix.py [--check]            # after any graphify run: ma
 python scripts/skin_patterns.py [--check]           # render territory skin tiles into apps/mobile/assets/skins (docs/DESIGN.md §2)
 python scripts/eas_env_sync.py [--env NAME] [--dry-run]  # public env (cloud Supabase + apps/mobile/.env) → EAS environments
 python scripts/eas_env_sync.py --github [--dry-run]     # same EXPO_PUBLIC_* values → GitHub repo variables (ios-unsigned)
+python scripts/unicode_bold.py DRAFT.md -o POST.txt # LinkedIn text: **marked** parts → Unicode bold (marketing posts)
 ```
 Git Bash rewrites `/sdcard/...` paths for adb; set `MSYS_NO_PATHCONV=1` when calling adb directly.
 
@@ -213,4 +214,4 @@ app's entitlements here). Apple Health (step 29) needs the `@kingstinct/react-na
 
 ---
 
-**Last Updated**: 2026-12-09
+**Last Updated**: 2026-12-10

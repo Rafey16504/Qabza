@@ -1,0 +1,15 @@
+I stood still for 1 minute 41 seconds. My app gave me 400 m² of land. 😅
+
+First real build on my own phone. Every test said it worked. Then I actually used it.
+
+GPS jumps around a few metres even when you don't move, and Qabza turned that wobble into territory. Standing on the spot won land, some of it from other people.
+
+Fixed: wobble doesn't count anymore, and you have to move at least 50 m to claim anything. The ground has to be earned.
+
+Then my database ran out of disk read/write budget with only 8 test accounts, because my own background jobs were doing work nobody needed.
+
+Lesson: passing tests isn't the same as working. Go outside and use the thing.
+
+What's the laziest way you've tried to cheat a fitness app? 👇
+
+#Qabza #BuildInPublic #Fitness #Running #Walking #FitnessApp #RunningCommunity #AppDevelopment #SoftwareTesting
