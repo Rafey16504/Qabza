@@ -300,6 +300,9 @@ export const ur: Strings = {
     ],
     allowAlwaysIos: 'Always',
     allowAlwaysAndroid: 'Allow all the time',
+    locationOffNotice: 'لوکیشن بند ہے، اس لیے قبضہ ریکارڈ نہیں کر سکتا۔',
+    allowLocation: 'لوکیشن کی اجازت دیں',
+    screenOffNotice: 'سکرین بند ہونے پر آپ کا فون ریکارڈنگ روک سکتا ہے۔',
     notificationTitle: 'قبضہ ریکارڈ کر رہا ہے',
     notificationBody: 'آپ کا راستہ ریکارڈ ہو رہا ہے۔ وقفے یا ختم کرنے کے لیے ٹیپ کریں۔',
     notificationChannel: 'ریکارڈنگ',
@@ -331,6 +334,11 @@ export const ur: Strings = {
     motionUnavailable: 'اس فون میں حرکت کا سینسر نہیں، اس لیے صرف رفتار کی جانچ لاگو ہوتی ہے۔',
     turnOn: 'آن کریں',
     openSettings: 'سیٹنگز کھولیں',
+    screenOff: 'سکرین بند ریکارڈنگ',
+    screenOffOn: 'آن۔ سکرین بند ہو یا کوئی اور ایپ کھلی ہو، قبضہ ریکارڈ کرتا رہتا ہے۔',
+    screenOffOff: (allowLabel: string) =>
+      `محدود۔ سکرین بند ہونے پر آپ کا فون ریکارڈنگ روک سکتا ہے۔ اسے جاری رکھنے کے لیے قبضہ کی لوکیشن کے لیے "${allowLabel}" چنیں۔`,
+    screenOffAction: 'سیٹنگز میں بدلیں',
   },
   save: {
     title: 'سرگرمی محفوظ کریں',

@@ -157,7 +157,8 @@ Recorder: only `engine/expoLocationEngine.ts` touches expo-location's task; each
 reads it · every lifecycle path (start/pause/resume/finish, and an *interrupted* activity: expo restarts the task
 at launch in a separate headless runtime, so `isRunning()` is not proof it survived) banks time and bumps the segment correctly · Android notices: a channel's importance can't be raised once created (use a new channel id), a lock-screen-public notice
 holds no place, the notification permission is asked before the first recording needs it, and the notice goes when
-recording stops (no late re-post) · emulator check with
+recording stops (no late re-post) · a permission question writes its `qabza.*Asked` flag on either answer and is
+never re-shown from system state alone (Android keeps "While using" askable); later, a quiet line, not a screen · emulator check with
 `scripts/gpx_playback.py`, app backgrounded and screen off (`KEYCODE_SLEEP`) · local trails wiped on sign out.
 Live estimate (step 42): one estimator per JS runtime (`liveClaim.ts`), fed by the sink and the screen through one queue;
 its first read in a runtime catches up silently (no repeated loop alerts after a restart); per-fix work stays bounded by
@@ -235,6 +236,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-10: Permission questions asked once (flag on any answer), quiet line after (step 46).
 - 2026-12-10: Territory shapes: owners shaped together per tile, overlap + seed cost measured (step 43).
 - 2026-12-09: Live estimate with loops: one estimator per runtime, silent catch-up, cost bounded by footprint (step 42).
 - 2026-12-09: Narrow corridor: on-loop distance separate from the half-width, grid-row fixtures (step 54).

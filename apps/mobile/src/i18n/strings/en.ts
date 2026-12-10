@@ -287,6 +287,10 @@ export const en = {
     ],
     allowAlwaysIos: 'Always',
     allowAlwaysAndroid: 'Allow all the time',
+    /** Step 46: the quiet line on the pre-start panel when access is short (each question is asked only once). */
+    locationOffNotice: "Location is off, so Qabza can't record.",
+    allowLocation: 'Allow location',
+    screenOffNotice: 'Your phone may stop recording when the screen is off.',
     notificationTitle: 'Qabza is recording',
     notificationBody: 'Your route is being recorded. Tap to pause or finish.',
     /** Android's name for the recording notification's channel (system Settings → Notifications). */
@@ -322,6 +326,11 @@ export const en = {
     motionUnavailable: 'This phone has no motion sensor, so the speed checks alone apply.',
     turnOn: 'Turn on',
     openSettings: 'Open settings',
+    screenOff: 'Screen-off recording',
+    screenOffOn: 'On. Qabza keeps recording with the screen off or another app open.',
+    screenOffOff: (allowLabel: string) =>
+      `Limited. Your phone may stop a recording when the screen is off. Choose "${allowLabel}" for Qabza's location to keep it going.`,
+    screenOffAction: 'Change in settings',
   },
   save: {
     title: 'Save activity',

@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 
 import { fetchTerritories, type Territory } from './territoryApi';
 import { territoryConfig } from './territoryConfig';
-import { needsRefetch } from './territoryViewport';
+import { needsRefetch, prefetchViewport } from './territoryViewport';
 import { useOwnCaptures } from './useOwnCaptures';
 
 interface FetchedView {
@@ -26,9 +26,10 @@ export interface TerritoriesState {
 /**
  * Territory for the map's viewport: fetched once the map settles (debounced) somewhere the last fetch didn't
  * cover, again whenever one of the player's captures finishes, and each time the screen comes back into focus (a skin
- * chosen elsewhere, or land taken meanwhile; step 26b-1). Shapes from the previous fetch stay up while the next loads.
+ * chosen elsewhere, or land taken meanwhile; step 26b-1). Shapes from the previous fetch stay up while the next loads,
+ * and after a failed one (offline). `prefetchShare` grows each fetch past the view (territoryViewport.prefetchViewport).
  */
-export function useTerritories(viewport: MapViewport | null): TerritoriesState {
+export function useTerritories(viewport: MapViewport | null, prefetchShare = 0): TerritoriesState {
   const [territories, setTerritories] = useState<Territory[]>([]);
   const [failed, setFailed] = useState(false);
   // Bumped by a finished capture: asks for fresh shapes.
@@ -57,7 +58,7 @@ export function useTerritories(viewport: MapViewport | null): TerritoriesState {
     if (covered?.revision === revision && !needsRefetch(covered.viewport, viewport)) return;
     const timer = setTimeout(() => {
       inFlightRef.current?.controller.abort();
-      const request = { viewport, revision };
+      const request = { viewport: prefetchViewport(viewport, prefetchShare), revision };
       const controller = new AbortController();
       inFlightRef.current = { request, controller };
       const settle = (): boolean => {
@@ -65,7 +66,7 @@ export function useTerritories(viewport: MapViewport | null): TerritoriesState {
         inFlightRef.current = null;
         return true;
       };
-      fetchTerritories(supabase, viewport, controller.signal).then(
+      fetchTerritories(supabase, request.viewport, controller.signal).then(
         (next) => {
           if (!settle()) return;
           fetchedRef.current = request;
@@ -82,7 +83,7 @@ export function useTerritories(viewport: MapViewport | null): TerritoriesState {
     return () => {
       clearTimeout(timer);
     };
-  }, [viewport, zoomedOut, revision, focused]);
+  }, [viewport, zoomedOut, revision, focused, prefetchShare]);
 
   useEffect(
     () => () => {

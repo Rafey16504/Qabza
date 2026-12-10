@@ -18,7 +18,7 @@ them, they show real streets).
 | 5 | 54 | ~~Narrower trail corridor~~ done: ~10 m (5.5 m each side) | width |
 | 6 | 42 | ~~Live number includes loops; haptic + notification when one closes~~ done | |
 | 7 | 43 | ~~Territory borders overlap; stale area chip~~ done | |
-| 8 | 46 | Ask for screen-off recording once; territory on the recording map | |
+| 8 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done | |
 | 9 | 53 | Push notifications don't arrive (Android + iOS) | paid Apple account |
 | 10 | 51 | Rival count is wrong; rivals screen | what it shows |
 | 11 | 36 | Offline use and "something is wrong" screens | |
@@ -311,6 +311,20 @@ Then on a real build: a push of each kind from a second account (taken batched, 
 badge → Badges, level → Profile, cold start from a tapped push), quiet hours, sign out stops pushes to that phone,
 uninstall removes the token (DeviceNotRegistered); the same on iPhone once APNs exists.
 ```
+
+### Phase B device check (after its last step)
+- Step 46 (JS only; existing installs see the background question one last time): fresh install on the S22, Start →
+  location "While using" → screen-off screen → Continue → Settings page, leave "Allow only while using" → back: the
+  next Start goes straight to recording (no screen), with "Your phone may stop recording when the screen is off ·
+  Change in settings" over Start; the link opens Qabza's location page; choose "Allow all the time" → the line is gone.
+  Same with "Not now" instead. Recording options and Account → "Keep recording with the screen off" show the state and
+  the button; recording with the screen off still works on "While using". Location "Don't allow": the next Start shows
+  no screen but the system prompt (Android asks twice), then "Location is off… Open settings" and Start opens Settings.
+  iPhone: "Allow While Using" → Continue → "Keep Only While Using" → line shows; "Allow Once" → note what the line says.
+  Note each platform's status after each answer (`getBackgroundPermissionsAsync`: granted / canAskAgain).
+- Step 46 map: the recorder shows my (magenta, solid) and others' (turquoise, dashed) territory under the trail and a
+  followed route, the trail stays readable over both; walking/cycling refetches about once per screen of travel (not
+  every ~100 m); airplane mode keeps the last shapes with no error.
 
 ## Phase C: Offline and failure screens
 
@@ -651,6 +665,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   + own cells. 200-player seed: overlap 268,222 m² → 0, rebuild 17.6 → 18.3 s, stored 3.3 → 3.0 MB, payload z15/z17
   slightly smaller, z13 +29% (exact staircase borders). Migration 29 needs `db push` (it rebuilds all territory). Chip:
   `useOwnCaptures` hook (shared with `useTerritories`) refreshes the stats when a capture finishes.
+- Step 46 (2026-12-10): every start question writes a `qabza.*Asked` flag on either answer (new: background,
+  location) and never returns; after that a short access is one quiet line over Start (`recordingAccess.ts`), and
+  Recording options + Account → screen-off guide (now on iOS too) show it with a path to Settings. Recorder draws
+  territory under the trail via `useTerritories(viewport, recordPrefetchShare)` (fetch grown 0.5 per side at zoom ≥ 14).
+  JS only, no server change; existing installs see the background question once more (no flag yet).
 
 ---
 
