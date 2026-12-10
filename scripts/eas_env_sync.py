@@ -33,6 +33,7 @@ FROM_DOTENV = (
     "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID",
     "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID",
     "EXPO_PUBLIC_APPLE_SIGN_IN",
+    "EXPO_PUBLIC_IOS_PUSH",
     "EXPO_PUBLIC_SENTRY_DSN",
 )
 # Build-time names for Sentry source maps (not secret); the auth token is the owner's to add.
@@ -90,6 +91,7 @@ def sync_github(values: dict[str, str], dry_run: bool) -> None:
         sys.exit("gh not found on PATH")
     public = {name: value for name, value in values.items() if name.startswith("EXPO_PUBLIC_")}
     public.pop("EXPO_PUBLIC_APPLE_SIGN_IN", None)  # the workflow pins it off (free Apple ID)
+    public.pop("EXPO_PUBLIC_IOS_PUSH", None)  # same: no APNs on a free Apple ID
     for name, value in public.items():
         if not dry_run:
             run([gh, "variable", "set", name], ROOT, stdin=value)  # value via stdin, never in argv

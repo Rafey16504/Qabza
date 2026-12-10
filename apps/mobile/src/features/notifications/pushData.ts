@@ -45,6 +45,14 @@ export type PushTarget =
   | { pathname: '/notifications' }
   | { pathname: '/record' };
 
+/** Android and iPhone builds with APNs get server pushes; other iPhone builds show the bell's rows themselves. */
+export function pushDeliveryFor(
+  os: string | undefined,
+  iosPush: 'apns' | undefined,
+): 'remote' | 'local' {
+  return os === 'ios' && iosPush !== 'apns' ? 'local' : 'remote';
+}
+
 /** Where tapping a push (or a row in the list) opens. */
 export function pushTarget(data: PushData): PushTarget {
   switch (data.kind) {

@@ -19,6 +19,8 @@ export const publicEnvSchema = z.object({
   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: optional(z.string().endsWith('.apps.googleusercontent.com')),
   // Sign in with Apple (iOS only): also adds the entitlement, which a free Apple ID can't sign, so it's opt-in.
   EXPO_PUBLIC_APPLE_SIGN_IN: optional(z.literal('on')),
+  // iPhone push through APNs (paid Apple account + APNs key). Unset: the phone shows the bell's rows itself (step 53).
+  EXPO_PUBLIC_IOS_PUSH: optional(z.literal('apns')),
   // Crash reports. A Sentry DSN is public by design (it can only send events).
   EXPO_PUBLIC_SENTRY_DSN: optional(z.url()),
 });

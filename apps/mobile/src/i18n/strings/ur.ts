@@ -961,6 +961,10 @@ export const ur: Strings = {
     someone: 'ایک کھلاڑی',
     territoryTakenTitle: 'آپ کی زمین لے لی گئی',
     territoryTaken: (name: string, area: string) => `${name} نے آپ کی ${area} زمین لے لی۔`,
+    territoryTakenOneOther: (name: string, area: string) =>
+      `${name} اور 1 اور کھلاڑی نے آپ کی ${area} زمین لے لی۔`,
+    territoryTakenOthers: (name: string, others: string, area: string) =>
+      `${name} اور ${others} اور کھلاڑیوں نے آپ کی ${area} زمین لے لی۔`,
     captureReadyTitle: 'کیپچر تیار ہے',
     captureReady: (area: string) => `آپ نے ${area} حاصل کیا۔ سرگرمی دیکھنے کے لیے کھولیں۔`,
     captureReadyNothing: 'آپ کی سرگرمی پراسیس ہو گئی۔ دیکھنے کے لیے کھولیں کہ کیا ملا۔',
@@ -988,6 +992,10 @@ export const ur: Strings = {
     privacyNote: 'اطلاعات میں کبھی نہیں بتایا جاتا کہ آپ یا دوسرے کھلاڑی کہاں ہیں۔',
     blocked: 'اس فون پر قبضہ کی اطلاعات بند ہیں۔ ترتیبات کھول کر اجازت دیں، پھر دوبارہ کوشش کریں۔',
     unavailable: 'ایپ کا یہ ورژن ابھی اطلاعات وصول نہیں کر سکتا۔ آپ کا انتخاب محفوظ ہے۔',
+    localOnly:
+      'آئی فون کا یہ ورژن پش اطلاعات وصول نہیں کر سکتا۔ اس کے بجائے قبضہ انہیں تب دکھاتا ہے جب ایپ کھلی ہو یا ریکارڈنگ چل رہی ہو، یا جب آئی فون اسے پس منظر میں دیکھنے دے، جس میں گھنٹے لگ سکتے ہیں۔ ایپ بند ہو تو وہ اگلی بار کھولنے تک انتظار کرتی ہیں۔',
+    onboardingProblemTitle: 'اطلاعات ابھی آن نہیں ہوئیں',
+    onboardingProblemHint: 'آپ اکاؤنٹ ← اطلاعات میں دوبارہ کوشش کر سکتے ہیں۔',
     saveFailed: 'آپ کا انتخاب محفوظ نہیں ہو سکا۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔',
     settingsLoadFailed: 'اطلاعات کی ترتیبات لوڈ نہیں ہو سکیں۔ واپس جا کر دوبارہ کوشش کریں۔',
     openSettings: 'ترتیبات کھولیں',

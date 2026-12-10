@@ -106,6 +106,15 @@ export const allOff: NotificationSettings = {
 export const anyOn = (settings: NotificationSettings): boolean =>
   settings.territoryTaken || settings.captureReady || settings.progress;
 
+/** The change turns at least one type on (`previous` null = nothing chosen before). Only then is the system asked. */
+export const turnedOn = (
+  previous: NotificationSettings | null,
+  next: NotificationSettings,
+): boolean =>
+  (Object.keys(next) as (keyof NotificationSettings)[]).some(
+    (key) => next[key] && !(previous?.[key] ?? false),
+  );
+
 /** The push types the player turned on; all off when they never chose. */
 export async function fetchNotificationSettings(
   client: QabzaClient,

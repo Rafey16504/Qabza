@@ -1,6 +1,6 @@
 import { DISPLAY_NAME_MAX_LENGTH } from '@qabza/shared';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -13,7 +13,10 @@ import {
   anyOn,
   type NotificationSettings,
 } from '@/features/notifications/notificationsApi';
-import { applyNotificationSettings } from '@/features/notifications/pushRegistration';
+import {
+  applyNotificationSettings,
+  type ApplyResult,
+} from '@/features/notifications/pushRegistration';
 import { issueMessage, useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
@@ -48,15 +51,30 @@ export function OnboardingForm() {
     setNameError(null);
     setFormError(null);
     setBusy(true);
+    // Never blocks joining: a refused prompt or a failed save is explained once the name is saved.
+    let notifyResult: ApplyResult | 'saveFailed' = 'off';
     if (anyOn(notify)) {
-      // Never blocks joining: a refused prompt or a failed save leaves notifications for Account → Notifications.
-      await applyNotificationSettings(supabase, notify, n.channels).catch((caught: unknown) => {
-        logCode('Onboarding notification choice failed', caught);
-      });
+      notifyResult = await applyNotificationSettings(supabase, notify, null, n.channels).catch(
+        (caught: unknown) => {
+          logCode('Onboarding notification choice failed', caught);
+          return 'saveFailed' as const;
+        },
+      );
     }
     try {
       // Moves the player on to the tabs via the root layout's guards.
       await saveDisplayName(parsed.data.displayName);
+      const problem =
+        notifyResult === 'blocked'
+          ? n.blocked
+          : notifyResult === 'unavailable'
+            ? n.unavailable
+            : notifyResult === 'saveFailed'
+              ? n.saveFailed
+              : null;
+      if (problem !== null) {
+        Alert.alert(n.onboardingProblemTitle, `${problem} ${n.onboardingProblemHint}`);
+      }
     } catch (caught) {
       setFormError(authErrorMessage(caught, t));
       setBusy(false);

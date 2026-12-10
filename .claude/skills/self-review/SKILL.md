@@ -133,6 +133,9 @@ Notifications: rows written only by the server, read through definer RPCs that r
 player's activity id); pushes opt-in per type with no location in text or data, timing tested with a `p_now`; pgTAP that
 sends checks only its own tokens/requests (pg_net queues are shared) and a new cron job joins the "no decay" exclusions;
 a new definer that switches `request.jwt.claims` to reuse an auth.uid() function restores them (tested).
+Push UX (step 53): only a switch turned on prompts or registers; a failed token isn't retried per switch; the iPhone
+local fallback (`pushDelivery`) mirrors due_pushes rules in `localPushes.ts` (tested), shows nothing on a phone's first
+check, and resets on sign out after any running check; a new public env name also goes in `ios-unsigned.yml` if pinned.
 Cron cost (Free instance Disk IO): every pg_cron run writes `cron.job_run_details` ~5 times in separate commits, so a
 new job runs no more often than it must (sub-minute only with a stated reason), and an idle pass writes nothing (check
 for work before temp tables or updates); `prune-cron-history` keeps the run history short.
@@ -236,6 +239,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-10: Push UX + iPhone local fallback without APNs (step 53).
 - 2026-12-10: Permission questions asked once (flag on any answer), quiet line after (step 46).
 - 2026-12-10: Territory shapes: owners shaped together per tile, overlap + seed cost measured (step 43).
 - 2026-12-09: Live estimate with loops: one estimator per runtime, silent catch-up, cost bounded by footprint (step 42).

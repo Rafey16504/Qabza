@@ -36,6 +36,9 @@ jobs:
       EXPO_PUBLIC_SENTRY_DSN: ${{ vars.EXPO_PUBLIC_SENTRY_DSN }}
       # Sign in with Apple stays off: a free Apple ID can't sign its entitlement.
       EXPO_PUBLIC_APPLE_SIGN_IN: ''
+      # APNs push stays off for the same reason (aps-environment is dropped below): the app shows notifications
+      # itself while it runs (step 53).
+      EXPO_PUBLIC_IOS_PUSH: ''
       CONFIGURATION: ${{ inputs.configuration }}
     steps:
       - uses: actions/checkout@v7

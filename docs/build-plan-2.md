@@ -19,7 +19,7 @@ them, they show real streets).
 | 6 | 42 | ~~Live number includes loops; haptic + notification when one closes~~ done | |
 | 7 | 43 | ~~Territory borders overlap; stale area chip~~ done | |
 | 8 | 46 | ~~Ask for screen-off recording once; territory on the recording map~~ done | |
-| 9 | 53 | Push notifications don't arrive (Android + iOS) | paid Apple account |
+| 9 | 53 | ~~Push notifications don't arrive~~ done (Android FCM setup by the owner; iPhone local fallback) | |
 | 10 | 51 | Rival count is wrong; rivals screen | what it shows |
 | 11 | 36 | Offline use and "something is wrong" screens | |
 | 12 | 47 | Walk + run mode; sprints aren't vehicles | yes |
@@ -29,7 +29,7 @@ them, they show real streets).
 | 16 | 37, 39, 38 | Player profiles and patches; pins; area units | some |
 | 17 | 33, 34, 35, 32 | Colours; globe; free-hand routes; INTVL study | some |
 | Any time | 26b-2, 26b-3, 26b-4 (rest) | Field test, owner-only checks, phone fixes | |
-| Deferred | 30, 31 | Pro tier, store release | |
+| Deferred | 30, 31, 55 | Pro tier, store release, iPhone APNs push (when the owner says the Apple account is paid) | |
 
 32 is research that amends 33–36: run it before them if you want its ideas.
 
@@ -313,6 +313,21 @@ uninstall removes the token (DeviceNotRegistered); the same on iPhone once APNs 
 ```
 
 ### Phase B device check (after its last step)
+- Step 53 setup first (owner): Firebase project with the Android app `com.qabza.app` (FCM only); `GOOGLE_SERVICES_JSON`
+  as an EAS file env var (preview + production); FCM V1 key via `npx eas-cli@latest credentials -p android`; Expo
+  access token in Supabase Vault (`expo_push_access_token`); cloud `db push` of anything pending; a new 1.5.0 build
+  (`prebuild --clean`). Turn a type on → a row in `push_tokens` (platform android).
+- Step 53 Android (S22 + a second account on the emulator): a push of each kind arrives in the bar: taken (two takes
+  within an hour → one batched push), capture ready opens the activity, badge → Badges, level → Profile; tap from a
+  killed app (cold start) opens the same; quiet hours hold taken/badge/level (set `quiet_start` near now in
+  `private.notification_config` for the test, then put it back); sign out → no more pushes to that phone; uninstall →
+  next push's answer removes the token (DeviceNotRegistered). Account → Notifications: turning a type off shows no
+  error and no prompt; on a build without FCM, the first switch on says "can't receive" once and later switches don't
+  retry; onboarding with a box ticked and "Don't allow" shows the alert after joining.
+- Step 53 iPhone (free xtool build, 1.5.0): Account → Notifications shows the "can't receive push" line; turn a type
+  on → system prompt; with Qabza open, a take from the second account shows a banner within ~3 min; while recording
+  with the screen off, the same; close Qabza, get taken, reopen → one notice; overnight note whether iOS background
+  refresh ever showed one (Settings → General → Background App Refresh must be on); tapping opens the right screen.
 - Step 46 (JS only; existing installs see the background question one last time): fresh install on the S22, Start →
   location "While using" → screen-off screen → Continue → Settings page, leave "Allow only while using" → back: the
   next Start goes straight to recording (no screen), with "Your phone may stop recording when the screen is off ·
@@ -624,6 +639,20 @@ Push delivery: moved to step 53 (do it first if still open).
 The Play Health Connect declaration lists exercise routes.
 ```
 
+### Step 55: iPhone push through APNs (start when the owner says the Apple account is paid; owner, 2026-12-10)
+```
+Step 53 left iPhone builds on a local fallback (`pushDelivery` = 'local': the phone shows the bell's rows itself while
+Qabza runs). With the paid Apple Developer Program: create an APNs key (Apple Developer → Keys, Apple Push
+Notifications service) and upload it with `cd apps/mobile && npx eas-cli@latest credentials -p ios` (or let EAS make
+it); set `EXPO_PUBLIC_IOS_PUSH=apns` for the signed iOS build (EAS env + apps/mobile/.env); build signed with the paid
+team (EAS Build or a signed workflow), keeping `aps-environment` (the `ios-unsigned` workflow strips it and pins the
+flag blank: keep that workflow as is for free-ID builds, or give it a paid-signing input). Then `refreshPushToken`
+registers an `ios` token and the server pushes as on Android; the local runner, its background task and the
+"can't receive push" line switch off by themselves (all keyed on `pushDelivery`). Check on the iPhone: each kind from a
+second account, taps open the right screen (also cold start), quiet hours, sign out stops pushes, uninstall →
+DeviceNotRegistered removes the token. Decide then whether to drop the local fallback code or keep it for free builds.
+```
+
 ---
 
 ## Progress
@@ -670,6 +699,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   Recording options + Account → screen-off guide (now on iOS too) show it with a path to Settings. Recorder draws
   territory under the trail via `useTerritories(viewport, recordPrefetchShare)` (fetch grown 0.5 per side at zoom ≥ 14).
   JS only, no server change; existing installs see the background question once more (no flag yet).
+- Step 53 (2026-12-10): Android needs only the owner's FCM setup (app.config already reads `GOOGLE_SERVICES_JSON`). UX:
+  only a switch turned on prompts/registers (`turnedOn`, else `kept`), a failed token isn't retried in the session,
+  onboarding alerts on a refused/failed choice. iPhone (owner: no paid account yet) = local fallback: `localPushes.ts` +
+  `localPushRunner.ts` (+ `expo-background-task`), off when `EXPO_PUBLIC_IOS_PUSH=apns`. APNs planned as step 55. App
+  1.5.0 (new native module): `prebuild --clean` + new builds; no server change.
 
 ---
 

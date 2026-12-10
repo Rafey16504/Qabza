@@ -146,7 +146,9 @@ Qabza/
 │           │                #   (my_notifications / unread / mark read / settings / push tokens, + .integration.test.ts),
 │           │                #   notificationText.ts, pushRegistration.ts (apply settings → prompt → token; refresh; forget on
 │           │                #   sign out; qabza.pushToken), notifications.test.ts, useNotifications (unread count, paged list),
-│           │                #   useNotificationSettings, usePushSetup (tabs: token refresh, tapped push → route),
+│           │                #   localPushes.ts (iPhone without APNs: which new rows to show, + .test.ts), localPushRunner.ts
+│           │                #   (fetch → show local; iOS background task, imported by index.ts; qabza.localPushes),
+│           │                #   useNotificationSettings, usePushSetup (tabs: token refresh, local polling, tapped push → route),
 │           │                #   NotificationBell (map header), NotificationsScreen + NotificationRow, NotificationSettingsScreen
 │           │   └── history/ #   historyApi.ts (my_activities with filters / my_activity / my_stats / rename_activity, + test +
 │           │                #   .integration.test.ts), historyPaging.ts (merge a reloaded first page, + test), historyFormat.ts +
