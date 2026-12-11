@@ -603,6 +603,12 @@ Rules:
     when full and ignore taps for ~300 ms.
   - Activity detail at the S22's text size: the stat tiles break mid-word ("DISTANC / E", "12:5 / 3 /km"); the
     recorder's fix (third session) didn't reach this screen.
+  - iPhone: while recording, the dot and trail move in jumps, as if the position came every ~0.5–1 s and teleported
+    ahead (owner; not seen before 1.9.0). Likely cause: since Part A (1.9.0) the dot is our own circle placed on the
+    last recorded fix, read from SQLite once a second (`liveRefreshIntervalMs`), with no movement in between, where it
+    used to be the map's own puck, which glides; the camera eases (`linearTo`) but the dot doesn't. iOS may also hand
+    fixes over in small batches. Fix ideas: glide the dot (and the trail's last point) from fix to fix over the refresh
+    interval (reduced motion: jump), and log the fix spacing on the iPhone to see whether iOS batches them.
 - **Still open in this check**: iPhone voice directions (owner retest); Step 56 on the iPhone and with TalkBack;
   iPhone "taken" push from a second account (open, screen-off while recording, reopen after closing, tap).
 
