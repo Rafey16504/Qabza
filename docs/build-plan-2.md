@@ -27,7 +27,7 @@ them, they show real streets).
 | B4 | 56 | ~~Old builds must update: a blocking "Update Qabza" screen (owner, urgent)~~ done: by hand, `version` in the DB, uploads refused | yes |
 | B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; ~~step count~~ done: step sensor + CMPedometer, cadence hints; ~~voice directions~~ done: from the line, two calls, on by default | some |
 | B6 | 57 | ~~iPhone builds on EAS (unsigned, then xtool)~~ done: `ios-unsigned` EAS profile, GitHub workflow as fallback | |
-| B7 | Phase B fix | The recording dot glides from fix to fix instead of jumping (iPhone + Android); built, owner's iPhone check open | |
+| B7 | Phase B fix | The recording dot glides from fix to fix instead of jumping (iPhone + Android); built and merged, owner: still looks the same, open | |
 | C1 | 36 | Offline use and "something is wrong" screens | |
 | C2 | 59 | `qabza://` links (friend invites) opened from a closed app land on the map | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
@@ -625,6 +625,9 @@ Rules:
     then back: trail and dot carried on; paused, the screen goes idle (no redraws). While the dot glides the screen
     never idles, so `emu_ui.py` taps need coordinates during a recording. Open: owner's look on the iPhone (and the S22
     on a real walk); the iPhone's own `[qabza-fixes]` numbers (USB, `idevicesyslog`).
+    **Owner (2026-12-12)**: "it looks the same"; merged anyway, B7 stays open. Next look: confirm the phone runs update
+    48e4f360 (close and reopen twice), then compare on a real walk; if it still jumps, the iPhone's `[qabza-fixes]`
+    numbers and a screen recording of the dot decide the next try.
 - **Still open in this check**: iPhone voice directions (owner retest); Step 56 on the iPhone and with TalkBack;
   iPhone "taken" push from a second account (open, screen-off while recording, reopen after closing, tap).
 
