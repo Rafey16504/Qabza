@@ -567,7 +567,10 @@ Rules:
 - **Fixes 1–5, emulator (release build 1.9.1, 2026-12-11)**: 1 reproduced on the S22 with 1.9.0 first; fixed killed in the
   background (also after a push launch), swiped away and running, and a plain reopen still opens the map. 2 pgTAP only so
   far. 3 the notice stays until the next recording starts, then goes. 4 checked at 1.0 and 2.0, dark + light, at the S22's
-  size, paused, unfinished and following a route. 5 refused on the map and in the recorder. S22 with the new build: open.
+  size, paused, unfinished and following a route. 5 refused on the map and in the recorder.
+- **Fixes 1–5, S22 (EAS preview build dc91592e, 1.9.1; migration 37 live, 2026-12-11)**: 1 passed with simulated taps in
+  every state, a real push still open; 3 passed (mocked loop, discarded); 4 passed (dark + light, paused). Open: 2 (the
+  uninstalled phone's token, needs a push outside quiet hours) and 5 (fresh install).
 - **New, not fixed (owner to decide)**:
   - A `qabza://` link that opens Qabza from fully closed lands on the map, not its screen (1.9.0 too; killed
     in recents too; running is fine). Friend invite links are likely affected.
