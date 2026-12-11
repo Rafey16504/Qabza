@@ -13,12 +13,13 @@ import { useNotificationSettings } from './useNotificationSettings';
 
 const rows: (keyof NotificationSettings)[] = ['territoryTaken', 'captureReady', 'progress'];
 
-/** Account → Notifications: one switch per push type, all off until the player turns one on. */
+/** Account → Notifications: one switch per push type and one for quiet hours, all off until the player turns one on. */
 export function NotificationSettingsScreen() {
   const styles = useStyles();
   const t = useStrings();
   const n = t.notifications;
-  const { settings, loadFailed, saving, notice, change } = useNotificationSettings();
+  const { preferences, loadFailed, saving, notice, change, changeQuietHours } =
+    useNotificationSettings();
   const noticeText =
     notice === 'blocked'
       ? n.blocked
@@ -37,19 +38,28 @@ export function NotificationSettingsScreen() {
       <AppText>{n.settingsIntro}</AppText>
       {pushDelivery === 'local' && <AppText variant="caption">{n.localOnly}</AppText>}
       <FormError message={loadFailed ? n.settingsLoadFailed : null} />
-      {settings !== null &&
+      {preferences !== null &&
         rows.map((key) => (
           <ToggleRow
             key={key}
             label={n.choices[key]}
             body={n.choices[`${key}Body`]}
-            value={settings[key]}
+            value={preferences.types[key]}
             disabled={saving}
             onChange={(value) => {
               change(key, value);
             }}
           />
         ))}
+      {preferences !== null && (
+        <ToggleRow
+          label={n.quietHours}
+          body={pushDelivery === 'local' ? n.quietHoursBodyLocal : n.quietHoursBody}
+          value={preferences.quietHours}
+          disabled={saving}
+          onChange={changeQuietHours}
+        />
+      )}
       <FormError message={noticeText} />
       {notice === 'blocked' && (
         <Button

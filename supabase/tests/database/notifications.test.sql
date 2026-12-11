@@ -2,7 +2,7 @@
 -- are due (batching, daily cap, gap, quiet hours). Alice walked a street yesterday; Bob walks part of it now and takes
 -- some of her land; Carol never turns anything on.
 begin;
-select plan(49);
+select plan(58);
 
 -- Privileges ---------------------------------------------------------------------------------------------------
 select ok(
@@ -10,6 +10,7 @@ select ok(
     and not has_function_privilege('anon', 'public.unread_notifications()', 'execute')
     and not has_function_privilege('anon', 'public.mark_notifications_read(bigint[])', 'execute')
     and not has_function_privilege('anon', 'public.set_notification_settings(boolean, boolean, boolean)', 'execute')
+    and not has_function_privilege('anon', 'public.set_quiet_hours(boolean)', 'execute')
     and not has_function_privilege('anon', 'public.register_push_token(text, text)', 'execute')
     and not has_function_privilege('anon', 'public.unregister_push_token(text)', 'execute'),
   'anon runs none of the notification RPCs'
@@ -17,6 +18,7 @@ select ok(
 select ok(
   has_function_privilege('authenticated', 'public.my_notifications(bigint, integer)', 'execute')
     and has_function_privilege('authenticated', 'public.register_push_token(text, text)', 'execute')
+    and has_function_privilege('authenticated', 'public.set_quiet_hours(boolean)', 'execute')
     and has_function_privilege('authenticated', 'public.set_notification_settings(boolean, boolean, boolean)', 'execute'),
   'signed-in players run them'
 );
@@ -185,6 +187,20 @@ select results_eq(
 );
 select throws_ok($$ select public.set_notification_settings(true, null, false) $$, '22023', null,
   'every type needs a value');
+select is((select quiet_hours from public.notification_settings), false, 'quiet hours start off');
+select public.set_quiet_hours(true);
+select results_eq(
+  $$ select territory_taken, capture_ready, progress, quiet_hours from public.notification_settings $$,
+  $$ values (true, false, false, true) $$,
+  'turning quiet hours on leaves the push types alone'
+);
+select public.set_notification_settings(true, false, false);
+select is((select quiet_hours from public.notification_settings), true,
+  'saving the types (installed builds) leaves quiet hours alone');
+select is((public.export_my_data() -> 'notification_settings' ->> 'quiet_hours')::boolean, true,
+  'the export includes quiet hours');
+select throws_ok($$ select public.set_quiet_hours(null) $$, '22023', null, 'quiet hours need a value');
+select public.set_quiet_hours(false);
 select is(
   (public.export_my_data() -> 'notification_settings' ->> 'territory_taken')::boolean, true,
   'the export includes the settings'
@@ -258,9 +274,26 @@ select results_eq(
 select pg_temp.as_user('22222222-2222-4222-8222-222222222222');
 select public.register_push_token('ExponentPushToken[bob]', 'android');
 select results_eq(
+  $$ select owner_id, kind::text, title from private.due_pushes(pg_temp.pk('23:00')) where owner_id in (select id from players) order by owner_id, kind, title $$,
+  $$ select owner_id, kind::text, title from private.due_pushes(pg_temp.pk('12:00')) where owner_id in (select id from players) order by owner_id, kind, title $$,
+  'with quiet hours off everything due goes out at night too'
+);
+select public.set_quiet_hours(true);
+select results_eq(
   $$ select owner_id, kind::text from private.due_pushes(pg_temp.pk('23:00')) where owner_id in (select id from players) order by owner_id, kind $$,
-  $$ values ('22222222-2222-4222-8222-222222222222'::uuid, 'capture_ready') $$,
-  'quiet hours hold everything but capture ready'
+  $$ values ('11111111-1111-4111-8111-111111111111'::uuid, 'territory_taken'),
+            ('22222222-2222-4222-8222-222222222222'::uuid, 'capture_ready') $$,
+  'Bob''s quiet hours hold all of his but capture ready, and none of Alice''s'
+);
+select pg_temp.as_user('11111111-1111-4111-8111-111111111111');
+select public.set_quiet_hours(true);
+select is_empty(
+  $$ select 1 from private.due_pushes(pg_temp.pk('23:00')) where kind = 'territory_taken' and owner_id in (select id from players) $$,
+  'Alice''s quiet hours hold territory taken'
+);
+select isnt_empty(
+  $$ select 1 from private.due_pushes(pg_temp.pk('08:00')) where kind = 'territory_taken' and owner_id in (select id from players) $$,
+  'and it goes out when they end'
 );
 select ok(
   (select data = jsonb_build_object('kind', 'capture_ready', 'activityId', pg_temp.id('bob'))
@@ -354,6 +387,16 @@ select private.read_push_responses();
 select is((select count(*)::integer from public.push_tokens where owner_id in (select id from players)), 5, 'a DeviceNotRegistered token is removed');
 select is_empty($$ select 1 from private.push_requests r join our_requests o on o.request_id = r.request_id $$,
   'answered requests are forgotten');
+
+-- A player who only turned quiet hours on gets no pushes.
+select pg_temp.as_user('33333333-3333-4333-8333-333333333333');
+select public.set_quiet_hours(true);
+select public.register_push_token('ExponentPushToken[carol]', 'android');
+update public.notifications set push_state = 'pending' where owner_id = '33333333-3333-4333-8333-333333333333';
+select is_empty(
+  $$ select 1 from private.due_pushes(pg_temp.pk('12:00')) where owner_id = '33333333-3333-4333-8333-333333333333' $$,
+  'quiet hours alone turn no push on'
+);
 
 -- Account deletion ---------------------------------------------------------------------------------------------
 delete from auth.users where id = '11111111-1111-4111-8111-111111111111';

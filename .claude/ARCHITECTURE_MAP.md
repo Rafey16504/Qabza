@@ -158,7 +158,7 @@ Qabza/
 │           │                #   workout, canWriteToHealth, + test), healthExport.ts (at Save), useSaveToHealth + SaveToHealthCard
 │           │   └── notifications/ # pushClient.ts (the ONLY expo-notifications import: permission, channels, token,
 │           │                #   tap / arrival listeners), pushData.ts (push data → kind, target route), notificationsApi.ts
-│           │                #   (my_notifications / unread / mark read / settings / push tokens, + .integration.test.ts),
+│           │                #   (my_notifications / unread / mark read / types + quiet hours / push tokens, + .integration.test.ts),
 │           │                #   notificationText.ts, pushRegistration.ts (apply settings → prompt → token; refresh; forget on
 │           │                #   sign out; qabza.pushToken), notifications.test.ts, useNotifications (unread count, paged list),
 │           │                #   localPushes.ts (iPhone without APNs: which new rows to show, + .test.ts), localPushRunner.ts
@@ -299,8 +299,10 @@ Qabza/
 │   │                        #      (phone, on foot, once, ≤ 9/s); my_activity, my_stats and the export return it)
 │   │                        #   36 loop quarter cells (Phase B: private.loop_cells, a loop takes squares ≥ 25 % inside it, centre never
 │   │                        #      in a zone; capture_cells + project_route_capture use it; loop_area_m2 = those squares)
-│   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   │                        #   37 push receipts (private.push_receipts + check_push_receipts: uninstalled phones' tokens go)
+│   │                        #   38 quiet hours opt-in (notification_settings.quiet_hours off by default, set_quiet_hours RPC; due_pushes
+│   │                        #      holds only for players who turned them on; export)
+│   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +
 │                            #   posts/NN-*.md (+ .txt to paste) + media/<post>/ (carousel script, out/ slides)

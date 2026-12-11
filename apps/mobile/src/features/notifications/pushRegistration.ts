@@ -7,7 +7,7 @@ import type { QabzaClient } from '@/lib/supabase';
 
 import {
   anyOn,
-  fetchNotificationSettings,
+  fetchNotificationPreferences,
   registerPushToken,
   saveNotificationSettings,
   turnedOn,
@@ -99,7 +99,7 @@ export async function refreshPushToken(
 ): Promise<void> {
   try {
     if ((await readPushPermission()) !== 'granted') return;
-    if (!anyOn(await fetchNotificationSettings(client))) return;
+    if (!anyOn((await fetchNotificationPreferences(client)).types)) return;
     await registerThisPhone(client, channels);
   } catch (caught) {
     logCode('Push token refresh failed', caught);

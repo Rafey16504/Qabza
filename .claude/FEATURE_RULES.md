@@ -152,13 +152,16 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   cells or places), marked read with the ids on screen. Pushes are opt-in per type (`notification_settings`, written by
   `set_notification_settings`); the app asks the system only after the player turns a type on. Only `pushClient.ts`
   imports expo-notifications (ESLint). Push text is built in SQL (`due_pushes`), English, never with a location; data
-  carries the kind and, for capture ready, the player's own activity id. Batching, quiet hours and retention live in
-  `private.notification_config`. Sign out calls `forgetPushToken` first; a new kind adds an enum value, a row text, a
+  carries the kind and, for capture ready, the player's own activity id. Batching, the quiet hours' times and retention
+  live in `private.notification_config`. **Quiet hours** (migration 38) are off until the player turns them on
+  (`notification_settings.quiet_hours`, written only by `set_quiet_hours`; `due_pushes` holds all but capture ready). They
+  are not a push type: kept beside the types in `NotificationPreferences`, so the switch never counts in `anyOn` /
+  `turnedOn`, prompts or registers; `set_notification_settings` (installed builds) never touches them. Sign out calls `forgetPushToken` first; a new kind adds an enum value, a row text, a
   push text and a target in `pushData.ts`. Only a change that turns a type on prompts or registers (`turnedOn`;
   turning one off returns `kept` and leaves the shown notice); a failed token stays failed for the session (no retry
   per switch); onboarding explains a refused or failed choice in an alert after joining. **iPhone without APNs**
   (`pushDelivery` = `local` unless `EXPO_PUBLIC_IOS_PUSH=apns`): no token; `localPushRunner` reads `my_notifications`
-  and `pickLocalNotices` shows new rows as local notices (types, batching, gap/cap and quiet hours mirrored, by the
+  and `pickLocalNotices` shows new rows as local notices (types, batching, gap/cap and the player's quiet hours mirrored, by the
   phone's clock; first check on a phone shows nothing) at launch, on return, every 3 min while JS runs, and in an
   `expo-background-task` task; sign out / all off stop the task and reset `qabza.localPushes`. The one local notification is the recorder's "loop closed" notice
   (`showLoopNotice`, channel `qabza-loops`, vibrates, words + area only, data `loop_closed` → `/record`), posted by

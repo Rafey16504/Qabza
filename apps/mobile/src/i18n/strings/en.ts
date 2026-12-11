@@ -1064,13 +1064,17 @@ export const en = {
     },
     choices: {
       territoryTaken: 'Territory taken',
-      territoryTakenBody:
-        'When another player takes your land. At most 5 a day, an hour apart, never 22:00 to 08:00.',
+      territoryTakenBody: 'When another player takes your land. At most 5 a day, an hour apart.',
       captureReady: 'Capture ready',
       captureReadyBody: 'When an activity you finished has been processed.',
       progress: 'Badges and levels',
-      progressBody: 'When you earn a badge or reach a new level. Never 22:00 to 08:00.',
+      progressBody: 'When you earn a badge or reach a new level.',
     },
+    quietHours: 'Quiet hours',
+    quietHoursBody:
+      'Hold notifications from 22:00 to 08:00 Pakistan time and send them after. Capture ready still comes right away.',
+    quietHoursBodyLocal:
+      'Hold notifications from 22:00 to 08:00 and show them after. Capture ready still comes right away.',
     settingsIntro:
       'Choose what Qabza may notify you about. Everything is off until you turn it on, and you can change it here any time.',
     privacyNote: 'Notifications never say where you or other players are.',

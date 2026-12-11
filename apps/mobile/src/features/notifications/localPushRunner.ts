@@ -13,7 +13,7 @@ import {
   pickLocalNotices,
   type LocalPushState,
 } from './localPushes';
-import { fetchNotificationSettings, fetchNotifications } from './notificationsApi';
+import { fetchNotificationPreferences, fetchNotifications } from './notificationsApi';
 import { pushDelivery, readPushPermission, showLocalNotice } from './pushClient';
 
 // iPhone builds without APNs (step 53): checks the bell for new rows and shows them as local notifications. Runs while
@@ -30,15 +30,16 @@ let running: Promise<void> | null = null;
 async function check(client: QabzaClient, t: Strings): Promise<void> {
   const { data } = await client.auth.getSession();
   if (!data.session) return;
-  const [settings, items, state] = await Promise.all([
-    fetchNotificationSettings(client),
+  const [{ types, quietHours }, items, state] = await Promise.all([
+    fetchNotificationPreferences(client),
     fetchNotifications(client),
     readPreference<LocalPushState>(stateKey, localPushStateSchema, emptyLocalPushState),
   ]);
   const now = new Date();
   const picked = pickLocalNotices({
     items,
-    settings,
+    settings: types,
+    quietHours,
     state,
     nowMs: now.getTime(),
     localMinute: now.getHours() * 60 + now.getMinutes(),

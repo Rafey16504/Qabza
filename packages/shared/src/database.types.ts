@@ -260,6 +260,7 @@ export type Database = {
           capture_ready: boolean;
           owner_id: string;
           progress: boolean;
+          quiet_hours: boolean;
           territory_taken: boolean;
           updated_at: string;
         };
@@ -268,6 +269,7 @@ export type Database = {
           capture_ready?: boolean;
           owner_id: string;
           progress?: boolean;
+          quiet_hours?: boolean;
           territory_taken?: boolean;
           updated_at?: string;
         };
@@ -275,6 +277,7 @@ export type Database = {
           capture_ready?: boolean;
           owner_id?: string;
           progress?: boolean;
+          quiet_hours?: boolean;
           territory_taken?: boolean;
           updated_at?: string;
         };
@@ -753,6 +756,7 @@ export type Database = {
         Args: { capture_ready: boolean; progress: boolean; territory_taken: boolean };
         Returns: undefined;
       };
+      set_quiet_hours: { Args: { enabled: boolean }; Returns: undefined };
       set_territory_skin: { Args: { p_skin: string }; Returns: boolean };
       territories_in_view: {
         Args: { east: number; north: number; south: number; west: number; zoom: number };

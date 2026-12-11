@@ -9,7 +9,8 @@ import type { NotificationKind } from './pushData';
 
 // iPhone builds without APNs (free Apple ID, step 53): the phone itself turns new rows of the bell into local
 // notifications whenever Qabza runs (open, recording, or a background refresh). Mirrors the server's rules in
-// `private.due_pushes` / `notification_config`, except quiet hours follow the phone's own clock. Plain module.
+// `private.due_pushes` / `notification_config` (quiet hours only if the player turned them on), except quiet hours
+// follow the phone's own clock. Plain module.
 
 export const localPushConfig = {
   quietStartMinute: 22 * 60,
@@ -92,6 +93,7 @@ function rowNotice(row: NotificationItem, t: Strings): LocalNotice {
 export interface PickInput {
   items: NotificationItem[];
   settings: NotificationSettings;
+  quietHours: boolean;
   state: LocalPushState;
   nowMs: number;
   localMinute: number;
@@ -103,7 +105,7 @@ export function pickLocalNotices(input: PickInput): {
   notices: LocalNotice[];
   state: LocalPushState;
 } {
-  const { items, settings, state, nowMs, localMinute, t } = input;
+  const { items, settings, quietHours, state, nowMs, localMinute, t } = input;
   const maxId = items.reduce((max, item) => Math.max(max, item.id), 0);
   if (state.seenId === null) {
     return { notices: [], state: { seenId: maxId, shownIds: [], takenAtMs: [] } };
@@ -112,7 +114,7 @@ export function pickLocalNotices(input: PickInput): {
   const fresh = items
     .filter((item) => item.id > seenId && !state.shownIds.includes(item.id))
     .sort((a, b) => a.id - b.id);
-  const quiet = isQuietMinute(localMinute);
+  const quiet = quietHours && isQuietMinute(localMinute);
   const takenAtMs = state.takenAtMs.filter((at) => at > nowMs - 24 * 60 * 60 * 1000);
   const takenAllowed =
     !quiet &&
