@@ -4,6 +4,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Icon } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { useStrings } from '@/i18n';
+import { useLargeText } from '@/lib/useLargeText';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 interface CaptureDockProps {
@@ -18,8 +19,10 @@ export function CaptureDock({ recording, onRoutes, onStart }: CaptureDockProps) 
   const styles = useStyles();
   const { colors } = useTheme();
   const t = useStrings();
+  // Large text: side by side, Routes would leave Start no room for its word.
+  const stacked = useLargeText();
   return (
-    <View style={styles.row} pointerEvents="box-none">
+    <View style={[styles.row, stacked && styles.stacked]} pointerEvents="box-none">
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={t.map.routes}
@@ -67,6 +70,7 @@ const useStyles = makeStyles(({ colors }) =>
       justifyContent: 'space-between',
       gap: spacing.md,
     },
+    stacked: { flexDirection: 'column', alignItems: 'stretch' },
     pill: {
       minHeight: touch.regular + spacing.xs,
       flexDirection: 'row',

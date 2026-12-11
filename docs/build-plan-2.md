@@ -553,7 +553,8 @@ Rules:
     after); a real badge earned at 03:39 was held by quiet hours and sent at 08:00; sign out removes the token and stops
     pushes; signing in again and a reinstall both register. Not run: two takes batched into one (pgTAP only).
   - Discard asks first, Save works (emulator).
-- **Found, not fixed (owner to decide)**:
+- **Found in the device check; owner (2026-12-11): fix 1–5 before step 57** (branch `fix/phase-b-leftovers`, app 1.9.1,
+  migration 37):
   1. A push tapped after Android killed Qabza in the background (still in recents) opens the map, not its screen. Likely cause (code read, fits both cases):
      Expo's `ReactActivityDelegateWrapper.onNewIntent` drops the intent while the app loads. Swiped away or running: fine.
      Needs native code (config plugin), so a new build.
@@ -654,6 +655,10 @@ Added to step 37 (owner, 2026-12-07):
 - The profile shows their activities and territories, with a button that takes the map to their territory: the largest
   patch (or the place where they hold the most).
 - I want their activities visible there. Decide with me which ones and who sees them before building (see above).
+- Tapping "X took your land" in the bell (and its push) should show that activity (owner, 2026-12-11; today the row opens
+  nothing, the other rows open their screen). It is another player's activity, so it follows the same decision. An option
+  that shares nothing new: the map on the squares they took from me (`private.activity_captures`, outcome `taken`,
+  `from_owner_id` = me), with who, how much and the day.
 ```
 
 ### Step 39: Pins for my territories when zoomed out (owner idea, 2026-12-07)

@@ -14,6 +14,8 @@ export const mapConfig = {
   viewportSettleMs: 250,
   /** Space (pt) kept between a fitted route and the map's edges. */
   fitPaddingPt: 40,
+  /** The compass's corner: it sits 8 pt from the top end edges and is about 40 pt wide; keep this much clear of it. */
+  compassClearPt: 56,
   /** How long the camera takes to frame a new box (frameBounds); 0 with reduced motion. */
   frameAnimationMs: 600,
 } as const;

@@ -20,9 +20,8 @@ export function useLocationAccess() {
 
   return {
     access: toLocationAccess(permission),
-    request: async () => {
-      await request();
-    },
+    /** Shows the system prompt (if it still can) and says whether location is now allowed. */
+    request: async () => (await request()).granted,
     openSettings: () => Linking.openSettings(),
   };
 }

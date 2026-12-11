@@ -107,6 +107,8 @@ export async function showLocalNotice(notice: LocalNotice): Promise<void> {
 
 /** Android channel of the loop notice: it buzzes (the recording notice on `qabza-recording` stays silent). */
 const loopChannelId = 'qabza-loops';
+/** One notice at a time: a newer loop replaces it, and the next recording can take it away. */
+const loopNoticeId = 'qabza-loop-closed';
 
 /**
  * The recorder's "loop closed" notice, shown at once with a vibration. Words and an area only, never a place (it can
@@ -129,7 +131,13 @@ export async function showLoopNotice(text: {
     });
   }
   await Notifications.scheduleNotificationAsync({
+    identifier: loopNoticeId,
     content: { title: text.title, body: text.body, data: { kind: 'loop_closed' } },
     trigger: process.env.EXPO_OS === 'android' ? { channelId: loopChannelId } : null,
   });
+}
+
+/** Takes the last "loop closed" notice out of the shade (a new recording starts). */
+export async function dismissLoopNotice(): Promise<void> {
+  await Notifications.dismissNotificationAsync(loopNoticeId);
 }

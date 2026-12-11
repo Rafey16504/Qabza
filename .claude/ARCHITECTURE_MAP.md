@@ -55,6 +55,7 @@ Qabza/
 │       │                    #   surface per scheme), withLocalCleartext (http only when the Supabase URL is http: field-test APKs),
 │       │                    #   withoutAppleSignIn (drops the entitlement Expo adds for expo-apple-authentication unless sign-in is on);
 │       │                    #   withVoiceAudioMode (iOS "audio" background mode for voice directions);
+│       │                    #   withHeldIntent (Android: a push tapped while the app is rebuilt opens its screen);
 │       │                    #   app.config also applies react-native-health-connect + expo-build-properties (minSdk 26) and
 │       │                    #   @kingstinct/react-native-healthkit (read-only, NSHealthShareUsageDescription)
 │       ├── archive/urdu/    #   ur.ts (last Urdu strings, owner: English only; not built, linted or tested) + README (revive steps)
@@ -299,6 +300,7 @@ Qabza/
 │   │                        #   36 loop quarter cells (Phase B: private.loop_cells, a loop takes squares ≥ 25 % inside it, centre never
 │   │                        #      in a zone; capture_cells + project_route_capture use it; loop_area_m2 = those squares)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
+│   │                        #   37 push receipts (private.push_receipts + check_push_receipts: uninstalled phones' tokens go)
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +
 │                            #   posts/NN-*.md (+ .txt to paste) + media/<post>/ (carousel script, out/ slides)

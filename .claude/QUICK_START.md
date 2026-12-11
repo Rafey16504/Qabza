@@ -124,7 +124,7 @@ Capture runs by itself: one pg_cron job calls `private.run_capture_worker()` eve
 run costs disk writes, and the Free instance ran out of Disk IO budget with two; add `capture-worker-2` back under real load) (results in `public.capture_results`,
 failures in `cron.job_run_details`); re-run one with `select private.requeue_capture('<activity id>')` in Studio.
 Notifications: pg_cron `notifications` runs `private.run_notifications()` every minute (badge/level checks, then due
-pushes posted to Expo with pg_net; answers in `net._http_response`); `expire-notifications` drops rows after 90 days.
+pushes posted to Expo with pg_net; answers in `net._http_response`, delivery receipts asked 15 min later via `private.push_receipts`); `expire-notifications` drops rows after 90 days.
 Pushes go out only for players with a registered device, so locally nothing is sent unless a dev build registered one.
 pg_cron's own run history (`cron.job_run_details`) is pruned nightly by `private.prune_cron_history()` (`prune-cron-history`,
 keeps `private.cron_config.keep_history`, 2 days). Raw trails older than 30 days are deleted hourly by `private.expire_raw_trails()` (pg_cron `expire-raw-trails`);

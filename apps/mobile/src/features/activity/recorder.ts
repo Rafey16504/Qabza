@@ -2,7 +2,9 @@ import type { ActivityType } from '@qabza/shared';
 import { randomUUID } from 'expo-crypto';
 
 import { ensureLocationServices } from '@/features/map/locationServices';
+import { dismissLoopNotice } from '@/features/notifications/pushClient';
 import { feedRouteVoice, resetRouteVoice } from '@/features/routes/voice/routeVoice';
+import { logCode } from '@/lib/logCode';
 
 import { getActivityDb } from './activityDb';
 import {
@@ -75,6 +77,10 @@ export async function startActivity(type: ActivityType): Promise<LocalActivity> 
     await finishActivity(db, id, Date.now());
     throw error;
   }
+  // A "loop closed" notice still in the shade is about the last recording.
+  void dismissLoopNotice().catch((caught: unknown) => {
+    logCode('Dismissing the loop notice failed', caught);
+  });
   void startMotion();
   return mustGet(id);
 }
