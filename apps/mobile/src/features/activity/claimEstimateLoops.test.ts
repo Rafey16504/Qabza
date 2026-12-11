@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { createClaimEstimator, type ClosedLoop } from './claimEstimate';
+import { project } from './claimGrid';
 import type { StatPoint } from './stats';
 
 // Step 42: loops in the live estimate, against the fixtures/gpx routes. The expected numbers are what the server's
@@ -143,5 +144,185 @@ describe('loops in the claim estimate', () => {
     const cut = run(loop).estimate.areaM2() - estimate.areaM2();
     expect(near(cut, Math.PI * 100 ** 2, 0.1)).toBe(true);
     expect(near(loops[0]?.areaM2 ?? 0, 282_500 - Math.PI * 100 ** 2)).toBe(true);
+  });
+});
+
+// Phase B device check (owner, 2026-12-11): capture closes a loop within 20 m, the phone says so only once the trail is
+// really back: within 5 m of its earlier line, across it, or at a pause / finish with the gap still open.
+describe('when "Loop closed" is announced', () => {
+  const origin = { lat: 31.6, lng: 74.3 };
+  const stepM = 1.4;
+
+  /** A walk along straight legs between points in metres east / north of the origin, one fix a second. */
+  function path(corners: readonly (readonly [number, number])[], fromS = 0): StatPoint[] {
+    const points: StatPoint[] = [];
+    const push = (east: number, north: number) =>
+      points.push({
+        segment: 0,
+        tsMs: 1_764_500_000_000 + (fromS + points.length) * 1000,
+        lat: origin.lat + north / metresPerDegLat,
+        lng: origin.lng + east / (metresPerDegLat * Math.cos((origin.lat * Math.PI) / 180)),
+        accuracyM: 5,
+      });
+    corners.forEach(([e1, n1], i) => {
+      const [e0, n0] = corners[i - 1] ?? [e1, n1];
+      const n = Math.max(1, Math.round(Math.hypot(e1 - e0, n1 - n0) / stepM));
+      for (let k = i === 0 ? n : 1; k <= n; k++)
+        push(e0 + ((e1 - e0) * k) / n, n0 + ((n1 - n0) * k) / n);
+    });
+    return points;
+  }
+
+  /** Feeds fix by fix; returns how many fixes had been fed at each announcement. */
+  function announcedAt(estimate: ReturnType<typeof createClaimEstimator>, points: StatPoint[]) {
+    return points.flatMap((p, i) => estimate.add([p]).map(() => i + 1));
+  }
+
+  const square = (gapM: number) =>
+    path([
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+      [0, gapM],
+    ]);
+
+  it('waits for the trail to be within 5 m of its start, not the 20 m capture closes at', () => {
+    const points = square(0);
+    const at = announcedAt(createClaimEstimator('walk'), points);
+    expect(at).toHaveLength(1);
+    const leftM = (points.length - (at[0] ?? 0)) * stepM;
+    expect(leftM).toBeLessThanOrEqual(5);
+  });
+
+  it('a 10 m gap is captured but not announced, also when the fixes go quiet', () => {
+    const estimate = createClaimEstimator('walk');
+    expect(announcedAt(estimate, square(10))).toHaveLength(0);
+    expect(estimate.flush(false)).toHaveLength(0);
+    expect(estimate.areaM2()).toBeGreaterThan(9_000);
+  });
+
+  it('a pause or finish announces the loop left open, once', () => {
+    const estimate = createClaimEstimator('walk');
+    announcedAt(estimate, square(10));
+    expect(estimate.flush(true)).toHaveLength(1);
+    expect(estimate.flush(true)).toHaveLength(0);
+    // Resumed, the walk closes the gap: already announced.
+    expect(announcedAt(estimate, square(0).slice(square(10).length))).toHaveLength(0);
+  });
+
+  it('crossing the line away from the start closes it there', () => {
+    const points = path([
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [50, 100],
+      [50, -60],
+    ]);
+    const at = announcedAt(createClaimEstimator('walk'), points);
+    expect(at).toHaveLength(1);
+    const past = (points.length - (at[0] ?? 0)) * stepM;
+    // Announced from 5 m before the line to a search later (5 s of fixes), never 20 m before it.
+    expect(past).toBeLessThanOrEqual(65);
+    expect(past).toBeGreaterThan(48);
+  });
+
+  it('touching the trail somewhere else does not announce a loop still open', () => {
+    // The first square stays 12 m open; the walk goes on and crosses itself far to the west.
+    const points = path([
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+      [0, 12],
+      [-12, 12],
+      [-200, 12],
+      [-200, 100],
+      [-100, 100],
+      [-100, -20],
+    ]);
+    const estimate = createClaimEstimator('walk');
+    expect(announcedAt(estimate, points)).toHaveLength(1);
+    expect(estimate.flush(true)).toHaveLength(1);
+  });
+
+  it('walking back along the same line announces nothing', () => {
+    const estimate = createClaimEstimator('walk');
+    const there = path([
+      [0, 0],
+      [200, 0],
+      [0, 3],
+    ]);
+    expect(announcedAt(estimate, there)).toHaveLength(0);
+    expect(estimate.flush(true)).toHaveLength(0);
+  });
+
+  it('a second loop along a side of the first is announced too', () => {
+    const points = path([
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+      [0, 0],
+      [-100, 0],
+      [-100, 100],
+      [0, 100],
+    ]);
+    expect(announcedAt(createClaimEstimator('walk'), points)).toHaveLength(2);
+  });
+
+  it('a loop takes the squares at least a quarter inside it (as private.loop_cells)', () => {
+    const cell = 10;
+    /** The squares of the grid at least 25 % inside the polygon, sampled 10 × 10 each. */
+    const quarterInside = (corners: readonly (readonly [number, number])[]) => {
+      const ring = corners.map(([east, north]) =>
+        project({
+          lat: origin.lat + north / metresPerDegLat,
+          lng: origin.lng + east / (metresPerDegLat * Math.cos((origin.lat * Math.PI) / 180)),
+        }),
+      );
+      const inside = (x: number, y: number) =>
+        ring.filter((a, i) => {
+          const b = ring[(i + 1) % ring.length] ?? a;
+          return a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x;
+        }).length %
+          2 ===
+        1;
+      const xs = ring.map((p) => Math.floor(p.x / cell));
+      const ys = ring.map((p) => Math.floor(p.y / cell));
+      let count = 0;
+      for (let cx = Math.min(...xs); cx <= Math.max(...xs); cx++) {
+        for (let cy = Math.min(...ys); cy <= Math.max(...ys); cy++) {
+          let hits = 0;
+          for (let i = 0.5; i < 10; i++) {
+            for (let j = 0.5; j < 10; j++) if (inside(cx * cell + i, cy * cell + j)) hits++;
+          }
+          if (hits >= 25) count++;
+        }
+      }
+      return count * cell * cell;
+    };
+    // 80 m blocks, turned and shifted over the grid: each within 12 % of the exact rule, 4 % on average (the old rule,
+    // squares by their centre, was 17 % low here).
+    const off = Array.from({ length: 20 }, (_, k) => {
+      const turn = k * 0.37;
+      const corners = [
+        [0, 0],
+        [80, 0],
+        [80, 80],
+        [0, 80],
+      ].map(
+        ([e = 0, n = 0]) =>
+          [
+            k * 3.1 + e * Math.cos(turn) - n * Math.sin(turn),
+            k * 7.7 + e * Math.sin(turn) + n * Math.cos(turn),
+          ] as const,
+      );
+      const estimate = createClaimEstimator('walk');
+      estimate.add(path([...corners, corners[0] ?? [0, 0]]));
+      return estimate.areaM2() / quarterInside(corners) - 1;
+    });
+    expect(Math.max(...off.map(Math.abs))).toBeLessThan(0.12);
+    expect(Math.abs(off.reduce((a, b) => a + b, 0) / off.length)).toBeLessThan(0.04);
   });
 });

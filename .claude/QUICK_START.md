@@ -98,6 +98,7 @@ python scripts/eas_env_sync.py --github [--dry-run]     # same EXPO_PUBLIC_* val
 python scripts/unicode_bold.py DRAFT.md -o POST.txt # LinkedIn text: **marked** parts → Unicode bold (marketing posts)
 python scripts/set_min_app_version.py --show [--cloud]                      # lowest app version + store link per platform
 python scripts/set_min_app_version.py --platform android|ios|both --min X.Y.Z [--store-url URL] [--cloud]
+                                                     # run by Claude, --cloud also needs SUPABASE_YES=true (after the owner's OK)
                                                      # builds under it see only "Update Qabza" (by hand, only when old builds must go)
 ```
 Git Bash rewrites `/sdcard/...` paths for adb; set `MSYS_NO_PATHCONV=1` when calling adb directly.
@@ -175,6 +176,7 @@ Updates reach only builds with the same app `version`: bump it with every native
 ```bash
 emulator -list-avds              # list virtual devices
 emulator -avd <name>             # boot one (leave it running)
+emulator -avd <name> -no-window -no-audio -gpu host   # no window; without -gpu host Mapbox can't draw or fit the map
 adb devices                      # should list emulator-5554 as "device"
 adb emu geo fix <lng> <lat>      # set a fake GPS position (test capture by sending a series of these)
 ```
@@ -224,4 +226,4 @@ app's entitlements here). Apple Health (step 29) needs the `@kingstinct/react-na
 
 ---
 
-**Last Updated**: 2026-12-10
+**Last Updated**: 2026-12-11

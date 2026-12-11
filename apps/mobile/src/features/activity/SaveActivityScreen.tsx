@@ -27,6 +27,7 @@ import { useActivity } from './activityContext';
 import { autoName } from './autoName';
 import { ClaimEstimateHero } from './ClaimEstimateHero';
 import { LiveStats } from './LiveStats';
+import { LoopClosedChip } from './LoopClosedChip';
 import { trailLines } from './trailJoin';
 
 /**
@@ -88,6 +89,12 @@ export function SaveActivityScreen() {
             />
             <AppText variant="button">{t.record.resume}</AppText>
           </PressableScale>
+          {recorder.closedLoop && (
+            // Finishing closed a loop whose gap was still open.
+            <View style={[styles.loop, { top: top + spacing.sm + touch.min + spacing.sm }]}>
+              <LoopClosedChip key={recorder.closedLoop.id} areaM2={recorder.closedLoop.areaM2} />
+            </View>
+          )}
         </View>
         <View style={styles.body}>
           <AppText variant="title" accessibilityRole="header" style={styles.center}>
@@ -168,6 +175,7 @@ const useStyles = makeStyles(({ colors }) =>
       borderColor: colors.border,
       boxShadow: colors.shadow,
     },
+    loop: { position: 'absolute', start: spacing.lg, end: spacing.lg, alignItems: 'flex-start' },
     body: {
       gap: spacing.xl,
       padding: spacing.xl,

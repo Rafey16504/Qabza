@@ -1,4 +1,4 @@
-import { cellKey, parseKey } from './claimGrid';
+import { cellKey, parseKey, type XY } from './claimGrid';
 
 // The phone's copy of private.line_loops on the estimate's grid: the trail is widened into a band (cells within half
 // the loop closing distance of it); every hole of that band is an enclosed area, grown back by the same distance.
@@ -7,6 +7,12 @@ import { cellKey, parseKey } from './claimGrid';
 
 /** One enclosed area as the cells it would claim. */
 export type LoopCells = Set<string>;
+
+export interface Loop {
+  cells: LoopCells;
+  /** A point well inside (a cell centre farther from the line than half the closing distance), in grid metres. */
+  inside: XY;
+}
 
 const neighbours = [
   [1, 0],
@@ -75,22 +81,40 @@ export function findHoles(blocked: ReadonlySet<string>): [number, number][][] {
   return holes;
 }
 
+/** A hole cell's edge neighbours beyond the line lie within this many cells of it (a knight's move, √5). */
+const acrossLineCells = 2.25;
+
 /**
- * The loops a band encloses, one cell set per hole. `growM` is how far each hole grows back towards the line: the
- * band's half-width, plus a quarter cell because hole cells are sampled by their centres (a hole's outer cells sit up
- * to half a cell inside its true edge).
+ * The loops a band encloses, one per hole. `growM` is how far each hole grows back towards the line: the band's
+ * half-width, plus a quarter cell because hole cells are sampled by their centres (a hole's outer cells sit up to half a
+ * cell inside its true edge). A loop takes every cell at least 25 % inside it (private.loop_cells), so the cells the line
+ * just misses count too: `onLine` = cells whose centre is within a quarter cell of the line.
  */
-export function findLoops(band: ReadonlySet<string>, growM: number, cellM: number): LoopCells[] {
-  const reach = Math.ceil(growM / cellM);
-  return findHoles(band).map((hole) => {
-    const cells: LoopCells = new Set();
-    for (const [hx, hy] of hole) {
+export function findLoops(
+  band: ReadonlySet<string>,
+  onLine: ReadonlySet<string>,
+  growM: number,
+  cellM: number,
+): Loop[] {
+  const reach = Math.ceil(acrossLineCells);
+  return findHoles(band).flatMap((hole) => {
+    const [first] = hole;
+    if (first === undefined) return [];
+    const cells: LoopCells = new Set(hole.map(([x, y]) => cellKey(x, y)));
+    // Only the hole's outer cells can reach beyond it.
+    const outer = hole.filter(([x, y]) =>
+      neighbours.some(([dx, dy]) => !cells.has(cellKey(x + dx, y + dy))),
+    );
+    for (const [hx, hy] of outer) {
       for (let dx = -reach; dx <= reach; dx++) {
         for (let dy = -reach; dy <= reach; dy++) {
-          if (Math.hypot(dx, dy) * cellM <= growM) cells.add(cellKey(hx + dx, hy + dy));
+          const away = Math.hypot(dx, dy);
+          if (away > acrossLineCells) continue;
+          const key = cellKey(hx + dx, hy + dy);
+          if (away * cellM <= growM || onLine.has(key)) cells.add(key);
         }
       }
     }
-    return cells;
+    return [{ cells, inside: { x: (first[0] + 0.5) * cellM, y: (first[1] + 0.5) * cellM } }];
   });
 }

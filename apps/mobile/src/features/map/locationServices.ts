@@ -6,6 +6,9 @@ import { AppState, Linking } from 'react-native';
 // silently skips asking for them, so anything that needs location checks it first.
 
 const recheckMs = 2_000;
+/** After "Turn on" Android takes a moment to report the switch as on: look again this often, this many times. */
+const turnOnPollMs = 250;
+const turnOnPolls = 20;
 
 /** A switch we can't read counts as on: it never blocks recording. */
 export async function locationServicesOn(): Promise<boolean> {
@@ -23,8 +26,16 @@ export async function ensureLocationServices(): Promise<boolean> {
     return false;
   }
   // Rejects when the player says no.
-  await enableNetworkProviderAsync().catch(() => undefined);
-  return locationServicesOn();
+  const agreed = await enableNetworkProviderAsync().then(
+    () => true,
+    () => false,
+  );
+  if (!agreed) return locationServicesOn();
+  for (let i = 0; i < turnOnPolls; i++) {
+    if (await locationServicesOn()) return true;
+    await new Promise((resolve) => setTimeout(resolve, turnOnPollMs));
+  }
+  return false;
 }
 
 /**

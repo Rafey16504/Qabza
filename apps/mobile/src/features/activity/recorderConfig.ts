@@ -72,6 +72,9 @@ export const recorderConfig = {
    * and at most once per this many seconds of fixes, so a long activity stays cheap. */
   estimateLoopRevisitGapM: 60,
   estimateLoopCheckEveryS: 5,
+  /** "Loop closed" is said once the trail is back within this of its earlier line or the player's land (or crosses it, or
+   * the player pauses or finishes), later than capture's 20 m: at 20 m they are still walking up to it. */
+  loopTouchDistanceM: 5,
   /** Land fences in the estimate (step 44): the server's capture_config.fence_reach_m (own cells this close to the trail
    * fence it in). The player's cells are fetched within estimateLandFetchRadiusM of where they are, again once they
    * move estimateLandRefetchM from that point (so the reach stays inside what was fetched). */

@@ -2,13 +2,15 @@ import type { ActivityType } from '@qabza/shared';
 
 import { cellKey, forCellsNearSegment, parseKey, project, type XY } from './claimGrid';
 import { createLandFence, type FenceResult } from './landFence';
-import { findLoops, type LoopCells } from './loopDetect';
+import { findLoops, type Loop } from './loopDetect';
 import { recorderConfig } from './recorderConfig';
 import type { StatPoint } from './stats';
 import { continuesTrail, plausibleStep } from './trailJoin';
+import { createTrailTouch, type TrailTouch } from './trailTouch';
 
 // The live "claim estimate": roughly what the server's capture_area would claim (game-design.md §2), counted on the
-// same kind of grid (10 m cells in EPSG:6933, a cell counts when its centre is inside). Loops earn what they enclose;
+// same kind of grid (10 m cells in EPSG:6933). Loops earn what they enclose (cells at least 25 % inside, about);
+// corridor cells count when their centre is inside;
 // trail on a loop earns no corridor; other trail keeps its corridor, tail ends linked to the loop; the player's own
 // privacy zones are left out; the trail also closes loops against the player's own land (step 44, landFence.ts). It
 // is only an estimate, shown as one: the server decides (anti-cheat, contests and its
@@ -17,7 +19,9 @@ import { continuesTrail, plausibleStep } from './trailJoin';
 const jitterRadiusM = (accuracyM: number) =>
   Math.min(Math.max(accuracyM, recorderConfig.jitterMinRadiusM), recorderConfig.jitterMaxRadiusM);
 
-/** A loop the trail just closed (once per loop: laps of the same track don't repeat it). */
+/** A loop the trail just closed (once per loop: laps of the same track don't repeat it). It counts in the estimate as
+ * soon as capture would close it (20 m), but is closed for the player only when the trail is back on its line or their
+ * land (loopTouchDistanceM), crosses it, or they stop. */
 export interface ClosedLoop {
   areaM2: number;
 }
@@ -32,8 +36,10 @@ export interface ClaimEstimator {
   /** Feeds fixes in recorded order (only new ones each time); returns the loops these fixes closed. */
   add: (points: readonly StatPoint[]) => ClosedLoop[];
   /** Runs a loop or land-fence search that `add` held back (it searches at most every estimateLoopCheckEveryS of fix
-   * time, so a loop closed just before the fixes stop, as at a pause, would wait for a fix that never comes). */
-  flush: () => ClosedLoop[];
+   * time, so a loop closed just before the fixes stop, as at a pause, would wait for a fix that never comes).
+   * `stopped` = the player paused or finished: loops whose gap is still open are closed by that. Fixes that only went
+   * quiet (no signal) don't stop anything. */
+  flush: (stopped: boolean) => ClosedLoop[];
   areaM2: () => number;
   /** Metres still to cover before anything counts (the estimate is 0 until then), or null once it does. */
   startsInM: () => number | null;
@@ -49,8 +55,12 @@ export interface ClaimEstimator {
 interface Piece {
   /** Band cells (within half the closing distance of the line) → trail length when first covered. */
   band: Map<string, number>;
+  /** Cells the line runs through or just misses (centre within onLineM of it). */
+  onLine: Set<string>;
   lengthM: number;
-  loops: LoopCells[];
+  loops: Loop[];
+  /** Where the trail came back to its own line (what closes a loop for the player). */
+  touch: TrailTouch;
   /** The trail came back near itself since the last loop search. */
   pending: boolean;
   /** The band gained cells since the last loop search (no new band cell, no new or changed hole). */
@@ -63,9 +73,16 @@ interface Piece {
 const cell = recorderConfig.estimateCellSizeM;
 const half = recorderConfig.estimateCorridorHalfWidthM;
 const closeHalf = recorderConfig.estimateLoopCloseDistanceM / 2;
-// Loop cells are sampled by centre, so "within closeHalf of the loop" is measured to cell centres plus half a cell.
-const onLoopM = closeHalf + cell / 2;
+// Loop cells are sampled by centre, which lies from a quarter cell outside the loop to three quarters inside: "within
+// closeHalf of the loop" is measured to cell centres plus the middle of that.
+const onLoopM = closeHalf + cell / 4;
 const growM = closeHalf + cell / 4;
+// A loop takes cells at least 25 % inside it: centres up to about this far outside the line.
+const onLineM = cell / 4;
+const touchM = recorderConfig.loopTouchDistanceM;
+// An area with at least this share of its cells in one already announced is the same loop again (another lap); loops
+// that only meet at a corner or along a side are new.
+const sameLoopShare = 0.25;
 const sampleStepM = 2;
 // A sample this much past onLoopM is a tail end: it is joined to the loop.
 const linkSlackM = sampleStepM + 1;
@@ -116,6 +133,11 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
   // Metres walked near the land since the trail came back to it (null: not just back).
   let backOnLandM: number | null = null;
   let lastFenceMs = -Infinity;
+  // The trail is back on the land (within touchM of it) since it last left: what closes a fence for the player.
+  let reachedLand = false;
+  // Something to announce may have changed since the last look / since the player stopped.
+  let unsettled = false;
+  let stopAnnounced = false;
 
   const inZone = (key: string) => {
     if (zones.length === 0) return false;
@@ -172,6 +194,12 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
     return true;
   };
 
+  const reachLand = (p: XY) => {
+    if (reachedLand || !fence.atLand(p, touchM)) return;
+    reachedLand = true;
+    unsettled = true;
+  };
+
   /** Before any loop: the segment's exact corridor. After: the corridor of its samples off any loop. */
   const addTail = (a: XY, b: XY) => {
     const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / sampleStepM));
@@ -180,8 +208,11 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
       const s = { x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n };
       if (addSample(s) && loopCells.size > 0) tailFrom(s);
       if (fence.hasLand()) {
-        if (!fence.nearLand(s, joinM + half)) offLandM += sampleStepM;
-        else {
+        reachLand(s);
+        if (!fence.nearLand(s, joinM + half)) {
+          offLandM += sampleStepM;
+          if (offLandM >= fenceOffLandM) reachedLand = false;
+        } else {
           if (offLandM >= fenceOffLandM) backOnLandM = 0;
           else if (backOnLandM !== null) backOnLandM += sampleStepM;
           if (backOnLandM !== null && backOnLandM <= fenceRetryM) landTouched = true;
@@ -195,29 +226,38 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
   const searchLoops = (piece: Piece) => {
     piece.pending = false;
     piece.grew = false;
-    piece.loops = findLoops(new Set(piece.band.keys()), growM, cell);
-    const next = new Set(pieces.flatMap((p) => p.loops.flatMap((loop) => [...loop])));
+    piece.loops = findLoops(new Set(piece.band.keys()), piece.onLine, growM, cell);
+    const next = new Set(pieces.flatMap((p) => p.loops.flatMap((loop) => [...loop.cells])));
     if (next.size !== loopCells.size || [...next].some((key) => !loopCells.has(key))) {
       loopCells = next;
       tailCells = new Set();
       for (const list of samples.values()) for (const sample of list) tailFrom(sample);
       cachedAreaM2 = null;
     }
-    announce(piece.loops);
+    unsettled = true;
   };
 
-  /** Queues a "loop closed" event for each area no earlier event covered. */
-  const announce = (areas: readonly Set<string>[]) => {
-    for (const area of areas) {
-      const cells = [...area];
-      if (cells.some((key) => announced.has(key))) {
-        for (const key of cells) announced.add(key);
-        continue;
+  /** Queues a "loop closed" event for an area not announced before, once it is closed for the player. */
+  const announce = (area: ReadonlySet<string>, closed: () => boolean) => {
+    const cells = [...area];
+    const repeated =
+      cells.filter((key) => announced.has(key)).length >= cells.length * sameLoopShare;
+    if (!repeated && !closed()) return;
+    for (const key of cells) announced.add(key);
+    const areaM2 = cells.filter((key) => !inZone(key)).length * cell * cell;
+    if (!repeated && areaM2 > 0) events.push({ areaM2 });
+  };
+
+  /** Announces the loops and fenced areas that are closed by now; `stopped` closes the ones with a gap left. */
+  const announceClosed = (stopped: boolean) => {
+    unsettled = false;
+    stopAnnounced = stopped;
+    for (const piece of pieces) {
+      for (const { cells, inside } of piece.loops) {
+        announce(cells, () => stopped || piece.touch.closes(inside));
       }
-      for (const key of cells) announced.add(key);
-      const areaM2 = cells.filter((key) => !inZone(key)).length * cell * cell;
-      if (areaM2 > 0) events.push({ areaM2 });
     }
+    for (const hole of fenced.holes) announce(hole, () => stopped || reachedLand);
   };
 
   const searchFence = () => {
@@ -227,7 +267,7 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
       pieces.flatMap((p) => [p.start, p.end]),
     );
     cachedAreaM2 = null;
-    announce(fenced.holes);
+    unsettled = true;
   };
 
   const startPiece = (at: XY) => {
@@ -235,8 +275,14 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
     if (last?.pending && last.grew) searchLoops(last);
     pieces.push({
       band: new Map(),
+      onLine: new Set(),
       lengthM: 0,
       loops: [],
+      touch: createTrailTouch({
+        cellM: cell,
+        touchM,
+        minGapM: recorderConfig.estimateLoopRevisitGapM,
+      }),
       pending: false,
       grew: false,
       start: at,
@@ -249,6 +295,7 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
     if (!piece) return;
     piece.lengthM += stepM;
     piece.end = b;
+    if (piece.touch.add(a, b)) unsettled = true;
     const at = piece.lengthM;
     forCellsNearSegment(a, b, closeHalf, cell, (cx, cy) => {
       const key = cellKey(cx, cy);
@@ -258,6 +305,7 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
         piece.grew = true;
       } else if (first < at - recorderConfig.estimateLoopRevisitGapM) piece.pending = true;
     });
+    forCellsNearSegment(a, b, onLineM, cell, (cx, cy) => piece.onLine.add(cellKey(cx, cy)));
     addTail(a, b);
     cachedAreaM2 = null;
   };
@@ -284,7 +332,12 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
       return;
     }
     const stepM = Math.hypot(projected.x - kept.x, projected.y - kept.y);
-    if (stepM < jitterRadiusM(accuracyM)) return;
+    if (stepM < jitterRadiusM(accuracyM)) {
+      // Standing at the start adds no ground, but it is back there.
+      if (pieces.at(-1)?.touch.look(kept, projected)) unsettled = true;
+      reachLand(projected);
+      return;
+    }
     addSegment(kept, projected, stepM);
     movedM += stepM;
     kept = projected;
@@ -340,13 +393,16 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
         lastFenceMs = lastMs;
         searchFence();
       }
+      if (points.length > 0) stopAnnounced = false;
+      if (unsettled) announceClosed(false);
       return events;
     },
-    flush: () => {
+    flush: (stopped) => {
       events = [];
       const piece = pieces.at(-1);
       if (piece?.pending && piece.grew) searchLoops(piece);
       if (landTouched) searchFence();
+      if (unsettled || (stopped && !stopAnnounced)) announceClosed(stopped);
       return events;
     },
     areaM2: () => {

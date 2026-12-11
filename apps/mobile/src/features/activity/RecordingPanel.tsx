@@ -4,6 +4,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { useStrings } from '@/i18n';
+import { useLargeText } from '@/lib/useLargeText';
 import { makeStyles, spacing } from '@/theme';
 
 import { useActivity } from './activityContext';
@@ -20,6 +21,8 @@ export function RecordingPanel() {
   const styles = useStyles();
   const t = useStrings();
   const recorder = useActivity();
+  // Large text: two buttons side by side would break "Resume" mid-word.
+  const stacked = useLargeText();
   const { phase, activity, busy } = recorder;
   if (!activity) return null;
 
@@ -56,11 +59,11 @@ export function RecordingPanel() {
           onPress={() => void recorder.pause()}
         />
       ) : (
-        <View style={styles.row}>
-          <View style={styles.flex}>
+        <View style={[styles.row, stacked && styles.stacked]}>
+          <View style={!stacked && styles.flex}>
             <HoldToFinish disabled={busy} onFinish={() => void recorder.review()} />
           </View>
-          <View style={styles.flex}>
+          <View style={!stacked && styles.flex}>
             <Button
               label={t.record.resume}
               size="large"
@@ -87,6 +90,7 @@ const useStyles = makeStyles(({ colors }) =>
     liveDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
     status: { textAlign: 'center', flexShrink: 1 },
     row: { flexDirection: 'row', gap: spacing.md },
+    stacked: { flexDirection: 'column' },
     flex: { flex: 1 },
   }),
 );

@@ -34,7 +34,7 @@ interface Current {
 }
 
 // The estimate searches for loops at most this often in fix time; once fixes stop (a pause, the end, a gap) a search
-// it held back would never run, so it is flushed.
+// it held back would never run, so it is flushed. Only a pause or the end closes a loop whose gap is still open.
 const quietFlushMs = recorderConfig.estimateLoopCheckEveryS * 1000;
 
 let current: Current | null = null;
@@ -66,9 +66,10 @@ async function feed(): Promise<void> {
   current.distanceM = current.meter.add(fresh);
   const loops = current.estimator.add(fresh);
   const nowMs = Date.now();
+  const stopped = activity.status === 'paused';
   if (fresh.length > 0) current.lastFreshAtMs = nowMs;
-  else if (activity.status === 'paused' || nowMs - current.lastFreshAtMs >= quietFlushMs) {
-    loops.push(...current.estimator.flush());
+  else if (stopped || nowMs - current.lastFreshAtMs >= quietFlushMs) {
+    loops.push(...current.estimator.flush(stopped));
   }
   const announce = !current.catchingUp;
   current.catchingUp = false;

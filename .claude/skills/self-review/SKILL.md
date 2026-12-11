@@ -57,7 +57,8 @@ Use the real commands from `QUICK_START.md` if they differ. A gate that couldn't
 areas · `ST_MakeValid` on loops · tuning values in the one config place with units · low accuracy and impossible
 speed earn nothing · re-processing an activity is idempotent · contests touch only the cells covered · GiST indexes ·
 fixture tests (line, loop, figure-eight, drift, teleport, opposite sides of a building).
-Cells come only from `private.area_cells` (10 m EPSG:6933 grid) · ownership writes claim first (`on conflict do
+Cells come only from `private.area_cells` (10 m EPSG:6933 grid) and, for loops, `private.loop_cells` (≥ 25 % inside, never
+with the centre in a zone; tested against a brute-force share of every square) · ownership writes claim first (`on conflict do
 nothing`) and classify after, so a concurrent capture can't record a cell it didn't get · plpgsql where a function
 needs its own intermediate state (SQL function bodies are parsed whole: no temp table created in the same body).
 Contest rules: one function per rule, ownership changes only when `private.claim_is_newer` says so (order-independent),
@@ -174,6 +175,8 @@ holds no place, the notification permission is asked before the first recording 
 recording stops (no late re-post); a live re-word (`update`, step 49) never re-posts a hidden or swiped-away notice and its stats win over the engine's fixed text · a permission question writes its `qabza.*Asked` flag on either answer and is
 never re-shown from system state alone (Android keeps "While using" askable); later, a quiet line, not a screen · emulator check with
 `scripts/gpx_playback.py`, app backgrounded and screen off (`KEYCODE_SLEEP`) · local trails wiped on sign out.
+A system switch turned on from a dialog (Location) reads as off for a moment: poll it for a few seconds after a yes, never
+after a no, and retest on a real phone.
 Voice directions (step 50): speech only through `voiceOutput.ts` (audio focus / session held only while speaking: music
 ducks, never stops), fed by the sink like `liveClaim` with a silent catch-up; never a direction back to the route; string
 keys named `left`/`right` trip the RTL source check (use `turnLeft`).
@@ -183,6 +186,9 @@ the ground covered, not the duration (time 3 h of drifting laps); loop alerts ca
 Phone code that matches server cells by key uses `claimGrid.project` (exact ellipsoidal EPSG:6933, tested against
 PostGIS values) and is integration-tested with real server cells · land-fence searches (step 44) run only when the trail
 returns to land, timed on 3 h over dense land; server fence timed with ~30k land cells against no land.
+"Loop closed" is said later than capture closes a loop (Phase B): announcing needs a touch that winds around that loop, land
+reached, or a pause/finish, never only "the loop was found" or a quiet flush; lists kept per cell are capped (time 3 h of
+standing jitter, not only laps).
 Estimator tests feed fixes one by one as the phone does, not only in one batch (a single batch hid a fence that never
 closed live); a search the throttle holds back is flushed once fixes stop (pause), so the number is right before Save.
 Uploads: trails reach the server only via the `upload_activity` RPC (no client insert grant), idempotent per client
@@ -259,6 +265,8 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-11: System switches report late after their dialog (Phase B device check, third session).
+- 2026-12-11: Loop squares by share, loop alert by touch, capped per-cell lists (Phase B device check).
 - 2026-12-11: Voice directions: speech binding, ducking, sink-fed guide, no rejoin directions (step 50).
 - 2026-12-10: Sensor evidence that drops fixes: a silent sensor is unknown, two signals agree (step 48); i18n is English only.
 

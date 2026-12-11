@@ -530,8 +530,43 @@ Rules:
   squares stay for now, exact shapes come after launch (step 58); (3) "Enclosed by loops" counted in whole squares like the total; (4) a stub within
   10 m of a loop still earns no strip; (5) Discard on the save screen with a confirmation; deleting a saved activity
   is a later step of its own.
+- **Part B built (branch `fix/phase-b-capture`, migration 36)**: "Loop closed" waits for a touch within 5 m that really
+  winds around the loop (`trailTouch.ts`), my land within 5 m, or a pause / finish; loops take squares ≥ 25 % inside
+  them on the server, in planned routes and in the phone's estimate; a second block sharing a side is announced too.
+  **Emulator (1.9.0)**: a 376 m loop in the background was announced 2–3 s after coming within 5 m of its start (it used
+  to come ~20 m early); an open square closed 25 m short of my land stayed silent until Pause, then "Loop closed"; the
+  estimate equalled the server both times (12,200 and 38,100 m²), and no one else's land was left inside the line;
+  notification stats moved every ~3 s throughout with the app in the background.
 - **Too short (owner, 2026-12-11)**: finishing under 50 m skips the save screen, says "Too short to save" and drops the
   recording.
+- **Third session (2026-12-11, 1.9.0; EAS Update ed0adbfa on `preview`)**. Two S22 bugs fixed and retested there: Start
+  with Location off now records after "Turn on" (8 of 8; "No, thanks" starts nothing); at the largest text the stats and
+  buttons no longer break mid-word (emulator too: 1.0 / 2.0, dark + light, paused, over an hour).
+  - **Step 46, fresh install on the S22: passed.** Refused twice → "Location is off" and Start opens Settings; "While
+    using" → screen-off, notification and motion questions once each; the next Start records at once, with the "may stop
+    recording" line over it, gone after "Allow all the time"; records with the screen off on "While using". Not run:
+    "Not now" on the screen-off question.
+  - **Step 56, Android: passed** (production minimum 9.0.0 for 2½ minutes, back at 0.0.0, link cleared). A recording is
+    left alone, then the screen comes; largest text; Close; still blocked offline; Update opens the store; an activity
+    saved while blocked waited and uploaded after (emulator, local server). Open: TalkBack, iPhone.
+  - **Step 53, S22**: "land taken" and "level" pushes arrive within a minute, locked and killed (test rows, deleted
+    after); a real badge earned at 03:39 was held by quiet hours and sent at 08:00; sign out removes the token and stops
+    pushes; signing in again and a reinstall both register. Not run: two takes batched into one (pgTAP only).
+  - Discard asks first, Save works (emulator).
+- **Found, not fixed (owner to decide)**:
+  1. A push tapped after Android killed Qabza in the background (still in recents) opens the map, not its screen. Likely cause (code read, fits both cases):
+     Expo's `ReactActivityDelegateWrapper.onNewIntent` drops the intent while the app loads. Swiped away or running: fine.
+     Needs native code (config plugin), so a new build.
+  2. After an uninstall the token stays: Expo answers "ok" and reports `DeviceNotRegistered` only in the delivery
+     receipts, which `read_push_responses` never asks for. Needs a migration. Harmless meanwhile (5 devices at most).
+  3. An old "Loop closed" notice stays in the shade through later recordings. Suggested: give it a fixed identifier and
+     dismiss it when a recording starts (app code only).
+  4. Largest text: Start on the main map shows "St…"; paused, the recentre button covers the compass.
+  5. After refusing Android's location prompt, the explanation stays up until "Not now".
+- **Owner's walk (S22)**: dot on the trail's end; live notification with the screen off; "Loop closed" timing and on the
+  lock screen (42); no one else's land left inside the track; "/km"; Save right after hold to finish; Discard on a
+  second short walk over 50 m; voice directions with music (50). iPhone: everything above marked iPhone, plus Live
+  Activity updates every ~5 s.
 
 ### Step 57: iPhone builds on EAS, not GitHub Actions (owner, 2026-12-11; after the Phase B device check)
 GitHub's macOS minutes ran out (each `ios-unsigned` run cost ~250–370 of 3,000). Build the same unsigned .ipa on EAS

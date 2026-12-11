@@ -72,9 +72,12 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   (drawn by us, top layer) and follow camera use it, never Mapbox's puck, whose own feed eases behind the trail. The puck
   is for every other state (idle, paused). Trail, zones, plans, waypoints and dot sources stay mounted even when empty:
   the SDK stacks layers in mount order.
+- **Recorder at large text**: from font scale 1.3 (`lib/useLargeText`) side-by-side buttons stack; the stats row stays one
+  row with its text capped (`LiveStats`: labels 1.1, values 1.15), or words and times break mid-word at 360 pt.
 - **The phone's Location switch** (`features/map/locationServices.ts`): expo-location silently never asks for fixes when a
   task starts with it off, so Start, Resume and recentre go through `ensureLocationServices` (Android's own dialog, iOS
-  Settings) and `recorder.ts` refuses to start without it. While recording, the banner says Location is off, and
+  Settings; Android reports the switch late, so after "Turn on" it polls up to 5 s) and `recorder.ts` refuses to start
+  without it. While recording, the banner says Location is off, and
   coming back on asks for fixes afresh (`restartLocation`).
 - **Recording map territory (step 46)**: the recorder draws `territories_in_view` with the Capture tab's look under the
   trail (and any followed route), through `useTerritories` with `territoryConfig.recordPrefetchShare` (fetch grown past
@@ -159,7 +162,12 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   `expo-background-task` task; sign out / all off stop the task and reset `qabza.localPushes`. The one local notification is the recorder's "loop closed" notice
   (`showLoopNotice`, channel `qabza-loops`, vibrates, words + area only, data `loop_closed` → `/record`), posted by
   `liveClaim.ts` only when the app isn't in front and the `loopAlerts` record option is on; in front it's one Success
-  haptic + `LoopClosedChip`. Laps don't repeat it (a loop is announced only if it shares no cell with an earlier one).
+  haptic + `LoopClosedChip`. Laps don't repeat it (an area with a quarter of its cells in an announced one is the same
+  loop). **Said later than capture closes it**: the estimate counts a loop at 20 m, but it is announced only once the
+  trail touches its earlier line within `loopTouchDistanceM` (5 m) so that the closed line winds around the loop
+  (`trailTouch.ts`), the trail is back on the player's land (`reachedLand`), or the player pauses / finishes
+  (`flush(true)`); a flush because fixes went quiet (`flush(false)`) never closes a gap. The chip also
+  shows on the save screen (finishing can be what closes the loop).
 - **iOS entitlements**: only what a feature needs. Expo adds Sign in with Apple whenever expo-apple-authentication is
   installed, so `plugins/withoutAppleSignIn.ts` removes it unless `EXPO_PUBLIC_APPLE_SIGN_IN=on`; the `ios-unsigned`
   workflow also strips push (and HealthKit on request) for free Apple ID / xtool installs. Every purpose string says why.
