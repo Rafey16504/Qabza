@@ -610,7 +610,8 @@ Rules:
     used to be the map's own puck, which glides; the camera eases (`linearTo`) but the dot doesn't. iOS may also hand
     fixes over in small batches. Fix ideas: glide the dot (and the trail's last point) from fix to fix over the refresh
     interval (reduced motion: jump), and log the fix spacing on the iPhone to see whether iOS batches them.
-  - **B7 built (branch `fix/ios-smooth-dot`, EAS Update be91f152 on `preview`, 1.9.1, 2026-12-12)**. Measured first: the
+  - **B7 built (branch `fix/ios-smooth-dot`, 1.9.1, 2026-12-12; EAS Update be91f152 on `preview` for the S22 test, final
+    48e4f360 adds the jump through a catch-up of more than 5 fixes)**. Measured first: the
     server's walks of the last 3 days all have one fix a second (median 1,000 ms, 90 % under 1,080 ms), and expo-location
     on iOS hands every CoreLocation update straight to the task (no deferred batching is set), so the jumps came from
     the screen, not from batching: it read SQLite once a second and put our dot straight on the newest fix while the
