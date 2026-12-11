@@ -8,8 +8,15 @@ export const mapConfig = {
   /** Zoom while following the player: the street they're on and its neighbours, about 150 m across a phone. */
   followZoom: 17.25,
   recenterAnimationMs: 600,
-  /** While recording the camera glides from fix to fix: just under the time between two, so it never falls behind. */
-  followFixAnimationMs: 900,
+  /** While recording the camera and the dot glide from fix to fix over this long: the time between two screen reads
+   * (recorderConfig.liveRefreshIntervalMs), so they keep moving; a fix that comes early starts the next glide from
+   * wherever they are. */
+  followFixAnimationMs: 1000,
+  /** More new fixes than this at once (back from the background) and the dot jumps to the newest instead of racing
+   * along them, which would also re-send the whole trail every frame. */
+  glideMaxFixes: 5,
+  /** How often the gliding dot is redrawn (about 30 a second). */
+  glideFrameMs: 33,
   /** The camera must hold still this long before the map reports a new viewport. */
   viewportSettleMs: 250,
   /** Space (pt) kept between a fitted route and the map's edges. */

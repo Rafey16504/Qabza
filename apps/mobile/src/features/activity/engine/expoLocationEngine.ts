@@ -9,6 +9,7 @@ import { brand } from '@/theme/colors';
 
 import { recorderConfig } from '../recorderConfig';
 
+import { noteFixBatch } from './fixTiming';
 import { hideRecordingNotice, showRecordingNotice } from './recordingNotice';
 import type { BackgroundAccess, PointSink, RecorderEngine } from './RecorderEngine';
 
@@ -60,6 +61,7 @@ export function createExpoLocationEngine(sink: PointSink): RecorderEngine {
         console.warn('Location task error', error.message);
         return;
       }
+      noteFixBatch(data.locations.map((location) => location.timestamp));
       await sink(data.locations.map(toTrailPoint));
     },
   );

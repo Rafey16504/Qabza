@@ -20,6 +20,8 @@ import { makeStyles, useTheme, type ColorScheme } from '@/theme';
 
 import { circleRing } from './circle';
 import { mapConfig } from './mapConfig';
+import { LiveTrailLayers } from './LiveTrailLayers';
+import { pointsCollection, toPosition } from './mapShapes';
 import { firstLabelLayerId, qabzaDayStyle, qabzaNightStyle } from './qabzaMapStyle';
 import { skinTiles } from './skinImages';
 import { patternInk, skinIds, skinImageId, type PatternSkinId } from './skins';
@@ -34,7 +36,7 @@ import type {
   MapZone,
 } from './types';
 
-// The only file that imports the map SDK. Props and callbacks use plain types (types.ts), so a switch to
+// With LiveTrailLayers, the only file that imports the map SDK. Props and callbacks use plain types (types.ts), so a switch to
 // MapLibre stays inside this file.
 void Mapbox.setAccessToken(env.EXPO_PUBLIC_MAPBOX_TOKEN);
 
@@ -43,8 +45,6 @@ const basemapJson: Record<Basemap, string> = {
   day: JSON.stringify(qabzaDayStyle),
 };
 const schemeBasemap: Record<ColorScheme, Basemap> = { dark: 'night', light: 'day' };
-
-const toPosition = ({ longitude, latitude }: LatLng): [number, number] => [longitude, latitude];
 
 const isMine = ['==', ['get', 'mine'], true] as const;
 const hasPattern = ['!=', ['get', 'skin'], 'plain'] as const;
@@ -168,33 +168,6 @@ function plannedCollection(routes: MapPlannedRoute[]): GeoJSON.FeatureCollection
   };
 }
 
-function pointsCollection(points: LatLng[]): GeoJSON.FeatureCollection {
-  return {
-    type: 'FeatureCollection',
-    features: points.map((point) => ({
-      type: 'Feature',
-      properties: {},
-      geometry: { type: 'Point', coordinates: toPosition(point) },
-    })),
-  };
-}
-
-function trailCollection(trail: LatLng[] | LatLng[][] = []): GeoJSON.FeatureCollection {
-  const lines = (isSegmented(trail) ? trail : [trail]).filter((line) => line.length >= 2);
-  return {
-    type: 'FeatureCollection',
-    features: lines.map((line) => ({
-      type: 'Feature',
-      properties: {},
-      geometry: { type: 'LineString', coordinates: line.map(toPosition) },
-    })),
-  };
-}
-
-function isSegmented(trail: LatLng[] | LatLng[][]): trail is LatLng[][] {
-  return Array.isArray(trail[0]);
-}
-
 interface QabzaMapProps {
   basemap?: Basemap;
   /** Draw the player's position. Needs foreground location permission. */
@@ -274,11 +247,9 @@ export function QabzaMap({
     [],
   );
   const territoryShape = useMemo(() => territoryCollection(territories ?? []), [territories]);
-  const trailShape = useMemo(() => trailCollection(trail), [trail]);
   const zoneShape = useMemo(() => zoneCollection(zones ?? []), [zones]);
   const plannedShape = useMemo(() => plannedCollection(plannedRoutes ?? []), [plannedRoutes]);
   const waypointsShape = useMemo(() => pointsCollection(waypoints ?? []), [waypoints]);
-  const positionShape = useMemo(() => pointsCollection(position ? [position] : []), [position]);
 
   // Recording: the SDK's follow mode is tied to its own location feed, so let go of it and steer from the fixes.
   useEffect(() => {
@@ -483,17 +454,16 @@ export function QabzaMap({
         <LineLayer id="qabza-planned-casing" style={layers.planCasing} />
         <LineLayer id="qabza-planned-line" style={layers.planLine} />
       </ShapeSource>
-      <ShapeSource id="qabza-trail" shape={trailShape}>
-        <LineLayer id="qabza-trail-casing" style={layers.trailCasing} />
-        <LineLayer id="qabza-trail-line" style={layers.trailLine} />
-      </ShapeSource>
-      <ShapeSource id="qabza-waypoints" shape={waypointsShape}>
-        <CircleLayer id="qabza-waypoints-dot" style={layers.waypoint} />
-      </ShapeSource>
-      <ShapeSource id="qabza-position" shape={positionShape}>
-        <CircleLayer id="qabza-position-halo" style={layers.positionHalo} />
-        <CircleLayer id="qabza-position-dot" style={layers.positionDot} />
-      </ShapeSource>
+      <LiveTrailLayers
+        trail={trail}
+        position={position}
+        glideMs={reducedMotion ? 0 : mapConfig.followFixAnimationMs}
+        styles={layers}
+      >
+        <ShapeSource id="qabza-waypoints" shape={waypointsShape}>
+          <CircleLayer id="qabza-waypoints-dot" style={layers.waypoint} />
+        </ShapeSource>
+      </LiveTrailLayers>
       {showUserLocation && !recorded && (
         <LocationPuck pulsing={{ isEnabled: true, color: layers.puck, radius: 'accuracy' }} />
       )}

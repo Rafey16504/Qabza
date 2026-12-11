@@ -27,6 +27,7 @@ them, they show real streets).
 | B4 | 56 | ~~Old builds must update: a blocking "Update Qabza" screen (owner, urgent)~~ done: by hand, `version` in the DB, uploads refused | yes |
 | B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; ~~step count~~ done: step sensor + CMPedometer, cadence hints; ~~voice directions~~ done: from the line, two calls, on by default | some |
 | B6 | 57 | ~~iPhone builds on EAS (unsigned, then xtool)~~ done: `ios-unsigned` EAS profile, GitHub workflow as fallback | |
+| B7 | Phase B fix | The recording dot glides from fix to fix instead of jumping (iPhone + Android); built, owner's iPhone check open | |
 | C1 | 36 | Offline use and "something is wrong" screens | |
 | C2 | 59 | `qabza://` links (friend invites) opened from a closed app land on the map | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
@@ -609,6 +610,20 @@ Rules:
     used to be the map's own puck, which glides; the camera eases (`linearTo`) but the dot doesn't. iOS may also hand
     fixes over in small batches. Fix ideas: glide the dot (and the trail's last point) from fix to fix over the refresh
     interval (reduced motion: jump), and log the fix spacing on the iPhone to see whether iOS batches them.
+  - **B7 built (branch `fix/ios-smooth-dot`, EAS Update be91f152 on `preview`, 1.9.1, 2026-12-12)**. Measured first: the
+    server's walks of the last 3 days all have one fix a second (median 1,000 ms, 90 % under 1,080 ms), and expo-location
+    on iOS hands every CoreLocation update straight to the task (no deferred batching is set), so the jumps came from
+    the screen, not from batching: it read SQLite once a second and put our dot straight on the newest fix while the
+    camera eased over 900 ms. The S22 jumped too (owner). Now the dot glides along the newly read fixes over 1 s, the
+    same time as the camera's `linearTo` (900 → 1000 ms), and the trail's end grows with it (`LiveTrailLayers`,
+    `trailGlide.ts`); reduced motion and a new line jump as before; nothing recorded or uploaded changes. A
+    `[qabza-fixes]` log line (`engine/fixTiming.ts`, once a minute, counts and ms only) shows how fixes arrive.
+    **S22 (mock route, 2026-12-12)**: the log shows one fix per batch, median 1.0 s apart, longest gap 2.1 s; the dot
+    stayed exactly at the camera's centre in 11 screenshots taken mid-glide (it used to run ahead and wait for the
+    camera); dark and light, no seam where the line joins the dot; screen off 20 s and the app in the background 15 s,
+    then back: trail and dot carried on; paused, the screen goes idle (no redraws). While the dot glides the screen
+    never idles, so `emu_ui.py` taps need coordinates during a recording. Open: owner's look on the iPhone (and the S22
+    on a real walk); the iPhone's own `[qabza-fixes]` numbers (USB, `idevicesyslog`).
 - **Still open in this check**: iPhone voice directions (owner retest); Step 56 on the iPhone and with TalkBack;
   iPhone "taken" push from a second account (open, screen-off while recording, reopen after closing, tap).
 

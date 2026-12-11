@@ -19,8 +19,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - **One component per file.** The filename matches the export (`TerritoryLayer.tsx` → `TerritoryLayer`).
 - Naming: components `PascalCase.tsx`; hooks `useThing.ts`; other modules `camelCase.ts`; folders `kebab-case`.
 - Absolute imports through the `@/` alias (`@/*` → `apps/mobile/src/*`). Avoid `../../../` chains.
-- **Maps go through `QabzaMap`** (`features/map/QabzaMap.tsx`), the only file allowed to import the map SDK (ESLint
-  `no-restricted-imports`). Its props use plain types (`LatLng`, `Basemap`); add new map features as wrapper props.
+- **Maps go through `QabzaMap`** (`features/map/QabzaMap.tsx`), with its `LiveTrailLayers.tsx` the only files allowed to
+  import the map SDK (ESLint `no-restricted-imports`). Its props use plain types (`LatLng`, `Basemap`); add new map features as wrapper props.
 - Native config we own is a typed config plugin in `apps/mobile/plugins/` (one per file), applied by wrapping the
   config in `app.config.ts`; never hand-edit the generated `android/`. Check its output with
   `npx expo config --type introspect`.
@@ -207,4 +207,4 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 
 ---
 
-**Last Updated**: 2026-12-11
+**Last Updated**: 2026-12-12
