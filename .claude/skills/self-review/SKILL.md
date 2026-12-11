@@ -148,6 +148,8 @@ a new definer that switches `request.jwt.claims` to reuse an auth.uid() function
 Push UX (step 53): only a switch turned on prompts or registers; a failed token isn't retried per switch; the iPhone
 local fallback (`pushDelivery`) mirrors due_pushes rules in `localPushes.ts` (tested), shows nothing on a phone's first
 check, and resets on sign out after any running check; a new public env name also goes in `ios-unsigned.yml` if pinned.
+A notification setting that isn't a push type (quiet hours) lives outside the types object (`turnedOn` walks its keys)
+and gets its own RPC, so installed builds' calls keep working and never reset it; check it on an EAS Update before PR.
 Cron cost (Free instance Disk IO): every pg_cron run writes `cron.job_run_details` ~5 times in separate commits, so a
 new job runs no more often than it must (sub-minute only with a stated reason), and an idle pass writes nothing (check
 for work before temp tables or updates); `prune-cron-history` keeps the run history short.
@@ -267,6 +269,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-12: Settings beside the push types stay out of anyOn/turnedOn and keep old RPCs working (quiet hours opt-in).
 - 2026-12-11: Launch and push-tap bugs need a release APK and all three app states (Phase B leftovers).
 - 2026-12-11: System switches report late after their dialog (Phase B device check, third session).
 - 2026-12-11: Loop squares by share, loop alert by touch, capped per-cell lists (Phase B device check).
