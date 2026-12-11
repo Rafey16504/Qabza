@@ -185,7 +185,8 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   Notifications; the system prompt only follows that choice.
 - **Territory taken is batched**: one push covers everything taken since the last one, at most 5 a day, at least 1 hour
   apart. **Quiet hours** 22:00–08:00 Pakistan time hold every push except capture ready (an answer to what the player
-  just did). A push held for 24 h is dropped (the list keeps it).
+  just did). A push held for 24 h is dropped (the list keeps it). **Decided 2026-12-11, not built yet**: quiet hours are off
+  by default and become a switch in Account → Notifications.
 - **No location in pushes**: names, areas, a level; capture ready carries the player's own activity id.
 - Sent server-side (pg_cron + pg_net to Expo's push service, token in Vault); tuning in `private.notification_config`.
 - **iPhone without APNs (owner, step 53)**: until the owner has the paid Apple Developer account, iPhone builds show the

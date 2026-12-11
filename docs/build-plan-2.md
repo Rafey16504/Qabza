@@ -569,8 +569,12 @@ Rules:
   far. 3 the notice stays until the next recording starts, then goes. 4 checked at 1.0 and 2.0, dark + light, at the S22's
   size, paused, unfinished and following a route. 5 refused on the map and in the recorder.
 - **Fixes 1–5, S22 (EAS preview build dc91592e, 1.9.1; migration 37 live, 2026-12-11)**: 1 passed with simulated taps in
-  every state, a real push still open; 3 passed (mocked loop, discarded); 4 passed (dark + light, paused). Open: 2 (the
-  uninstalled phone's token, needs a push outside quiet hours) and 5 (fresh install).
+  every state, a real push still open; 3 passed (mocked loop, discarded); 4 passed (dark + light, paused); 5 passed (fresh
+  install, map and recorder). Open: 2 (the uninstalled install's token, needs one push) and a real push tapped with the
+  app killed.
+- **Quiet hours off by default (owner, 2026-12-11; not built yet)**: every push goes out when it is due; a player can turn
+  quiet hours on in Account → Notifications. On this branch, before its PR. The taken-land batching (5 a day, 1 h apart)
+  wasn't part of the decision.
 - **New, not fixed (owner to decide)**:
   - A `qabza://` link that opens Qabza from fully closed lands on the map, not its screen (1.9.0 too; killed
     in recents too; running is fine). Friend invite links are likely affected.
