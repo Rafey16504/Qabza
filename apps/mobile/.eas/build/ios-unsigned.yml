@@ -1,0 +1,53 @@
+# Unsigned iOS build for the owner's iPhone (no Mac, no paid Apple account), the EAS twin of
+# .github/workflows/ios-unsigned.yml: xtool in WSL signs the .ipa with a free Apple ID and installs it
+# (.claude/skills/ios-install). Run: eas build -p ios --profile ios-unsigned (free plan: 15 iOS builds a month).
+build:
+  name: iOS unsigned (.ipa for xtool)
+  steps:
+    - eas/checkout
+    - eas/install_node_modules
+    - eas/resolve_build_config
+    - eas/prebuild:
+        inputs:
+          clean: true
+    - run:
+        name: Install pods
+        working_directory: ./ios
+        command: pod install
+    # Embeds the preview channel + runtime version, so EAS Updates for 1.9.x reach this build too.
+    - eas/configure_eas_update
+    - run:
+        name: Drop entitlements a free Apple ID can't sign
+        working_directory: ./ios
+        command: |
+          # The app would offer Apple sign-in / APNs that the stripped entitlements can't back.
+          if [ -n "$EXPO_PUBLIC_APPLE_SIGN_IN$EXPO_PUBLIC_IOS_PUSH" ]; then
+            echo "EXPO_PUBLIC_APPLE_SIGN_IN and EXPO_PUBLIC_IOS_PUSH must stay unset here"; exit 1
+          fi
+          file=$(ls */*.entitlements | head -1)
+          /usr/libexec/PlistBuddy -c 'Delete :aps-environment' "$file" || true
+          /usr/libexec/PlistBuddy -c 'Delete :com.apple.developer.applesignin' "$file" || true
+          echo "Entitlements left:"; /usr/libexec/PlistBuddy -c 'Print' "$file"
+    - run:
+        name: Build (signing off)
+        working_directory: ./ios
+        command: |
+          set -o pipefail
+          xcodebuild -workspace Qabza.xcworkspace -scheme Qabza -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' | tail -n 200
+    - run:
+        name: Package the .ipa
+        working_directory: ./ios
+        command: |
+          rm -rf Payload && mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Qabza.app Payload/
+          # Each extension needs its own App ID when signed (a free Apple ID gets 10 a week); none has entitlements.
+          echo "Extensions:"; ls Payload/Qabza.app/PlugIns 2>/dev/null || echo "(none)"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleShortVersionString' Payload/Qabza.app/Info.plist
+          zip -qry Qabza-Release-unsigned.ipa Payload
+    - eas/upload_artifact:
+        name: Upload the .ipa
+        inputs:
+          type: application-archive
+          path: ios/Qabza-Release-unsigned.ipa
