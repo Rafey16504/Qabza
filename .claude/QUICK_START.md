@@ -94,7 +94,8 @@ python scripts/field_report.py --email EMAIL [--last N]   # LOCAL only: gaps, ac
 python scripts/graphify_fix.py [--check]            # after any graphify run: markdown heading nodes + drop @qabza/shared placeholders
 python scripts/skin_patterns.py [--check]           # render territory skin tiles into apps/mobile/assets/skins (docs/DESIGN.md §2)
 python scripts/eas_env_sync.py [--env NAME] [--dry-run]  # public env (cloud Supabase + apps/mobile/.env) → EAS environments
-python scripts/eas_env_sync.py --github [--dry-run]     # same EXPO_PUBLIC_* values → GitHub repo variables (ios-unsigned)
+python scripts/eas_env_sync.py --github [--dry-run]     # same EXPO_PUBLIC_* values → GitHub repo variables (ios-unsigned fallback)
+python scripts/eas_ios_download.py [--build <id>]       # newest finished EAS ios-unsigned .ipa → .ios-build/ (for xtool)
 python scripts/unicode_bold.py DRAFT.md -o POST.txt # LinkedIn text: **marked** parts → Unicode bold (marketing posts)
 python scripts/set_min_app_version.py --show [--cloud]                      # lowest app version + store link per platform
 python scripts/set_min_app_version.py --platform android|ios|both --min X.Y.Z [--store-url URL] [--cloud]
@@ -210,20 +211,26 @@ simulated routes and the phone for real walks only. `phone_mock.py restore` clea
 
 ## iPhone (no Mac)
 
-`.github/workflows/ios-unsigned.yml` builds an unsigned .ipa on a macOS runner (manual; each minute costs 10 free
-minutes); xtool in WSL signs it with a free Apple ID. `/ios-sync` checks iOS parity and Apple's rules, `/ios-install`
-gives the exact install steps. The build reads public env from repository variables (the owner sets them once, values
-from `apps/mobile/.env` but the cloud Supabase URL + key): `python scripts/eas_env_sync.py --github` (set 2026-12-03;
-rerun after a key changes). Required: Supabase URL + key, Mapbox token; optional: Google web / iOS client ids, Sentry DSN.
+EAS builds the unsigned .ipa (`ios-unsigned` profile in `apps/mobile/eas.json` + custom build
+`apps/mobile/.eas/build/ios-unsigned.yml`: Release, signing off, Apple sign-in + APNs entitlements cut, env from the EAS
+`preview` environment, preview channel); xtool in WSL signs it with a free Apple ID. Free plan: 15 iOS builds a month,
+so ask the owner before each one. `/ios-sync` checks iOS parity and Apple's rules, `/ios-install` gives the exact steps.
+```bash
+cd apps/mobile && npx eas-cli build -p ios --profile ios-unsigned --non-interactive --no-wait   # ~10-15 min
+python scripts/eas_ios_download.py [--build <id>]     # newest finished build → .ios-build/ (gitignored), old .ipa kept
+```
+Fallback (EAS builds used up, or a Debug build): `.github/workflows/ios-unsigned.yml` on a macOS runner. Actions
+minutes are used up, so the owner makes the repo public for the run and private after. It reads repository variables:
+`python scripts/eas_env_sync.py --github` (rerun after a key changes).
 ```bash
 gh workflow run ios-unsigned.yml -f configuration=Release [-f healthkit=false] [-f live_activity=false]   # drop what xtool can't sign
-gh run download <run id> -n qabza-ios-unsigned -D .ios-build                    # .ios-build/ is gitignored
+gh run download <run id> -n qabza-ios-unsigned -D .ios-build
 ```
 iOS app extensions live in `apps/mobile/targets/` (`@bacons/apple-targets`, step 29b: the Live Activity); Windows
-can't prebuild iOS, so the workflow's macOS run is the check (`npx expo config --type introspect` still shows the main
+can't prebuild iOS, so the EAS (or workflow) macOS build is the check (`npx expo config --type introspect` still shows the main
 app's entitlements here). Apple Health (step 29) needs the `@kingstinct/react-native-healthkit` native module: Android builds also need one
 `npx expo prebuild -p android --clean --no-install` for its Nitro dependency before the next `npm run android`.
 
 ---
 
-**Last Updated**: 2026-12-11
+**Last Updated**: 2026-12-12

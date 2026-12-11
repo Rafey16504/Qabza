@@ -26,7 +26,7 @@ them, they show real streets).
 | B3 | 47 | ~~Walk + run mode; sprints aren't vehicles~~ done: Hybrid type, sprint limits | yes |
 | B4 | 56 | ~~Old builds must update: a blocking "Update Qabza" screen (owner, urgent)~~ done: by hand, `version` in the DB, uploads refused | yes |
 | B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; ~~step count~~ done: step sensor + CMPedometer, cadence hints; ~~voice directions~~ done: from the line, two calls, on by default | some |
-| B6 | 57 | iPhone builds on EAS (unsigned, then xtool), after the Phase B device check | |
+| B6 | 57 | ~~iPhone builds on EAS (unsigned, then xtool)~~ done: `ios-unsigned` EAS profile, GitHub workflow as fallback | |
 | C1 | 36 | Offline use and "something is wrong" screens | |
 | C2 | 59 | `qabza://` links (friend invites) opened from a closed app land on the map | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
@@ -587,8 +587,26 @@ Rules:
   lock screen (42); no one else's land left inside the track; "/km"; Save right after hold to finish; Discard on a
   second short walk over 50 m; voice directions with music (50). iPhone: everything above marked iPhone, plus Live
   Activity updates every ~5 s.
+- **Step 57 (2026-12-12)**: EAS build d6c5eb20 (1.9.1, commit 36ed505; the first, 507a8419, compiled but couldn't find
+  the .ipa to upload) installed on the iPhone with xtool and opens. The .ipa: `com.qabza.app` 1.9.1, the Live Activity
+  inside, `preview` channel, no Apple sign-in / APNs entitlement.
+- **Owner's walk + iPhone (2026-12-12, S22 1.9.1 + EAS Update aef0fa87; iPhone EAS build d6c5eb20)**: S22 passed:
+  voice directions told every turn and its distance on time, with the screen off, in the background and after killing
+  and reopening the app; the rest of the walk list worked. Notification and Live Activity stats kept updating on both.
+  iPhone: everything tried worked except voice directions, which didn't work properly (owner tests again before any
+  fix). Found, owner to decide:
+  - "Loop closed" came ~10 m before the loop's start, so a player who stops there gets the whole loop but the trail
+    on the activity shows a gap (a 395 m walk, 03:33). Ideas: draw the closing link the server already uses as a
+    dashed line from the trail's end to the point it closed on, or (owner) stop showing the white trail.
+  - Hold to finish waits for the finger to lift after the pill fills (by design since Part A: finishing under the
+    finger made the next tap on Save get lost). Ideas: the label turns to "Release to finish" when full, or finish
+    when full and ignore taps for ~300 ms.
+  - Activity detail at the S22's text size: the stat tiles break mid-word ("DISTANC / E", "12:5 / 3 /km"); the
+    recorder's fix (third session) didn't reach this screen.
+- **Still open in this check**: iPhone voice directions (owner retest); Step 56 on the iPhone and with TalkBack;
+  iPhone "taken" push from a second account (open, screen-off while recording, reopen after closing, tap).
 
-### Step 57: iPhone builds on EAS, not GitHub Actions (owner, 2026-12-11; after the Phase B device check)
+### ✅ DONE · Step 57: iPhone builds on EAS, not GitHub Actions (owner, 2026-12-11; after the Phase B device check)
 GitHub's macOS minutes ran out (each `ios-unsigned` run cost ~250–370 of 3,000). Build the same unsigned .ipa on EAS
 (free plan: 15 iOS builds a month): an `ios-unsigned` profile in `eas.json` with `withoutCredentials: true` and a custom
 build (`.eas/build/ios-unsigned.yml`: install, prebuild, `xcodebuild` with code signing off, zip `Payload/` into an .ipa,

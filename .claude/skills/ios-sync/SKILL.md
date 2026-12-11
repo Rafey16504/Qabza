@@ -13,8 +13,9 @@ config and code, iOS follows Apple's rules, and the iPhone runs the latest code.
 The pipeline (why each piece exists is in [reference/xtool.md](reference/xtool.md)):
 
 ```
-GitHub Actions macOS runner            Windows PC (WSL Ubuntu)              iPhone
-.github/workflows/ios-unsigned.yml --> gh run download (.ipa) --> xtool install --> app (7 days)
+EAS Build (ios-unsigned profile)       Windows PC (WSL Ubuntu)                        iPhone
+.eas/build/ios-unsigned.yml   --> scripts/eas_ios_download.py (.ipa) --> xtool install --> app (7 days)
+(fallback: GitHub Actions .github/workflows/ios-unsigned.yml + gh run download)
  (expo prebuild + xcodebuild,           xtool signs with a free Apple ID
   signing off, push entitlement cut)    over USB (usbipd or iTunes relay)
 ```
@@ -25,14 +26,15 @@ Run the three phases in order. Report findings as a short table per phase; don't
 
 ## Phase 1: Is the iPhone build up to date?
 
-1. `gh run list --workflow ios-unsigned.yml --status success --limit 1 --json databaseId,headSha,createdAt,displayTitle`
-   (no run yet → say so and go on; first-time setup is in Phase 3).
+1. In `apps/mobile`: `npx eas-cli build:list -p ios -e ios-unsigned --status finished --limit 1 --json --non-interactive`
+   (its `gitCommitHash` is the build's sha); fallback builds: `gh run list --workflow ios-unsigned.yml --status success
+   --limit 1 --json databaseId,headSha,createdAt,displayTitle` (no build yet → say so; first-time setup is in Phase 3).
 2. `git rev-parse HEAD`, `git status --short`, and `git log origin/main -1 --format=%H` (read-only git only).
 3. If the last build's `headSha` differs from what the user would build, list what changed for the app:
    `git diff --stat <headSha>..HEAD -- apps/mobile packages/shared` and `git log --oneline <headSha>..HEAD`.
    Flag changes that need a **new build** (anything under `apps/mobile`, `packages/shared`, `app.json`,
    `package.json`, new native modules) versus ones that don't (docs, data-only, server).
-4. CI builds what is **pushed**, not the working tree. Uncommitted or unpushed app changes won't be in the
+4. The GitHub fallback builds what is **pushed** (EAS uploads the local tree). Uncommitted or unpushed app changes won't be in the
    build; tell the user the exact commands to commit/push (Claude never runs them, see CLAUDE.md rule 3).
 5. Last install older than 7 days → the app has expired on the phone; a re-install is needed even with no
    code change (re-signing the same .ipa is enough, no rebuild).
@@ -82,13 +84,13 @@ first: `wsl -l -v`, `wsl -d Ubuntu -- bash -lc "command -v xtool && xtool auth s
 `gh variable list` (the four `EXPO_PUBLIC_*` repo variables), `Get-Command usbipd`.
 Full commands, first-time setup and troubleshooting: [reference/xtool.md](reference/xtool.md).
 
-1. **One-time:** repo variables set; xtool installed in WSL Ubuntu; `xtool auth login` (Password mode, free
+1. **One-time:** EAS `preview` environment set (repo variables only for the fallback); xtool installed in WSL Ubuntu; `xtool auth login` (Password mode, free
    Apple ID); USB to WSL working (usbipd, or the iTunes relay); iPhone Developer Mode on.
-2. **Push** the code (user runs git).
-3. **Build:** `gh workflow run ios-unsigned.yml -f configuration=Release` then
-   `gh run watch $(gh run list --workflow ios-unsigned.yml --limit 1 --json databaseId -q '.[0].databaseId')`.
-   About 20-30 min; each macOS minute costs 10 of the private repo's free Actions minutes.
-4. **Download:** `gh run download <run id> -n qabza-ios-unsigned -D .ios-build` (gitignored).
+2. **Commit** the code (EAS uploads the local tree; the fallback needs it pushed).
+3. **Build** (ask first: 15 EAS iOS builds a month): in `apps/mobile`,
+   `npx eas-cli build -p ios --profile ios-unsigned --non-interactive --no-wait` (~10-15 min). Fallback: the GitHub
+   workflow with the repo public for the run (`/ios-install` case B).
+4. **Download:** `python scripts/eas_ios_download.py` → `.ios-build/Qabza-Release-unsigned.ipa` (gitignored).
 5. **Connect** the iPhone (unlocked, "Trust this computer"), attach it to WSL.
 6. **Install:** `wsl -d Ubuntu -- xtool install /mnt/d/Developer/Qabza/.ios-build/Qabza-Release-unsigned.ipa`
 7. **First launch:** Settings > General > VPN & Device Management > trust the Apple ID; open Qabza.
