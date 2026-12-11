@@ -175,6 +175,8 @@ holds no place, the notification permission is asked before the first recording 
 recording stops (no late re-post); a live re-word (`update`, step 49) never re-posts a hidden or swiped-away notice and its stats win over the engine's fixed text · a permission question writes its `qabza.*Asked` flag on either answer and is
 never re-shown from system state alone (Android keeps "While using" askable); later, a quiet line, not a screen · emulator check with
 `scripts/gpx_playback.py`, app backgrounded and screen off (`KEYCODE_SLEEP`) · local trails wiped on sign out.
+An Android bug around launch, push taps or intents is checked on a release APK (debug builds load at once, without
+expo-updates): killed in the background (`am kill`), swiped away and running, each with a tap (`withHeldIntent`).
 A system switch turned on from a dialog (Location) reads as off for a moment: poll it for a few seconds after a yes, never
 after a no, and retest on a real phone.
 Voice directions (step 50): speech only through `voiceOutput.ts` (audio focus / session held only while speaking: music
@@ -265,6 +267,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-11: Launch and push-tap bugs need a release APK and all three app states (Phase B leftovers).
 - 2026-12-11: System switches report late after their dialog (Phase B device check, third session).
 - 2026-12-11: Loop squares by share, loop alert by touch, capped per-cell lists (Phase B device check).
 - 2026-12-11: Voice directions: speech binding, ducking, sink-fed guide, no rejoin directions (step 50).

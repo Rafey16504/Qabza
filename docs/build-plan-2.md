@@ -564,6 +564,14 @@ Rules:
      dismiss it when a recording starts (app code only).
   4. Largest text: Start on the main map shows "St…"; paused, the recentre button covers the compass.
   5. After refusing Android's location prompt, the explanation stays up until "Not now".
+- **Fixes 1–5, emulator (release build 1.9.1, 2026-12-11)**: 1 reproduced on the S22 with 1.9.0 first; fixed killed in the
+  background (also after a push launch), swiped away and running, and a plain reopen still opens the map. 2 pgTAP only so
+  far. 3 the notice stays until the next recording starts, then goes. 4 checked at 1.0 and 2.0, dark + light, at the S22's
+  size, paused, unfinished and following a route. 5 refused on the map and in the recorder. S22 with the new build: open.
+- **New, not fixed (owner to decide)**:
+  - A `qabza://` link that opens Qabza from fully closed lands on the map, not its screen (1.9.0 too; killed
+    in recents too; running is fine). Friend invite links are likely affected.
+  - Largest text, paused, following a route: the mute button can sit over the player's dot.
 - **Owner's walk (S22)**: dot on the trail's end; live notification with the screen off; "Loop closed" timing and on the
   lock screen (42); no one else's land left inside the track; "/km"; Save right after hold to finish; Discard on a
   second short walk over 50 m; voice directions with music (50). iPhone: everything above marked iPhone, plus Live
