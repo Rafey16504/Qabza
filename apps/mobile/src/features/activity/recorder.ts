@@ -39,7 +39,8 @@ let motionResumed = false;
 
 export const recorderEngine = createExpoLocationEngine(async (points) => {
   const stored = await appendPoints(await getActivityDb(), points, runtimeId);
-  // The estimate (and its loop alerts), the notification's numbers and the voice directions follow the stored fixes, with the screen off too.
+  // The estimate (and its loop alerts), the notification's numbers and the voice directions follow the stored fixes,
+  // with the screen off too.
   if (stored > 0) {
     void feedLiveClaim().then(feedLiveReadout);
     void feedRouteVoice();

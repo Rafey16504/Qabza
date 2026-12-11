@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-11: Phase B device check fixes (1.9.0): dot on the trail, live notification, Location-off guard, Discard and "too short"; "Loop closed" only when really back; loops take every square at least 25% inside.
 - 2026-12-11: Step 50: spoken directions on a followed route (turns from the line, off route / back on route, loop closing, arrived), over music, screen off, mute button.
 - 2026-12-10: Step 48: step count (live, save, summary, detail, Progress total), stored per activity; step cadence helps catch slow vehicles.
 - 2026-12-10: English only: Urdu strings archived in apps/mobile/archive/urdu (out of the build, lint and tests), Urdu tests removed.

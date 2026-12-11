@@ -19,6 +19,8 @@ export interface LandFence {
   hasLand: () => boolean;
   /** Whether a land cell centre lies within `radiusM` of `p`. */
   nearLand: (p: XY, radiusM: number) => boolean;
+  /** Whether `p` is on the land or within `radiusM` of its edge. */
+  atLand: (p: XY, radiusM: number) => boolean;
   /** What `trail` (the trail's cells) encloses with the land, `ends` = where trail pieces start and end. */
   enclose: (trail: ReadonlySet<string>, ends: readonly XY[]) => FenceResult;
 }
@@ -67,6 +69,17 @@ export function createLandFence({ cellM, halfWidthM, joinM, reachM }: FenceConfi
     nearLand: (p, radiusM) =>
       land.has(cellKey(Math.floor(p.x / cellM), Math.floor(p.y / cellM))) ||
       nearestLand(p, radiusM) !== null,
+    atLand: (p, radiusM) => {
+      for (let cx = Math.floor((p.x - radiusM) / cellM); cx * cellM <= p.x + radiusM; cx++) {
+        for (let cy = Math.floor((p.y - radiusM) / cellM); cy * cellM <= p.y + radiusM; cy++) {
+          if (!land.has(cellKey(cx, cy))) continue;
+          const dx = Math.max(cx * cellM - p.x, 0, p.x - (cx + 1) * cellM);
+          const dy = Math.max(cy * cellM - p.y, 0, p.y - (cy + 1) * cellM);
+          if (Math.hypot(dx, dy) <= radiusM) return true;
+        }
+      }
+      return false;
+    },
     enclose: (trail, ends) => {
       if (land.size === 0 || trail.size === 0) return none;
       let minX = Infinity;

@@ -27,7 +27,8 @@ export interface ActivityState {
   steps: number | null;
   /** Local estimate of what the trail could claim (corridor + loops), or how far until it starts; the server decides. */
   claim: LiveClaim;
-  /** The last loop closed while the app was open (`id` grows per loop), for the on-screen message. */
+  /** The loop that just closed while the app was open (`id` grows per loop), for the on-screen message; null once it
+   * has been shown for loopMessageMs. */
   closedLoop: { id: number; areaM2: number } | null;
   /** Recording but not moving: shows the "Start moving" chip. */
   stationary: boolean;

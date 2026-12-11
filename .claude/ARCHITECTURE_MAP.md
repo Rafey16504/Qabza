@@ -103,7 +103,8 @@ Qabza/
 │           │                #   step 46: recordingAccess.ts (ask once + pre-start notice, + test), useBackgroundAccess,
 │           │                #   screenOffAccess.ts (path to Settings), ScreenOffAccessRow, PrestartNoticeLine,
 │           │                #   KeepScreenAwake; claimEstimate.ts (live estimate: corridor + loops, zones out;
-│           │                #   claimGrid.ts grid maths, loopDetect.ts band holes = loops; + tests incl. claimEstimateLoops.test.ts
+│           │                #   claimGrid.ts grid maths, loopDetect.ts band holes = loops, trailTouch.ts when a
+│           │                #   loop is closed for the player (back within 5 m of the line); + tests incl. claimEstimateLoops.test.ts
 │           │                #   on fixtures/gpx; landFence.ts = step 44's land fence, fed by useLiveClaimLand + landApi.ts
 │           │                #   (my_cells_near), + tests), liveClaim.ts (one estimate per runtime, fed by the recorder sink + screen; loop
 │           │                #   alerts: haptic + LoopClosedChip via useRecentLoop, or a local notice),  motionSensor.ts (qabza-motion binding,
@@ -295,6 +296,8 @@ Qabza/
 │   │                        #      call public.app_min_version; upload_activity takes app_platform/app_version, QB426 under it)
 │   │                        #   35 step count (step 48: activities.steps, upload_activity `steps` via private.set_upload_steps
 │   │                        #      (phone, on foot, once, ≤ 9/s); my_activity, my_stats and the export return it)
+│   │                        #   36 loop quarter cells (Phase B: private.loop_cells, a loop takes squares ≥ 25 % inside it, centre never
+│   │                        #      in a zone; capture_cells + project_route_capture use it; loop_area_m2 = those squares)
 │   ├── templates/otp-code.html #   auth email (confirmation + magic_link) showing the 6-digit {{ .Token }}
 │   └── tests/database/      #   pgTAP tests (*.test.sql), run by `npm run test:db`
 ├── marketing/               # build in public: linkedin/ + instagram/, each a README (posts so far, rules) +

@@ -57,7 +57,13 @@ Return close to where a loop started and the **enclosed polygon** is captured.
   still closes; resumed farther away, nothing is bridged. Never bridged across fixes dropped as cheating (vehicle
   stretch, impossible step, mocked fix, phone_vehicle segment). **No minimum loop size** (`min_loop_area_m2` stays as
   a knob, 0): a loop is found when its 20 m closing band leaves a hole, and then counts with its own area only. Enclosed area is recorded per
-  activity (`activities.loop_area_m2`).
+  activity (`activities.loop_area_m2`), in whole squares like the total, so "Enclosed by loops" and "Covered in total"
+  agree.
+- **A loop takes every 10 m square at least 25 % inside it (Phase B device check, owner 2026-12-11)**: it was only the
+  squares whose centre it encloses, which left bits of other players' land between the line walked and my border. Now
+  at most a quarter of a square stays inside the line, and a claim reaches at most that far past it. Corridor and link
+  squares still count by their centre; a square whose centre is in one of my privacy zones is never claimed. Land already
+  captured doesn't change.
 - **Closing against my own land (step 44, owner 2026-12-10)**: the land I hold within **1 km** of a new trail
   (`fence_reach_m`) fences together with that trail's area, each trail end within **30 m** of the land linked to it.
   Any area this fence encloses that neither the land nor the trail enclosed alone is claimed by the new activity at
@@ -74,7 +80,9 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - **Live estimate and loop alerts (step 42, 2026-12-09)**: while recording, the big number follows the same area rule
   (loops + tails, the player's own zones left out), still labelled an estimate. When a loop closes the phone buzzes once
   and shows "Loop closed" with its estimated area; with the screen off or another app in front, a notification (no
-  place in it) that vibrates. Once per loop (laps don't repeat it); a recording option turns it off.
+  place in it) that vibrates. Once per loop (laps don't repeat it); a recording option turns it off. **When it says so
+  (owner, 2026-12-11)**: capture closes at 20 m, the phone waits until I'm really back: within **5 m** of my earlier line
+  or my own land, across it, or when I pause or finish with the gap still open. Losing GPS never counts as stopping.
 
 ### Planned routes (decided, step 21)
 - A player draws a route by tapping points on the map; each leg is a straight line, or **snapped to paths** when the
@@ -323,7 +331,7 @@ A GPS trail reveals where someone lives, works and runs every day.
    alternatives).
 3. ~~Internal grid~~ **Decided (step 8)**: no `h3` on Supabase, so a square grid of **10 m cells in EPSG:6933**
    (global equal-area metres, true scale at 30°N), keyed by integer `(cx, cy)`; a cell is covered when its centre
-   lies in the captured area. **Later (owner, 2026-12-11)**: exact shapes instead of squares, as a big update after
+   lies in the captured area (by a loop: when at least 25 % of it does, §2). **Later (owner, 2026-12-11)**: exact shapes instead of squares, as a big update after
    launch (build-plan-2 step 58); squares stay until then.
 4. ~~Corridor width~~ **Decided (step 54)**: about 10 m (5.5 m each side), one width for all activity types (§2).
    Loop closure starts at 20 m with no minimum loop area (step 9, confirmed in step 41).

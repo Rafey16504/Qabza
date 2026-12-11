@@ -530,6 +530,13 @@ Rules:
   squares stay for now, exact shapes come after launch (step 58); (3) "Enclosed by loops" counted in whole squares like the total; (4) a stub within
   10 m of a loop still earns no strip; (5) Discard on the save screen with a confirmation; deleting a saved activity
   is a later step of its own.
+- **Part B built (branch `fix/phase-b-capture`, migration 36)**: "Loop closed" waits for a touch within 5 m that really
+  winds around the loop (`trailTouch.ts`), my land within 5 m, or a pause / finish; loops take squares ≥ 25 % inside
+  them on the server, in planned routes and in the phone's estimate; a second block sharing a side is announced too.
+  **Emulator (1.9.0)**: a 376 m loop in the background was announced 2–3 s after coming within 5 m of its start (it used
+  to come ~20 m early); an open square closed 25 m short of my land stayed silent until Pause, then "Loop closed"; the
+  estimate equalled the server both times (12,200 and 38,100 m²), and no one else's land was left inside the line;
+  notification stats moved every ~3 s throughout with the app in the background.
 - **Too short (owner, 2026-12-11)**: finishing under 50 m skips the save screen, says "Too short to save" and drops the
   recording.
 

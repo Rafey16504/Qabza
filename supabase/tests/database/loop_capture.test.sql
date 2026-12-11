@@ -1,7 +1,9 @@
 -- Loop (enclosed area) capture (private.trail_loops, private.capture_area, private.capture_activity) on synthetic
 -- fixtures around Lahore. Step 41: a loop earns its enclosed area without the corridor's outer strip; tails keep theirs.
+-- Phase B device check: a loop takes every square at least a quarter inside it (private.loop_cells), and its recorded
+-- area is those squares'.
 begin;
-select plan(27);
+select plan(33);
 
 -- Shape and privileges -----------------------------------------------------------------------------------------
 select is(
@@ -14,6 +16,8 @@ select ok(
     and not has_function_privilege('authenticated', 'private.capture_activity(uuid)', 'execute')
     and not has_function_privilege('anon', 'private.capture_activity(uuid)', 'execute')
     and not has_function_privilege('authenticated', 'private.trail_capture(uuid)', 'execute')
+    and not has_function_privilege('authenticated',
+      'private.loop_cells(extensions.geometry, extensions.geometry)', 'execute')
     and not has_function_privilege('authenticated',
       'private.capture_area(extensions.geometry, extensions.geometry, double precision, double precision)', 'execute'),
   'clients cannot run loop capture'
@@ -140,15 +144,39 @@ select pg_temp.square('loop', 142);
 insert into acts select 'loop', pg_temp.store('loop');
 insert into results select 'loop', * from private.capture_activity(pg_temp.id('loop'));
 
-select cmp_ok(
-  abs(pg_temp.loop_area('loop') - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.02::double precision,
-  'a simple loop records its enclosed area (≈ side²)'
+select is(
+  pg_temp.loop_area('loop'), (select captured * 100.0 from results where name = 'loop')::double precision,
+  'a simple loop''s recorded area is the squares it took ("Enclosed by loops" = "Covered in total")'
 );
 select ok(pg_temp.covers(pg_temp.id('loop'), pg_temp.at(31.6, 74.3, 100, 100)), 'the middle of a loop is captured');
 select cmp_ok(
-  -- Cells are counted by centre on a grid aligned with this square's sides, so each edge can be up to half a cell off.
-  abs((select captured from results where name = 'loop') * 100.0 - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.05,
+  -- On a grid aligned with this square's sides each edge is at most 2.5 m too wide or 7.5 m too narrow.
+  abs((select captured from results where name = 'loop') * 100.0 - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.06,
   'captured cells cover the loop and no strip outside it'
+);
+-- Every square of the grid around an activity's loops against the share of it they cover, the slow plain way.
+create function pg_temp.wrong_squares(p_name text)
+returns integer
+language sql
+as $$
+  with loops as (
+    select extensions.st_transform(private.trail_loops(pg_temp.id(p_name)), 6933) as g
+  ), squares as (
+    select x, y, extensions.st_area(extensions.st_intersection(
+             loops.g, extensions.st_makeenvelope(x * 10, y * 10, x * 10 + 10, y * 10 + 10, 6933))) as covered_m2
+      from loops,
+           generate_series(floor(extensions.st_xmin(g) / 10)::integer - 1, floor(extensions.st_xmax(g) / 10)::integer + 1) x,
+           generate_series(floor(extensions.st_ymin(g) / 10)::integer - 1, floor(extensions.st_ymax(g) / 10)::integer + 1) y
+  )
+  select count(*)::integer
+    from squares s
+    left join private.activity_captures ac
+      on ac.activity_id = pg_temp.id(p_name) and ac.cx = s.x and ac.cy = s.y
+   where (s.covered_m2 >= 25) <> (ac.cx is not null);
+$$;
+select is(
+  pg_temp.wrong_squares('loop'), 0,
+  'a loop takes exactly the squares at least a quarter inside it: no one else''s land is left inside the line'
 );
 select ok(
   not pg_temp.covers(pg_temp.id('loop'), pg_temp.at(31.6, 74.3, 100, -8))
@@ -164,7 +192,7 @@ select is(
 );
 select is(
   pg_temp.loop_area('loop'),
-  (select extensions.st_area(private.trail_loops(pg_temp.id('loop'))::extensions.geography)),
+  (select captured * 100.0 from results where name = 'loop')::double precision,
   're-running a loop activity records the same area'
 );
 
@@ -217,9 +245,10 @@ insert into acts select 'drift', pg_temp.store('drift');
 select private.capture_activity(pg_temp.id('drift'));
 
 select cmp_ok(
-  abs(pg_temp.loop_area('drift') - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.05::double precision,
+  abs(pg_temp.loop_area('drift') - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.08::double precision,
   'a loop that ends within 20 m of its start (with drift) still closes'
 );
+select is(pg_temp.wrong_squares('drift'), 0, 'a drifting loop too takes exactly the squares a quarter inside it');
 select ok(pg_temp.covers(pg_temp.id('drift'), pg_temp.at(31.62, 74.3, 100, 100)), 'its middle is captured');
 
 -- Not closed: ends 30 m short of its start.
@@ -248,7 +277,7 @@ select pg_temp.square('tail', 142);
 insert into acts select 'tail', pg_temp.store('tail');
 select private.capture_activity(pg_temp.id('tail'));
 select cmp_ok(
-  abs(pg_temp.loop_area('tail') - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.02::double precision,
+  abs(pg_temp.loop_area('tail') - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.08::double precision,
   'a loop with a tail records only the loop''s area'
 );
 select ok(
@@ -269,7 +298,7 @@ update pts set seg = 1 where act = 'paused' and i > 3 * 142 + 1;
 insert into acts select 'paused', pg_temp.store('paused');
 select private.capture_activity(pg_temp.id('paused'));
 select cmp_ok(
-  abs(pg_temp.loop_area('paused') - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.02::double precision,
+  abs(pg_temp.loop_area('paused') - 198.8 ^ 2) / 198.8 ^ 2, '<', 0.08::double precision,
   'a loop closed across a pause resumed in place encloses the square (pause_joins.test.sql has the rest)'
 );
 
@@ -305,6 +334,58 @@ select ok(
     and pg_temp.covers(pg_temp.id('laps'), pg_temp.at(31.67, 74.3, 100, 100)),
   'laps claim the middle and nothing 10 m outside'
 );
+
+-- Privacy zones: a square whose centre is in a zone is never claimed, also where a quarter of it is outside ---------
+insert into public.privacy_zones (owner_id, label, lat, lng, radius_m)
+select '11111111-1111-4111-8111-111111111111', 'in', extensions.st_y(p), extensions.st_x(p), 100
+  from pg_temp.at(31.68, 74.3, 150, 150) p;
+-- A 300 m square round the zone.
+select pg_temp.track('zoned', 31.68, 74.3, 90, 1);
+select pg_temp.square('zoned', 214);
+insert into acts select 'zoned', pg_temp.store('zoned');
+select ok(
+  (select captured from private.capture_activity(pg_temp.id('zoned'))) > 500, 'a loop around a privacy zone is captured'
+);
+create temporary table zoned as
+  with z as (
+    select private.zone_area('11111111-1111-4111-8111-111111111111') as area
+  )
+  select lc.cx, lc.cy,
+         extensions.st_intersects(z.area, extensions.st_centroid(private.cell_geom(lc.cx, lc.cy))) as in_zone
+    from z, private.loop_cells(private.trail_loops(pg_temp.id('zoned')), null) lc;
+select cmp_ok(
+  (select count(*)::integer from zoned where in_zone), '>', 0,
+  'some squares have their centre in the zone and a quarter of them in the rest of the loop'
+);
+select is(
+  (select count(*)::integer from private.activity_captures ac join zoned z using (cx, cy)
+    where ac.activity_id = pg_temp.id('zoned') and z.in_zone),
+  0, 'none of them is claimed'
+);
+
+-- A planned route projects the same squares -----------------------------------------------------------------------
+create function pg_temp.planned()
+returns jsonb
+language sql
+as $$
+  select jsonb_agg(jsonb_build_array(extensions.st_x(p), extensions.st_y(p)) order by n)
+    from (values (1, 0, 0), (2, 93, 11), (3, 85, 104), (4, -8, 97), (5, 0, 0)) v (n, e, nth)
+    cross join lateral pg_temp.at(31.69, 74.3, e, nth) p;
+$$;
+create temporary table planned as
+  select count(*) * 100.0 as m2
+    from private.loop_cells(private.line_loops(private.route_line(pg_temp.planned()), 20, 0), null);
+grant select on planned to authenticated;
+create temporary table path as select pg_temp.planned() as path;
+grant select on path to authenticated;
+set local role authenticated;
+set local request.jwt.claims to '{"sub": "11111111-1111-4111-8111-111111111111", "role": "authenticated"}';
+select ok(
+  (select p.loop_area_m2 = planned.m2 and p.covered_m2 = planned.m2 and p.loop_closed
+     from planned, path, public.project_route_capture(path.path, 'walk'::public.activity_type) p),
+  'a planned loop projects the squares a quarter inside it, the same for "enclosed" and "covered"'
+);
+reset role;
 
 -- capture_area on its own: no loops = the corridor; loops alone = the loops ---------------------------------------
 select ok(

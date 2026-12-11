@@ -90,10 +90,25 @@ describe('land fence in the claim estimate', () => {
     expect(areaM2).toBeLessThan(2_500);
   });
 
-  it('a walk ending 25 m from my land is linked to it and closes', () => {
-    const { loops } = run(southFromNorthWest(side - 25), u);
+  it('a walk ending 25 m from my land is linked to it, announced only once it pauses there', () => {
+    const estimate = createClaimEstimator('walk');
+    estimate.setLand(u);
+    expect(estimate.add(southFromNorthWest(side - 25))).toHaveLength(0);
+    expect(estimate.areaM2()).toBeGreaterThan(35_000);
+    expect(estimate.flush(false)).toHaveLength(0);
+    const loops = estimate.flush(true);
     expect(loops).toHaveLength(1);
     expect(loops[0]?.areaM2).toBeGreaterThan(30_000);
+  });
+
+  it('announces my U closed when the walk is within 5 m of my land, not at the 30 m link', () => {
+    const estimate = createClaimEstimator('walk');
+    estimate.setLand(u);
+    const points = southFromNorthWest(side);
+    const at = points.flatMap((p, i) => (estimate.add([p]).length > 0 ? [i] : []));
+    expect(at).toHaveLength(1);
+    // My land reaches up to ~10 m north of the corner (its strip), so within 5 m of it is at most ~15 m from the end.
+    expect(side - (at[0] ?? 0) * 1.4).toBeLessThanOrEqual(16);
   });
 
   it('fed fix by fix (as the phone records), closing my U still encloses it', () => {
@@ -111,10 +126,10 @@ describe('land fence in the claim estimate', () => {
     const estimate = createClaimEstimator('walk');
     estimate.setLand(u);
     const loops = southFromNorthWest(side - 25).flatMap((p) => estimate.add([p]));
-    const flushed = estimate.flush();
+    const flushed = estimate.flush(true);
     expect([...loops, ...flushed]).toHaveLength(1);
     expect(estimate.areaM2()).toBeGreaterThan(35_000);
-    expect(estimate.flush()).toHaveLength(0);
+    expect(estimate.flush(true)).toHaveLength(0);
   });
 
   it('a hole my land already had is not new', () => {

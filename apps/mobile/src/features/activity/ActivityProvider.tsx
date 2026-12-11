@@ -30,6 +30,7 @@ import type { LocalActivity } from './types';
 import { kickUploads, startUploadQueue } from './uploadQueue';
 import { useLiveActivity } from './useLiveActivity';
 import { useLiveSteps } from './useLiveSteps';
+import { useRecentLoop } from './useRecentLoop';
 import { useLiveTrail } from './useLiveTrail';
 
 /** Recorder state for the tabs: recovers an unfinished activity at launch and runs the live screen's data. */
@@ -145,6 +146,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     );
     setClosedLoop((prev) => ({ id: (prev?.id ?? 0) + 1, areaM2 }));
   });
+  const recentLoop = useRecentLoop(closedLoop);
   useEffect(
     () =>
       onLoopClosed((loop) => {
@@ -208,7 +210,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     elapsedMs,
     steps,
     claim: trail.claim,
-    closedLoop,
+    closedLoop: recentLoop,
     stationary:
       phase === 'active' &&
       !noFixes &&

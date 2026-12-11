@@ -108,8 +108,8 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   the server confirms. Postgres validation errors (`22023`, `22P02`, …) are permanent; everything else retries.
   Log error codes only, never payloads.
 - **The grid is 10 m squares in EPSG:6933** (`private.grid_srid()` / `grid_cell_size_m()`), keyed by integer
-  `(cx, cy)`; a cell is covered when its centre is inside the area. Turn any area into cells with
-  `private.area_cells`, and change ownership only through `private.capture_activity` (one cell set per activity, its area
+  `(cx, cy)`; a cell is covered when its centre is inside the area, by a loop when at least 25 % of it is. Turn any area into cells with
+  `private.area_cells`, loops with `private.loop_cells` (a centre in a zone never counts), and change ownership only through `private.capture_activity` (one cell set per activity, its area
   from `private.capture_area`: loops without an outer strip + the corridor (5.5 m half-width) of trail farther than
   half the loop closing distance from any loop, tail ends linked to the loop; + what the trail encloses with the
   player's own land, `private.land_enclosure`; zones cut after), which applies one function per contest rule: `claim_unclaimed_cells`, `keep_own_cells`, `contest_cells`.
@@ -207,4 +207,4 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 
 ---
 
-**Last Updated**: 2026-12-10
+**Last Updated**: 2026-12-11
