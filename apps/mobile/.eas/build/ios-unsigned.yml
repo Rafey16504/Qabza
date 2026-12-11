@@ -38,7 +38,9 @@ build:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' | tail -n 200
     - run:
         name: Package the .ipa
+        id: package
         working_directory: ./ios
+        outputs: [ipa_path]
         command: |
           rm -rf Payload && mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Qabza.app Payload/
@@ -46,8 +48,10 @@ build:
           echo "Extensions:"; ls Payload/Qabza.app/PlugIns 2>/dev/null || echo "(none)"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleShortVersionString' Payload/Qabza.app/Info.plist
           zip -qry Qabza-Release-unsigned.ipa Payload
+          # upload_artifact resolves relative paths from the repo root, not apps/mobile: hand it an absolute one.
+          set-output ipa_path "$PWD/Qabza-Release-unsigned.ipa"
     - eas/upload_artifact:
         name: Upload the .ipa
         inputs:
           type: application-archive
-          path: ios/Qabza-Release-unsigned.ipa
+          path: ${ steps.package.ipa_path }
