@@ -84,7 +84,8 @@ Qabza/
 │           │   │            #   useUpdateGate (open/foreground check, qabza.minAppVersion, waits for a recording),
 │           │   │            #   UpdateGate (root: replaces the app) + UpdateRequiredScreen
 │           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
-│           │                #   Android foreground service) + engine/recordingNotice.ts (the only qabza-recording-notice binding);
+│           │                #   Android foreground service) + engine/recordingNotice.ts (the only qabza-recording-notice binding) + engine/fixTiming.ts
+│           │                #   (once a minute logs `[qabza-fixes]`: batch sizes and gaps, no positions, + test);
 │           │                #   startSteps.ts (start-flow order, + test), NotificationRationale (Android, once); recorder.ts (engine singleton, lifecycle, launch recovery);
 │           │                #   activityDb.ts + activityStore.ts (expo-sqlite: activities, points); recorderConfig.ts (tuning);
 │           │                #   stats / gapDetector / format (+ tests); ActivityProvider + activityContext (useActivity),
@@ -177,8 +178,9 @@ Qabza/
 │           │                #   useInbox (server items + phone's waiting uploads + skipped watch workouts, optimistic dismiss), InboxSegment, InboxCard
 │           │                #   (type + when, Tag, ✕, reason, distance + time), InboxRow, SkippedImportRow,
 │           │                #   WaitingUploadRow (Upload now / Remove from phone)
-│           │   └── map/     #   QabzaMap.tsx (the ONLY @rnmapbox/maps import; ESLint enforces it; trail, territory,
-│           │                #   zones, planned routes + waypoints layers, onPress), geoJson.ts (MultiLineString → LatLng[][]),
+│           │   └── map/     #   QabzaMap.tsx (with LiveTrailLayers.tsx the ONLY @rnmapbox/maps imports; ESLint enforces it;
+│           │                #   territory, zones, planned routes, onPress), LiveTrailLayers.tsx (trail, waypoints slot, recording dot gliding
+│           │                #   from fix to fix) + trailGlide.ts (the glide, + test), mapShapes.ts (LatLng → GeoJSON), geoJson.ts (MultiLineString → LatLng[][]),
 │           │                #   qabzaMapStyle.ts (qabzaNightStyle + qabzaDayStyle: Mapbox style spec over Streets v8),
 │           │                #   types.ts (LatLng, Basemap, MapBounds, MapViewport, MapTerritory + skin, MapPlannedRoute), mapConfig.ts,
 │           │                #   skins.ts (skin ids, pattern image names) + skinImages.ts (tiles; skin fill-pattern layer under outlines),

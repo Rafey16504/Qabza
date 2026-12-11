@@ -61,12 +61,13 @@ export default defineConfig(
     ],
   },
   {
-    // The map SDK stays behind the provider-neutral wrapper, so a switch to MapLibre touches one file; Health Connect
+    // The map SDK stays behind the provider-neutral wrapper (QabzaMap + its LiveTrailLayers), so a switch to MapLibre stays in features/map; Health Connect
     // stays behind healthConnect.ts and HealthKit behind healthKit.ts (each a WorkoutSource); Sentry and the sign-in SDKs stay
     // behind one file each (telemetry.ts scrubs coordinates).
     files: ['apps/mobile/src/**/*.{ts,tsx}'],
     ignores: [
       'apps/mobile/src/features/map/QabzaMap.tsx',
+      'apps/mobile/src/features/map/LiveTrailLayers.tsx',
       'apps/mobile/src/features/sync/healthConnect.ts',
       'apps/mobile/src/features/sync/healthKit.ts',
       'apps/mobile/src/lib/telemetry.ts',

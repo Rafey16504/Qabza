@@ -78,7 +78,8 @@ Repeated mechanical tasks live here as scripts (CLAUDE.md rule 5). Run with `pyt
 Add a line per script.
 ```bash
 python scripts/emu_ui.py list|tap|type|screenshot|wait   # drive the emulator by accessibility label (flow checks;
-                                                     #   exits 2 while an animation keeps the screen busy: use screenshot)
+                                                     #   exits 2 while an animation keeps the screen busy: use screenshot;
+                                                     #   recording, the gliding dot keeps it busy: tap by coordinates, `adb shell input tap X Y`)
 python scripts/emu_ui.py sign-in EMAIL               # LOCAL only: welcome → code from Mailpit → signed in
 python scripts/gpx_fixtures.py                      # regenerate fixtures/gpx/*.gpx (synthetic Lahore routes, 1 fix/s)
 python scripts/device_check_gpx.py [--out DIR]       # extra device-check routes into example/device-check (gitignored)
@@ -198,6 +199,8 @@ scrcpy --stay-awake --no-audio   # mirror + control the phone in a PC window (wi
 python scripts/emu_ui.py list    # emu_ui.py works on the phone too (taps system permission dialogs as well)
 npm run android                  # dev build on the phone (Metro over USB via adb reverse); or install a preview APK:
 adb install -r <preview>.apk     # preview build talks to the cloud: recordings upload over mobile data, no cable needed
+adb logcat -s ReactNativeJS | grep qabza-fixes   # while recording, once a minute: fix batch sizes + gaps (ms, no positions);
+                                 #   iPhone: `idevicesyslog | grep qabza-fixes` in WSL (USBMUXD_SOCKET_ADDRESS as in /ios-install)
 ```
 A dev build against the local stack needs `adb reverse tcp:54321 tcp:54321` and `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`
 (not `10.0.2.2`, which is emulator-only). `adb emu geo fix` is emulator-only; on the phone use the method below

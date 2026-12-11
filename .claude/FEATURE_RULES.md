@@ -70,8 +70,13 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   screen off (Android foreground service, iOS location indicator); "Always" keeps it going when the OS would stop it.
 - **Position while recording**: the recorder passes the trail's last fix (`trailTip`) to `QabzaMap` as `position`; dot
   (drawn by us, top layer) and follow camera use it, never Mapbox's puck, whose own feed eases behind the trail. The puck
-  is for every other state (idle, paused). Trail, zones, plans, waypoints and dot sources stay mounted even when empty:
-  the SDK stacks layers in mount order.
+  is for every other state (idle, paused). The dot glides (`LiveTrailLayers` + `trailGlide.ts`) along the newly read
+  fixes over `mapConfig.followFixAnimationMs` (the follow camera's `linearTo` time and the screen's read interval), and
+  the trail's last stretch grows with it (its own small source, so the whole trail is re-sent only as the dot passes a
+  fix); a new line, the first fix, more than `glideMaxFixes` at once (back from the background) or reduced
+  motion puts it straight on the newest fix. Recorded and uploaded fixes are
+  untouched. Trail, tail, zones, plans, waypoints and dot sources stay mounted even when empty: the SDK stacks layers
+  in mount order.
 - **Recorder at large text**: from font scale 1.3 (`lib/useLargeText`) side-by-side buttons stack; the stats row stays one
   row with its text capped (`LiveStats`: labels 1.1, values 1.15), or words and times break mid-word at 360 pt. The map's
   Routes and Start stack too. When the panel leaves the map too short, the map buttons move beside the compass.
@@ -212,4 +217,4 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
 
 ---
 
-**Last Updated**: 2026-12-11
+**Last Updated**: 2026-12-12

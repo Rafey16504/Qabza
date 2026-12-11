@@ -165,7 +165,7 @@ rolled-back transaction before calling it a bug.
 public env names added to `src/lib/env.ts` by literal name · generated files (`expo-env.d.ts`, `.expo/`, `android/`,
 `ios/`) ignored by git, ESLint *and* Prettier: run `format:check` after `expo start` has run once. Lint also with
 `expo-env.d.ts` moved aside (CI never has it; `src/expo-types.d.ts` stands in) since a lint pass can differ.
-Maps: only `features/map/QabzaMap.tsx` imports the map SDK (ESLint `no-restricted-imports`); wrapper props stay plain
+Maps: only `features/map/QabzaMap.tsx` and its `LiveTrailLayers.tsx` import the map SDK (ESLint `no-restricted-imports`); wrapper props stay plain
 (`LatLng`, no SDK types) · map commands wait for the map to load · viewport from `onCameraChanged` + settle timer
 (`onMapIdle` never fires while the puck pulses) · an effect cleanup must not abort a fetch for an equivalent view · new config plugin → check its output in `npx expo config --type introspect --json` (`_internal.modResults.android`:
 colors + colorsNight, styles, manifest), then an emulator test after `expo prebuild -p android --clean` (a stale
@@ -217,6 +217,8 @@ own bundle id, so nothing loops · Windows can't prebuild iOS: the `ios-unsigned
 A `PressableScale` in a row shrinks through `layoutStyle` (flex in `style` never reaches the row): screenshot docks and
 button rows in their longest state (recording, large text) · a `ShapeSource` with `onPress` swallows map taps, so it
 listens only when its screen passes a handler.
+Per-frame map animation (the gliding dot) updates only a tiny source, never a whole trail every frame, jumps through
+big catch-up batches, idles when paused, and has a reduced-motion path (jump).
 Background runners started per session (upload queue, watch sync) stop writing after sign out (a generation check),
 so nothing lands in the next player's local data · a native health library stays behind its one wrapper file (ESLint).
 Cloud + third parties (step 27): a new SDK that sends data sits behind one file (ESLint) and is listed in game-design
@@ -270,6 +272,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-12: Per-frame map animation: tiny sources only, jump through catch-ups, idle when paused (Phase B fix B7).
 - 2026-12-12: iPhone builds on EAS: entitlement stripping lives in two build files (step 57).
 - 2026-12-12: Settings beside the push types stay out of anyOn/turnedOn and keep old RPCs working (quiet hours opt-in).
 - 2026-12-11: Launch and push-tap bugs need a release APK and all three app states (Phase B leftovers).
