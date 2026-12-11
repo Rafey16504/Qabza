@@ -95,6 +95,9 @@ const nightMap = {
   zone: '#C9C3DE',
   /** A planned route (drawn or followed): marigold, dashed, so it reads as a guide and never as anyone's land. */
   plan: brand.marigold,
+  /** The player's position while recording, on top of the trail: the blue every map uses, in a white ring. */
+  position: '#4A90E2',
+  positionRing: '#FFFFFF',
 } as const;
 
 export type MapColors = { readonly [K in keyof typeof nightMap]: string };
@@ -115,6 +118,8 @@ const dayMap: MapColors = {
   trailCasing: '#FFFFFF',
   zone: '#57516E',
   plan: '#A35400',
+  position: '#1D6FD1',
+  positionRing: '#FFFFFF',
 };
 
 /** Basemap colours per scheme (features/map/qabzaMapStyle.ts). Territory outlines clear 3:1 on every fill. */

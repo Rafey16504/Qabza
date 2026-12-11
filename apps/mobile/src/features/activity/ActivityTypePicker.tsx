@@ -7,6 +7,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Icon } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { useStrings } from '@/i18n';
+import { useScaledBasis } from '@/lib/useScaledBasis';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 export const activityTypeIcons: Record<ActivityType, SymbolViewProps['name']> = {
@@ -16,6 +17,8 @@ export const activityTypeIcons: Record<ActivityType, SymbolViewProps['name']> = 
   hybrid: { ios: 'figure.mixed.cardio', android: 'sprint' },
   cycle: { ios: 'bicycle', android: 'directions_bike' },
 };
+
+const optionBasisPt = 68;
 
 interface ActivityTypePickerProps {
   value: ActivityType;
@@ -28,6 +31,8 @@ export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps)
   const styles = useStyles();
   const t = useStrings();
   const labels = t.activityTypes.label;
+  // Four in a row; with large text two by two, so "Hybrid" is never cut off.
+  const basis = useScaledBasis(optionBasisPt);
   return (
     <View
       accessibilityRole="radiogroup"
@@ -47,7 +52,7 @@ export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps)
               if (!selected) void Haptics.selectionAsync();
               onChange(type);
             }}
-            layoutStyle={styles.flex}
+            layoutStyle={[styles.flex, basis]}
             style={[styles.option, selected && styles.selected]}
           >
             <Icon name={activityTypeIcons[type]} size={28} tintColor={tint} />
@@ -63,8 +68,8 @@ export function ActivityTypePicker({ value, onChange }: ActivityTypePickerProps)
 
 const useStyles = makeStyles(({ colors }) =>
   StyleSheet.create({
-    row: { flexDirection: 'row', gap: spacing.sm },
-    flex: { flex: 1 },
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    flex: { flexGrow: 1 },
     option: {
       minHeight: touch.moving,
       borderRadius: radius.lg,

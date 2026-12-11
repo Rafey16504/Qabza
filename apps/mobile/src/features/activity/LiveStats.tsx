@@ -95,8 +95,9 @@ const heroMaxScale = 1.4;
 const useStyles = makeStyles(() =>
   StyleSheet.create({
     container: { gap: spacing.sm },
-    row: { flexDirection: 'row', gap: spacing.md },
-    stat: { flex: 1, alignItems: 'center' },
+    row: { flexDirection: 'row', gap: spacing.sm },
+    // Sized by content (not equal thirds), so "13:36 /km" gets the room a short time leaves.
+    stat: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', alignItems: 'center' },
     steps: { textAlign: 'center', fontVariant: ['tabular-nums'] },
     valueRow: {
       flexDirection: 'row',

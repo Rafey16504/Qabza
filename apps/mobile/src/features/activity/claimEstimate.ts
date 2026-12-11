@@ -35,6 +35,8 @@ export interface ClaimEstimator {
    * time, so a loop closed just before the fixes stop, as at a pause, would wait for a fix that never comes). */
   flush: () => ClosedLoop[];
   areaM2: () => number;
+  /** Metres still to cover before anything counts (the estimate is 0 until then), or null once it does. */
+  startsInM: () => number | null;
   /** The player's privacy zones: cells inside them aren't counted. */
   setZones: (zones: readonly EstimateZone[]) => void;
   /** The player's own cells around them: the trail closes loops against them too (step 44). */
@@ -361,6 +363,10 @@ export function createClaimEstimator(type: ActivityType): ClaimEstimator {
         cachedAreaM2 = count * cell * cell;
       }
       return cachedAreaM2;
+    },
+    startsInM: () => {
+      const leftM = recorderConfig.minClaimDistanceM - movedM;
+      return leftM > 0 ? Math.ceil(leftM) : null;
     },
     setZones: (next) => {
       zones = next.map((z) => {

@@ -31,6 +31,7 @@ them, they show real streets).
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
 | E1 | 32, 33, 34, 35 | INTVL study; colours; globe; free-hand routes | some |
 | Any time | 26b-2, 26b-3, 26b-4 (rest) | Field test, owner-only checks, phone fixes | |
+| After launch | 58 | Exact territory shapes instead of 10 m squares, as a big update (owner, 2026-12-11) | yes |
 | Deferred | 30, 31, 55 | Pro tier, store release, iPhone APNs push (when the owner says the Apple account is paid) | |
 
 **Phase by phase (owner, 2026-12-10)**: finish every step of a phase (and its device check) before starting the next
@@ -476,7 +477,7 @@ Rules:
   60 s limit "9.5 (on foot)" when motion permission is on, 8.5 without.
 - Step 49 (app 1.6.0, new builds: iPhone via `ios-unsigned` + xtool, Android `prebuild --clean`): iPhone Lock Screen and
   Dynamic Island (expanded) show Avg pace (Avg speed on Ride) after ~50 m, not before; pause → "Paused" in the pace
-  slot, resume → pace again; it updates about every 10 s, numbers fit at large text with a long time (1:00:00+) and
+  slot, resume → pace again; it updates about every 5 s (Android 3 s), numbers fit at large text with a long time (1:00:00+) and
   4-digit distance. S22: while recording the notification reads "Recording run" + "Claim estimate … · … km · m:ss /km"
   with a counting clock; after a pause/resume the stats come back (no "Qabza is recording" left); swipe the notice
   away (Android 14) → it stays away; Ride shows km/h; nothing in it names a place.
@@ -509,6 +510,28 @@ Rules:
 - Builds: iPhone `ios-unsigned` run 48636328550 succeeded (first compile of the Swift voice module), .ipa in
   `.ios-build/`; Android 1.8.0 EAS preview build 9714c72f-0726-4e08-b61d-ba58260b9c5d. GitHub Actions minutes are used
   up: PR CI needs the repo public for the run (owner flips it, private again after).
+- **Passed on the S22 with 1.8.0 (2026-12-11)**: steps keep counting in the background and on the lock screen (500 on
+  the first walk); Walk / Run / Hybrid / Ride shown; others' territory (turquoise, dashed) on the recorder; Pause removes
+  the notification, resume brings the stats back; Sign out while recording asks "You're recording", Cancel keeps
+  recording ("Sign out and discard" not tested); Step 53: token registered, "Capture ready" push arrives (first 1 min
+  50 s, then under 5 s with the phone locked) and a tap from a killed app opens the activity (not tested: taken / badge /
+  level pushes, quiet hours, sign out, uninstall). First walk: loop captured, 6,600 m² taken (estimate 6,200).
+- **Failed on 1.8.0**: the notification's distance, estimate and pace froze while the app was in the background (only
+  steps caught up). The walk's stored trail has 337 fixes with no gap over 1.2 s, so recording itself never stopped.
+- **Part A fixes (1.9.0, branch `fix/phase-b-recorder`)**: dot and camera on the recorded fix; follow zoom 17.25;
+  "28 m to go · Claiming starts after 50 m" instead of 0; notification and Live Activity fed by the location task, every
+  ~3 s (iPhone 5 s); the notice found even when Android posts it late; Location switched off (cause: expo-location
+  never asks for fixes when a task starts with it off; off → on mid-recording recovers by itself, checked on the S22)
+  asked for at Start and Resume, with a banner while recording; route card and activity types at the largest text; "/km"
+  beside the pace. Also found: the first tap on Save after "Hold to finish" was ignored; finish now comes as the
+  finger lifts.
+- **Part B decided (owner, 2026-12-11)**: (1) 20 m closing distance stays for capture, "Loop closed" only within 5 m of
+  the line, on crossing it, or at pause / finish; (2) a loop takes every square at least 25% inside it (was: its centre);
+  squares stay for now, exact shapes come after launch (step 58); (3) "Enclosed by loops" counted in whole squares like the total; (4) a stub within
+  10 m of a loop still earns no strip; (5) Discard on the save screen with a confirmation; deleting a saved activity
+  is a later step of its own.
+- **Too short (owner, 2026-12-11)**: finishing under 50 m skips the save screen, says "Too short to save" and drops the
+  recording.
 
 ### Step 57: iPhone builds on EAS, not GitHub Actions (owner, 2026-12-11; after the Phase B device check)
 GitHub's macOS minutes ran out (each `ios-unsigned` run cost ~250–370 of 3,000). Build the same unsigned .ipa on EAS
@@ -517,6 +540,14 @@ build (`.eas/build/ios-unsigned.yml`: install, prebuild, `xcodebuild` with code 
 upload it as the artifact), env from the EAS preview environment. xtool signs and installs as before. One test build;
 `/ios-install` and `.claude/QUICK_START.md` name the EAS command first, the GitHub workflow stays as the fallback (repo
 public for the run). No app code change.
+
+### Step 58: Exact territory shapes instead of squares (owner, 2026-12-11: after launch, as a big update)
+Ownership is kept on 10 m squares, so borders run in steps beside the line walked. Replace it with the real outlines: each
+capture stores its area (clipped to the 1 km tiles), a newer claim is cut out of older ones (`ST_Difference`), and the
+map draws those. Decide first (design pass with numbers, before any code): how claims stay independent of processing
+order (late uploads), slivers between neighbours (snap + minimum width), cost on a busy street with thousands of
+claims, areas for every board / badge that counts squares today, privacy zones and land fences, the phone's estimate,
+and turning existing squares into shapes. Alternative to weigh: 5 m squares (4× the rows, borders within ~2.5 m).
 
 ## Phase C: Offline and failure screens
 

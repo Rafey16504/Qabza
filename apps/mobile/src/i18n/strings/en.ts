@@ -243,6 +243,13 @@ export const en = {
     holdHint: 'Press and hold to finish, then save or resume.',
     claimEstimate: 'Claim estimate',
     estimateNote: 'An estimate. The server decides what you claim.',
+    /** Under the minimum distance (recorderConfig.minClaimDistanceM) nothing counts yet: say so instead of 0 m². */
+    claimStartsAfter: (minM: string) => `Claiming starts after ${minM} m`,
+    claimStartsInUnit: 'm to go',
+    claimStartsInShort: (leftM: string) => `${leftM} m to go`,
+    claimStartsSpoken: (minM: string, leftM: string) =>
+      `Claiming starts after ${minM} metres. ${leftM} metres to go.`,
+    claimTooShort: (minM: string) => `Too short to claim: claiming starts after ${minM} m.`,
     estimateSpoken: (area: string) => `Claim estimate ${area}. The server decides what you claim.`,
     startMoving: 'Start moving',
     options: 'Options',
@@ -265,6 +272,10 @@ export const en = {
       'Only your step total and a short "on foot / cycling / vehicle" note per stretch go with your activity. The readings stay on your phone.',
       'You can say no: recording works the same, and the speed checks still apply.',
     ],
+    /** Finished under the minimum distance: dropped, not saved. */
+    tooShortTitle: 'Too short to save',
+    tooShortBody: (minM: string) =>
+      `You covered less than ${minM} m, so this activity wasn't saved.`,
     recoverTitle: 'Unfinished activity',
     recoverBody: (noun: string) =>
       `Your ${noun} was still open when Qabza closed. Resume recording or finish it now?`,
@@ -273,6 +284,7 @@ export const en = {
       pause: "Couldn't pause. Try again.",
       resume: "Couldn't resume recording. Check that location is turned on, then try again.",
       finish: "Couldn't finish the activity. Try again.",
+      discard: "Couldn't discard the recording. Try again.",
       recover: "Couldn't check for an unfinished activity. Restart Qabza to try again.",
     },
     stats: {
@@ -298,6 +310,14 @@ export const en = {
     /** Step 46: the quiet line on the pre-start panel when access is short (each question is asked only once). */
     locationOffNotice: "Location is off, so Qabza can't record.",
     allowLocation: 'Allow location',
+    /** The phone's own Location switch is off (the app may well be allowed to use it). */
+    servicesOffNotice: "Your phone's Location is turned off, so Qabza can't record.",
+    servicesOffTitle: 'Location is off',
+    servicesOffBody:
+      "Your phone's Location is turned off. This stretch won't count until it's back on.",
+    servicesOffAnnounce:
+      "Your phone's Location is turned off. Recording continues when it's back on.",
+    turnOnLocation: 'Turn on Location',
     screenOffNotice: 'Your phone may stop recording when the screen is off.',
     notificationTitle: 'Qabza is recording',
     notificationBody: 'Your route is being recorded. Tap to pause or finish.',
@@ -385,6 +405,10 @@ export const en = {
     note: 'Note (optional)',
     noteHint: 'Only you can see it.',
     save: 'Save',
+    discard: 'Discard',
+    discardTitle: (noun: string) => `Discard this ${noun}?`,
+    discardBody: "It won't be saved and claims nothing. You can't bring it back.",
+    discardKeep: 'Keep it',
     autoName: {
       morning: {
         walk: 'Morning walk',

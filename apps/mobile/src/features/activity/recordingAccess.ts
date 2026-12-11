@@ -9,12 +9,15 @@ import type { BackgroundAccess } from './engine/RecorderEngine';
 export interface RecordingAccess {
   location: LocationAccess;
   locationAsked: boolean;
+  /** The phone's own Location switch. */
+  servicesOn: boolean;
   background: BackgroundAccess | 'checking';
   backgroundAsked: boolean;
 }
 
 /** The quiet line on the pre-start panel when recording access is short, replacing a full-screen rationale. */
-export type PrestartNotice = 'locationAsk' | 'locationBlocked' | 'backgroundOff' | null;
+export type PrestartNotice =
+  'locationAsk' | 'locationBlocked' | 'servicesOff' | 'backgroundOff' | null;
 
 /**
  * Whether Start shows the full-screen background rationale: only once, and only while the system can still ask.
@@ -28,7 +31,7 @@ export function needsBackgroundAsk(
 }
 
 /**
- * The pre-start line: location first (nothing records without it), then screen-off recording. Nothing before a
+ * The pre-start line: location first (nothing records without the permission and the phone's Location switch), then screen-off recording. Nothing before a
  * question was asked (Start asks it), and nothing while a permission is still being read.
  */
 export function prestartNotice(access: RecordingAccess): PrestartNotice {
@@ -37,6 +40,7 @@ export function prestartNotice(access: RecordingAccess): PrestartNotice {
     if (!access.locationAsked) return null;
     return access.location === 'blocked' ? 'locationBlocked' : 'locationAsk';
   }
+  if (!access.servicesOn) return 'servicesOff';
   if (access.background === 'checking' || access.background === 'granted') return null;
   return access.backgroundAsked || access.background === 'denied' ? 'backgroundOff' : null;
 }

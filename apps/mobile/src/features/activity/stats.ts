@@ -36,22 +36,34 @@ function isUsable(point: StatPoint): boolean {
  * pause (segment change) and nothing for an impossible jump (the anchor moves on so later steps still count).
  */
 export function trailDistanceM(points: readonly StatPoint[], type: ActivityType): number {
+  return createDistanceMeter(type).add(points);
+}
+
+/** trailDistanceM fed a few fixes at a time (the background task can't re-read the whole trail for every fix). */
+export function createDistanceMeter(type: ActivityType): {
+  /** Feeds fixes in recorded order (only new ones each time); returns the distance so far. */
+  add: (points: readonly StatPoint[]) => number;
+} {
   const maxSpeedMps = recorderConfig.maxPlausibleSpeedMps[type];
   let total = 0;
   let anchor: StatPoint | null = null;
-  for (const point of points) {
-    if (!isUsable(point)) continue;
-    if (anchor?.segment !== point.segment) {
-      anchor = point;
-      continue;
-    }
-    const stepM = haversineM(anchor, point);
-    if (stepM < recorderConfig.displayMinStepM) continue;
-    const dtS = (point.tsMs - anchor.tsMs) / 1000;
-    if (dtS > 0 && stepM / dtS <= maxSpeedMps) total += stepM;
-    anchor = point;
-  }
-  return total;
+  return {
+    add: (points) => {
+      for (const point of points) {
+        if (!isUsable(point)) continue;
+        if (anchor?.segment !== point.segment) {
+          anchor = point;
+          continue;
+        }
+        const stepM = haversineM(anchor, point);
+        if (stepM < recorderConfig.displayMinStepM) continue;
+        const dtS = (point.tsMs - anchor.tsMs) / 1000;
+        if (dtS > 0 && stepM / dtS <= maxSpeedMps) total += stepM;
+        anchor = point;
+      }
+      return total;
+    },
+  };
 }
 
 /** Recorded time, excluding pauses: time banked by earlier runs plus the running one. */

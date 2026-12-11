@@ -16,8 +16,9 @@ export const recorderConfig = {
   interruptedAfterMs: 60_000,
   /** How often the live screen reads new points from SQLite and ticks the clock. */
   liveRefreshIntervalMs: 1000,
-  /** iOS Live Activity: distance / estimate changes go out at most this often (the clock counts by itself). */
-  liveActivityMinUpdateMs: 10_000,
+  /** Recording notification (Android) and Live Activity (iOS): distance / estimate / pace changes go out at most this
+   * often (owner 2026-12-11: every 2-5 s; the clock counts by itself). iOS may hold back faster updates. */
+  liveActivityMinUpdateMs: process.env.EXPO_OS === 'ios' ? 5_000 : 3_000,
   /** Live distance ignores fixes less accurate than this (bad GPS earns less, never more). */
   displayAccuracyCutoffM: 30,
   /** Live distance only grows once the player has moved this far from the last counted fix (hides standing jitter). */

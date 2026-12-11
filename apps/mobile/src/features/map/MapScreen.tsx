@@ -24,6 +24,7 @@ import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 import { AreaChip } from './AreaChip';
 import { CaptureDock } from './CaptureDock';
 import { LocationRationale } from './LocationRationale';
+import { ensureLocationServices } from './locationServices';
 import { QabzaMap } from './QabzaMap';
 import { RecenterButton, recenterButtonSizePt } from './RecenterButton';
 import type { MapViewport } from './types';
@@ -166,8 +167,13 @@ export function MapScreen() {
           <RecenterButton
             active={located && following}
             onPress={() => {
-              if (located) setFollowing(true);
-              else setDeclined(false);
+              if (!located) {
+                setDeclined(false);
+                return;
+              }
+              void ensureLocationServices().then((on) => {
+                if (on) setFollowing(true);
+              });
             }}
           />
         </View>

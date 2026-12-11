@@ -1,6 +1,7 @@
 import type { ActivityType } from '@qabza/shared';
 import { randomUUID } from 'expo-crypto';
 
+import { ensureLocationServices } from '@/features/map/locationServices';
 import { feedRouteVoice, resetRouteVoice } from '@/features/routes/voice/routeVoice';
 
 import { getActivityDb } from './activityDb';
@@ -8,6 +9,7 @@ import {
   appendPoints,
   clearLocalActivities,
   createActivity,
+  deleteActivity,
   finishActivity,
   getActivity,
   deletePointsAfter,
@@ -20,8 +22,10 @@ import {
 import { createExpoLocationEngine } from './engine/expoLocationEngine';
 import { interruptedAt } from './gapDetector';
 import { feedLiveClaim, resetLiveClaim } from './liveClaim';
+import { feedLiveReadout } from './liveReadout';
 import { clearMotion, startMotion, stopMotion, takeMotionSpans } from './motionSensor';
 import { readSteps, stepOutcome } from './stepCount';
+import { isTooShort } from './tooShort';
 import type { LocalActivity } from './types';
 import { getUploadPoints } from './uploadStore';
 
@@ -35,9 +39,9 @@ let motionResumed = false;
 
 export const recorderEngine = createExpoLocationEngine(async (points) => {
   const stored = await appendPoints(await getActivityDb(), points, runtimeId);
-  // The estimate (and its loop alerts) and the voice directions follow the stored fixes, with the screen off too.
+  // The estimate (and its loop alerts), the notification's numbers and the voice directions follow the stored fixes, with the screen off too.
   if (stored > 0) {
-    void feedLiveClaim();
+    void feedLiveClaim().then(feedLiveReadout);
     void feedRouteVoice();
   }
   if (stored > 0 && !motionResumed) {
@@ -54,7 +58,13 @@ export const recorderEngine = createExpoLocationEngine(async (points) => {
 // Lifecycle: the database row changes first, then the engine, so a crash in between leaves a state that the
 // next launch can recover (an unfinished activity with the engine stopped is offered resume or finish).
 
+/** expo-location skips asking for fixes while the phone's Location is off and never asks again, so it must be on. */
+async function requireLocationServices(): Promise<void> {
+  if (!(await ensureLocationServices())) throw new Error('Location is turned off');
+}
+
 export async function startActivity(type: ActivityType): Promise<LocalActivity> {
+  await requireLocationServices();
   const db = await getActivityDb();
   const id = randomUUID();
   await createActivity(db, { id, type, nowMs: Date.now() });
@@ -76,6 +86,7 @@ export async function pauseRecording(activity: LocalActivity): Promise<LocalActi
 }
 
 export async function resumeRecording(activity: LocalActivity): Promise<LocalActivity> {
+  await requireLocationServices();
   const db = await getActivityDb();
   await resumeActivity(db, activity.id, Date.now());
   try {
@@ -86,6 +97,12 @@ export async function resumeRecording(activity: LocalActivity): Promise<LocalAct
   }
   void startMotion();
   return mustGet(activity.id);
+}
+
+/** Asks the phone for fixes afresh, for a recording whose old request went quiet. */
+export async function restartLocation(): Promise<void> {
+  const activity = await getUnfinishedActivity(await getActivityDb());
+  if (activity?.status === 'recording') await recorderEngine.start({ activityType: activity.type });
 }
 
 /**
@@ -114,6 +131,21 @@ export async function saveRecording(
   });
   await finishActivity(db, activity.id, endMs);
   return mustGet(activity.id);
+}
+
+/** Whether the recording has too little distance to be worth saving (tooShort.ts), from its stored fixes. */
+export async function recordingTooShort(activity: LocalActivity): Promise<boolean> {
+  return isTooShort(await getUploadPoints(await getActivityDb(), activity.id), activity.type);
+}
+
+/** Throws away a recording that was never saved: nothing of it stays on the phone, nothing was uploaded. */
+export async function discardRecording(activity: LocalActivity): Promise<void> {
+  await deleteActivity(await getActivityDb(), activity.id);
+  await recorderEngine.stop();
+  await stopMotion();
+  await clearMotion();
+  resetLiveClaim();
+  resetRouteVoice();
 }
 
 export type Recovery =

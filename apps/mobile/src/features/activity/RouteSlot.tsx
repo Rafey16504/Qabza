@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -10,6 +10,8 @@ import { followRoute, useFollowedRoute } from '@/features/routes/followedRoute';
 import { useStrings } from '@/i18n';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
+const stackFromFontScale = 1.3;
+
 /**
  * The route before Start: the one being followed (drawn under the live trail, its turns spoken) or a free route. Tapping
  * it opens the player's routes to pick or change one.
@@ -19,6 +21,8 @@ export function RouteSlot() {
   const { colors } = useTheme();
   const t = useStrings();
   const followed = useFollowedRoute();
+  // Large text: icon, words and action stack, or the words break mid-word in a sliver beside "Pick a route".
+  const stacked = useWindowDimensions().fontScale >= stackFromFontScale;
   const distance = followed ? formatTotalDistance(followed.distanceM, t.units) : null;
 
   return (
@@ -34,14 +38,14 @@ export function RouteSlot() {
         onPress={() => {
           router.push('/routes');
         }}
-        style={styles.row}
+        style={[styles.row, stacked && styles.stacked]}
       >
         <Icon
           name={{ ios: 'point.topleft.down.to.point.bottomright.curvepath', android: 'route' }}
           size={24}
           tintColor={followed ? colors.text : colors.textMuted}
         />
-        <View style={styles.text}>
+        <View style={!stacked && styles.text}>
           <AppText variant="overline">{t.record.routeTitle}</AppText>
           <AppText variant="bodyStrong">{followed ? followed.name : t.record.routeNone}</AppText>
           <AppText variant="label">{distance ?? t.record.routeNoneBody}</AppText>
@@ -75,6 +79,7 @@ const useStyles = makeStyles(({ colors }) =>
       backgroundColor: colors.surfaceRaised,
     },
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: touch.regular },
+    stacked: { flexDirection: 'column', alignItems: 'flex-start', gap: spacing.sm },
     text: { flex: 1, gap: spacing.xxs },
     start: { flexDirection: 'row' },
   }),

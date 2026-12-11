@@ -10,6 +10,8 @@ export const territoryConfig = {
    * of the requests (each one wakes the radio).
    */
   recordPrefetchShare: 0.5,
+  /** Close in, a share of the view is only a few metres: every fetch reaches at least this far past the view. */
+  prefetchMinPadM: 400,
   /** Below this zoom the grown view could pass the server's 25 km limit, so it isn't grown. */
   prefetchMinZoom: 14,
 } as const;

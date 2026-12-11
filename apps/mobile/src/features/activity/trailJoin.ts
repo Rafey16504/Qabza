@@ -54,3 +54,16 @@ export function trailLines(points: readonly StatPoint[]): LatLng[][] {
   }
   return lines;
 }
+
+/**
+ * Where the live trail ends, for the map's dot and follow camera; null unless recording with a fix since the last
+ * start or resume (a paused player may walk off: then the map shows the phone's own location).
+ */
+export function trailTip(
+  points: readonly StatPoint[],
+  activity: { status: string; segment: number } | null,
+): LatLng | null {
+  const last = points.at(-1);
+  if (activity?.status !== 'recording' || last?.segment !== activity.segment) return null;
+  return { latitude: last.lat, longitude: last.lng };
+}

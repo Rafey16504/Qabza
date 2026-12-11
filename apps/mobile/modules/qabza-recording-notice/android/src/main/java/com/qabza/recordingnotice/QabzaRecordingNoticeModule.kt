@@ -35,7 +35,8 @@ class QabzaRecordingNoticeModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("QabzaRecordingNotice")
 
-    // expo-location starts its service asynchronously, so its notification may not exist yet: look for a while.
+    // expo-location starts its service asynchronously and Android may hold its notification back ~10 s: look for a
+    // while. After that each `update` looks again.
     // Everything runs on the main looper, in call order, so a hide always lands after an earlier show.
     Function("show") { notice: Map<String, String> ->
       val ctx = context.applicationContext
@@ -57,14 +58,15 @@ class QabzaRecordingNoticeModule : Module() {
       }
     }
 
-    // New stats for the notice shown: a show still looking for the service's notification picks them up; with nothing
-    // shown (hidden, or the permission is off) nothing is posted.
+    // New stats: a show still looking for the service's notification picks them up, otherwise the one in the shade is
+    // re-worded. restyle only ever touches a notification that is there, so with the permission off, or once the player
+    // swiped it away, nothing is posted.
     Function("update") { notice: Map<String, String> ->
       val ctx = context.applicationContext
       handler.post {
         if (latest == null) return@post
         latest = notice
-        if (pending == null && postedId != null) restyle(ctx, notice)
+        if (pending == null) restyle(ctx, notice)
       }
     }
 
@@ -160,6 +162,6 @@ class QabzaRecordingNoticeModule : Module() {
     private const val CHANNEL_ID = "qabza-recording"
     private const val REQUEST_CODE = 5201
     private const val RETRY_MS = 250L
-    private const val MAX_ATTEMPTS = 40
+    private const val MAX_ATTEMPTS = 120
   }
 }

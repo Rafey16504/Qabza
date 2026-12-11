@@ -44,12 +44,18 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   `recoverActivity` when the engine is found running): channel `qabza-recording`, default importance, no sound or
   vibration, public on the lock screen (so never a place in it), tap → `qabza://record`. The notification permission is
   asked once in the start flow (`startSteps.ts`: background → notifications → motion → countdown, `qabza.notificationsAsked`);
-  a no never blocks recording; step 42 reuses the permission. Step 49: while recording, `useLiveActivity` re-words it
+  a no never blocks recording; step 42 reuses the permission. Step 49: while recording, `liveReadout.ts` re-words it
   through `updateRecordingNotice` (the Live Activity's content and throttle, `recordingNoticeText`: estimate · distance ·
-  pace, time as a chronometer); the stats win over the engine's fixed text, `update` never re-posts a hidden or
-  swiped-away notice. Pausing stops the service, so Android shows no "Paused" notice; a swiped-away app leaves the last stats.
-- **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save or
-  Resume; nothing uploads before Save. The live big number is the local claim estimate (`claimEstimate.ts`: corridor +
+  pace, time as a chronometer), sent by the open app's tick (`useLiveActivity`) **and by the location task**
+  (`feedLiveReadout` in the recorder sink): React and JS timers stop in the background, so nothing that must keep going
+  there may depend on an effect or interval. The stats win over the engine's fixed text. Android may hold the service's
+  notification back ~10 s: `show` looks for it for 30 s, then every `update` looks again; only a notification that is in
+  the shade is ever re-posted, so a swiped-away one stays away. Pausing stops the service, so Android shows no "Paused" notice; a swiped-away app leaves the last stats.
+- **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save,
+  Resume or Discard (confirmed; `discardRecording` deletes it from the phone); nothing uploads before Save. Finishing
+  under `minClaimDistanceM` (`tooShort.ts`) skips the save screen: "Too short to save", and it is dropped. The hold
+  finishes as the finger lifts (a button removed under a finger swallows the next tap). The live big number is the local claim estimate (`claimEstimate.ts`; under `minClaimDistanceM` the hero, notice and Live Activity say "Claiming starts after 50 m" and
+  the metres left (`LiveClaim.startsInM`), never a bare 0: corridor +
   loops by the server's rules on the same grid, own privacy zones out, loop search only on a revisit and throttled; fed
   once per runtime by `liveClaim.ts` from the recorder sink and the screen, which flushes a held-back search while
   paused or after a quiet throttle window; the land-fence search keeps retrying for `joinM + half + cell` after the trail
@@ -62,9 +68,17 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   the system prompt if it can still ask, else Settings (`screenOffAccess.ts`). Screen-off state + path to Settings also
   in Recording options and Account → screen-off guide (`ScreenOffAccessRow`). "While using" still records with the
   screen off (Android foreground service, iOS location indicator); "Always" keeps it going when the OS would stop it.
+- **Position while recording**: the recorder passes the trail's last fix (`trailTip`) to `QabzaMap` as `position`; dot
+  (drawn by us, top layer) and follow camera use it, never Mapbox's puck, whose own feed eases behind the trail. The puck
+  is for every other state (idle, paused). Trail, zones, plans, waypoints and dot sources stay mounted even when empty:
+  the SDK stacks layers in mount order.
+- **The phone's Location switch** (`features/map/locationServices.ts`): expo-location silently never asks for fixes when a
+  task starts with it off, so Start, Resume and recentre go through `ensureLocationServices` (Android's own dialog, iOS
+  Settings) and `recorder.ts` refuses to start without it. While recording, the banner says Location is off, and
+  coming back on asks for fixes afresh (`restartLocation`).
 - **Recording map territory (step 46)**: the recorder draws `territories_in_view` with the Capture tab's look under the
   trail (and any followed route), through `useTerritories` with `territoryConfig.recordPrefetchShare` (fetch grown past
-  the view: refetch after ~a screen of travel); a failed fetch keeps the last shapes, quietly.
+  the view, at least `prefetchMinPadM` on both maps: refetch every few hundred metres of travel); a failed fetch keeps the last shapes, quietly.
 - **Planned routes** (`features/routes`, `public.routes`): owner-only, written only through `save_route` /
   `rename_route` (definer in `private`, `auth.uid()` rows), deleted by RLS; `prepare_route` cuts zones at insert and a
   `privacy_zones` trigger cuts saved routes. Corridor + loop maths live once in `private.line_corridor` / `line_loops` /
@@ -122,7 +136,8 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   so nothing loops. A failed write is logged, never fails the save.
 - **Live Activity** (step 29b, iOS): the SwiftUI widget lives in `targets/live-activity` (added at prebuild by
   `@bacons/apple-targets`, no entitlements, no App Group: a free Apple ID can sign it); only `features/activity/liveActivity.ts`
-  calls `modules/qabza-live-activity`, driven by `useLiveActivity` in ActivityProvider. `QabzaRecordingAttributes.swift`
+  calls `modules/qabza-live-activity`, driven by `liveReadout.ts` (open app's tick + location task; started only with the app
+  open, as iOS requires). `QabzaRecordingAttributes.swift`
   exists twice (module + target) and a test keeps them equal. Content is formatted words and numbers only (never a
   place), the estimate always labelled; the clock counts natively (`timerStart`), other updates ≥ `liveActivityMinUpdateMs`
   apart. Strings come from `en.ts` through the attributes; Swift holds no UI text. Pace (speed for cycling, step 49) is

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { recorderConfig } from './recorderConfig';
 import {
   activeElapsedMs,
+  createDistanceMeter,
   haversineM,
   paceSPerKm,
   speedKmh,
@@ -39,6 +40,13 @@ describe('haversineM', () => {
 describe('trailDistanceM', () => {
   it('sums a straight walk', () => {
     expect(trailDistanceM(walkNorth(10, 10), 'walk')).toBeCloseTo(100, 0);
+  });
+
+  it('is the same fed one fix at a time (the background task)', () => {
+    const points = [...walkNorth(10, 10), ...walkNorth(5, 10, { segment: 1 })];
+    const meter = createDistanceMeter('walk');
+    for (const point of points) meter.add([point]);
+    expect(meter.add([])).toBeCloseTo(trailDistanceM(points, 'walk'), 6);
   });
 
   it('returns 0 for no points or a single point', () => {

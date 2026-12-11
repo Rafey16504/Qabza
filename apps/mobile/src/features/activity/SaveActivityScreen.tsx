@@ -1,6 +1,7 @@
 import { activityNameMaxLength, activityNoteMaxLength } from '@qabza/shared';
 import { useMemo, useState } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -16,6 +17,7 @@ import { FormError } from '@/components/ui/FormError';
 import { Icon } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { TextField } from '@/components/ui/TextField';
+import { TextLink } from '@/components/ui/TextLink';
 import { boundsOf } from '@/features/map/mapBounds';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import { useStrings } from '@/i18n';
@@ -30,7 +32,7 @@ import { trailLines } from './trailJoin';
 /**
  * After hold-to-finish: the activity is paused here until the player saves it (name suggested from the time of day
  * and type, in their language; optional private note) or resumes. The trail is shown over the map, the claim estimate
- * is the big number. Nothing is uploaded before Save.
+ * is the big number. Nothing is uploaded before Save; Discard (asked twice) deletes the recording from the phone.
  */
 export function SaveActivityScreen() {
   const styles = useStyles();
@@ -46,6 +48,17 @@ export function SaveActivityScreen() {
   const trail = useMemo(() => trailLines(recorder.points), [recorder.points]);
   const fitBounds = useMemo(() => boundsOf(trail.flat()), [trail]);
   if (!activity) return null;
+
+  const confirmDiscard = () => {
+    Alert.alert(t.save.discardTitle(t.activityTypes.noun[activity.type]), t.save.discardBody, [
+      { text: t.save.discardKeep, style: 'cancel' },
+      {
+        text: t.save.discard,
+        style: 'destructive',
+        onPress: () => void recorder.discard(),
+      },
+    ]);
+  };
 
   return (
     <KeyboardAvoidingView
@@ -80,7 +93,7 @@ export function SaveActivityScreen() {
           <AppText variant="title" accessibilityRole="header" style={styles.center}>
             {t.save.title}
           </AppText>
-          <ClaimEstimateHero areaM2={recorder.claimEstimateM2} />
+          <ClaimEstimateHero claim={recorder.claim} ended />
           <TextField
             label={t.save.name}
             value={name}
@@ -122,6 +135,15 @@ export function SaveActivityScreen() {
             });
           }}
         />
+        <View style={styles.discard}>
+          <TextLink
+            label={t.save.discard}
+            role="button"
+            onPress={() => {
+              if (!busy) confirmDiscard();
+            }}
+          />
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
@@ -159,6 +181,7 @@ const useStyles = makeStyles(({ colors }) =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderColor: colors.border,
     },
+    discard: { alignItems: 'center', marginTop: spacing.xs },
     center: { textAlign: 'center' },
   }),
 );

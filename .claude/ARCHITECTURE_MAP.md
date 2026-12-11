@@ -112,7 +112,8 @@ Qabza/
 │           │                #   stepCount.ts (live / save reads), useLiveSteps (recorder, save, summary) +
 │           │                #   MotionRationale + useMotionAccess (all pure modules with tests); Live Activity (iOS):
 │           │                #   liveActivityContent.ts (pure: show / labels / content / throttle, + test), liveActivity.ts
-│           │                #   (the only qabza-live-activity binding), useLiveActivity (ActivityProvider drives it)
+│           │                #   (the only qabza-live-activity binding), liveReadout.ts (sends both that and Android's notice, from the open
+│           │                #   app via useLiveActivity and from the location task in the background, + test)
 │           │   └── auth/    #   api.ts (Supabase calls, client as param; signInWithGoogle / signInWithApple id tokens),
 │           │                #   googleAuth.ts (the ONLY google-signin import), appleAuth.ts (the ONLY expo-apple-authentication
 │           │                #   import, nonce), googleBrowserAuth.ts + googleRedirect.ts (iOS without an iOS client id: Supabase's Google page
@@ -181,7 +182,8 @@ Qabza/
 │           │                #   mapBounds.ts (boundsOf, + test), currentPosition.ts (one-off fix), circle.ts (circleRing, centerOf, + test), territoryStyle.ts (territoryStyleFor: mine/others),
 │           │                #   MapScreen (Capture tab: TopBar, area chip, first-visit tour), CaptureDock (Routes + Start), AreaChip,
 │           │                #   LocationRationale, RecenterButton,
-│           │                #   useLocationAccess + locationAccess.ts (foreground permission state, + test); zones layer
+│           │                #   useLocationAccess + locationAccess.ts (foreground permission state, + test), locationServices.ts (the phone's own Location
+│           │                #   switch: check, turn on, watch); zones layer
 │           │   └── privacy/ #   privacyApi.ts (privacy_zones + add_privacy_zone / export_my_data, + test + .integration.test.ts),
 │           │                #   usePrivacyZones, zoneFormat.ts (+ test), shareExport.ts (expo-file-system cache file → expo-sharing),
 │           │                #   PrivacyScreen (zones, export), AddZoneScreen (place on map), RadiusPicker, ZoneRow, ExportDataButton

@@ -53,6 +53,18 @@ describe('createClaimEstimator', () => {
     expect(estimate.areaM2()).toBeLessThan(12_500);
   });
 
+  it('says how far is left until claiming starts, then nothing', () => {
+    const estimate = createClaimEstimator('walk');
+    expect(estimate.startsInM()).toBe(50);
+    estimate.add(walk(21)); // ~30 m, counted in steps past the jitter radius
+    expect(estimate.areaM2()).toBe(0);
+    expect(estimate.startsInM()).toBeGreaterThanOrEqual(20);
+    expect(estimate.startsInM()).toBeLessThanOrEqual(26);
+    estimate.add(walk(30, 0, 21));
+    expect(estimate.startsInM()).toBeNull();
+    expect(estimate.areaM2()).toBeGreaterThan(0);
+  });
+
   it('claims one or two whole columns along a grid line, never a broken line', () => {
     const estimate = createClaimEstimator('walk');
     estimate.add(walk(668));

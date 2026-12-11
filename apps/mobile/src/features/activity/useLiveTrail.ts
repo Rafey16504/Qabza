@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 
 import { getActivityDb } from './activityDb';
 import { getPointsAfter } from './activityStore';
-import { feedLiveClaim, liveClaimAreaM2 } from './liveClaim';
+import { feedLiveClaim, liveClaim, noClaimYet, type LiveClaim } from './liveClaim';
 import { recorderConfig } from './recorderConfig';
 import type { LocalActivity, StoredPoint } from './types';
 
@@ -13,7 +13,7 @@ interface LiveTrail {
   lastFixAtMs: number | null;
   nowMs: number;
   /** The live claim estimate (liveClaim.ts: the recorder feeds it too). */
-  claimEstimateM2: number;
+  claim: LiveClaim;
 }
 
 interface TrailState extends LiveTrail {
@@ -33,7 +33,7 @@ export function useLiveTrail(activity: LocalActivity | null): LiveTrail {
     points: [],
     lastFixAtMs: null,
     nowMs: Date.now(),
-    claimEstimateM2: 0,
+    claim: noClaimYet,
   }));
   const lastIdRef = useRef<{ activityId: string | null; lastId: number }>({
     activityId: null,
@@ -53,7 +53,7 @@ export function useLiveTrail(activity: LocalActivity | null): LiveTrail {
       const last = fresh.at(-1);
       if (last) lastIdRef.current.lastId = last.id;
       await feedLiveClaim();
-      const claimEstimateM2 = liveClaimAreaM2(activityId);
+      const claim = liveClaim(activityId);
       const nowMs = Date.now();
       const sawFix = fresh.some((p) => p.segment === segment);
       setState((prev) => {
@@ -63,7 +63,7 @@ export function useLiveTrail(activity: LocalActivity | null): LiveTrail {
           points: fresh.length > 0 ? [...base.points, ...fresh] : base.points,
           lastFixAtMs: sawFix ? nowMs : base.lastFixAtMs,
           nowMs,
-          claimEstimateM2,
+          claim,
         };
       });
     };
@@ -92,7 +92,7 @@ export function useLiveTrail(activity: LocalActivity | null): LiveTrail {
 
   // A trail read for another (or no) activity is stale: show nothing until this one's first read lands.
   if (state.activityId !== activityId || activityId === null) {
-    return { points: [], lastFixAtMs: null, nowMs: state.nowMs, claimEstimateM2: 0 };
+    return { points: [], lastFixAtMs: null, nowMs: state.nowMs, claim: noClaimYet };
   }
   return state;
 }

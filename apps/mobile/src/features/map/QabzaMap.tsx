@@ -115,6 +115,14 @@ const useLayerStyles = makeStyles(({ colors, mapColors }) => {
       circleStrokeWidth: 2,
     },
     puck: mapColors.trail,
+    // The recorded position: drawn by us on top of the trail, exactly where it ends.
+    positionHalo: { circleRadius: 20, circleColor: mapColors.position, circleOpacity: 0.2 },
+    positionDot: {
+      circleRadius: 8,
+      circleColor: mapColors.position,
+      circleStrokeColor: mapColors.positionRing,
+      circleStrokeWidth: 3,
+    },
   } as const;
 });
 
@@ -160,16 +168,27 @@ function plannedCollection(routes: MapPlannedRoute[]): GeoJSON.FeatureCollection
   };
 }
 
-function waypointShape(points: LatLng[]): GeoJSON.MultiPoint {
-  return { type: 'MultiPoint', coordinates: points.map(toPosition) };
+function pointsCollection(points: LatLng[]): GeoJSON.FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: points.map((point) => ({
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'Point', coordinates: toPosition(point) },
+    })),
+  };
 }
 
-function trailLines(trail: LatLng[] | LatLng[][] | undefined): GeoJSON.MultiLineString | null {
-  if (!trail || trail.length === 0) return null;
+function trailCollection(trail: LatLng[] | LatLng[][] = []): GeoJSON.FeatureCollection {
   const lines = (isSegmented(trail) ? trail : [trail]).filter((line) => line.length >= 2);
-  return lines.length === 0
-    ? null
-    : { type: 'MultiLineString', coordinates: lines.map((line) => line.map(toPosition)) };
+  return {
+    type: 'FeatureCollection',
+    features: lines.map((line) => ({
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'LineString', coordinates: line.map(toPosition) },
+    })),
+  };
 }
 
 function isSegmented(trail: LatLng[] | LatLng[][]): trail is LatLng[][] {
@@ -180,6 +199,11 @@ interface QabzaMapProps {
   basemap?: Basemap;
   /** Draw the player's position. Needs foreground location permission. */
   showUserLocation: boolean;
+  /**
+   * The player's position as the recorder has it (the trail's last fix). While given, the dot and the follow camera use
+   * it instead of the map SDK's own location feed, which eases behind the trail.
+   */
+  position?: LatLng | null;
   /** Keep the camera on the player. A pan or zoom by hand turns this off through onFollowingChange. */
   following: boolean;
   onFollowingChange?: (following: boolean) => void;
@@ -214,6 +238,7 @@ interface QabzaMapProps {
 export function QabzaMap({
   basemap,
   showUserLocation,
+  position = null,
   following,
   onFollowingChange,
   topInset = 0,
@@ -236,6 +261,10 @@ export function QabzaMap({
   // Viewport commands sent before the native map has loaded are dropped, so wait for it.
   const [mapLoaded, setMapLoaded] = useState(false);
   const follow = mapLoaded && showUserLocation && following;
+  const recorded = position !== null;
+  const followPuck = follow && !recorded;
+  const reducedMotion = useReducedMotion();
+  const cameraRef = useRef<ComponentRef<typeof Camera>>(null);
 
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -245,19 +274,36 @@ export function QabzaMap({
     [],
   );
   const territoryShape = useMemo(() => territoryCollection(territories ?? []), [territories]);
-  const trailShape = useMemo(() => trailLines(trail), [trail]);
-  const zoneShape = useMemo(() => (zones ? zoneCollection(zones) : null), [zones]);
-  const plannedShape = useMemo(
-    () => (plannedRoutes ? plannedCollection(plannedRoutes) : null),
-    [plannedRoutes],
-  );
-  const waypointsShape = useMemo(
-    () => (waypoints && waypoints.length > 0 ? waypointShape(waypoints) : null),
-    [waypoints],
-  );
+  const trailShape = useMemo(() => trailCollection(trail), [trail]);
+  const zoneShape = useMemo(() => zoneCollection(zones ?? []), [zones]);
+  const plannedShape = useMemo(() => plannedCollection(plannedRoutes ?? []), [plannedRoutes]);
+  const waypointsShape = useMemo(() => pointsCollection(waypoints ?? []), [waypoints]);
+  const positionShape = useMemo(() => pointsCollection(position ? [position] : []), [position]);
+
+  // Recording: the SDK's follow mode is tied to its own location feed, so let go of it and steer from the fixes.
+  useEffect(() => {
+    if (mapLoaded && recorded) void viewportRef.current?.idle();
+  }, [mapLoaded, recorded]);
+  const wasFollowingRef = useRef(false);
+  useEffect(() => {
+    const startsNow = follow && !wasFollowingRef.current;
+    wasFollowingRef.current = follow;
+    if (!follow || !position) return;
+    cameraRef.current?.setCamera({
+      centerCoordinate: toPosition(position),
+      zoomLevel: mapConfig.followZoom,
+      pitch: 0,
+      animationMode: startsNow ? 'easeTo' : 'linearTo',
+      animationDuration: reducedMotion
+        ? 0
+        : startsNow
+          ? mapConfig.recenterAnimationMs
+          : mapConfig.followFixAnimationMs,
+    });
+  }, [follow, position, reducedMotion]);
 
   useEffect(() => {
-    if (!follow) return;
+    if (!followPuck) return;
     viewportRef.current
       ?.transitionTo(
         { kind: 'followPuck', options: { zoom: mapConfig.followZoom, bearing: 'keep', pitch: 0 } },
@@ -266,7 +312,7 @@ export function QabzaMap({
       .catch((error: unknown) => {
         console.warn('Map follow failed', error);
       });
-  }, [follow]);
+  }, [followPuck]);
 
   const activeBasemap = basemap ?? schemeBasemap[scheme];
   const styleJson = basemapJson[activeBasemap];
@@ -282,7 +328,6 @@ export function QabzaMap({
     }),
     [activeBasemap],
   );
-  const cameraRef = useRef<ComponentRef<typeof Camera>>(null);
   // A basemap swap (the system switching light/dark) moves the camera back to the player even when they had
   // panned away, so keep the last camera and put it back once the new style has loaded.
   const lastCameraRef = useRef<CameraStop | null>(null);
@@ -295,7 +340,6 @@ export function QabzaMap({
     swappingStyleRef.current = true;
   }, [styleJson]);
 
-  const reducedMotion = useReducedMotion();
   useEffect(() => {
     if (!mapLoaded || !frameBounds) return;
     cameraRef.current?.fitBounds(
@@ -342,7 +386,9 @@ export function QabzaMap({
         if (!follow && last) cameraRef.current?.setCamera({ ...last, animationDuration: 0 });
       }}
       // Not onMapIdle: the pulsing location puck keeps the map rendering, so it never goes idle.
-      onCameraChanged={({ properties: { bounds, center, zoom, heading, pitch } }) => {
+      onCameraChanged={({ properties: { bounds, center, zoom, heading, pitch }, gestures }) => {
+        // A pan or zoom by hand stops following (the Viewport below reports it only while it follows the puck).
+        if (follow && recorded && gestures.isGestureActive) onFollowingChange?.(false);
         if (!swappingStyleRef.current) {
           lastCameraRef.current = { centerCoordinate: center, zoomLevel: zoom, heading, pitch };
         }
@@ -427,30 +473,28 @@ export function QabzaMap({
           style={layers.mineOutline}
         />
       </ShapeSource>
-      {zoneShape && (
-        <ShapeSource id="qabza-zones" shape={zoneShape}>
-          <FillLayer id="qabza-zones-fill" style={layers.zoneFill} />
-          <LineLayer id="qabza-zones-outline" style={layers.zoneOutline} />
-        </ShapeSource>
-      )}
-      {plannedShape && (
-        <ShapeSource id="qabza-planned" shape={plannedShape}>
-          <LineLayer id="qabza-planned-casing" style={layers.planCasing} />
-          <LineLayer id="qabza-planned-line" style={layers.planLine} />
-        </ShapeSource>
-      )}
-      {trailShape && (
-        <ShapeSource id="qabza-trail" shape={trailShape}>
-          <LineLayer id="qabza-trail-casing" style={layers.trailCasing} />
-          <LineLayer id="qabza-trail-line" style={layers.trailLine} />
-        </ShapeSource>
-      )}
-      {waypointsShape && (
-        <ShapeSource id="qabza-waypoints" shape={waypointsShape}>
-          <CircleLayer id="qabza-waypoints-dot" style={layers.waypoint} />
-        </ShapeSource>
-      )}
-      {showUserLocation && (
+      {/* Always mounted, empty or not: the SDK stacks layers in the order they first mount, so a trail that appears
+          after the position dot would cover it. */}
+      <ShapeSource id="qabza-zones" shape={zoneShape}>
+        <FillLayer id="qabza-zones-fill" style={layers.zoneFill} />
+        <LineLayer id="qabza-zones-outline" style={layers.zoneOutline} />
+      </ShapeSource>
+      <ShapeSource id="qabza-planned" shape={plannedShape}>
+        <LineLayer id="qabza-planned-casing" style={layers.planCasing} />
+        <LineLayer id="qabza-planned-line" style={layers.planLine} />
+      </ShapeSource>
+      <ShapeSource id="qabza-trail" shape={trailShape}>
+        <LineLayer id="qabza-trail-casing" style={layers.trailCasing} />
+        <LineLayer id="qabza-trail-line" style={layers.trailLine} />
+      </ShapeSource>
+      <ShapeSource id="qabza-waypoints" shape={waypointsShape}>
+        <CircleLayer id="qabza-waypoints-dot" style={layers.waypoint} />
+      </ShapeSource>
+      <ShapeSource id="qabza-position" shape={positionShape}>
+        <CircleLayer id="qabza-position-halo" style={layers.positionHalo} />
+        <CircleLayer id="qabza-position-dot" style={layers.positionDot} />
+      </ShapeSource>
+      {showUserLocation && !recorded && (
         <LocationPuck pulsing={{ isEnabled: true, color: layers.puck, radius: 'accuracy' }} />
       )}
     </MapView>
