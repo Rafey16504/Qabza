@@ -2,6 +2,7 @@ import 'tsx/cjs'; // lets Expo's config loader require the TS env module below
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import { withAndroidDialogTheme } from './plugins/withAndroidDialogTheme';
+import { withHeldIntent } from './plugins/withHeldIntent';
 import { withLocalCleartext } from './plugins/withLocalCleartext';
 import { withoutAppleSignIn } from './plugins/withoutAppleSignIn';
 import { withVoiceAudioMode } from './plugins/withVoiceAudioMode';
@@ -46,7 +47,7 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'qabza',
   owner: 'abdulrafey16504',
   scheme: 'qabza',
-  version: '1.9.0',
+  version: '1.9.1',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   // Dark + light, following the system setting (DESIGN.md §1).
@@ -180,7 +181,7 @@ const baseConfig = ({ config }: ConfigContext): ExpoConfig => ({
 export default (context: ConfigContext): ExpoConfig =>
   withoutAppleSignIn(
     withLocalCleartext(
-      withAndroidDialogTheme(withVoiceAudioMode(baseConfig(context)), {
+      withAndroidDialogTheme(withHeldIntent(withVoiceAudioMode(baseConfig(context))), {
         light: { accent: colors.light.accent, surface: colors.light.surface },
         dark: { accent: colors.dark.accent, surface: colors.dark.surface },
       }),

@@ -28,6 +28,7 @@ them, they show real streets).
 | B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; ~~step count~~ done: step sensor + CMPedometer, cadence hints; ~~voice directions~~ done: from the line, two calls, on by default | some |
 | B6 | 57 | iPhone builds on EAS (unsigned, then xtool), after the Phase B device check | |
 | C1 | 36 | Offline use and "something is wrong" screens | |
+| C2 | 59 | `qabza://` links (friend invites) opened from a closed app land on the map | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
 | E1 | 32, 33, 34, 35 | INTVL study; colours; globe; free-hand routes | some |
 | Any time | 26b-2, 26b-3, 26b-4 (rest) | Field test, owner-only checks, phone fixes | |
@@ -553,7 +554,8 @@ Rules:
     after); a real badge earned at 03:39 was held by quiet hours and sent at 08:00; sign out removes the token and stops
     pushes; signing in again and a reinstall both register. Not run: two takes batched into one (pgTAP only).
   - Discard asks first, Save works (emulator).
-- **Found, not fixed (owner to decide)**:
+- **Found in the device check; owner (2026-12-11): fix 1–5 before step 57** (branch `fix/phase-b-leftovers`, app 1.9.1,
+  migration 37):
   1. A push tapped after Android killed Qabza in the background (still in recents) opens the map, not its screen. Likely cause (code read, fits both cases):
      Expo's `ReactActivityDelegateWrapper.onNewIntent` drops the intent while the app loads. Swiped away or running: fine.
      Needs native code (config plugin), so a new build.
@@ -563,6 +565,24 @@ Rules:
      dismiss it when a recording starts (app code only).
   4. Largest text: Start on the main map shows "St…"; paused, the recentre button covers the compass.
   5. After refusing Android's location prompt, the explanation stays up until "Not now".
+- **Fixes 1–5, emulator (release build 1.9.1, 2026-12-11)**: 1 reproduced on the S22 with 1.9.0 first; fixed killed in the
+  background (also after a push launch), swiped away and running, and a plain reopen still opens the map. 2 pgTAP only so
+  far. 3 the notice stays until the next recording starts, then goes. 4 checked at 1.0 and 2.0, dark + light, at the S22's
+  size, paused, unfinished and following a route. 5 refused on the map and in the recorder.
+- **Fixes 1–5, S22 (EAS preview build dc91592e, 1.9.1; migration 37 live, 2026-12-11)**: 1 passed with simulated taps in
+  every state, a real push still open; 3 passed (mocked loop, discarded); 4 passed (dark + light, paused); 5 passed (fresh
+  install, map and recorder). Open: 2 (the uninstalled install's token, needs one push) and a real push tapped with the
+  app killed.
+- **✅ Fixes 1–5 fixed (S22, 2026-12-12, EAS Update aef0fa87)**: 1 a real "level up" push tapped in the shade after `am
+  kill` in the background opened Me, not the map; 2 the two removed installs' tokens went when the receipts were read
+  (~19 min after the send), the current install's token stayed.
+- **Quiet hours off by default (owner, 2026-12-11; built, migration 38)**: every push goes out when it is due; a player can
+  turn quiet hours on in Account → Notifications (switch: no prompt, no registration, not a push type). Taken-land batching
+  (5 a day, 1 h apart) kept. Emulator (release 1.9.1): 1.0 / 2.0, dark + light; switching quiet hours on asked nothing,
+  turning a type on still prompts. Cloud migration + EAS Update aef0fa87 (`preview`, 1.9.1); S22: the switch saves on
+  and off. A real "level up" push (test row, deleted) arrived at 00:50, so nothing holds it by default.
+- **Planned, not fixed (owner, 2026-12-12)**: `qabza://` links from a closed app → step 59 (Order C2); the mute button over
+  the dot at the largest text → 26b-4 item 21.
 - **Owner's walk (S22)**: dot on the trail's end; live notification with the screen off; "Loop closed" timing and on the
   lock screen (42); no one else's land left inside the track; "/km"; Save right after hold to finish; Discard on a
   second short walk over 50 m; voice directions with music (50). iPhone: everything above marked iPhone, plus Live
@@ -606,6 +626,14 @@ Added to step 36 (owner, 2026-12-08):
   off (26b-4 item 2) and a crash (26b-4 item 19), each with what still works and a Retry. Don't block the app behind a
   "you need internet" screen unless the action really needs it (first sign-in).
 ```
+
+### Step 59: Links opened from a closed app land on the map (found in the Phase B device check; owner, 2026-12-12: plan it)
+A `qabza://` link that starts Qabza from fully closed (or killed in the background, still in recents) opens the map, not
+its screen; with the app running it works (1.9.0 and 1.9.1). Friend invite links (`qabza://profile/friends?code=…`) are
+the ones players will use, so check them first. Find where the link is lost (Expo Router's initial URL vs. the session
+gate's redirect while the profile loads, or the same `onNewIntent` drop `withHeldIntent` fixed for pushes), keep it
+until the app is signed in and ready, then open it; a signed-out player gets it after signing in. Test on a release
+build (fully closed, killed in recents, running, signed out) on the emulator and the S22. Likely native (a new build).
 
 ## Phase D: Players
 
@@ -654,6 +682,10 @@ Added to step 37 (owner, 2026-12-07):
 - The profile shows their activities and territories, with a button that takes the map to their territory: the largest
   patch (or the place where they hold the most).
 - I want their activities visible there. Decide with me which ones and who sees them before building (see above).
+- Tapping "X took your land" in the bell (and its push) should show that activity (owner, 2026-12-11; today the row opens
+  nothing, the other rows open their screen). It is another player's activity, so it follows the same decision. An option
+  that shares nothing new: the map on the squares they took from me (`private.activity_captures`, outcome `taken`,
+  `from_owner_id` = me), with who, how much and the day.
 ```
 
 ### Step 39: Pins for my territories when zoomed out (owner idea, 2026-12-07)
@@ -860,6 +892,8 @@ keeping the project rules (theme tokens, strings in en.ts, RTL-safe, reduced mot
     Also set `replaysSessionSampleRate: 0` / `replaysOnErrorSampleRate: 0` explicitly in `telemetry.ts`: the
     native ReplayIntegration loads and only the SDK default keeps it off (privacy rule: no screen recordings).
 20. Disk IO was being used a lot in supabase. Make sure something like that never happens again, not just with the disk io but with other things as     well.
+21. Largest text, paused, following a route: the mute button can sit over the player's dot (Phase B device check; owner,
+    2026-12-12: plan it). Keep the dot clear: pad the camera by the button, or move the button into the panel.
 ```
 
 ## Deferred (not planned for now)
@@ -991,4 +1025,4 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
 
 ---
 
-**Last Updated**: 2026-12-11
+**Last Updated**: 2026-12-12

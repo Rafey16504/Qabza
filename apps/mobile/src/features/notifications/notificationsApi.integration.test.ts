@@ -10,11 +10,12 @@ import type { QabzaClient } from '@/lib/supabase';
 
 import {
   fetchNotifications,
-  fetchNotificationSettings,
+  fetchNotificationPreferences,
   fetchUnreadCount,
   markNotificationsRead,
   registerPushToken,
   saveNotificationSettings,
+  saveQuietHours,
   unregisterPushToken,
 } from './notificationsApi';
 
@@ -123,14 +124,14 @@ describe('notifications (local stack)', () => {
 
   it("saves push choices and this phone's token", async () => {
     const player = await signedInPlayer('Carol');
-    expect(await fetchNotificationSettings(player)).toEqual({
-      territoryTaken: false,
-      captureReady: false,
-      progress: false,
+    expect(await fetchNotificationPreferences(player)).toEqual({
+      types: { territoryTaken: false, captureReady: false, progress: false },
+      quietHours: false,
     });
+    await saveQuietHours(player, true);
     const choice = { territoryTaken: true, captureReady: false, progress: true };
     await saveNotificationSettings(player, choice);
-    expect(await fetchNotificationSettings(player)).toEqual(choice);
+    expect(await fetchNotificationPreferences(player)).toEqual({ types: choice, quietHours: true });
 
     const token = `ExponentPushToken[${randomUUID()}]`;
     await registerPushToken(player, token, 'android');

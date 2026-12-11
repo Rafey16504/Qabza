@@ -91,6 +91,7 @@ export async function markNotificationsRead(client: QabzaClient, ids: number[]):
   return z.number().int().nonnegative().parse(data);
 }
 
+/** The push types, each on or off. */
 export interface NotificationSettings {
   territoryTaken: boolean;
   captureReady: boolean;
@@ -102,6 +103,12 @@ export const allOff: NotificationSettings = {
   captureReady: false,
   progress: false,
 };
+
+/** Quiet hours are kept apart from the types: they only hold pushes, so they never prompt or register the phone. */
+export interface NotificationPreferences {
+  types: NotificationSettings;
+  quietHours: boolean;
+}
 
 export const anyOn = (settings: NotificationSettings): boolean =>
   settings.territoryTaken || settings.captureReady || settings.progress;
@@ -115,20 +122,23 @@ export const turnedOn = (
     (key) => next[key] && !(previous?.[key] ?? false),
   );
 
-/** The push types the player turned on; all off when they never chose. */
-export async function fetchNotificationSettings(
+/** What the player chose; everything off when they never did. */
+export async function fetchNotificationPreferences(
   client: QabzaClient,
-): Promise<NotificationSettings> {
+): Promise<NotificationPreferences> {
   const { data, error } = await client
     .from('notification_settings')
-    .select('territory_taken, capture_ready, progress')
+    .select('territory_taken, capture_ready, progress, quiet_hours')
     .maybeSingle();
   if (error) throw error;
-  if (!data) return allOff;
+  if (!data) return { types: allOff, quietHours: false };
   return {
-    territoryTaken: data.territory_taken,
-    captureReady: data.capture_ready,
-    progress: data.progress,
+    types: {
+      territoryTaken: data.territory_taken,
+      captureReady: data.capture_ready,
+      progress: data.progress,
+    },
+    quietHours: data.quiet_hours,
   };
 }
 
@@ -141,6 +151,11 @@ export async function saveNotificationSettings(
     capture_ready: settings.captureReady,
     progress: settings.progress,
   });
+  if (error) throw error;
+}
+
+export async function saveQuietHours(client: QabzaClient, enabled: boolean): Promise<void> {
+  const { error } = await client.rpc('set_quiet_hours', { enabled });
   if (error) throw error;
 }
 

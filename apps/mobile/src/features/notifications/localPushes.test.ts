@@ -46,11 +46,12 @@ const seen = (seenId: number, more: Partial<LocalPushState> = {}): LocalPushStat
 const pick = (
   items: NotificationItem[],
   state: LocalPushState,
-  more: { localMinute?: number; settings?: typeof allOn } = {},
+  more: { localMinute?: number; settings?: typeof allOn; quietHours?: boolean } = {},
 ) =>
   pickLocalNotices({
     items,
     settings: more.settings ?? allOn,
+    quietHours: more.quietHours ?? false,
     state,
     nowMs,
     localMinute: more.localMinute ?? noon,
@@ -115,13 +116,22 @@ describe('pickLocalNotices', () => {
     expect(later.notices).toHaveLength(1);
   });
 
+  it('shows everything at night while quiet hours are off', () => {
+    const night = pick([taken(3, 'Ali', 50), item(2)], seen(1), { localMinute: 23 * 60 });
+    expect(night.notices.map((notice) => notice.data.kind)).toEqual([
+      'level_up',
+      'territory_taken',
+    ]);
+    expect(night.state.seenId).toBe(3);
+  });
+
   it('holds all but capture ready in quiet hours, then shows them once without repeats', () => {
     const ready = item(3, { kind: 'capture_ready', areaM2: 0, activityId, level: null });
-    const night = pick([ready, item(2)], seen(1), { localMinute: 23 * 60 });
+    const night = pick([ready, item(2)], seen(1), { localMinute: 23 * 60, quietHours: true });
     expect(night.notices.map((notice) => notice.data.kind)).toEqual(['capture_ready']);
     expect(night.state).toEqual(seen(1, { shownIds: [3] }));
 
-    const morning = pick([ready, item(2)], night.state, { localMinute: 9 * 60 });
+    const morning = pick([ready, item(2)], night.state, { localMinute: 9 * 60, quietHours: true });
     expect(morning.notices.map((notice) => notice.data.kind)).toEqual(['level_up']);
     expect(morning.state).toEqual(seen(3));
   });

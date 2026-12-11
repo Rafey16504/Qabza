@@ -148,6 +148,8 @@ a new definer that switches `request.jwt.claims` to reuse an auth.uid() function
 Push UX (step 53): only a switch turned on prompts or registers; a failed token isn't retried per switch; the iPhone
 local fallback (`pushDelivery`) mirrors due_pushes rules in `localPushes.ts` (tested), shows nothing on a phone's first
 check, and resets on sign out after any running check; a new public env name also goes in `ios-unsigned.yml` if pinned.
+A notification setting that isn't a push type (quiet hours) lives outside the types object (`turnedOn` walks its keys)
+and gets its own RPC, so installed builds' calls keep working and never reset it; check it on an EAS Update before PR.
 Cron cost (Free instance Disk IO): every pg_cron run writes `cron.job_run_details` ~5 times in separate commits, so a
 new job runs no more often than it must (sub-minute only with a stated reason), and an idle pass writes nothing (check
 for work before temp tables or updates); `prune-cron-history` keeps the run history short.
@@ -175,6 +177,8 @@ holds no place, the notification permission is asked before the first recording 
 recording stops (no late re-post); a live re-word (`update`, step 49) never re-posts a hidden or swiped-away notice and its stats win over the engine's fixed text · a permission question writes its `qabza.*Asked` flag on either answer and is
 never re-shown from system state alone (Android keeps "While using" askable); later, a quiet line, not a screen · emulator check with
 `scripts/gpx_playback.py`, app backgrounded and screen off (`KEYCODE_SLEEP`) · local trails wiped on sign out.
+An Android bug around launch, push taps or intents is checked on a release APK (debug builds load at once, without
+expo-updates): killed in the background (`am kill`), swiped away and running, each with a tap (`withHeldIntent`).
 A system switch turned on from a dialog (Location) reads as off for a moment: poll it for a few seconds after a yes, never
 after a no, and retest on a real phone.
 Voice directions (step 50): speech only through `voiceOutput.ts` (audio focus / session held only while speaking: music
@@ -265,6 +269,8 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-12: Settings beside the push types stay out of anyOn/turnedOn and keep old RPCs working (quiet hours opt-in).
+- 2026-12-11: Launch and push-tap bugs need a release APK and all three app states (Phase B leftovers).
 - 2026-12-11: System switches report late after their dialog (Phase B device check, third session).
 - 2026-12-11: Loop squares by share, loop alert by touch, capped per-cell lists (Phase B device check).
 - 2026-12-11: Voice directions: speech binding, ducking, sink-fed guide, no rejoin directions (step 50).

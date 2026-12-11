@@ -73,7 +73,8 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   is for every other state (idle, paused). Trail, zones, plans, waypoints and dot sources stay mounted even when empty:
   the SDK stacks layers in mount order.
 - **Recorder at large text**: from font scale 1.3 (`lib/useLargeText`) side-by-side buttons stack; the stats row stays one
-  row with its text capped (`LiveStats`: labels 1.1, values 1.15), or words and times break mid-word at 360 pt.
+  row with its text capped (`LiveStats`: labels 1.1, values 1.15), or words and times break mid-word at 360 pt. The map's
+  Routes and Start stack too. When the panel leaves the map too short, the map buttons move beside the compass.
 - **The phone's Location switch** (`features/map/locationServices.ts`): expo-location silently never asks for fixes when a
   task starts with it off, so Start, Resume and recentre go through `ensureLocationServices` (Android's own dialog, iOS
   Settings; Android reports the switch late, so after "Turn on" it polls up to 5 s) and `recorder.ts` refuses to start
@@ -151,23 +152,34 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   cells or places), marked read with the ids on screen. Pushes are opt-in per type (`notification_settings`, written by
   `set_notification_settings`); the app asks the system only after the player turns a type on. Only `pushClient.ts`
   imports expo-notifications (ESLint). Push text is built in SQL (`due_pushes`), English, never with a location; data
-  carries the kind and, for capture ready, the player's own activity id. Batching, quiet hours and retention live in
-  `private.notification_config`. Sign out calls `forgetPushToken` first; a new kind adds an enum value, a row text, a
+  carries the kind and, for capture ready, the player's own activity id. Batching, the quiet hours' times and retention
+  live in `private.notification_config`. **Quiet hours** (migration 38) are off until the player turns them on
+  (`notification_settings.quiet_hours`, written only by `set_quiet_hours`; `due_pushes` holds all but capture ready). They
+  are not a push type: kept beside the types in `NotificationPreferences`, so the switch never counts in `anyOn` /
+  `turnedOn`, prompts or registers; `set_notification_settings` (installed builds) never touches them. Sign out calls `forgetPushToken` first; a new kind adds an enum value, a row text, a
   push text and a target in `pushData.ts`. Only a change that turns a type on prompts or registers (`turnedOn`;
   turning one off returns `kept` and leaves the shown notice); a failed token stays failed for the session (no retry
   per switch); onboarding explains a refused or failed choice in an alert after joining. **iPhone without APNs**
   (`pushDelivery` = `local` unless `EXPO_PUBLIC_IOS_PUSH=apns`): no token; `localPushRunner` reads `my_notifications`
-  and `pickLocalNotices` shows new rows as local notices (types, batching, gap/cap and quiet hours mirrored, by the
+  and `pickLocalNotices` shows new rows as local notices (types, batching, gap/cap and the player's quiet hours mirrored, by the
   phone's clock; first check on a phone shows nothing) at launch, on return, every 3 min while JS runs, and in an
   `expo-background-task` task; sign out / all off stop the task and reset `qabza.localPushes`. The one local notification is the recorder's "loop closed" notice
   (`showLoopNotice`, channel `qabza-loops`, vibrates, words + area only, data `loop_closed` → `/record`), posted by
   `liveClaim.ts` only when the app isn't in front and the `loopAlerts` record option is on; in front it's one Success
-  haptic + `LoopClosedChip`. Laps don't repeat it (an area with a quarter of its cells in an announced one is the same
+  haptic + `LoopClosedChip`. It has one fixed identifier: a newer loop replaces it and `startActivity` dismisses it. Laps don't repeat it (an area with a quarter of its cells in an announced one is the same
   loop). **Said later than capture closes it**: the estimate counts a loop at 20 m, but it is announced only once the
   trail touches its earlier line within `loopTouchDistanceM` (5 m) so that the closed line winds around the loop
   (`trailTouch.ts`), the trail is back on the player's land (`reachedLand`), or the player pauses / finishes
   (`flush(true)`); a flush because fixes went quiet (`flush(false)`) never closes a gap. The chip also
   shows on the save screen (finishing can be what closes the loop).
+- **Push taps while Android rebuilds the app** (`plugins/withHeldIntent.ts`): killed in the background but still in recents,
+  Android recreates MainActivity with its old intent and sends the tap to `onNewIntent`, which Expo's delegate wrapper
+  drops while expo-updates loads the app. MainActivity holds that intent until the app has loaded and clears the old one.
+  Release builds only (debug loads at once), so check it on a release APK: `am kill`, then a tap.
+- **Dead push tokens** (migration 37): a refused ticket removes its token at once; an uninstall shows only in Expo's delivery
+  receipt, so accepted tickets wait in `private.push_receipts` (a day at most), `check_push_receipts` asks once they are
+  15 minutes old and removes `DeviceNotRegistered` tokens not registered again since the send. Called by
+  `run_notifications` only while rows wait; a pass with nothing due writes nothing.
 - **iOS entitlements**: only what a feature needs. Expo adds Sign in with Apple whenever expo-apple-authentication is
   installed, so `plugins/withoutAppleSignIn.ts` removes it unless `EXPO_PUBLIC_APPLE_SIGN_IN=on`; the `ios-unsigned`
   workflow also strips push (and HealthKit on request) for free Apple ID / xtool installs. Every purpose string says why.

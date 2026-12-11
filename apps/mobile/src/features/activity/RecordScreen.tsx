@@ -8,13 +8,15 @@ import { Icon } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { BarButton } from '@/components/ui/BarButton';
 import { MapPanel, mapPanelOverlapPt } from '@/components/ui/MapPanel';
+import { roundButtonSizePt } from '@/components/ui/RoundButton';
 import { TopBar } from '@/components/ui/TopBar';
 import { useStrings } from '@/i18n';
 
 import { LocationRationale } from '@/features/map/LocationRationale';
 import { ensureLocationServices, useLocationServices } from '@/features/map/locationServices';
+import { mapConfig } from '@/features/map/mapConfig';
 import { QabzaMap } from '@/features/map/QabzaMap';
-import { RecenterButton } from '@/features/map/RecenterButton';
+import { RecenterButton, recenterButtonSizePt } from '@/features/map/RecenterButton';
 import type { MapPlannedRoute, MapViewport } from '@/features/map/types';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
 import { useFollowedRoute } from '@/features/routes/followedRoute';
@@ -41,6 +43,8 @@ import { useBackgroundAccess } from './useBackgroundAccess';
 import { useStartFlow } from './useStartFlow';
 
 const edgePt = spacing.lg;
+// Above the attribution row (~32pt tall) and the panel's overlap.
+const mapButtonsBottomPt = mapPanelOverlapPt + spacing.xxxl;
 
 /** Leaves the recorder for the map; recording carries on (the map's Start leads back). */
 function closeRecorder() {
@@ -60,6 +64,7 @@ export function RecordScreen() {
   const t = useStrings();
   const recorder = useActivity();
   const [barHeight, setBarHeight] = useState(0);
+  const [mapHeight, setMapHeight] = useState(0);
   const { access, request, openSettings } = useLocationAccess();
   const [following, setFollowing] = useState(true);
   const [showLocationRationale, setShowLocationRationale] = useState(false);
@@ -155,7 +160,12 @@ export function RecordScreen() {
       <LocationRationale
         blocked={access === 'blocked'}
         onAllow={() => {
-          answerLocation(() => void request());
+          // Either answer to the system prompt closes this; after a no, the line over Start says what's missing.
+          answerLocation(() => {
+            void request().finally(() => {
+              setShowLocationRationale(false);
+            });
+          });
         }}
         onOpenSettings={() => {
           answerLocation(() => void openSettings());
@@ -172,6 +182,12 @@ export function RecordScreen() {
   const trail = trailLines(recorder.points);
   const recording = recorder.phase === 'active' && recorder.activity?.status === 'recording';
   const idle = recorder.phase === 'idle' || recorder.phase === 'loading';
+  const muteShown = followed !== null && !idle;
+  const buttonsHeight = recenterButtonSizePt + (muteShown ? spacing.md + roundButtonSizePt : 0);
+  // Large text makes the panel so tall that the map buttons would reach up to the compass: they line up beside it.
+  const besideCompass =
+    mapHeight > 0 &&
+    mapHeight - mapButtonsBottomPt - buttonsHeight < barHeight + mapConfig.compassClearPt;
   const banner =
     recorder.gpsLost || recorder.servicesOff ? (
       <GpsLostBanner servicesOff={recorder.servicesOff} />
@@ -183,7 +199,12 @@ export function RecordScreen() {
   return (
     <View style={styles.flex}>
       {recording && options.keepAwake && <KeepScreenAwake />}
-      <View style={styles.flex}>
+      <View
+        style={styles.flex}
+        onLayout={(event) => {
+          setMapHeight(event.nativeEvent.layout.height);
+        }}
+      >
         <QabzaMap
           showUserLocation={located}
           position={position}
@@ -231,8 +252,15 @@ export function RecordScreen() {
             )}
           </TopBar>
         </View>
-        <View style={styles.recenter}>
-          {followed && !idle && <VoiceMuteButton />}
+        <View
+          style={[
+            styles.mapButtons,
+            besideCompass
+              ? [styles.besideCompass, { top: barHeight + spacing.sm }]
+              : styles.aboveAttribution,
+          ]}
+        >
+          {muteShown && <VoiceMuteButton />}
           <RecenterButton
             active={located && following}
             onPress={() => {
@@ -278,12 +306,8 @@ const useStyles = makeStyles(({ colors }) =>
       borderRadius: radius.full,
       backgroundColor: colors.surfaceRaised,
     },
-    // Above the attribution row (~32pt tall) and the panel's overlap; the end edge (left in Urdu).
-    recenter: {
-      position: 'absolute',
-      end: edgePt,
-      bottom: mapPanelOverlapPt + spacing.xxxl,
-      gap: spacing.md,
-    },
+    mapButtons: { position: 'absolute', gap: spacing.md },
+    aboveAttribution: { end: edgePt, bottom: mapButtonsBottomPt },
+    besideCompass: { end: edgePt + mapConfig.compassClearPt, flexDirection: 'row' },
   }),
 );

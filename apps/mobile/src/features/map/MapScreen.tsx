@@ -25,6 +25,7 @@ import { AreaChip } from './AreaChip';
 import { CaptureDock } from './CaptureDock';
 import { LocationRationale } from './LocationRationale';
 import { ensureLocationServices } from './locationServices';
+import { mapConfig } from './mapConfig';
 import { QabzaMap } from './QabzaMap';
 import { RecenterButton, recenterButtonSizePt } from './RecenterButton';
 import type { MapViewport } from './types';
@@ -33,8 +34,6 @@ import { useLocationAccess } from './useLocationAccess';
 const edgePt = spacing.lg;
 // The dock's height before it has been measured (a pill plus its shadow).
 const dockGuessPt = touch.regular + spacing.xs;
-// The map compass sits 8 pt from the top end corner and is about 40 pt wide.
-const compassClearPt = 56;
 // Recording, paused, unfinished or waiting to be saved: Start leads back to it.
 const recordingPhases: ReadonlySet<string> = new Set(['active', 'interrupted', 'reviewing']);
 
@@ -56,7 +55,8 @@ export function MapScreen() {
   const recorder = useActivity();
   const recording = recordingPhases.has(recorder.phase);
   const [following, setFollowing] = useState(true);
-  // "Not now" shows the map without the player; the recenter button brings the rationale back.
+  // "Not now" (or refusing the system prompt) shows the map without the player; the recenter button brings the
+  // rationale back.
   const [declined, setDeclined] = useState(false);
   const [viewport, setViewport] = useState<MapViewport | null>(null);
   const { territories, zoomedOut, failed } = useTerritories(viewport);
@@ -101,7 +101,12 @@ export function MapScreen() {
     return (
       <LocationRationale
         blocked={access === 'blocked'}
-        onAllow={() => void request()}
+        onAllow={() => {
+          // A no to the system prompt is an answer too: the map opens, as after "Not now".
+          void request().then((granted) => {
+            if (!granted) setDeclined(true);
+          });
+        }}
         onOpenSettings={() => void openSettings()}
         onNotNow={() => {
           setDeclined(true);
@@ -223,8 +228,8 @@ const useStyles = makeStyles(({ colors }) =>
     // Clear of the compass on both sides, so large text wraps instead of running under it.
     noticeLane: {
       position: 'absolute',
-      start: compassClearPt,
-      end: compassClearPt,
+      start: mapConfig.compassClearPt,
+      end: mapConfig.compassClearPt,
       alignItems: 'center',
     },
     noticeText: { textAlign: 'center' },
