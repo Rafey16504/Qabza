@@ -6,6 +6,7 @@ import { territoryConfig } from './territoryConfig';
 export const serverMarginShare = 0.25;
 /** A zoom change bigger than this changes the simplification enough to fetch again. */
 const zoomStep = 0.75;
+const metresPerDegLat = 111_195;
 
 /**
  * Whether the map moved far enough from the last fetched viewport to need new shapes: it left the area the last
@@ -26,13 +27,16 @@ export function needsRefetch(fetched: MapViewport | null, next: MapViewport): bo
 }
 
 /**
- * The viewport to fetch: the map's view grown by `share` of its size on every side (nothing when zoomed out past
- * `prefetchMinZoom`, where it could pass the server's viewport limit). Zoom stays, so shapes are simplified alike.
+ * The viewport to fetch: the map's view grown by `share` of its size on every side, at least `prefetchMinPadM` (nothing
+ * when zoomed out past `prefetchMinZoom`, where it could pass the server's viewport limit). Zoom stays, so shapes are simplified alike.
  */
 export function prefetchViewport(viewport: MapViewport, share: number): MapViewport {
-  if (share <= 0 || viewport.zoom < territoryConfig.prefetchMinZoom) return viewport;
-  const padLng = (viewport.east - viewport.west) * share;
-  const padLat = (viewport.north - viewport.south) * share;
+  if (viewport.zoom < territoryConfig.prefetchMinZoom) return viewport;
+  const minPadLat = territoryConfig.prefetchMinPadM / metresPerDegLat;
+  const midLat = (viewport.north + viewport.south) / 2;
+  const minPadLng = minPadLat / Math.max(0.1, Math.cos((midLat * Math.PI) / 180));
+  const padLng = Math.max((viewport.east - viewport.west) * share, minPadLng);
+  const padLat = Math.max((viewport.north - viewport.south) * share, minPadLat);
   return {
     west: viewport.west - padLng,
     east: viewport.east + padLng,

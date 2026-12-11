@@ -31,9 +31,8 @@ const activity = (patch: Partial<LocalActivity> = {}): LocalActivity => ({
 });
 const input = (patch: Partial<LocalActivity> = {}) => ({
   activity: activity(patch),
-  distanceM: 3421,
   elapsedMs: 754_000,
-  claimEstimateM2: 12_000,
+  claim: { areaM2: 12_000, startsInM: null, distanceM: 3421 },
 });
 
 describe('showsLiveActivity', () => {
@@ -94,7 +93,10 @@ describe('pace', () => {
     expect(liveActivityContent(input({ type: 'cycle' }), en).pace).toBe(`16.3 ${en.units.kmh}`);
   });
   it('stays hidden under paceMinDistanceM', () => {
-    const short = { ...input(), distanceM: recorderConfig.paceMinDistanceM - 1 };
+    const short = {
+      ...input(),
+      claim: { areaM2: 0, startsInM: 1, distanceM: recorderConfig.paceMinDistanceM - 1 },
+    };
     expect(liveActivityContent(short, en).pace).toBeNull();
   });
   it('says Paused while paused', () => {
@@ -116,8 +118,22 @@ describe('recordingNoticeText', () => {
       chronometerStartMs: t0 + 120_000 - 60_000,
     });
   });
+  it('says when claiming starts instead of an estimate of 0', () => {
+    const short = liveActivityContent(
+      { ...input(), claim: { areaM2: 0, startsInM: 28, distanceM: 22 } },
+      en,
+    );
+    expect(recordingNoticeText(short, en).body).toBe(
+      `Claiming starts after 50 m${en.record.notificationSeparator}22 m`,
+    );
+    expect(short.estimate).toBe('28 m to go');
+    expect(short.estimateSpoken).toContain('28 metres to go');
+  });
   it('leaves pace out while hidden and puts the time in while paused', () => {
-    const short = liveActivityContent({ ...input(), distanceM: 10 }, en);
+    const short = liveActivityContent(
+      { ...input(), claim: { areaM2: 0, startsInM: 40, distanceM: 10 } },
+      en,
+    );
     expect(recordingNoticeText(short, en).body.split(en.record.notificationSeparator)).toHaveLength(
       2,
     );

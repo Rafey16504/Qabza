@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Alert } from 'react-native';
 
+import { useLocationServices } from '@/features/map/locationServices';
 import { fetchZones } from '@/features/privacy/privacyApi';
 import { pointsForHealth, saveToHealth } from '@/features/sync/healthExport';
 import { useStrings } from '@/i18n';
@@ -13,12 +14,16 @@ import { isGpsLost } from './gapDetector';
 import { useLiveClaimLand } from './useLiveClaimLand';
 import { onLoopClosed, setLiveClaimZones } from './liveClaim';
 import {
+  discardRecording,
   pauseRecording,
+  recordingTooShort,
   recoverActivity,
+  restartLocation,
   resumeRecording,
   saveRecording,
   startActivity,
 } from './recorder';
+import { recorderConfig } from './recorderConfig';
 import { isStationary } from './stationary';
 import { activeElapsedMs, trailDistanceM } from './stats';
 import type { LocalActivity } from './types';
@@ -61,9 +66,23 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     run('resume', async () => {
       enter(await resumeRecording(target));
     });
-  // Finish always goes through the save screen (name, note): pause first if it's still recording.
+  const throwAway = async (target: LocalActivity) => {
+    await discardRecording(target);
+    setActivity(null);
+    setPhase('idle');
+  };
+  // Finish goes through the save screen (name, note): pause first if it's still recording. Under the minimum distance
+  // there is nothing to save: say so and drop it.
   const reviewThis = (target: LocalActivity) =>
     run('finish', async () => {
+      if (await recordingTooShort(target)) {
+        await throwAway(target);
+        Alert.alert(
+          t.record.tooShortTitle,
+          t.record.tooShortBody(String(recorderConfig.minClaimDistanceM)),
+        );
+        return;
+      }
       const paused = target.status === 'recording' ? await pauseRecording(target) : target;
       setActivity(paused);
       setPhase('reviewing');
@@ -135,6 +154,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
   );
 
   const recording = activity?.status === 'recording';
+  const servicesOff = !useLocationServices(recording) && recording;
   const gpsLost =
     phase === 'active' &&
     isGpsLost(
@@ -146,15 +166,29 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
       trail.nowMs,
     );
 
+  // The phone's Location went off and on: ask for fixes again instead of trusting the old request to wake up.
+  const wasOffRef = useRef(false);
+  useEffect(() => {
+    const cameBack = wasOffRef.current && !servicesOff;
+    wasOffRef.current = servicesOff;
+    if (!recording || !cameBack) return;
+    restartLocation().catch((cause: unknown) => {
+      console.warn('Restarting location failed', cause);
+    });
+  }, [recording, servicesOff]);
+
+  const noFixes = gpsLost || servicesOff;
   const announceGpsLost = useEffectEvent(() => {
-    AccessibilityInfo.announceForAccessibility(t.record.gpsLostAnnounce);
+    AccessibilityInfo.announceForAccessibility(
+      servicesOff ? t.record.servicesOffAnnounce : t.record.gpsLostAnnounce,
+    );
   });
   useEffect(() => {
-    if (gpsLost) {
+    if (noFixes) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       announceGpsLost();
     }
-  }, [gpsLost]);
+  }, [noFixes]);
 
   const distanceM = activity ? trailDistanceM(trail.points, activity.type) : 0;
   const elapsedMs = activity ? activeElapsedMs(activity, trail.nowMs) : 0;
@@ -162,9 +196,8 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
   useLiveActivity({
     phase,
     activity,
-    distanceM,
     elapsedMs,
-    claimEstimateM2: trail.claimEstimateM2,
+    claim: trail.claim,
   });
 
   const value: ActivityState = {
@@ -174,11 +207,11 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     distanceM,
     elapsedMs,
     steps,
-    claimEstimateM2: trail.claimEstimateM2,
+    claim: trail.claim,
     closedLoop,
     stationary:
       phase === 'active' &&
-      !gpsLost &&
+      !noFixes &&
       activity !== null &&
       isStationary(
         trail.points,
@@ -186,6 +219,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
         trail.nowMs,
       ),
     gpsLost,
+    servicesOff,
     busy,
     error: failed === null ? null : t.record.failed[failed],
     start: (type) =>
@@ -210,6 +244,10 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
         enter(finished);
         kickUploads();
         void saveToHealth(finished, healthPoints);
+      }),
+    discard: () =>
+      run('discard', async () => {
+        if (activity) await throwAway(activity);
       }),
     dismissSummary: () => {
       setActivity(null);

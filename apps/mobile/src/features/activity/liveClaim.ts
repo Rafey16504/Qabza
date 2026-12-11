@@ -15,6 +15,7 @@ import {
 } from './claimEstimate';
 import { readRecordOptions } from './recordOptions';
 import { recorderConfig } from './recorderConfig';
+import { createDistanceMeter } from './stats';
 
 // The live claim estimate of the recording, one per JS runtime, fed from SQLite. The location task (recorder.ts) feeds
 // it after storing each batch, so loops close (and are announced) with the screen off; the screen feeds it on its tick
@@ -25,6 +26,8 @@ interface Current {
   activityId: string;
   lastId: number;
   estimator: ClaimEstimator;
+  meter: ReturnType<typeof createDistanceMeter>;
+  distanceM: number;
   catchingUp: boolean;
   /** When the last new fix was read (device clock). */
   lastFreshAtMs: number;
@@ -49,6 +52,8 @@ async function feed(): Promise<void> {
       activityId: activity.id,
       lastId: 0,
       estimator: createClaimEstimator(activity.type),
+      meter: createDistanceMeter(activity.type),
+      distanceM: 0,
       catchingUp: true,
       lastFreshAtMs: Date.now(),
     };
@@ -58,6 +63,7 @@ async function feed(): Promise<void> {
   const fresh = await getPointsAfter(db, activity.id, current.lastId);
   const last = fresh.at(-1);
   if (last) current.lastId = last.id;
+  current.distanceM = current.meter.add(fresh);
   const loops = current.estimator.add(fresh);
   const nowMs = Date.now();
   if (fresh.length > 0) current.lastFreshAtMs = nowMs;
@@ -77,9 +83,25 @@ export function feedLiveClaim(): Promise<void> {
   return queue;
 }
 
-/** The estimate for this activity, or 0 when it isn't the one being estimated. */
-export function liveClaimAreaM2(activityId: string): number {
-  return current?.activityId === activityId ? current.estimator.areaM2() : 0;
+/** What the recording has so far, as the screen, the notification and the Live Activity show it. */
+export interface LiveClaim {
+  areaM2: number;
+  /** Metres still to cover before anything counts, or null once it does (a 0 before that only looks broken). */
+  startsInM: number | null;
+  distanceM: number;
+}
+
+export const noClaimYet: LiveClaim = {
+  areaM2: 0,
+  startsInM: recorderConfig.minClaimDistanceM,
+  distanceM: 0,
+};
+
+/** The estimate for this activity, or nothing yet when it isn't the one being estimated. */
+export function liveClaim(activityId: string): LiveClaim {
+  if (current?.activityId !== activityId) return noClaimYet;
+  const { estimator, distanceM } = current;
+  return { areaM2: estimator.areaM2(), startsInM: estimator.startsInM(), distanceM };
 }
 
 /** The player's privacy zones (loaded when recording starts); cells in them don't count. */

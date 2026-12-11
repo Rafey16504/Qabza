@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { StatPoint } from './stats';
-import { continuesTrail, trailLines } from './trailJoin';
+import { continuesTrail, trailLines, trailTip } from './trailJoin';
 
 const t0 = 1_764_500_000_000;
 const metresPerDegLat = 111_195;
@@ -46,5 +46,23 @@ describe('trailLines', () => {
 
   it('draws nothing for no fixes', () => {
     expect(trailLines([])).toEqual([]);
+  });
+});
+
+describe('trailTip', () => {
+  const points = [fix(0, 0, 0), fix(0, 1, 2), fix(1, 60, 4)];
+  const at = (point: StatPoint | undefined) => ({ latitude: point?.lat, longitude: point?.lng });
+
+  it('is the end of the drawn trail while recording', () => {
+    const tip = trailTip(points, { status: 'recording', segment: 1 });
+    expect(tip).toEqual(at(points[2]));
+    expect(tip).toEqual(trailLines(points).at(-1)?.at(-1));
+  });
+
+  it('is nothing while paused, or after a resume until its first fix', () => {
+    expect(trailTip(points, { status: 'paused', segment: 1 })).toBeNull();
+    expect(trailTip(points, { status: 'recording', segment: 2 })).toBeNull();
+    expect(trailTip([], { status: 'recording', segment: 0 })).toBeNull();
+    expect(trailTip(points, null)).toBeNull();
   });
 });

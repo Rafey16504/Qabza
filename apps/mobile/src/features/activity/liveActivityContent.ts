@@ -4,12 +4,13 @@ import type { Strings } from '@/i18n';
 import { formatArea } from '@/lib/formatArea';
 
 import type { RecorderPhase } from './activityContext';
+import type { LiveClaim } from './liveClaim';
 import { formatDistance, formatDuration, formatPace, formatSpeed } from './format';
 import { recorderConfig } from './recorderConfig';
 import { paceSPerKm, speedKmh } from './stats';
 import type { LocalActivity } from './types';
 
-// What the iOS Live Activity and the Android recording notification show (pure; useLiveActivity.ts sends it). Only
+// What the iOS Live Activity and the Android recording notification show (pure; liveReadout.ts sends it). Only
 // words and numbers the player already sees on the recorder: never a place or a coordinate.
 
 export interface LiveActivityLabels {
@@ -26,6 +27,8 @@ export interface LiveActivityContent {
   paused: boolean;
   estimate: string;
   estimateSpoken: string;
+  /** False until the trail is long enough to claim anything: the estimate then says how far is left. */
+  estimating: boolean;
   distance: string;
   elapsed: string;
   /** "5:30 /km" ("18.4 km/h" cycling); "Paused" while paused; null (hidden) under paceMinDistanceM. */
@@ -33,6 +36,9 @@ export interface LiveActivityContent {
   /** While recording: when the moving clock would have started, so the system counts it up. Null while paused. */
   timerStartMs: number | null;
 }
+
+/** Nothing counts under this much trail. */
+const minM = String(recorderConfig.minClaimDistanceM);
 
 const symbols: Record<ActivityType, string> = {
   walk: 'figure.walk',
@@ -60,26 +66,29 @@ export function liveActivityLabels(type: ActivityType, t: Strings): LiveActivity
 export function liveActivityContent(
   input: {
     activity: LocalActivity;
-    distanceM: number;
     elapsedMs: number;
-    claimEstimateM2: number;
+    claim: LiveClaim;
   },
   t: Strings,
 ): LiveActivityContent {
-  const { activity } = input;
+  const { activity, claim } = input;
+  const { distanceM } = claim;
   const recording = activity.status === 'recording' && activity.runStartedAtMs !== null;
-  const area = formatArea(input.claimEstimateM2, t.units);
-  const distance = formatDistance(input.distanceM, t.units);
+  const area = formatArea(claim.areaM2, t.units);
+  const distance = formatDistance(distanceM, t.units);
   return {
     status: recording ? t.record.recording(t.activityTypes.noun[activity.type]) : t.record.paused,
     paused: !recording,
-    estimate: area,
-    estimateSpoken: t.record.estimateSpoken(area),
+    estimate:
+      claim.startsInM === null ? area : t.record.claimStartsInShort(String(claim.startsInM)),
+    estimateSpoken:
+      claim.startsInM === null
+        ? t.record.estimateSpoken(area)
+        : t.record.claimStartsSpoken(minM, String(claim.startsInM)),
+    estimating: claim.startsInM === null,
     distance: `${distance.value} ${distance.unit}`,
     elapsed: formatDuration(input.elapsedMs),
-    pace: recording
-      ? paceText(activity.type, input.distanceM, input.elapsedMs, t)
-      : t.record.paused,
+    pace: recording ? paceText(activity.type, distanceM, input.elapsedMs, t) : t.record.paused,
     timerStartMs:
       recording && activity.runStartedAtMs !== null
         ? activity.runStartedAtMs - activity.activeMs
@@ -107,7 +116,12 @@ export function recordingNoticeText(
   content: LiveActivityContent,
   t: Strings,
 ): { title: string; body: string; chronometerStartMs: number | null } {
-  const parts = [t.record.notificationEstimate(content.estimate), content.distance];
+  const parts = [
+    content.estimating
+      ? t.record.notificationEstimate(content.estimate)
+      : t.record.claimStartsAfter(minM),
+    content.distance,
+  ];
   if (content.timerStartMs === null) parts.push(content.elapsed);
   if (content.pace !== null && !content.paused) parts.push(content.pace);
   return {

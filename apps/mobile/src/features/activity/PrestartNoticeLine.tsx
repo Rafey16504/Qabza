@@ -16,13 +16,12 @@ interface PrestartNoticeLineProps {
 export function PrestartNoticeLine({ notice, onAction }: PrestartNoticeLineProps) {
   const styles = useStyles();
   const t = useStrings();
-  const text = notice === 'backgroundOff' ? t.record.screenOffNotice : t.record.locationOffNotice;
-  const action =
-    notice === 'locationAsk'
-      ? t.record.allowLocation
-      : notice === 'locationBlocked'
-        ? t.recordOptions.openSettings
-        : t.recordOptions.screenOffAction;
+  const { text, action } = {
+    locationAsk: { text: t.record.locationOffNotice, action: t.record.allowLocation },
+    locationBlocked: { text: t.record.locationOffNotice, action: t.recordOptions.openSettings },
+    servicesOff: { text: t.record.servicesOffNotice, action: t.record.turnOnLocation },
+    backgroundOff: { text: t.record.screenOffNotice, action: t.recordOptions.screenOffAction },
+  }[notice];
   return (
     <View style={styles.line}>
       <AppText variant="label" style={styles.text}>

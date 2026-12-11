@@ -61,6 +61,24 @@ describe('prefetchViewport', () => {
 
   it('leaves a wide view alone so it stays under the server limit', () => {
     expect(prefetchViewport({ ...view, zoom: 12.5 }, 0.5)).toEqual({ ...view, zoom: 12.5 });
-    expect(prefetchViewport(view, 0)).toBe(view);
+  });
+
+  it('reaches at least 400 m past a street-level view, so following a player does not refetch every few metres', () => {
+    // ~150 m across at the follow zoom.
+    const street: MapViewport = {
+      west: 74.3,
+      south: 31.5,
+      east: 74.3016,
+      north: 31.501,
+      zoom: 17.25,
+    };
+    for (const share of [0, 0.5]) {
+      const grown = prefetchViewport(street, share);
+      expect((street.south - grown.south) * 111_195).toBeCloseTo(400, 0);
+      expect((street.west - grown.west) * 111_195 * Math.cos((31.5 * Math.PI) / 180)).toBeCloseTo(
+        400,
+        0,
+      );
+    }
   });
 });

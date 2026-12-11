@@ -12,6 +12,7 @@ import { TopBar } from '@/components/ui/TopBar';
 import { useStrings } from '@/i18n';
 
 import { LocationRationale } from '@/features/map/LocationRationale';
+import { ensureLocationServices, useLocationServices } from '@/features/map/locationServices';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import { RecenterButton } from '@/features/map/RecenterButton';
 import type { MapPlannedRoute, MapViewport } from '@/features/map/types';
@@ -35,7 +36,7 @@ import { StartRationale } from './StartRationale';
 import { StartCountdown } from './StartCountdown';
 import { LoopClosedChip } from './LoopClosedChip';
 import { StartMovingChip } from './StartMovingChip';
-import { trailLines } from './trailJoin';
+import { trailLines, trailTip } from './trailJoin';
 import { useBackgroundAccess } from './useBackgroundAccess';
 import { useRecentLoop } from './useRecentLoop';
 import { useStartFlow } from './useStartFlow';
@@ -73,8 +74,14 @@ export function RecordScreen() {
   );
   const located = access === 'granted';
   const screenOff = useBackgroundAccess();
-  const notice = prestartNotice({ location: access, ...screenOff });
+  const servicesOn = useLocationServices(located);
+  const notice = prestartNotice({ location: access, servicesOn, ...screenOff });
   const [viewport, setViewport] = useState<MapViewport | null>(null);
+  // Dot and camera follow the recording's own fixes, so they sit exactly on the trail's end.
+  const position = useMemo(
+    () => trailTip(recorder.points, recorder.activity),
+    [recorder.points, recorder.activity],
+  );
   // A wider fetch than the map's view: a camera following the player refetches every few hundred metres, not 100.
   const { territories } = useTerritories(viewport, territoryConfig.recordPrefetchShare);
   const { pending, asking, setAsking, begin, cancel, continueStart } = useStartFlow(
@@ -106,13 +113,20 @@ export function RecordScreen() {
     else setShowLocationRationale(true);
   };
   const fixAccess = () => {
-    if (notice === 'backgroundOff') {
+    if (notice === 'servicesOff') void ensureLocationServices();
+    else if (notice === 'backgroundOff') {
       void openScreenOffSettings(screenOff.background).finally(screenOff.refresh);
     } else fixLocation();
   };
   const onStart = (type: ActivityType) => {
-    if (located) void continueStart(type, 'location');
-    else askLocation();
+    if (!located) {
+      askLocation();
+      return;
+    }
+    // The phone's Location switch comes before any other question: nothing records without it.
+    void ensureLocationServices().then((on) => {
+      if (on) void continueStart(type, 'location');
+    });
   };
   const answerLocation = (then: () => void) => {
     void writeLocationAsked().finally(() => {
@@ -160,19 +174,21 @@ export function RecordScreen() {
   const trail = trailLines(recorder.points);
   const recording = recorder.phase === 'active' && recorder.activity?.status === 'recording';
   const idle = recorder.phase === 'idle' || recorder.phase === 'loading';
-  const banner = recorder.gpsLost ? (
-    <GpsLostBanner />
-  ) : recentLoop ? (
-    <LoopClosedChip key={recentLoop.id} areaM2={recentLoop.areaM2} />
-  ) : recorder.stationary ? (
-    <StartMovingChip />
-  ) : undefined;
+  const banner =
+    recorder.gpsLost || recorder.servicesOff ? (
+      <GpsLostBanner servicesOff={recorder.servicesOff} />
+    ) : recentLoop ? (
+      <LoopClosedChip key={recentLoop.id} areaM2={recentLoop.areaM2} />
+    ) : recorder.stationary ? (
+      <StartMovingChip />
+    ) : undefined;
   return (
     <View style={styles.flex}>
       {recording && options.keepAwake && <KeepScreenAwake />}
       <View style={styles.flex}>
         <QabzaMap
           showUserLocation={located}
+          position={position}
           following={following}
           onFollowingChange={setFollowing}
           topInset={barHeight}
@@ -222,8 +238,13 @@ export function RecordScreen() {
           <RecenterButton
             active={located && following}
             onPress={() => {
-              if (located) setFollowing(true);
-              else askLocation();
+              if (!located) {
+                askLocation();
+                return;
+              }
+              void ensureLocationServices().then((on) => {
+                if (on) setFollowing(true);
+              });
             }}
           />
         </View>

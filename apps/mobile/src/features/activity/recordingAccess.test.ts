@@ -5,6 +5,7 @@ import { needsBackgroundAsk, prestartNotice, type RecordingAccess } from './reco
 const fresh: RecordingAccess = {
   location: 'ask',
   locationAsked: false,
+  servicesOn: true,
   background: 'undetermined',
   backgroundAsked: false,
 };
@@ -39,6 +40,16 @@ describe('prestartNotice', () => {
     expect(prestartNotice({ ...fresh, locationAsked: true })).toBe('locationAsk');
     expect(prestartNotice({ ...fresh, location: 'blocked', locationAsked: true })).toBe(
       'locationBlocked',
+    );
+  });
+
+  it("says the phone's Location is off, before anything about the screen", () => {
+    expect(prestartNotice({ ...located, servicesOn: false, backgroundAsked: true })).toBe(
+      'servicesOff',
+    );
+    // Without the permission that comes first: turning Location on alone wouldn't help.
+    expect(prestartNotice({ ...fresh, locationAsked: true, servicesOn: false })).toBe(
+      'locationAsk',
     );
   });
 

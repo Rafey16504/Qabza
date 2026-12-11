@@ -40,7 +40,7 @@ export function RecordingPanel() {
           {status}
         </AppText>
       </View>
-      <ClaimEstimateHero areaM2={recorder.claimEstimateM2} />
+      <ClaimEstimateHero claim={recorder.claim} />
       <LiveStats
         type={activity.type}
         distanceM={recorder.distanceM}

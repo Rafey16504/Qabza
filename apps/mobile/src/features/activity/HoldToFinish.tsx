@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { useRef } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, {
   Easing,
@@ -20,20 +21,30 @@ interface HoldToFinishProps {
 }
 
 /**
- * Finish without accidental stops: the pill fills while held and finishes only when full (holdToFinishMs); letting
+ * Finish without accidental stops: the pill fills while held (holdToFinishMs), buzzes when full and finishes as the
+ * finger lifts: finishing swaps the screen, and a button removed under a finger swallows the next tap (Save). Letting
  * go early drains it. The fill is the progress itself, so reduced motion keeps it (it's a width, not a scale or
  * move). Screen readers get a plain "activate" action, since holding is awkward there and their double-tap is
- * already deliberate. One haptic when it completes.
+ * already deliberate.
  */
 export function HoldToFinish({ onFinish, disabled = false }: HoldToFinishProps) {
   const styles = useStyles();
   const t = useStrings();
   const progress = useSharedValue(0);
 
-  const complete = () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  const heldRef = useRef(false);
+  const fullRef = useRef(false);
+
+  const finish = () => {
+    fullRef.current = false;
     progress.set(0);
     onFinish();
+  };
+  const complete = () => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    // Lifted in the same instant it filled: nothing more to wait for.
+    if (heldRef.current) fullRef.current = true;
+    else finish();
   };
 
   const fillStyle = useAnimatedStyle(() => ({ width: `${String(progress.get() * 100)}%` }));
@@ -51,6 +62,7 @@ export function HoldToFinish({ onFinish, disabled = false }: HoldToFinishProps) 
       disabled={disabled}
       pressRetentionOffset={24}
       onPressIn={() => {
+        heldRef.current = true;
         progress.set(
           withTiming(
             1,
@@ -65,7 +77,9 @@ export function HoldToFinish({ onFinish, disabled = false }: HoldToFinishProps) 
         );
       }}
       onPressOut={() => {
-        if (progress.get() < 1) progress.set(withTiming(0, { duration: motion.fast }));
+        heldRef.current = false;
+        if (fullRef.current) finish();
+        else if (progress.get() < 1) progress.set(withTiming(0, { duration: motion.fast }));
       }}
       style={[styles.pill, disabled && styles.disabled]}
     >
