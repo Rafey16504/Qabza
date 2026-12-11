@@ -205,7 +205,8 @@ mounted twice (two maps) must not share a Realtime topic · a screen-long Realti
 connection (reopen with backoff via `keepWatching`, or poll): test offline→online on the emulator · a refresh on focus must not cut a paged list back to page 1 ·
 a filtered list resets (never merges) when its filter changes · bulk actions (dismiss all) send the ids on screen · styled `Pressable` navigates with `router.push` (`Link asChild` drops function styles) · stress the UI with
 `scripts/seed_history.py` (empty, 1,284 rows, 40-char name, huge totals), then `--clear`.
-iOS (step 29): new entitlements a free Apple ID can't sign are stripped in `ios-unsigned.yml` (Expo can add one just
+iOS (step 29): new entitlements a free Apple ID can't sign are stripped in both `apps/mobile/.eas/build/ios-unsigned.yml`
+(the EAS build, step 57) and the fallback `.github/workflows/ios-unsigned.yml` (Expo can add one just
 because a package is installed: check `npx expo config --type introspect` entitlements) · iOS tab screens: scroll views
 keep automatic content insets (`useTabBarInset` = 0), map overlays use `NativeTabInsetProbe` · per-source code reads
 `t.sync.stores[source]` and per-source settings, never a hard-coded store.
@@ -269,6 +270,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-12: iPhone builds on EAS: entitlement stripping lives in two build files (step 57).
 - 2026-12-12: Settings beside the push types stay out of anyOn/turnedOn and keep old RPCs working (quiet hours opt-in).
 - 2026-12-11: Launch and push-tap bugs need a release APK and all three app states (Phase B leftovers).
 - 2026-12-11: System switches report late after their dialog (Phase B device check, third session).

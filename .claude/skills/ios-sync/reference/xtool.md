@@ -32,6 +32,9 @@ profile on the Apple ID), **re-signs** and installs over USB. So an unsigned .ip
 
 ## Building the unsigned .ipa
 
+Default (step 57): EAS, `npx eas-cli build -p ios --profile ios-unsigned` in `apps/mobile`. The custom build
+`apps/mobile/.eas/build/ios-unsigned.yml` does the same as the workflow below (Release only, env from the EAS `preview`
+environment) and attaches the .ipa to the build; `python scripts/eas_ios_download.py` fetches it. Fallback:
 `.github/workflows/ios-unsigned.yml` (manual `workflow_dispatch`, input `configuration` Release|Debug):
 checkout → Node 22 → `npm ci` → `npx expo prebuild --platform ios --clean` → strip `aps-environment` →
 `xcodebuild ... -sdk iphoneos CODE_SIGNING_ALLOWED=NO` → zip `Payload/*.app` into

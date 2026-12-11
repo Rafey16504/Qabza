@@ -30,13 +30,14 @@ Qabza/
 │   └── WORK_LOG.md          # Completed work, newest first (for the owner)
 ├── .github/workflows/
 │   ├── ci.yml               # PRs (not docs/marketing-only) + manual: checks job (typecheck, lint, format, test) + database job (supabase start with Storage, pgTAP, integration tests, types drift)
-│   └── ios-unsigned.yml     # manual: macOS runner prebuild + xcodebuild, signing off, push/Apple sign-in entitlements cut → .ipa for xtool
+│   └── ios-unsigned.yml     # fallback for the EAS ios-unsigned build: macOS runner prebuild + xcodebuild, signing off, push/Apple sign-in entitlements cut → .ipa for xtool
 ├── apps/
 │   └── mobile/              # @qabza/mobile: Expo SDK 58 dev build (Expo Router, NativeTabs), com.qabza.app
 │       ├── index.ts         #   entry: loads features/activity/recorder (defines the background task) before expo-router/entry
 │       ├── app.config.ts    #   app config; validates EXPO_PUBLIC_* env via src/lib/env.ts (tsx/cjs loader; loose only for
 │       │                    #   the EAS CLI's own reads); EAS projectId + owner, updates url, runtimeVersion appVersion
-│       ├── eas.json         #   EAS build profiles development / preview (APK) / production, each with its channel + environment
+│       ├── eas.json         #   EAS build profiles development / preview (APK) / ios-unsigned / production, each with its channel + environment
+│       ├── .eas/build/ios-unsigned.yml # EAS custom build: prebuild, xcodebuild signing off, entitlements cut, Payload → .ipa for xtool
 │       ├── metro.config.js  #   Sentry's Metro config (debug ids for source maps)
 │       ├── modules/qabza-live-activity/ # local Expo module (iOS): start / update / end the recording Live Activity
 │       │                    #   (ActivityKit); QabzaRecordingAttributes.swift is duplicated in targets/live-activity
@@ -313,6 +314,7 @@ Qabza/
 │                            #   field_report.py (field-test recording quality + capture per activity, no coordinates),
 │                            #   skin_patterns.py (territory skin tiles, dark + light ink, 1x/2x/3x),
 │                            #   eas_env_sync.py (public env → EAS environments, or --github repo variables for ios-unsigned; values never printed),
+│                            #   eas_ios_download.py (newest EAS ios-unsigned .ipa → .ios-build/ for xtool),
 │                            #   graphify_fix.py (repairs docs/graphify after a graphify run),
 │                            #   device_check_gpx.py (extra emulator routes for a phase device check, into example/),
 │                            #   unicode_bold.py (LinkedIn post text: **marked** parts → Unicode bold),
@@ -337,4 +339,4 @@ apps/server/       # Hono API, only if capture processing outgrows Postgres func
 
 ---
 
-**Last Updated**: 2026-12-11
+**Last Updated**: 2026-12-12

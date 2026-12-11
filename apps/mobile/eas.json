@@ -18,6 +18,17 @@
         "buildType": "apk"
       }
     },
+    "ios-unsigned": {
+      "distribution": "internal",
+      "channel": "preview",
+      "environment": "preview",
+      "node": "26.13.1",
+      "ios": {
+        "withoutCredentials": true,
+        "image": "latest",
+        "config": "ios-unsigned.yml"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "channel": "production",

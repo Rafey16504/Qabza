@@ -10,7 +10,8 @@ Install only. This skill doesn't check iOS parity or Apple's rules (that's `/ios
 Background, one-time setup details and troubleshooting: [../ios-sync/reference/xtool.md](../ios-sync/reference/xtool.md).
 
 ```
-GitHub Actions (macOS) --> unsigned .ipa --> .ios-build/ on the PC --> xtool (WSL) signs + installs --> iPhone (7 days)
+EAS Build (macOS, ios-unsigned profile) --> unsigned .ipa --> .ios-build/ on the PC --> xtool (WSL) signs + installs --> iPhone (7 days)
+     fallback: GitHub Actions ios-unsigned.yml (Actions minutes; repo public for the run)
 ```
 
 Claude never runs git commands that change anything (CLAUDE.md rule 3), and never runs `sudo` or admin
@@ -19,11 +20,14 @@ PowerShell for the user: hand those over as commands. The user's Apple ID and pa
 
 ## 1. Check the current state (run these, don't ask)
 
-- Builds: `gh run list --workflow ios-unsigned.yml --limit 5 --json databaseId,headSha,status,conclusion,createdAt`
-  (artifacts are deleted 7 days after the run).
+- Builds (EAS first; run in `apps/mobile`): `npx eas-cli build:list -p ios -e ios-unsigned --limit 5 --json --non-interactive`
+  (id, status, gitCommitHash, createdAt; Free keeps the files ~14 days). Fallback builds:
+  `gh run list --workflow ios-unsigned.yml --limit 5 --json databaseId,headSha,status,conclusion,createdAt` (7 days).
+- EAS iOS builds used this month: count the `ios` rows since the 1st in `npx eas-cli build:list -p ios --limit 30 --json --non-interactive` (Free: 15 a month).
 - Code: `git rev-parse HEAD`, `git log origin/main -1 --format=%H`, `git status --short`
   (CI builds what's pushed, not the working tree).
-- Local .ipa: `Get-ChildItem .ios-build` and `.ios-build/last-install.txt` (date, run id, commit of the last install).
+- Local .ipa: `Get-ChildItem .ios-build`, `.ios-build/last-download.txt` (EAS build + commit of the .ipa there) and
+  `.ios-build/last-install.txt` (date, build, commit of the last install).
 - xtool: `wsl -d Ubuntu -- bash -lc "command -v xtool && xtool auth status && command -v unzip zip"`
   (the login token's expiry is in the status).
 - Relay (the way that works for this iPhone, see "Why the relay" below):
@@ -50,7 +54,8 @@ Then pick the case below and give **only the steps still needed**, numbered, wit
    xtool auth login     # 1: Password, then the Apple ID email, password, and the 6-digit code on the iPhone
    ```
    Any Apple ID works, including the one on the phone. Log in once; the token lasts about a year.
-2. Repo variables (once per repo): `gh variable list` should show `EXPO_PUBLIC_SUPABASE_URL`,
+2. Build env: EAS builds read the EAS `preview` environment (already set; `python scripts/eas_env_sync.py` refreshes it).
+   Only the GitHub fallback needs repo variables: `gh variable list` should show `EXPO_PUBLIC_SUPABASE_URL`,
    `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (`EXPO_PUBLIC_API_URL` is optional
    until the server is hosted). Missing ones: `gh variable set <NAME> --body <value from apps/mobile/.env>`
    (the user runs it; never print the values).
@@ -63,30 +68,40 @@ Then pick the case below and give **only the steps still needed**, numbered, wit
 
 ### B. Install the latest code (new build)
 
-1. Push first (user runs git) if `HEAD` isn't on `origin/main` or the app has uncommitted changes.
-2. Build (20-30 min; macOS minutes bill 10x on a private repo):
+1. Ask the user first: each EAS iOS build is one of the free plan's 15 a month.
+2. Build on EAS (~10-15 min; uploads the local working tree, so no push needed; commit first so the build matches a sha):
    ```
-   gh workflow run ios-unsigned.yml -f configuration=Release
-   gh run watch $(gh run list --workflow ios-unsigned.yml --limit 1 --json databaseId -q '.[0].databaseId')
+   cd apps/mobile
+   npx eas-cli build -p ios --profile ios-unsigned --non-interactive --no-wait
    ```
-   Another branch: add `--ref <branch>` (the branch must contain `.github/workflows/ios-unsigned.yml`).
-3. Download: `gh run download <run id> -n qabza-ios-unsigned -D .ios-build` . gh refuses to overwrite,
-   so first rename the old one to `Qabza-<short sha of its commit>.ipa` (Claude can do this; it's in `.ios-build/`).
+   Watch with `npx eas-cli build:view <id> --json` (status FINISHED / ERRORED). On ERRORED, read the failed step in the
+   build's logs (`logFileUrls`; fetch with `curl --compressed`). The build is `.eas/build/ios-unsigned.yml`: Release only,
+   Apple sign-in + APNs entitlements cut, HealthKit and the Live Activity kept.
+3. Download: `python scripts/eas_ios_download.py` (newest finished build, or `--build <id>`) → `.ios-build/Qabza-Release-unsigned.ipa`;
+   it renames the old one to `Qabza-<short sha>.ipa` first.
 4. Then "Install" below.
+
+**Fallback (EAS builds used up, or a Debug build):** the GitHub workflow. Actions minutes are used up on the private
+repo, so the user makes the repo public for the run and private after (macOS minutes bill 10x when private):
+```
+gh workflow run ios-unsigned.yml -f configuration=Release [-f healthkit=false] [-f live_activity=false]
+gh run watch $(gh run list --workflow ios-unsigned.yml --limit 1 --json databaseId -q '.[0].databaseId')
+gh run download <run id> -n qabza-ios-unsigned -D .ios-build
+```
+Another branch: add `--ref <branch>`. gh refuses to overwrite: rename the old .ipa to `Qabza-<short sha>.ipa` first.
 
 ### C. Refresh the 7-day signature (same code)
 
 The free Apple ID's profile lasts 7 days; after that iOS won't open the app. No rebuild: re-sign the same .ipa
 with "Install" below. Re-installing keeps the app's data and the Qabza sign-in. If `.ios-build/` has no .ipa
-and the last run's artifact is older than 7 days, it's gone: do case B (the same commit builds the same app).
+and the last build's file is gone (EAS ~14 days, GitHub 7), do case B (the same commit builds the same app).
 
 ### D. Install an older build
 
-- Run under 7 days old: `gh run download <that run id> -n qabza-ios-unsigned -D .ios-build/<run id>`, then
-  "Install" with that path.
-- Older commit: artifacts are gone, so build it. The user makes a branch at that commit and pushes it
-  (`git branch ios/<short sha> <sha>` + `git push -u origin ios/<short sha>`), then case B step 2 with
-  `--ref ios/<short sha>` (the workflow file must exist at that commit: it was added in step 29).
+- EAS build still kept: `python scripts/eas_ios_download.py --build <id>`, then "Install".
+- Older commit: the user checks it out in a separate worktree (`git worktree add ../qabza-<short sha> <sha>`) and runs
+  case B step 2 there. Commits before step 57 have no `ios-unsigned` EAS profile: use the GitHub fallback with
+  `--ref` on a pushed branch at that commit (the workflow exists from step 29).
 - An older build talks to the same hosted database, which only moves forward; old app code against newer
   migrations usually works but isn't guaranteed.
 
@@ -105,7 +120,7 @@ and the last run's artifact is older than 7 days, it's gone: do case B (the same
    (it appears after the first sideload attempt; if missing, try opening Qabza once, or run step 2 again).
 4. If Qabza won't open: Settings > General > **VPN & Device Management** > the Apple ID > **Trust**.
 5. Once the user confirms it opens, write `.ios-build/last-install.txt` (gitignored):
-   `installed: YYYY-MM-DD`, `expires: +7 days`, `run: <run id>`, `commit: <headSha>`.
+   `installed: YYYY-MM-DD`, `expires: +7 days`, `build: <EAS build id or run id>`, `commit: <sha>`.
 
 ## Why the relay, not usbipd
 
@@ -125,6 +140,7 @@ own service in iTunes. usbipd is still fine for `ideviceinfo` checks.
 | `Waiting for device to be connected...` forever | phone locked or not trusted; relay env var not set |
 | `Unable to retrieve device list` / port closed from WSL (Windows reaches it) | the old adapter-name firewall rule stopped matching (seen after WSL 3.0.5): admin `New-NetFirewallRule -DisplayName "WSL relay 27015" -Direction Inbound -Protocol TCP -LocalPort 27015 -RemoteAddress 192.168.64.0/20 -Action Allow` + `Restart-Service iphlpsvc` (in place since 2026-11-22) |
 | `409 ... no current IOS devices on this team` at Provisioning | Apple still registering the phone: run `xtool install` again |
+| EAS `Upload the .ipa`: `Did not find any paths matching` | upload_artifact reads paths from the repo root: pass an absolute path (fixed 2026-12-12) |
 | `gh run download`: `openat Qabza-Release-unsigned.ipa: file exists` | gh won't overwrite: rename the old one (`Qabza-<short sha>.ipa`) and download again |
 
-End with one line: "iPhone: <installed run/commit> · expires <date> · next: <rebuild / refresh / nothing>."
+End with one line: "iPhone: <installed build/commit> · expires <date> · next: <rebuild / refresh / nothing>."
