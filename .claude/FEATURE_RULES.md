@@ -72,9 +72,12 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   (drawn by us, top layer) and follow camera use it, never Mapbox's puck, whose own feed eases behind the trail. The puck
   is for every other state (idle, paused). Trail, zones, plans, waypoints and dot sources stay mounted even when empty:
   the SDK stacks layers in mount order.
+- **Recorder at large text**: from font scale 1.3 (`lib/useLargeText`) side-by-side buttons stack; the stats row stays one
+  row with its text capped (`LiveStats`: labels 1.1, values 1.15), or words and times break mid-word at 360 pt.
 - **The phone's Location switch** (`features/map/locationServices.ts`): expo-location silently never asks for fixes when a
   task starts with it off, so Start, Resume and recentre go through `ensureLocationServices` (Android's own dialog, iOS
-  Settings) and `recorder.ts` refuses to start without it. While recording, the banner says Location is off, and
+  Settings; Android reports the switch late, so after "Turn on" it polls up to 5 s) and `recorder.ts` refuses to start
+  without it. While recording, the banner says Location is off, and
   coming back on asks for fixes afresh (`restartLocation`).
 - **Recording map territory (step 46)**: the recorder draws `territories_in_view` with the Capture tab's look under the
   trail (and any followed route), through `useTerritories` with `territoryConfig.recordPrefetchShare` (fetch grown past

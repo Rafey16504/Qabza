@@ -175,6 +175,7 @@ Updates reach only builds with the same app `version`: bump it with every native
 ```bash
 emulator -list-avds              # list virtual devices
 emulator -avd <name>             # boot one (leave it running)
+emulator -avd <name> -no-window -no-audio -gpu host   # no window; without -gpu host Mapbox can't draw or fit the map
 adb devices                      # should list emulator-5554 as "device"
 adb emu geo fix <lng> <lat>      # set a fake GPS position (test capture by sending a series of these)
 ```

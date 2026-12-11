@@ -62,17 +62,17 @@ export function LiveStats({
                 ? `${label} ${distance.spoken}`
                 : `${label} ${value} ${unit}`.trim()
             }
-            style={styles.stat}
+            style={[styles.stat, unit === '' && styles.whole]}
           >
-            <AppText variant="overline" maxFontSizeMultiplier={heroMaxScale}>
+            <AppText variant="overline" maxFontSizeMultiplier={labelMaxScale}>
               {label}
             </AppText>
             <View style={styles.valueRow}>
-              <AppText variant="metric" maxFontSizeMultiplier={heroMaxScale}>
+              <AppText variant="metric" maxFontSizeMultiplier={valueMaxScale}>
                 {value}
               </AppText>
               {unit ? (
-                <AppText variant="metricUnit" maxFontSizeMultiplier={heroMaxScale}>
+                <AppText variant="metricUnit" maxFontSizeMultiplier={valueMaxScale}>
                   {unit}
                 </AppText>
               ) : null}
@@ -81,7 +81,7 @@ export function LiveStats({
         ))}
       </View>
       {steps !== null && activityType !== 'cycle' ? (
-        <AppText variant="label" maxFontSizeMultiplier={heroMaxScale} style={styles.steps}>
+        <AppText variant="label" maxFontSizeMultiplier={valueMaxScale} style={styles.steps}>
           {t.record.stats.steps(groupThousands(steps), steps)}
         </AppText>
       ) : null}
@@ -89,8 +89,10 @@ export function LiveStats({
   );
 }
 
-// The numbers start huge; past 1.4x large-text scaling they'd push the controls off small screens.
-const heroMaxScale = 1.4;
+// Three stats share one row and already start large: past these scales "DISTANCE" and "1:05:24" break mid-word on a
+// 360 pt wide phone, and a second row would push the map off the recorder.
+const labelMaxScale = 1.1;
+const valueMaxScale = 1.15;
 
 const useStyles = makeStyles(() =>
   StyleSheet.create({
@@ -98,6 +100,8 @@ const useStyles = makeStyles(() =>
     row: { flexDirection: 'row', gap: spacing.sm },
     // Sized by content (not equal thirds), so "13:36 /km" gets the room a short time leaves.
     stat: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', alignItems: 'center' },
+    // No unit to wrap under it, so it can only break inside the number: the others give way.
+    whole: { flexShrink: 0 },
     steps: { textAlign: 'center', fontVariant: ['tabular-nums'] },
     valueRow: {
       flexDirection: 'row',

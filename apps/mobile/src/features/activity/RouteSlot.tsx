@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -8,9 +8,8 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { formatTotalDistance } from '@/features/history/historyFormat';
 import { followRoute, useFollowedRoute } from '@/features/routes/followedRoute';
 import { useStrings } from '@/i18n';
+import { useLargeText } from '@/lib/useLargeText';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
-
-const stackFromFontScale = 1.3;
 
 /**
  * The route before Start: the one being followed (drawn under the live trail, its turns spoken) or a free route. Tapping
@@ -22,7 +21,7 @@ export function RouteSlot() {
   const t = useStrings();
   const followed = useFollowedRoute();
   // Large text: icon, words and action stack, or the words break mid-word in a sliver beside "Pick a route".
-  const stacked = useWindowDimensions().fontScale >= stackFromFontScale;
+  const stacked = useLargeText();
   const distance = followed ? formatTotalDistance(followed.distanceM, t.units) : null;
 
   return (
