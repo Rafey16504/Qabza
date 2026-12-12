@@ -47,6 +47,8 @@ Always loaded:
 
 Read on demand (not loaded, to save tokens):
 
+- `docs/decisions.md`: big owner decisions (scope, order, what moves past launch), dated, pointing to the details.
+  Read it before planning or reordering steps.
 - `.claude/FEATURE_RULES.md`: per-feature rules (history, anti-cheat, routes, social, seasons, sync, notifications,
   sign-in, crash reports, ...). Read the feature's section before changing it.
 - `.claude/ARCHITECTURE_MAP.md`: full directory tree, key files, migration list. Read it (or `graphify query`) when
@@ -78,7 +80,7 @@ Do the updates in the same turn the work is completed, without waiting to be ask
 | A dev/test/build/lint/migration command is added or changes | `.claude/QUICK_START.md` |
 | Project scope, stack, status, or description changes | The **Project Overview** section above |
 | A new coding convention is agreed on or established | `.claude/CODING_PRACTICES.md` |
-| A game-design or planning decision changes | `docs/game-design.md` (and tell the user) |
+| A game-design or planning decision changes | `docs/game-design.md` (and tell the user); a big one (scope, order, moved past launch) also gets a row in `docs/decisions.md` |
 | A feature or meaningful task is **completed** | Add an entry to `.claude/WORK_LOG.md` |
 
 - Update the **Last Updated** date on any doc you change.
@@ -128,4 +130,4 @@ Do the updates in the same turn the work is completed, without waiting to be ask
 
 ---
 
-**Last Updated**: 2026-12-11
+**Last Updated**: 2026-12-13
