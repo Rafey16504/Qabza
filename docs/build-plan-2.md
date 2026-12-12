@@ -28,6 +28,8 @@ them, they show real streets).
 | B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; ~~step count~~ done: step sensor + CMPedometer, cadence hints; ~~voice directions~~ done: from the line, two calls, on by default | some |
 | B6 | 57 | ~~iPhone builds on EAS (unsigned, then xtool)~~ done: `ios-unsigned` EAS profile, GitHub workflow as fallback | |
 | B7 | Phase B fix | The recording dot glides from fix to fix instead of jumping (iPhone + Android); built and merged, owner: still looks the same, open | |
+| B8 | Phase B fixes 2 | B7 recheck; walk findings: dashed closing link, hold to finish ends when full, detail stat tiles at large text | yes |
+| B9 | Phase B fix | Renumber to 0.x until launch (1.9.1 → 0.9.1, new builds); version in Account opens a "What's new" list in plain words (owner, 2026-12-12) | some |
 | C1 | 36 | Offline use and "something is wrong" screens | |
 | C2 | 59 | `qabza://` links (friend invites) opened from a closed app land on the map | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
@@ -628,6 +630,40 @@ Rules:
     **Owner (2026-12-12)**: "it looks the same"; merged anyway, B7 stays open. Next look: confirm the phone runs update
     48e4f360 (close and reopen twice), then compare on a real walk; if it still jumps, the iPhone's `[qabza-fixes]`
     numbers and a screen recording of the dot decide the next try.
+- **B8 decided (owner, 2026-12-12)**: (a) draw the closing link dashed; (b) hold to finish ends the moment the pill
+  fills, taps on the save screen ignored for ~300 ms; (c) detail stat tiles two a row, one a row at large text.
+- **B8 built (branch `fix/phase-b-walk`, 1.9.1; EAS Update c48c47ac on `preview`, after 16c5ae3a)**: (a)
+  `closingLinks.ts`: from each end of the trail to the nearest point within 20 m that is at least 60 m of trail back
+  and leaves room for a hole in the server's band; pieces resumed within 30 m (a pause) count as one line, the join
+  itself isn't drawn (a short gap can be a privacy zone's edge); on the activity map and the save screen. (b) Finishing
+  under the finger brought back the swallowed tap (emulator: the first Save tap 0.5 s after lifting did nothing, the
+  second saved): a Pressable removed under a finger never hears it lift. The hold is now a gesture-handler long press
+  (its own `GestureHandlerRootView`), which cancels React Native's touch as it activates; the 300 ms guard stays. (c)
+  `lib/tileBasis.ts`: 140 pt basis (100 fitted three tiles at normal text on a 360 pt phone: the S22 was at font scale
+  1.0), whole row from 1.3.
+  **Emulator (release build, local stack)**: a square run stopping 10 m short: dashed link on the save screen and the
+  activity, server "Loops enclosed 1.65 ha" (estimate 1.63); tiles two a row at 1.0 light, one a row at 2.0 dark, no
+  word broken; hold 2 s + one Save tap 0.5 s after lifting: saved; hold 1.5 s + tap 0.2 s after: saved; let go at
+  0.6 s: stays paused. **S22 (c48c47ac)**: the 03:33 walk's tiles two a row ("DISTANCE", "12:53 /km" whole); its link
+  now runs from the end of the 8 m piece after the pause back to the start (~5 m; the first update drew it across that
+  piece, so the pause join was added); mock run, hold 2 s, then one tap 0.5 s later: taken (Resume), then discarded.
+  Open: owner's look on both phones (iPhone: the long press is new there), and B7 (the dot) on a real walk.
+- **Version in settings + 0.x numbering (owner, 2026-12-12; B9, the step after B8)**: the app isn't launched, so it is
+  numbered 0.x until launch, which will be 1.0.0. Renumber `version` in `app.config.ts` 1.9.1 → 0.9.1 (each 1.x
+  so far maps to 0.x: 1.8.0 = 0.8.0, 1.9.0 = 0.9.0; history entries keep their old numbers) and `apps/mobile/package.json`
+  to match. `runtimeVersion` follows `version`, so phones on 1.9.1 get no EAS Update made for 0.9.1: B9 ships with a new
+  build for both phones (Android EAS preview, iPhone `ios-unsigned` + xtool), and older 1.x builds are left behind. Check
+  step 56's minimum versions (`version` rows in the DB, local + cloud, preview + production) still let 0.9.1 in, and
+  that nothing compares versions assuming 1.x (`minAppVersion`, tests, docs). Then Account shows the version, e.g.
+  "Version 0.9.1", plus the EAS Update it runs (short id, or "built in" for the embedded bundle), so a phone check can
+  confirm an update without USB (`expo-application` / `expo-updates` constants). Selectable text, large text checked.
+  **"What's new" (owner, 2026-12-12)**: the version row opens an "App version" screen listing every release and update,
+  newest first, the one running marked; each opens its notes: what was added or improved, in plain words for players
+  (no step numbers, file names or tech terms; e.g. "Your trail now shows where a loop closed"). Notes ship inside the
+  app (one typed list, text in `en.ts`), so each EAS Update brings its own entry; keeping them current becomes part of
+  the end-of-step work. Start the list with the player-facing changes of 0.8.0, 0.9.0 and 0.9.1 (from the work log).
+  Decide first: one entry per EAS Update or one per version (updates folded in); whether a first open after an update
+  points at the new entry (a quiet dot on Account, never a pop-up).
 - **Still open in this check**: iPhone voice directions (owner retest); Step 56 on the iPhone and with TalkBack;
   iPhone "taken" push from a second account (open, screen-off while recording, reopen after closing, tap).
 
