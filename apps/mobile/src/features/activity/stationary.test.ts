@@ -20,6 +20,15 @@ describe('isStationary', () => {
     expect(isStationary(fixes(31, 0.2), recording, now)).toBe(true);
   });
 
+  it('shows while Wi-Fi / cell fixes hop over 10 m around a phone lying still', () => {
+    const hops = fixes(31, 0).map((p, i) => ({
+      ...p,
+      lat: p.lat + (i % 2 === 0 ? -6 : 6) / 111_195,
+      accuracyM: 17,
+    }));
+    expect(isStationary(hops, recording, now)).toBe(true);
+  });
+
   it('hides once they move', () => {
     expect(isStationary(fixes(31, 1.5), recording, now)).toBe(false);
   });

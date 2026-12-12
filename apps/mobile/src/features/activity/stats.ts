@@ -27,12 +27,24 @@ export function haversineM(
   return 2 * earthRadiusM * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+/**
+ * How far a fix may sit from the last counted one and still be standing jitter: its accuracy, clamped to
+ * jitterMinRadiusM..jitterMaxRadiusM (the server's private.jitter_kept). Wi-Fi / cell fixes indoors hop 3-13 m while the
+ * phone lies still (S22, 2026-12-12), so a flat few metres isn't enough. Unknown accuracy gets the widest radius.
+ */
+export function jitterRadiusM(accuracyM: number | null): number {
+  return Math.min(
+    Math.max(accuracyM ?? recorderConfig.jitterMaxRadiusM, recorderConfig.jitterMinRadiusM),
+    recorderConfig.jitterMaxRadiusM,
+  );
+}
+
 function isUsable(point: StatPoint): boolean {
   return point.accuracyM !== null && point.accuracyM <= recorderConfig.displayAccuracyCutoffM;
 }
 
 /**
- * Live distance for the screen. Drops inaccurate fixes, ignores jitter under displayMinStepM, adds nothing across a
+ * Live distance for the screen. Drops inaccurate fixes, ignores standing jitter (jitterRadiusM), adds nothing across a
  * pause (segment change) and nothing for an impossible jump (the anchor moves on so later steps still count).
  */
 export function trailDistanceM(points: readonly StatPoint[], type: ActivityType): number {
@@ -56,7 +68,7 @@ export function createDistanceMeter(type: ActivityType): {
           continue;
         }
         const stepM = haversineM(anchor, point);
-        if (stepM < recorderConfig.displayMinStepM) continue;
+        if (stepM < jitterRadiusM(point.accuracyM)) continue;
         const dtS = (point.tsMs - anchor.tsMs) / 1000;
         if (dtS > 0 && stepM / dtS <= maxSpeedMps) total += stepM;
         anchor = point;

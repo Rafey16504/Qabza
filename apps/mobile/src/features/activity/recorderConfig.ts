@@ -21,8 +21,6 @@ export const recorderConfig = {
   liveActivityMinUpdateMs: process.env.EXPO_OS === 'ios' ? 5_000 : 3_000,
   /** Live distance ignores fixes less accurate than this (bad GPS earns less, never more). */
   displayAccuracyCutoffM: 30,
-  /** Live distance only grows once the player has moved this far from the last counted fix (hides standing jitter). */
-  displayMinStepM: 5,
   /** Faster than this between two fixes is a GPS jump (or a vehicle): that step adds no distance. The server's
    * capture_config.max_speed_mps (step 47: 12.5 m/s on foot, so a sprint is never a jump). */
   maxPlausibleSpeedMps: { walk: 12.5, run: 12.5, hybrid: 12.5, cycle: 20 } satisfies Record<
@@ -83,8 +81,9 @@ export const recorderConfig = {
   estimateLandRefetchM: 1200,
   /** How long the "Loop closed" message stays on the recorder. */
   loopMessageMs: 5_000,
-  /** A fix within its accuracy (clamped to these) of the last counted fix is standing jitter and adds no ground: the
-   * server's capture_config.jitter_min_radius_m / jitter_max_radius_m (step 26b-4 item 10). */
+  /** A fix within its accuracy (clamped to these) of the last counted fix is standing jitter: it adds no ground,
+   * distance or drawn trail (stats.ts jitterRadiusM). The server's capture_config.jitter_min_radius_m /
+   * jitter_max_radius_m (step 26b-4 item 10). */
   jitterMinRadiusM: 5,
   jitterMaxRadiusM: 15,
   /** The estimate stays 0 until the counted trail is this long: the server's capture_config.min_capture_distance_m. */

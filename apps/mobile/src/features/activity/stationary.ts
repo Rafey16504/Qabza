@@ -1,10 +1,11 @@
 import { recorderConfig } from './recorderConfig';
-import { haversineM, type StatPoint } from './stats';
+import { haversineM, jitterRadiusM, type StatPoint } from './stats';
 
 /**
  * Whether the "Start moving" chip shows: recording for a full window, and the usable fixes of the last
- * stationaryWindowMs (current segment) stayed within stationaryMaxMoveM of each other's start. No fixes at all is the
- * GPS banner's job, not this one.
+ * stationaryWindowMs (current segment) stayed near their middle: within stationaryMaxMoveM, or the fix's jitter radius
+ * when that is wider (Wi-Fi / cell fixes hop over 10 m while the phone lies still). No fixes at all is the GPS banner's
+ * job, not this one.
  */
 export function isStationary(
   points: readonly StatPoint[],
@@ -26,7 +27,14 @@ export function isStationary(
       recent.push(point);
     }
   }
-  const first = recent.at(-1);
-  if (first === undefined || recent.length < 2) return false;
-  return recent.every((p) => haversineM(first, p) < recorderConfig.stationaryMaxMoveM);
+  if (recent.length < 2) return false;
+  const middle = {
+    lat: recent.reduce((sum, p) => sum + p.lat, 0) / recent.length,
+    lng: recent.reduce((sum, p) => sum + p.lng, 0) / recent.length,
+  };
+  return recent.every(
+    (p) =>
+      haversineM(middle, p) <
+      Math.max(recorderConfig.stationaryMaxMoveM, jitterRadiusM(p.accuracyM)),
+  );
 }

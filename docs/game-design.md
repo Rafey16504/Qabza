@@ -76,7 +76,9 @@ Return close to where a loop started and the **enclosed polygon** is captured.
 - **Standing still earns nothing (step 26b-4 item 10, 2026-12-09)**: inside each cleaned piece, a fix within its
   accuracy radius (clamped to **5–15 m**, `jitter_min_radius_m` / `jitter_max_radius_m`) of the last kept fix is jitter
   and doesn't extend the trail, and an activity whose cleaned trail is shorter than **50 m** (`min_capture_distance_m`)
-  captures nothing (inbox: "too short"). Joins are decided before jitter is dropped. The live estimate mirrors both.
+  captures nothing (inbox: "too short"). Joins are decided before jitter is dropped. The live estimate mirrors both; the
+  live distance, drawn trail, its dot and the "Start moving" hint use the same radius (2026-12-12: indoors the S22's
+  Wi-Fi / cell fixes hop 3-13 m while it lies still, which a flat 5 m step counted as ~1 km/h of walking).
 - **Live estimate and loop alerts (step 42, 2026-12-09)**: while recording, the big number follows the same area rule
   (loops + tails, the player's own zones left out), still labelled an estimate. When a loop closes the phone buzzes once
   and shows "Loop closed" with its estimated area; with the screen off or another app in front, a notification (no

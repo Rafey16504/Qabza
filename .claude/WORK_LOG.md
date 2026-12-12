@@ -7,6 +7,8 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-12: A phone lying still no longer drags the live trail, its dot or the distance around: they use the server's 5-15 m standing-jitter radius instead of a flat 5 m (S22 indoor Wi-Fi/cell fixes hop 3-13 m); `scripts/gps_rest_check.py` measures it on a USB phone.
+
 - 2026-12-13: Step 36: Qabza works offline (opens signed in with your saved profile, activities, progress and territory; offline / can't-reach-Qabza line; uploads retry on reconnect; offline states with Try again), shows a crash screen with Restart, and keeps more map tiles (app 0.10.0).
 
 - 2026-12-13: Step 58 (exact territory shapes) moved to an "After launch" section at the end of build-plan-2, and a new `docs/decisions.md` lists the big owner decisions with pointers to their details.
