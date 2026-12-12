@@ -7,6 +7,7 @@ import { autoName } from '@/features/activity/autoName';
 import { currentAppBuild } from '@/features/app-update/appBuild';
 import { currentStrings } from '@/i18n/language';
 import { logCode } from '@/lib/logCode';
+import { onReconnect } from '@/lib/network';
 import { supabase } from '@/lib/supabase';
 
 import { healthConnectSource } from './healthConnect';
@@ -75,15 +76,17 @@ export function syncWorkouts(interactive: boolean): Promise<SyncOutcome> {
   return next;
 }
 
-/** Quiet sync now and whenever the app comes back to the front; the returned function stops it (sign out). */
+/** Quiet sync now and whenever the app comes back to the front or online; the returned function stops it (sign out). */
 export function startWorkoutSync(): () => void {
   void syncWorkouts(false);
   const subscription = AppState.addEventListener('change', (state) => {
     if (state === 'active') void syncWorkouts(false);
   });
+  const stopReconnect = onReconnect(() => void syncWorkouts(false));
   return () => {
     generation += 1;
     subscription.remove();
+    stopReconnect();
   };
 }
 

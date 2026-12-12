@@ -22,6 +22,9 @@ if (telemetryEnabled) {
     attachScreenshot: false,
     attachViewHierarchy: false,
     tracesSampleRate: 0,
+    // No screen recordings (privacy): the native replay integration loads, so say so instead of trusting the default.
+    replaysSessionSampleRate: 0,
+    replaysOnErrorSampleRate: 0,
     maxBreadcrumbs: 50,
     beforeBreadcrumb(breadcrumb) {
       if (breadcrumb.category === 'console') return null;
@@ -47,6 +50,11 @@ export const canSendTestCrash = telemetryEnabled && Updates.channel === 'preview
 /** Throws from an event handler, so the report takes the same path as a real uncaught crash. */
 export function sendTestCrash(): never {
   throw new Error('Qabza test crash (preview build)');
+}
+
+/** A crash the app caught itself (CrashBoundary, the fatal handler): reported like an uncaught one. */
+export function reportCrash(error: unknown): void {
+  if (telemetryEnabled) Sentry.captureException(error, { level: 'fatal' });
 }
 
 /** Wraps the root component (error boundary + touch breadcrumbs) only when reports are on. */

@@ -15,6 +15,20 @@ export const en = {
     back: 'Back',
     loadingValue: 'loading',
   },
+  offline: {
+    banner: "Offline. Recording still works, and activities upload when you're back online.",
+    title: "You're offline",
+    body: 'This part needs the internet. Your map, recording and saved activities still work.',
+    serverBanner:
+      "Can't reach Qabza right now. Recording still works, and activities upload once it's back.",
+    showingSaved: 'Offline: showing what was saved on this phone.',
+    saveLater: "Offline: your activity will be saved when you're back online.",
+  },
+  crash: {
+    title: 'Something went wrong',
+    body: 'Qabza hit an error and needs to restart. An activity you were recording is safe on this phone and carries on after the restart.',
+    restart: 'Restart Qabza',
+  },
   language: {
     label: 'Language',
     hint: 'Qabza restarts to switch the layout direction.',
@@ -93,6 +107,8 @@ export const en = {
     accountErrorTitle: "Couldn't load your account",
     accountErrorIntro:
       'Check your connection and try again. If it keeps failing, sign out and back in.',
+    accountErrorOfflineIntro:
+      "You're offline, and this phone hasn't saved your account yet. Connect to the internet and try again.",
     signOut: 'Sign out',
     signOutRecordingTitle: "You're recording",
     signOutRecordingBody:
@@ -176,6 +192,14 @@ export const en = {
     hideNotes: 'Hides what changed',
     /** Plain words for players: what they'll notice, no step numbers or technical terms. Newest version first. */
     notes: {
+      '0.10.0': [
+        'Qabza opens without internet: your map, your activities and your progress show what was saved on this phone.',
+        "A line at the top says when you are offline or Qabza can't be reached, and what still works.",
+        "Activities saved offline upload by themselves as soon as you're back online.",
+        'Places you often walk stay on the map even without internet.',
+        'Boards, the feed and the inbox say when they need the internet, with a Try again button.',
+        'If something goes wrong, Qabza shows a Restart button instead of a blank screen. A recording carries on after the restart.',
+      ],
       '0.9.1': [
         'While you record, the dot on the map glides smoothly with the map instead of jumping every second.',
         'When a loop closes a little short of where it started, a dashed line shows where it was joined.',

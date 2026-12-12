@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-na
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
@@ -65,8 +66,7 @@ export function PrivacyScreen() {
         <ActivityIndicator color={colors.accent} accessibilityLabel={t.privacy.loading} />
       ) : state.status === 'error' ? (
         <>
-          <FormError message={t.privacy.loadFailed} />
-          <Button label={t.common.tryAgain} variant="secondary" onPress={reload} />
+          <LoadProblem failed message={t.privacy.loadFailed} onRetry={reload} />
         </>
       ) : (
         <View style={styles.list}>

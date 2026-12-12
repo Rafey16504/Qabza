@@ -232,6 +232,10 @@ apps/mobile && npx eas-cli@latest config --profile preview --platform android`) 
 with `--read-only` · an EAS run can delete `package-lock.json` or regenerate typed routes: check `git status`.
 A player-noticeable change adds plain-word lines to the running version's notes (`en.ts` `appVersion.notes`); a new
 `version` adds its `releases.ts` entry (releases.test) and ships only as new builds (new runtime), never as an update.
+Offline (step 36): connection state only from `lib/network.ts`; a failed server load shows `LoadProblem` (never a
+lone spinner); only the player's own data goes in `lib/ownCache.ts` (user-tagged, Zod-parsed, cleared on sign out and
+account deletion), never other players' · a phone copy never covers a newer server answer (answered ref) and is
+replaced, not merged, so deleted rows go · a new background runner also retries on `onReconnect` and unsubscribes on stop.
 Auth-gated UI: navigation follows `useAuth().status` guards (no manual redirects after sign-in/out) · errors shown
 via `features/auth/errors.ts`, never raw `error.message` · sign-out still works offline · consent boxes start unticked.
 
@@ -277,6 +281,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-13: Offline: one connection module, LoadProblem, own-data cache rules, reconnect retries (step 36).
 - 2026-12-13: Release notes per version and a version bump = new builds (Phase B fix B9).
 - 2026-12-12: Screen swaps under a held finger need a gesture-handler gesture; local root view style (Phase B fix B8).
 - 2026-12-12: Per-frame map animation: tiny sources only, jump through catch-ups, idle when paused (Phase B fix B7).

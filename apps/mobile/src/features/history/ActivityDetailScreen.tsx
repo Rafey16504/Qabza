@@ -3,8 +3,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { Button } from '@/components/ui/Button';
-import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { RenameField } from '@/components/ui/RenameField';
 import { closingLinks } from '@/features/activity/closingLinks';
 import { boundsOf } from '@/features/map/mapBounds';
@@ -38,8 +37,7 @@ export function ActivityDetailScreen({ activityId }: { activityId: string }) {
         <AppText style={styles.message}>{t.detail.missing}</AppText>
       ) : (
         <>
-          <FormError message={t.detail.loadFailed} />
-          <Button label={t.common.tryAgain} variant="secondary" onPress={retry} />
+          <LoadProblem failed message={t.detail.loadFailed} onRetry={retry} />
         </>
       )}
     </View>

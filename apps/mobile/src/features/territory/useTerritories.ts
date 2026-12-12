@@ -1,11 +1,14 @@
 import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
+import { useAuth } from '@/features/auth/authContext';
 import type { MapViewport } from '@/features/map/types';
 import { logCode } from '@/lib/logCode';
+import { onReconnect } from '@/lib/network';
 import { supabase } from '@/lib/supabase';
 
 import { fetchTerritories, type Territory } from './territoryApi';
+import { cacheOwnTerritory, readCachedTerritory } from './territoryCache';
 import { territoryConfig } from './territoryConfig';
 import { needsRefetch, prefetchViewport } from './territoryViewport';
 import { useOwnCaptures } from './useOwnCaptures';
@@ -28,6 +31,7 @@ export interface TerritoriesState {
  * cover, again whenever one of the player's captures finishes, and each time the screen comes back into focus (a skin
  * chosen elsewhere, or land taken meanwhile; step 26b-1). Shapes from the previous fetch stay up while the next loads,
  * and after a failed one (offline). `prefetchShare` grows each fetch past the view (territoryViewport.prefetchViewport).
+ * Until a fetch succeeds the player's own shapes come from the phone's copy (offline launch); back online it refetches.
  */
 export function useTerritories(viewport: MapViewport | null, prefetchShare = 0): TerritoriesState {
   const [territories, setTerritories] = useState<Territory[]>([]);
@@ -40,6 +44,8 @@ export function useTerritories(viewport: MapViewport | null, prefetchShare = 0):
   const fetchedRef = useRef<FetchedView | null>(null);
   const inFlightRef = useRef<{ request: FetchedView; controller: AbortController } | null>(null);
   const zoomedOut = viewport !== null && viewport.zoom < territoryConfig.minZoom;
+  const ownerId = useAuth().session?.user.id ?? null;
+  const answeredRef = useRef(false);
 
   useOwnCaptures(() => {
     setRevision((n) => n + 1);
@@ -70,7 +76,9 @@ export function useTerritories(viewport: MapViewport | null, prefetchShare = 0):
         (next) => {
           if (!settle()) return;
           fetchedRef.current = request;
+          answeredRef.current = true;
           setTerritories(next);
+          if (ownerId) void cacheOwnTerritory(ownerId, next);
           setFailed(false);
         },
         (error: unknown) => {
@@ -83,7 +91,26 @@ export function useTerritories(viewport: MapViewport | null, prefetchShare = 0):
     return () => {
       clearTimeout(timer);
     };
-  }, [viewport, zoomedOut, revision, focused, prefetchShare]);
+  }, [viewport, zoomedOut, revision, focused, prefetchShare, ownerId]);
+
+  useEffect(() => {
+    if (!ownerId) return;
+    let cancelled = false;
+    void readCachedTerritory(ownerId).then((saved) => {
+      if (!cancelled && saved && !answeredRef.current) setTerritories(saved);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerId]);
+
+  useEffect(
+    () =>
+      onReconnect(() => {
+        setRevision((n) => n + 1);
+      }),
+    [],
+  );
 
   useEffect(
     () => () => {

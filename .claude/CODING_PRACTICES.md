@@ -179,8 +179,11 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
   `lib/preferences.ts` (`readPreference` / `writePreference`): `qabza.language`, `qabza.tourSeen`,
   `qabza.recordOptions`, `qabza.followRoute`, `qabza.workoutSync` (+ `saveToHealth`), `qabza.pushToken`,
   `qabza.localPushes`, `qabza.motionAsked`, `qabza.notificationsAsked`, `qabza.backgroundAsked`, `qabza.locationAsked`,
-  `qabza.minAppVersion`.
-- Server data loaded on focus goes through `lib/useRemote` (newest answer only, null while a new `load` runs).
+  `qabza.minAppVersion`, `qabza.cache.*` (own data, `lib/ownCache.ts`).
+- Server data loaded on focus goes through `lib/useRemote` (newest answer only, null while a new `load` runs). A failed
+  load shows `LoadProblem` (offline text + Try again), never only a spinner or an error. Connection state comes only from
+  `lib/network.ts` (`useReach`, `useOnline`, `onReconnect`); the player's own data kept between launches only through
+  `lib/ownCache.ts` (FEATURE_RULES "Offline").
 
 ## Accessibility (WCAG 2.1 AA)
 

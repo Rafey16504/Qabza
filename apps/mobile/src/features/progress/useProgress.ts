@@ -1,11 +1,13 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '@/features/auth/authContext';
 import { logCode } from '@/lib/logCode';
+import { onReconnect } from '@/lib/network';
 import { supabase } from '@/lib/supabase';
 
 import { avatarUrl, removeAvatar, uploadAvatar } from './avatarApi';
 import { pickAvatar } from './pickAvatar';
+import { cacheProgress, readCachedProgress } from './progressCache';
 import { fetchProgress, fetchRivals, type Progress, type Rival } from './progressApi';
 
 export type AvatarError = 'uploadFailed' | 'removeFailed';
@@ -33,6 +35,7 @@ export function useProgress(): ProgressState {
   const [rivals, setRivals] = useState<Rival[]>([]);
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const answeredRef = useRef(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState<AvatarError | null>(null);
   const requestRef = useRef(0);
@@ -56,7 +59,9 @@ export function useProgress(): ProgressState {
     load().then(
       ({ nextProgress, nextRivals, uri }) => {
         if (request !== requestRef.current) return;
+        answeredRef.current = true;
         setProgress(nextProgress);
+        void cacheProgress(userId, nextProgress);
         setRivals(nextRivals);
         setAvatarUri(uri);
         setFailed(false);
@@ -68,6 +73,21 @@ export function useProgress(): ProgressState {
       },
     );
   }, [userId]);
+
+  // The phone's copy until the server answers (offline launch); back online, load again.
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    void readCachedProgress(userId).then((saved) => {
+      if (cancelled || !saved || answeredRef.current) return;
+      setProgress(saved);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  useEffect(() => onReconnect(refresh), [refresh]);
 
   const runAvatar = useCallback(
     (action: () => Promise<boolean>, failure: AvatarError) => {

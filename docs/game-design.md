@@ -276,6 +276,10 @@ No road data is needed: only GPS coordinates and a spatial geometry engine.
 - Mobile: Expo (React Native) dev build. Recording via `expo-location` (Android foreground service), every point
   written to on-device SQLite first, behind a recorder interface so a paid engine can replace it if field tests
   show dropped points. Gaps are shown to the player, never hidden.
+- Offline (step 36, owner 2026-12-13): the app opens and records without internet. Only the player's own data is kept on
+  the phone between launches (profile, activity list, progress, own territory shapes; cleared on sign out); boards,
+  feed, inbox and other players say "offline" with Try again. Uploads retry the moment the phone is back online. Map
+  tiles: no downloads, a bigger automatic cache (300 MB) so usual streets still draw.
 - Sign-in (step 27): email code, Google (native account sheet) and Apple (iOS only), all as Supabase id-token
   sign-ins landing in the same onboarding. Email codes go out through custom SMTP (Gmail while testing; a domain
   sender before launch). Crash reports: Sentry (EU region). Builds and over-the-air JS updates: EAS (development /

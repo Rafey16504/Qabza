@@ -6,6 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
 import { useTabBarInset } from '@/features/navigation/useTabBarInset';
@@ -60,7 +61,7 @@ export function FriendsScreen({ inviteCode }: { inviteCode: string | undefined }
         />
       }
     >
-      <FormError message={state.loadFailed ? s.codeFailed : null} />
+      <LoadProblem failed={state.loadFailed} message={s.codeFailed} onRetry={state.refresh} />
       <Card style={styles.codeCard}>
         <AppText variant="overline">{s.yourCode}</AppText>
         <AppText variant="metric" selectable style={styles.code}>

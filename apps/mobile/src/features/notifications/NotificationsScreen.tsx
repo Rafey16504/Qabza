@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'r
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { useStrings } from '@/i18n';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
@@ -37,7 +37,15 @@ export function NotificationsScreen() {
           onRefresh={refresh}
         />
       }
-      ListHeaderComponent={<FormError message={failed ? n.loadFailed : null} />}
+      ListHeaderComponent={
+        <LoadProblem
+          failed={failed}
+          message={n.loadFailed}
+          onRetry={() => {
+            refresh();
+          }}
+        />
+      }
       ListEmptyComponent={
         items === null ? (
           <ActivityIndicator

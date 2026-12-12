@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'r
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { ChipGroup } from '@/components/ui/ChipGroup';
-import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { TextField } from '@/components/ui/TextField';
 import { useTabBarInset } from '@/features/navigation/useTabBarInset';
 import { useStrings } from '@/i18n';
@@ -89,7 +89,13 @@ export function FeedSegment() {
             value={period}
             onChange={setPeriod}
           />
-          <FormError message={feed.failed ? f.loadFailed : null} />
+          <LoadProblem
+            failed={feed.failed}
+            message={f.loadFailed}
+            onRetry={() => {
+              feed.pullToRefresh();
+            }}
+          />
         </View>
       }
       ListEmptyComponent={

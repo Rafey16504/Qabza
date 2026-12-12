@@ -85,6 +85,7 @@ export function useNotificationSettings() {
   return {
     preferences,
     loadFailed: failed && preferences === null,
+    reload: refresh,
     saving,
     notice,
     change,

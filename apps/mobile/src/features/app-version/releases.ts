@@ -15,6 +15,7 @@ export interface Release {
  * version (releases.test.ts).
  */
 export const releases: readonly Release[] = [
+  { version: '0.10.0', date: '2026-12-12' },
   { version: '0.9.1', date: '2026-12-12' },
   { version: '0.9.0', date: '2026-12-11' },
   { version: '0.8.0', date: '2026-12-11' },

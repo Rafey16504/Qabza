@@ -1,7 +1,7 @@
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
 import { supabase } from '@/lib/supabase';
@@ -45,7 +45,7 @@ export function CompetitionsScreen() {
       }
     >
       <AppText variant="caption">{s.competitionsIntro}</AppText>
-      <FormError message={failed ? s.loadFailed : null} />
+      <LoadProblem failed={failed} message={s.loadFailed} onRetry={refresh} />
       {!data && !failed && (
         <ActivityIndicator color={colors.accent} accessibilityLabel={s.competitionsLoading} />
       )}

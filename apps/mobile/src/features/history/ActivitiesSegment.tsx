@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'r
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { useStrings } from '@/i18n';
 import { useTabBarInset } from '@/features/navigation/useTabBarInset';
 import { makeStyles, spacing, useTheme } from '@/theme';
@@ -61,7 +61,14 @@ export function ActivitiesSegment({ header }: { header?: ReactElement }) {
         <View style={styles.header}>
           {header}
           <ActivityFilters value={input} onChange={setInput} />
-          <FormError message={history.failed ? t.profile.loadFailed : null} />
+          <LoadProblem
+            failed={history.failed}
+            message={t.profile.loadFailed}
+            onRetry={() => {
+              refresh();
+            }}
+            showingSaved={history.activities.length > 0}
+          />
         </View>
       }
       ListEmptyComponent={
@@ -104,7 +111,10 @@ export function ActivitiesSegment({ header }: { header?: ReactElement }) {
             accessibilityLabel={t.profile.loadingMore}
             style={styles.spinner}
           />
-        ) : history.failed && history.activities.length > 0 && !history.done ? (
+        ) : history.failed &&
+          !history.showingSaved &&
+          history.activities.length > 0 &&
+          !history.done ? (
           <Button label={t.profile.loadMore} variant="secondary" onPress={history.loadMore} />
         ) : undefined
       }

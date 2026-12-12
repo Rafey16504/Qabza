@@ -1,6 +1,7 @@
 import { AppState } from 'react-native';
 
 import { currentAppBuild } from '@/features/app-update/appBuild';
+import { onReconnect } from '@/lib/network';
 import { supabase } from '@/lib/supabase';
 
 import { getActivityDb } from './activityDb';
@@ -24,7 +25,7 @@ import {
 } from './uploadStore';
 
 // Uploads finished activities from SQLite, oldest first, one at a time. Runs only while the signed-in tabs are
-// mounted (startUploadQueue). A failed attempt waits with backoff; foregrounding the app retries at once. The queue
+// mounted (startUploadQueue). A failed attempt waits with backoff; foregrounding the app or reconnecting retries at once. The queue
 // lives in SQLite, so nothing is lost if the app closes mid-upload: re-uploading the same client id is a no-op.
 
 export type UploadStatus =
@@ -77,11 +78,13 @@ export function startUploadQueue(): () => void {
   const subscription = AppState.addEventListener('change', (state) => {
     if (state === 'active') void retryUploadsNow();
   });
+  const stopReconnect = onReconnect(() => void retryUploadsNow());
   kickUploads();
   return () => {
     active = false;
     generation += 1;
     subscription.remove();
+    stopReconnect();
     clearTimer();
     statuses.clear();
     serverIds.clear();

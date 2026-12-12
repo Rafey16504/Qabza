@@ -8,6 +8,7 @@ import Mapbox, {
   LocationPuck,
   MapView,
   ShapeSource,
+  TileStore,
   Viewport,
 } from '@rnmapbox/maps';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
@@ -16,6 +17,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { useStrings } from '@/i18n';
 import { env } from '@/lib/env';
+import { logCode } from '@/lib/logCode';
 import { makeStyles, useTheme, type ColorScheme } from '@/theme';
 
 import { circleRing } from './circle';
@@ -39,6 +41,13 @@ import type {
 // With LiveTrailLayers, the only file that imports the map SDK. Props and callbacks use plain types (types.ts), so a switch to
 // MapLibre stays inside this file.
 void Mapbox.setAccessToken(env.EXPO_PUBLIC_MAPBOX_TOKEN);
+// Step 36: no offline downloads; a bigger tile cache (Mapbox keeps 50 MB) keeps the streets the player usually walks
+// on the phone, so the Capture map still draws them offline.
+TileStore.shared()
+  .then((store) => store.setOption('disk-quota', 'Maps', mapConfig.tileCacheBytes))
+  .catch((error: unknown) => {
+    logCode('Map tile cache setting failed', error);
+  });
 
 const basemapJson: Record<Basemap, string> = {
   night: JSON.stringify(qabzaNightStyle),

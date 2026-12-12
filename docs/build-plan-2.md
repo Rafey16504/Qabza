@@ -30,7 +30,7 @@ them, they show real streets).
 | B7 | Phase B fix | The recording dot glides from fix to fix instead of jumping (iPhone + Android); built and merged, owner: still looks the same, open | |
 | B8 | Phase B fixes 2 | B7 recheck; walk findings: dashed closing link, hold to finish ends when full, detail stat tiles at large text | yes |
 | B9 | Phase B fix | Renumber to 0.x until launch (1.9.1 → 0.9.1, new builds); version in Account opens a "What's new" list in plain words (owner, 2026-12-12) | some |
-| C1 | 36 | Offline use and "something is wrong" screens | |
+| C1 | 36 | ~~Offline use and "something is wrong" screens~~ done: own data cached, offline banner, retry on reconnect, crash screen (0.10.0) | |
 | C2 | 59 | `qabza://` links (friend invites) opened from a closed app land on the map | |
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
 | E1 | 32, 33, 34, 35 | INTVL study; colours; globe; free-hand routes | some |
@@ -698,7 +698,7 @@ public for the run). No app code change.
 
 ## Phase C: Offline and failure screens
 
-### Step 36: Works offline, saves when back online
+### ✅ DONE · Step 36: Works offline, saves when back online
 ```
 Recording already works without internet (fixes go to SQLite, uploads queue). Make the whole app usable offline:
 (a) opening the app with no connection must not end at the "account error" screen: keep the last profile on the
@@ -737,6 +737,24 @@ the ones players will use, so check them first. Find where the link is lost (Exp
 gate's redirect while the profile loads, or the same `onNewIntent` drop `withHeldIntent` fixed for pushes), keep it
 until the app is signed in and ready, then open it; a signed-out player gets it after signing in. Test on a release
 build (fully closed, killed in recents, running, signed out) on the emulator and the S22. Likely native (a new build).
+
+### Phase C device check (after its last step)
+Step 36 (0.10.0: new builds for both phones; S22 + iPhone, airplane mode unless noted):
+1. Signed in, airplane mode, swipe Qabza away, open it: the Capture map opens (no "account error", no sign-in), the
+   offline line shows in the top bar, your territory and familiar streets draw, Me shows your activities and progress
+   with "Offline: showing what was saved on this phone". Do it again more than an hour after the last online use (the
+   sign-in token has expired by then): still signed in.
+2. Record offline: Start works with no wait, Save shows "Offline: your activity will be saved when you're back online",
+   the summary says the same. Turn airplane mode off with Qabza open: the activity uploads within seconds (no waiting
+   for backoff), the summary turns to "Saved." and the territory follows.
+3. Offline, open Social (boards, feed, friends), inbox, badges, competitions, notifications: each says "You're offline"
+   with Try again, nothing spins forever; back online, Try again loads them.
+4. Server unreachable (online, but the API blocked, e.g. a wrong DNS or a network that blocks the Worker): the top bar
+   says "Can't reach Qabza right now…"; it goes away once a request gets through.
+5. Preview build, Account → "Send a test crash report": the "Something went wrong" screen shows (not a grey screen),
+   Restart reopens Qabza, and the crash is in Sentry. With a recording running, Restart brings the recording back.
+6. Fresh install, sign in online, then go offline and reopen: works. Fresh install with no copy, offline after sign in:
+   the "You're offline" account screen with Try again (not "Couldn't load your account").
 
 ## Phase D: Players
 
@@ -1138,6 +1156,11 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
   pure + tested, `routeVoice` fed by the location task like `liveClaim`); speech via new `modules/qabza-voice` (ducks,
   not expo-speech: it leaves audio focus/session alone). App 1.8.0 (native + `withVoiceAudioMode`): new builds; no
   server change. Swift only compiles on the `ios-unsigned` run. This closes Phase B's steps: the Phase B device check is next.
+- Step 36 (2026-12-13): `lib/network.ts` (expo-network + the Supabase fetch: online / offline / serverDown,
+  `onReconnect` retries uploads + watch imports, reloads own data), `OfflineBanner` in `TopBar`, `LoadProblem` on every
+  server screen, own data in `lib/ownCache.ts` (profile, activities, stats, progress, own territory; cleared on sign out),
+  offline launch keeps the stored session, crash screen (`features/crash`), Mapbox disk quota 300 MB. App 0.10.0 (native:
+  expo-network): new builds; no server change. Phone checks in "Phase C device check". Next: step 59.
 
 ---
 
