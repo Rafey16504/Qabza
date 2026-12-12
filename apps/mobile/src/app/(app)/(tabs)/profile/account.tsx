@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { VersionRow } from '@/features/app-version/VersionRow';
 import { AccountActions } from '@/features/auth/AccountActions';
 import { LanguagePicker } from '@/features/language/LanguagePicker';
 import { useStrings } from '@/i18n';
@@ -59,6 +60,7 @@ export default function AccountRoute() {
       )}
       <AppText style={styles.intro}>{t.account.deleteNote}</AppText>
       <AccountActions />
+      <VersionRow />
     </ScrollView>
   );
 }

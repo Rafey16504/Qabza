@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-13: Version numbers are 0.x until launch (1.9.1 is now 0.9.1, new Android build), and Account shows the version and update it runs, opening an "App version" screen with each version's notes in plain words.
 - 2026-12-12: Walk fixes (B8): a dashed line shows where a loop closed short of its start, hold to finish ends the moment it fills (without losing the next tap), and activity stat tiles no longer break words.
 - 2026-12-12: While recording, the map's dot now glides from fix to fix with the camera (and the trail's end with it) instead of jumping once a second, on iPhone and Android.
 - 2026-12-12: Step 57: the unsigned iPhone .ipa now builds on EAS (`ios-unsigned` profile, custom build, `eas_ios_download.py`) and installs with xtool; the GitHub workflow stays as the fallback.

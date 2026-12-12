@@ -8,8 +8,8 @@ Talks to the local stack by default; --cloud runs it on the linked cloud project
 
 Usage (from the repo root):
   python scripts/set_min_app_version.py --show
-  python scripts/set_min_app_version.py --platform android --min 1.7.0
-  python scripts/set_min_app_version.py --platform both --min 1.7.0 --cloud
+  python scripts/set_min_app_version.py --platform android --min 0.9.1
+  python scripts/set_min_app_version.py --platform both --min 0.9.1 --cloud
   python scripts/set_min_app_version.py --platform android --store-url https://play.google.com/store/apps/details?id=com.qabza.app --cloud
   python scripts/set_min_app_version.py --platform ios --store-url "" --cloud     # clear the link
 """
@@ -77,7 +77,7 @@ def main() -> int:
     if not args.platform or (args.min_version is None and args.store_url is None):
         parser.error("give --platform and at least one of --min / --store-url (or --show)")
     if args.min_version is not None and not VERSION.match(args.min_version):
-        parser.error("--min must be x.y.z, e.g. 1.7.0")
+        parser.error("--min must be x.y.z, e.g. 0.9.1")
     if args.store_url and not args.store_url.startswith("https://"):
         parser.error("--store-url must start with https:// (or be '' to clear it)")
     platforms = ["android", "ios"] if args.platform == "both" else [args.platform]

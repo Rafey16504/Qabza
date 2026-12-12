@@ -221,7 +221,17 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   answer names no player, and it must work before sign-in). Uploads send `app_platform` / `app_version`; a build under
   the minimum gets `QB426`, which both upload queues retry (never "rejected"), so unsent trails upload after updating.
   Builds that send no version (before step 56) are let in.
+- **Version numbers and "App version"** (B9, `features/app-version`): 0.x until launch, which is 1.0.0 (1.9.1 became
+  0.9.1; history entries keep their old numbers). `version` lives in `app.config.ts` and `apps/mobile/package.json`
+  (+ its lockfile entry); a new `version` is a new runtime, so it ships only with new builds. Account's last row shows
+  "Version x.y.z" and the JavaScript it runs (`bundle.ts`: an EAS Update by its group id's first 8 characters, the one
+  `eas update` prints; "As installed" for the build's own; "Development build"); it opens `profile/app-version`, the
+  same lines as selectable text, then every version newest first (`releases.ts`, dates as `YYYY-MM-DD`), the running one
+  marked and open. One entry per version (owner, 2026-12-12): an EAS Update adds its lines to the running version's
+  notes (`en.ts` `appVersion.notes`), never its own entry; no dot or pop-up after an update. Notes are plain words for
+  players: no step numbers, file names or tech terms (`releases.test.ts` also checks the newest entry is the config's
+  version).
 
 ---
 
-**Last Updated**: 2026-12-12
+**Last Updated**: 2026-12-13
