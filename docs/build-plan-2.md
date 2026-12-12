@@ -632,7 +632,7 @@ Rules:
     numbers and a screen recording of the dot decide the next try.
 - **B8 decided (owner, 2026-12-12)**: (a) draw the closing link dashed; (b) hold to finish ends the moment the pill
   fills, taps on the save screen ignored for ~300 ms; (c) detail stat tiles two a row, one a row at large text.
-- **B8 built (branch `fix/phase-b-walk`, 1.9.1; EAS Update c48c47ac on `preview`, after 16c5ae3a)**: (a)
+- **B8 built (branch `fix/phase-b-walk`, 1.9.1; final EAS Update 226c1787 on `preview`, after 16c5ae3a and c48c47ac)**: (a)
   `closingLinks.ts`: from each end of the trail to the nearest point within 20 m that is at least 60 m of trail back
   and leaves room for a hole in the server's band; pieces resumed within 30 m (a pause) count as one line, the join
   itself isn't drawn (a short gap can be a privacy zone's edge); on the activity map and the save screen. (b) Finishing
@@ -647,6 +647,8 @@ Rules:
   0.6 s: stays paused. **S22 (c48c47ac)**: the 03:33 walk's tiles two a row ("DISTANCE", "12:53 /km" whole); its link
   now runs from the end of the 8 m piece after the pause back to the start (~5 m; the first update drew it across that
   piece, so the pause join was added); mock run, hold 2 s, then one tap 0.5 s later: taken (Resume), then discarded.
+  Self-review: the gesture root's default `flex: 1` could collapse the hold button where the buttons stack; fixed
+  (226c1787) and checked on the S22 at font scale 2.0: full size above Resume, the hold finishes ("Too short to save").
   Open: owner's look on both phones (iPhone: the long press is new there), and B7 (the dot) on a real walk.
 - **Version in settings + 0.x numbering (owner, 2026-12-12; B9, the step after B8)**: the app isn't launched, so it is
   numbered 0.x until launch, which will be 1.0.0. Renumber `version` in `app.config.ts` 1.9.1 → 0.9.1 (each 1.x
