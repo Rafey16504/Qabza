@@ -21,7 +21,7 @@ import { makeStyles, useTheme, type ColorScheme } from '@/theme';
 import { circleRing } from './circle';
 import { mapConfig } from './mapConfig';
 import { LiveTrailLayers } from './LiveTrailLayers';
-import { pointsCollection, toPosition } from './mapShapes';
+import { pointsCollection, toPosition, trailCollection } from './mapShapes';
 import { firstLabelLayerId, qabzaDayStyle, qabzaNightStyle } from './qabzaMapStyle';
 import { skinTiles } from './skinImages';
 import { patternInk, skinIds, skinImageId, type PatternSkinId } from './skins';
@@ -72,6 +72,9 @@ const useLayerStyles = makeStyles(({ colors, mapColors }) => {
       lineJoin: 'round',
     },
     trailLine: { lineColor: mapColors.trail, lineWidth: 5, lineCap: 'round', lineJoin: 'round' },
+    // Where a loop closed across a gap: the trail's colours, thinner and dashed, so it reads as "joined", not walked.
+    linkCasing: { lineColor: mapColors.trailCasing, lineWidth: 7, lineCap: 'round' },
+    linkLine: { lineColor: mapColors.trail, lineWidth: 3, lineDasharray: [1.5, 1.5] as number[] },
     // Territory: translucent fill (colour by owner group), outlines that differ in pattern too (solid thick =
     // mine, dashed = others), so the two never rely on colour alone.
     territoryFill: {
@@ -188,6 +191,8 @@ interface QabzaMapProps {
    * activity, so pauses aren't bridged). Lines with fewer than 2 points are skipped.
    */
   trail?: LatLng[] | LatLng[][];
+  /** Two-point links drawn dashed under the trail: where a loop closed without the trail touching itself. */
+  trailLinks?: LatLng[][];
   /** Open the map framed on this box instead of the default centre (e.g. a finished route). */
   fitBounds?: MapBounds;
   /** Move the camera to frame this box each time a new one is given (e.g. a freshly built loop). */
@@ -217,6 +222,7 @@ export function QabzaMap({
   topInset = 0,
   bottomInset = 0,
   trail,
+  trailLinks,
   fitBounds,
   frameBounds,
   territories,
@@ -250,6 +256,7 @@ export function QabzaMap({
   const zoneShape = useMemo(() => zoneCollection(zones ?? []), [zones]);
   const plannedShape = useMemo(() => plannedCollection(plannedRoutes ?? []), [plannedRoutes]);
   const waypointsShape = useMemo(() => pointsCollection(waypoints ?? []), [waypoints]);
+  const linksShape = useMemo(() => trailCollection(trailLinks ?? []), [trailLinks]);
 
   // Recording: the SDK's follow mode is tied to its own location feed, so let go of it and steer from the fixes.
   useEffect(() => {
@@ -453,6 +460,10 @@ export function QabzaMap({
       <ShapeSource id="qabza-planned" shape={plannedShape}>
         <LineLayer id="qabza-planned-casing" style={layers.planCasing} />
         <LineLayer id="qabza-planned-line" style={layers.planLine} />
+      </ShapeSource>
+      <ShapeSource id="qabza-trail-links" shape={linksShape}>
+        <LineLayer id="qabza-trail-links-casing" style={layers.linkCasing} />
+        <LineLayer id="qabza-trail-links-line" style={layers.linkLine} />
       </ShapeSource>
       <LiveTrailLayers
         trail={trail}
