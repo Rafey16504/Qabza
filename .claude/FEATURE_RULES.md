@@ -108,7 +108,9 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   closing / arrived, and never how to get back to the route (directions are a hint). `routeVoice.ts` is fed by the
   location task like `liveClaim` (screen off), catches up silently after a restart, speaks only the newest fix's words.
   Speech goes only through `voiceOutput.ts` → `modules/qabza-voice` (ducks music, never stops it; iOS "audio"
-  background mode via `withVoiceAudioMode`). On by default while following (`voiceDirections` record option + the
+  background mode via `withVoiceAudioMode`). iOS never fails silently (B10): main queue only, the audio session falls
+  back to simpler options and speaks anyway, and `speak` resolves with a status that `voiceOutput` logs (`logCode`)
+  along with a missing module. On by default while following (`voiceDirections` record option + the
   recorder's mute button).
 - **Progress is derived, never stored per player** (except the area-held peak, `private.area_held_bests`, kept by a
   `capture_results` trigger): XP, levels, streaks, bests and challenges are computed by `private.my_progress` from

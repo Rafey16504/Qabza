@@ -187,6 +187,8 @@ after a no, and retest on a real phone.
 Voice directions (step 50): speech only through `voiceOutput.ts` (audio focus / session held only while speaking: music
 ducks, never stops), fed by the sink like `liveClaim` with a silent catch-up; never a direction back to the route; string
 keys named `left`/`right` trip the RTL source check (use `turnLeft`).
+Native code never fails silently: a `catch` that returns without speaking/acting reports a code the JS side logs
+(`logCode`), and a missing optional module is logged once (B10: the iPhone was silent with no trace).
 Live estimate (step 42): one estimator per JS runtime (`liveClaim.ts`), fed by the sink and the screen through one queue;
 its first read in a runtime catches up silently (no repeated loop alerts after a restart); per-fix work stays bounded by
 the ground covered, not the duration (time 3 h of drifting laps); loop alerts carry no place.
@@ -284,6 +286,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-12: Native modules never fail silently; report a status JS logs (Phase B fix B10).
 - 2026-12-12: Phone trail views use the server's jitter radius, not a flat step (S22 drag at rest).
 - 2026-12-13: Offline: one connection module, LoadProblem, own-data cache rules, reconnect retries (step 36).
 - 2026-12-13: Release notes per version and a version bump = new builds (Phase B fix B9).

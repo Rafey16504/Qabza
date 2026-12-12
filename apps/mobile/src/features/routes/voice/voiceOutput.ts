@@ -9,15 +9,28 @@ import { logCode } from '@/lib/logCode';
 // Best effort: a build without the module (before app 1.8.0) stays silent and recording is unaffected.
 
 interface QabzaVoiceNative {
-  speak: (text: string) => void;
-  stop: () => void;
+  // iOS resolves with 'ok' or the audio session's failure code (it speaks anyway); Android returns nothing.
+  speak: (text: string) => Promise<string> | undefined;
+  stop: () => Promise<unknown> | undefined;
 }
 
 const native = requireOptionalNativeModule<QabzaVoiceNative>('QabzaVoice');
+let missingLogged = false;
 
 export function speakDirection(text: string): void {
+  if (!native && !missingLogged) {
+    missingLogged = true;
+    logCode('Voice directions unavailable', { code: 'module-missing' });
+  }
   try {
-    native?.speak(text);
+    Promise.resolve(native?.speak(text))
+      .then((status) => {
+        if (typeof status === 'string' && status !== 'ok')
+          logCode('Voice audio session', { code: status });
+      })
+      .catch((error: unknown) => {
+        logCode('Voice direction failed', error);
+      });
   } catch (error) {
     logCode('Voice direction failed', error);
   }
@@ -28,7 +41,9 @@ export function speakDirection(text: string): void {
 
 export function stopDirections(): void {
   try {
-    native?.stop();
+    Promise.resolve(native?.stop()).catch((error: unknown) => {
+      logCode('Voice stop failed', error);
+    });
   } catch (error) {
     logCode('Voice stop failed', error);
   }
