@@ -69,6 +69,9 @@ Loops come from one cleaned piece at a time; a pause/gap is one piece only when 
 and the phone's `trailJoin.ts` mirrors that rule. Jitter (within the accuracy radius of the last kept fix) is dropped
 inside each piece after joins, and under `min_capture_distance_m` of cleaned trail nothing is captured; capture test
 fixtures must walk ≥ 50 m, and `claimEstimate.ts` mirrors both.
+Every phone view of the trail (live distance, drawn line, its dot, "Start moving") drops standing jitter with
+`stats.ts` `jitterRadiusM` (the server's 5–15 m), never a flat step: indoor Wi-Fi / cell fixes hop 3–13 m at rest
+(`scripts/gps_rest_check.py` on the S22); test with resting fixtures at ~17 m accuracy.
 A new rule that drops fixes in `clean_trail` (e.g. one-jump `hops`) counts in the dropped tally (blocks joins), is
 mirrored in `claimEstimate.ts` fed fix by fix (a held fix may wait for the next), and agrees with it across gaps/pauses.
 Capture SQL that walks every fix: time it on a six-hour trail (21,600 fixes) against the previous version; never
@@ -281,6 +284,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-12: Phone trail views use the server's jitter radius, not a flat step (S22 drag at rest).
 - 2026-12-13: Offline: one connection module, LoadProblem, own-data cache rules, reconnect retries (step 36).
 - 2026-12-13: Release notes per version and a version bump = new builds (Phase B fix B9).
 - 2026-12-12: Screen swaps under a held finger need a gesture-handler gesture; local root view style (Phase B fix B8).

@@ -4,7 +4,7 @@ import { cellKey, forCellsNearSegment, parseKey, project, type XY } from './clai
 import { createLandFence, type FenceResult } from './landFence';
 import { findLoops, type Loop } from './loopDetect';
 import { recorderConfig } from './recorderConfig';
-import type { StatPoint } from './stats';
+import { jitterRadiusM, type StatPoint } from './stats';
 import { continuesTrail, plausibleStep } from './trailJoin';
 import { createTrailTouch, type TrailTouch } from './trailTouch';
 
@@ -15,9 +15,6 @@ import { createTrailTouch, type TrailTouch } from './trailTouch';
 // privacy zones are left out; the trail also closes loops against the player's own land (step 44, landFence.ts). It
 // is only an estimate, shown as one: the server decides (anti-cheat, contests and its
 // exact geometry are not in it).
-
-const jitterRadiusM = (accuracyM: number) =>
-  Math.min(Math.max(accuracyM, recorderConfig.jitterMinRadiusM), recorderConfig.jitterMaxRadiusM);
 
 /** A loop the trail just closed (once per loop: laps of the same track don't repeat it). It counts in the estimate as
  * soon as capture would close it (20 m), but is closed for the player only when the trail is back on its line or their

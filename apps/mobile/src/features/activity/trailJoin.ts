@@ -3,7 +3,7 @@ import type { ActivityType } from '@qabza/shared';
 import type { LatLng } from '@/features/map/types';
 
 import { recorderConfig } from './recorderConfig';
-import { haversineM, type StatPoint } from './stats';
+import { haversineM, jitterRadiusM, type StatPoint } from './stats';
 
 // When the live trail runs on from one fix to the next: the phone's copy of the server's join rule (private.clean_trail,
 // game-design.md §2). A pause (new segment) or a gap without fixes is bridged only when the player resumed within
@@ -30,13 +30,33 @@ export function continuesTrail(
 }
 
 /**
- * The trail as the lines to draw: split only where a pause or gap isn't joined (resumed too far away). Every fix is
- * drawn, inaccurate ones too, so the player sees where they went; speed is not checked here.
+ * The fixes worth drawing: standing jitter (a fix within jitterRadiusM of the last drawn one) is left out, so a phone
+ * lying still doesn't scribble a line or drag its dot around. Each start, resume or gap draws its first fix.
+ */
+export function steadyFixes(points: readonly StatPoint[]): StatPoint[] {
+  const steady: StatPoint[] = [];
+  let last: StatPoint | undefined;
+  let previous: StatPoint | undefined;
+  for (const point of points) {
+    const continues =
+      previous?.segment === point.segment &&
+      point.tsMs - previous.tsMs <= recorderConfig.gpsLostAfterMs;
+    previous = point;
+    if (continues && last && haversineM(last, point) < jitterRadiusM(point.accuracyM)) continue;
+    steady.push(point);
+    last = point;
+  }
+  return steady;
+}
+
+/**
+ * The trail as the lines to draw: split only where a pause or gap isn't joined (resumed too far away). Every steady
+ * fix is drawn, inaccurate ones too, so the player sees where they went; speed is not checked here.
  */
 export function trailLines(points: readonly StatPoint[]): LatLng[][] {
   const lines: LatLng[][] = [];
   let prev: StatPoint | undefined;
-  for (const point of points) {
+  for (const point of steadyFixes(points)) {
     const at = { latitude: point.lat, longitude: point.lng };
     const broken =
       prev !== undefined &&
@@ -63,7 +83,7 @@ export function trailTip(
   points: readonly StatPoint[],
   activity: { status: string; segment: number } | null,
 ): LatLng | null {
-  const last = points.at(-1);
+  const last = steadyFixes(points).at(-1);
   if (activity?.status !== 'recording' || last?.segment !== activity.segment) return null;
   return { latitude: last.lat, longitude: last.lng };
 }

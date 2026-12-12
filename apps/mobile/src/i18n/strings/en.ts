@@ -199,6 +199,7 @@ export const en = {
         'Places you often walk stay on the map even without internet.',
         'Boards, the feed and the inbox say when they need the internet, with a Try again button.',
         'If something goes wrong, Qabza shows a Restart button instead of a blank screen. A recording carries on after the restart.',
+        'Standing still indoors no longer draws a wandering line or adds distance while you record.',
       ],
       '0.9.1': [
         'While you record, the dot on the map glides smoothly with the map instead of jumping every second.',

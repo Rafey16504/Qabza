@@ -325,6 +325,7 @@ Qabza/
 │                            #   seed_territories.py (local fake city), seed_history.py (Profile worst-case data),
 │                            #   brand_icons.py (app icon, adaptive layers, splash, iOS icon from one geometry),
 │                            #   field_report.py (field-test recording quality + capture per activity, no coordinates),
+│                            #   gps_rest_check.py (resting-phone GPS wander per source, metres only),
 │                            #   skin_patterns.py (territory skin tiles, dark + light ink, 1x/2x/3x),
 │                            #   eas_env_sync.py (public env → EAS environments, or --github repo variables for ios-unsigned; values never printed),
 │                            #   eas_ios_download.py (newest EAS ios-unsigned .ipa → .ios-build/ for xtool),

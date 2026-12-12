@@ -86,6 +86,7 @@ python scripts/device_check_gpx.py [--out DIR]       # extra device-check routes
 python scripts/gpx_playback.py fixtures/gpx/<f>.gpx # play a GPX into the emulator GPS in real time (--speed, --max-s;
                                                      #   --phone [--keep-mock] for a USB phone)
 python scripts/phone_mock.py prep|restore            # USB phone mock setup / cleanup (not reliable for recordings, see below)
+python scripts/gps_rest_check.py [--seconds 120]     # USB phone lying still: wander per source (gps/fused/network) + distance counted, metres only
 python scripts/seed_territories.py [--me EMAIL]      # LOCAL only: fake Lahore city (200 players) + territory rebuild
 python scripts/seed_territories.py --clear          # remove seeded players (do this before test:db / test:integration)
 python scripts/seed_history.py --email EMAIL [--long-name --cells N]  # LOCAL only: worst-case Profile data (1,284 activities)
@@ -236,4 +237,4 @@ app's entitlements here). Apple Health (step 29) needs the `@kingstinct/react-na
 
 ---
 
-**Last Updated**: 2026-12-12
+**Last Updated**: 2026-12-13

@@ -5,6 +5,7 @@ import {
   activeElapsedMs,
   createDistanceMeter,
   haversineM,
+  jitterRadiusM,
   paceSPerKm,
   speedKmh,
   trailDistanceM,
@@ -64,7 +65,30 @@ describe('trailDistanceM', () => {
     expect(trailDistanceM(walkNorth(10, 10, { accuracyM: 80 }), 'walk')).toBe(0);
   });
 
-  it('ignores standing-still jitter below the minimum step', () => {
+  it('counts nothing for Wi-Fi / cell hops while the phone lies still (S22 indoors, 2026-12-12)', () => {
+    // Hops 2-7 m around one spot (up to 14 m apart) every 5 s, at the ~17 m accuracy such fixes report.
+    const resting = Array.from({ length: 40 }, (_, i) => {
+      const angle = i * 2.4;
+      const radiusM = 2 + ((i * 5) % 6);
+      return {
+        segment: 0,
+        tsMs: i * 5000,
+        lat: origin.lat + (radiusM * Math.sin(angle)) / 111_195,
+        lng:
+          origin.lng +
+          (radiusM * Math.cos(angle)) / (111_195 * Math.cos((origin.lat * Math.PI) / 180)),
+        accuracyM: 17,
+      };
+    });
+    expect(trailDistanceM(resting, 'walk')).toBe(0);
+  });
+
+  it('still counts a walk when its fixes are only roughly accurate', () => {
+    // 10 m steps under a 12 m radius: every other fix is skipped, the distance still adds up.
+    expect(trailDistanceM(walkNorth(10, 10, { accuracyM: 12 }), 'walk')).toBeCloseTo(100, 0);
+  });
+
+  it('ignores standing-still jitter within the jitter radius', () => {
     const jitter = Array.from({ length: 60 }, (_, i) => ({
       segment: 0,
       tsMs: i * 1000,
@@ -97,6 +121,15 @@ describe('trailDistanceM', () => {
     const fast = walkNorth(10, 10 / 15);
     expect(trailDistanceM(fast, 'cycle')).toBeCloseTo(100, 0);
     expect(trailDistanceM(fast, 'walk')).toBe(0);
+  });
+});
+
+describe('jitterRadiusM', () => {
+  it('is the accuracy, clamped to the server range, widest when unknown', () => {
+    expect(jitterRadiusM(8)).toBe(8);
+    expect(jitterRadiusM(1)).toBe(recorderConfig.jitterMinRadiusM);
+    expect(jitterRadiusM(40)).toBe(recorderConfig.jitterMaxRadiusM);
+    expect(jitterRadiusM(null)).toBe(recorderConfig.jitterMaxRadiusM);
   });
 });
 
