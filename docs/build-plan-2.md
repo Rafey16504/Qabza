@@ -27,8 +27,9 @@ them, they show real streets).
 | B4 | 56 | ~~Old builds must update: a blocking "Update Qabza" screen (owner, urgent)~~ done: by hand, `version` in the DB, uploads refused | yes |
 | B5 | 49, 48, 50 | ~~Pace on lock screen / notification~~ done; ~~step count~~ done: step sensor + CMPedometer, cadence hints; ~~voice directions~~ done: from the line, two calls, on by default | some |
 | B6 | 57 | ~~iPhone builds on EAS (unsigned, then xtool)~~ done: `ios-unsigned` EAS profile, GitHub workflow as fallback | |
-| B7 | Phase B fix | The recording dot glides from fix to fix instead of jumping (iPhone + Android); built and merged, owner: still looks the same, open | |
-| B8 | Phase B fixes 2 | B7 recheck; walk findings: dashed closing link, hold to finish ends when full, detail stat tiles at large text | yes |
+| B7 | Phase B fix | ~~The recording dot glides from fix to fix instead of jumping (iPhone + Android)~~ done: owner saw it glide (2026-12-12) | |
+| B8 | Phase B fixes 2 | ~~B7 recheck~~ done; walk findings: ~~dashed closing link~~ done; hold to finish ends when full, detail stat tiles at large text (owner's look open) | yes |
+| B10 | Phase B fix | iPhone voice directions on a followed route don't work (owner retest 2026-12-12; the S22 speaks every turn): find why from the iPhone's logs, then fix | |
 | B9 | Phase B fix | Renumber to 0.x until launch (1.9.1 → 0.9.1, new builds); version in Account opens a "What's new" list in plain words (owner, 2026-12-12) | some |
 | C1 | 36 | ~~Offline use and "something is wrong" screens~~ done: own data cached, offline banner, retry on reconnect, crash screen (0.10.0) | |
 | C2 | 59 | `qabza://` links (friend invites) opened from a closed app land on the map | |
@@ -685,7 +686,12 @@ Rules:
   starts (fix, territory, stats), pauses, hold to finish ends it ("Too short to save"), the notice goes. iPhone build
   (`ios-unsigned` + xtool) not started: waits for the owner. Open: owner's look on both phones; an EAS Update on 0.9.1
   to confirm the row shows its id.
-- **Still open in this check**: iPhone voice directions (owner retest); Step 56 on the iPhone and with TalkBack;
+- **Owner (2026-12-12)**: B7: the recording dot glides (done). B8: the dashed closing link shows (done); hold to finish and
+  the stat tiles at large text not reported yet. iPhone voice directions retested: still not working, while the S22
+  speaks every turn (B10). The JS side (`routeVoice.ts`) is shared and works on the S22, so the suspect is the iPhone's
+  speech / audio session (`QabzaVoiceModule.swift`): if `setActive(true)` throws, it returns silently with no log. Next:
+  the owner's exact symptom (silent, only with the screen on, cut off, music stops?) and `idevicesyslog` during a test.
+- **Still open in this check**: B10 iPhone voice directions; Step 56 on the iPhone and with TalkBack;
   iPhone "taken" push from a second account (open, screen-off while recording, reopen after closing, tap).
 
 ### ✅ DONE · Step 57: iPhone builds on EAS, not GitHub Actions (owner, 2026-12-11; after the Phase B device check)
