@@ -35,8 +35,8 @@ them, they show real streets).
 | D1 | 51, 37, 39, 38 | Rival count + rivals screen; player profiles and patches; pins; area units | some |
 | E1 | 32, 33, 34, 35 | INTVL study; colours; globe; free-hand routes | some |
 | Any time | 26b-2, 26b-3, 26b-4 (rest) | Field test, owner-only checks, phone fixes | |
-| After launch | 58 | Exact territory shapes instead of 10 m squares, as a big update (owner, 2026-12-11) | yes |
 | Deferred | 30, 31, 55 | Pro tier, store release, iPhone APNs push (when the owner says the Apple account is paid) | |
+| After launch | 58 | Exact territory shapes instead of 10 m squares, as a big update (owner, 2026-12-11; `docs/decisions.md`) | yes |
 
 **Phase by phase (owner, 2026-12-10)**: finish every step of a phase (and its device check) before starting the next
 phase; the next step is always the first open row of the earliest open phase. Every finished prompt (step, device
@@ -693,14 +693,6 @@ upload it as the artifact), env from the EAS preview environment. xtool signs an
 `/ios-install` and `.claude/QUICK_START.md` name the EAS command first, the GitHub workflow stays as the fallback (repo
 public for the run). No app code change.
 
-### Step 58: Exact territory shapes instead of squares (owner, 2026-12-11: after launch, as a big update)
-Ownership is kept on 10 m squares, so borders run in steps beside the line walked. Replace it with the real outlines: each
-capture stores its area (clipped to the 1 km tiles), a newer claim is cut out of older ones (`ST_Difference`), and the
-map draws those. Decide first (design pass with numbers, before any code): how claims stay independent of processing
-order (late uploads), slivers between neighbours (snap + minimum width), cost on a busy street with thousands of
-claims, areas for every board / badge that counts squares today, privacy zones and land fences, the phone's estimate,
-and turning existing squares into shapes. Alternative to weigh: 5 m squares (4× the rows, borders within ~2.5 m).
-
 ## Phase C: Offline and failure screens
 
 ### Step 36: Works offline, saves when back online
@@ -1026,6 +1018,19 @@ registers an `ios` token and the server pushes as on Android; the local runner, 
 second account, taps open the right screen (also cold start), quiet hours, sign out stops pushes, uninstall →
 DeviceNotRegistered removes the token. Decide then whether to drop the local fallback code or keep it for free builds.
 ```
+
+## After launch (not part of any phase; owner, 2026-12-13)
+
+Big changes the owner moved past launch (`docs/decisions.md`). They are never "the next step": start one only when the
+owner says so.
+
+### Step 58: Exact territory shapes instead of squares (owner, 2026-12-11: after launch, as a big update)
+Ownership is kept on 10 m squares, so borders run in steps beside the line walked. Replace it with the real outlines: each
+capture stores its area (clipped to the 1 km tiles), a newer claim is cut out of older ones (`ST_Difference`), and the
+map draws those. Decide first (design pass with numbers, before any code): how claims stay independent of processing
+order (late uploads), slivers between neighbours (snap + minimum width), cost on a busy street with thousands of
+claims, areas for every board / badge that counts squares today, privacy zones and land fences, the phone's estimate,
+and turning existing squares into shapes. Alternative to weigh: 5 m squares (4× the rows, borders within ~2.5 m).
 
 ---
 

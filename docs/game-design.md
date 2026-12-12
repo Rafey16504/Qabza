@@ -333,7 +333,7 @@ A GPS trail reveals where someone lives, works and runs every day.
 3. ~~Internal grid~~ **Decided (step 8)**: no `h3` on Supabase, so a square grid of **10 m cells in EPSG:6933**
    (global equal-area metres, true scale at 30°N), keyed by integer `(cx, cy)`; a cell is covered when its centre
    lies in the captured area (by a loop: when at least 25 % of it does, §2). **Later (owner, 2026-12-11)**: exact shapes instead of squares, as a big update after
-   launch (build-plan-2 step 58); squares stay until then.
+   launch (build-plan-2 step 58, "After launch"; `docs/decisions.md`); squares stay until then.
 4. ~~Corridor width~~ **Decided (step 54)**: about 10 m (5.5 m each side), one width for all activity types (§2).
    Loop closure starts at 20 m with no minimum loop area (step 9, confirmed in step 41).
 5. Activity types: are cycling captures weighted differently from walking and running? **Step 47 (owner,
@@ -366,4 +366,4 @@ A GPS trail reveals where someone lives, works and runs every day.
 
 ---
 
-**Last Updated**: 2026-12-11
+**Last Updated**: 2026-12-13
