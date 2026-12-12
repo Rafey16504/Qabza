@@ -25,4 +25,6 @@ export const mapConfig = {
   compassClearPt: 56,
   /** How long the camera takes to frame a new box (frameBounds); 0 with reduced motion. */
   frameAnimationMs: 600,
+  /** Disk kept for map tiles seen before (Mapbox's own default is 50 MB), so familiar streets draw offline. */
+  tileCacheBytes: 300 * 1024 * 1024,
 } as const;

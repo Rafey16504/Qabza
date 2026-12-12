@@ -18,6 +18,7 @@ import { useOwnCaptures } from '@/features/territory/useOwnCaptures';
 import { useTerritories } from '@/features/territory/useTerritories';
 import { tourSeenKey, tourSeenSchema } from '@/features/tour/tourCards';
 import { useStrings } from '@/i18n';
+import { useReach } from '@/lib/network';
 import { readPreference } from '@/lib/preferences';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
@@ -59,7 +60,10 @@ export function MapScreen() {
   // rationale back.
   const [declined, setDeclined] = useState(false);
   const [viewport, setViewport] = useState<MapViewport | null>(null);
-  const { territories, zoomedOut, failed } = useTerritories(viewport);
+  const { territories, zoomedOut, failed: territoryFailed } = useTerritories(viewport);
+  // Offline or server down, the bar's banner already says so (and the player's own land is the phone's copy).
+  const reach = useReach();
+  const failed = territoryFailed && reach === 'online';
   // A copy, so the card keeps showing what was tapped while shapes refetch.
   const [selected, setSelected] = useState<Territory | null>(null);
   const { stats, refresh: refreshStats } = useProfileStats();

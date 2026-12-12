@@ -12,6 +12,7 @@ import type { MapViewport, MapZone } from '@/features/map/types';
 import { useLocationAccess } from '@/features/map/useLocationAccess';
 import { issueMessage, useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
+import { clearOwnCache } from '@/lib/ownCache';
 import { supabase } from '@/lib/supabase';
 import { makeStyles, spacing } from '@/theme';
 
@@ -52,6 +53,8 @@ export function AddZoneScreen() {
     setSaving(true);
     try {
       await addZone(supabase, { lat: center.latitude, lng: center.longitude, radiusM, label });
+      // The zone removed territory: the phone's copy of it must not show those shapes offline.
+      await clearOwnCache('territory');
       router.back();
     } catch (caught) {
       logCode('Privacy zone add failed', caught);

@@ -4,6 +4,7 @@ import { ActivityIndicator, RefreshControl, SectionList, StyleSheet, View } from
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import type { WaitingUpload } from '@/features/activity/uploadStore';
 import type { SkippedImport } from '@/features/sync/importStore';
@@ -122,14 +123,13 @@ export function InboxSegment({ header, inbox }: { header?: ReactElement; inbox: 
       ListHeaderComponent={
         <View style={styles.header}>
           {header}
-          <FormError
-            message={
-              inbox.actionError
-                ? t.inbox[inbox.actionError]
-                : inbox.failed
-                  ? t.inbox.loadFailed
-                  : null
-            }
+          <FormError message={inbox.actionError ? t.inbox[inbox.actionError] : null} />
+          <LoadProblem
+            failed={inbox.failed && !inbox.actionError}
+            message={t.inbox.loadFailed}
+            onRetry={() => {
+              inbox.refresh();
+            }}
           />
         </View>
       }

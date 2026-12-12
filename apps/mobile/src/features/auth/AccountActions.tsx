@@ -9,6 +9,7 @@ import { clearFollowedRoute } from '@/features/routes/followedRoute';
 import { clearSyncSettings } from '@/features/sync/syncSettings';
 import { useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
+import { clearOwnCaches } from '@/lib/ownCache';
 import { supabase } from '@/lib/supabase';
 import { spacing } from '@/theme';
 
@@ -35,6 +36,7 @@ export function AccountActions() {
         console.warn('Clearing local activities failed', cause);
       });
       await clearFollowedRoute();
+      await clearOwnCaches();
       await clearSyncSettings();
     } catch (caught) {
       setError(authErrorMessage(caught, t));

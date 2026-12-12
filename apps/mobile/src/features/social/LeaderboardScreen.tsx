@@ -3,7 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { ChipGroup } from '@/components/ui/ChipGroup';
-import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
@@ -83,7 +83,7 @@ export function LeaderboardScreen({ initialBoard = 'week' }: { initialBoard?: Bo
         value={show}
         onChange={setShow}
       />
-      <FormError message={failed ? s.loadFailed : null} />
+      <LoadProblem failed={failed} message={s.loadFailed} onRetry={refresh} />
       {data?.kind === 'places' ? <PlaceList places={data.places} board={board} /> : null}
       {data?.kind === 'players' ? (
         <LeaderboardList entries={data.entries} emptyText={emptyText} />

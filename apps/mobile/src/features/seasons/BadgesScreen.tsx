@@ -2,6 +2,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 
 
 import { AppText } from '@/components/ui/AppText';
 import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { useStrings } from '@/i18n';
 import { makeStyles, spacing, useTheme } from '@/theme';
 
@@ -32,7 +33,7 @@ export function BadgesScreen() {
         />
       }
     >
-      <FormError message={failed ? s.badgesFailed : null} />
+      <LoadProblem failed={failed} message={s.badgesFailed} onRetry={refresh} />
       {!skins && !failed && (
         <ActivityIndicator color={colors.accent} accessibilityLabel={s.badgesLoading} />
       )}

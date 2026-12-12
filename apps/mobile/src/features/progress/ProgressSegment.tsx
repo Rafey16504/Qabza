@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { ProfileStats } from '@/features/history/ProfileStats';
 import { useProfileStats } from '@/features/history/useProfileStats';
@@ -56,7 +56,12 @@ export function ProgressSegment({ state }: { state: ProgressState }) {
     >
       <LevelHero state={state} rivals={rivals} />
       <View style={styles.sections}>
-        <FormError message={failed || statsFailed ? t.profile.loadFailed : null} />
+        <LoadProblem
+          failed={failed || statsFailed}
+          message={t.profile.loadFailed}
+          onRetry={refreshAll}
+          showingSaved={progress !== null}
+        />
         <ChallengeList progress={progress} onChooseAvatar={chooseAvatar} avatarBusy={avatarBusy} />
         <View style={styles.section}>
           <SectionHeader

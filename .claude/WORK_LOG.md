@@ -7,6 +7,8 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-13: Step 36: Qabza works offline (opens signed in with your saved profile, activities, progress and territory; offline / can't-reach-Qabza line; uploads retry on reconnect; offline states with Try again), shows a crash screen with Restart, and keeps more map tiles (app 0.10.0).
+
 - 2026-12-13: Step 58 (exact territory shapes) moved to an "After launch" section at the end of build-plan-2, and a new `docs/decisions.md` lists the big owner decisions with pointers to their details.
 - 2026-12-13: Version numbers are 0.x until launch (1.9.1 is now 0.9.1, new Android build), and Account shows the version and update it runs, opening an "App version" screen with each version's notes in plain words.
 - 2026-12-12: Walk fixes (B8): a dashed line shows where a loop closed short of its start, hold to finish ends the moment it fills (without losing the next tap), and activity stat tiles no longer break words.

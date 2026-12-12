@@ -3,6 +3,7 @@ import { Linking, ScrollView, StyleSheet } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { ToggleRow } from '@/components/ui/ToggleRow';
 import { useStrings } from '@/i18n';
 import { makeStyles, spacing } from '@/theme';
@@ -18,7 +19,7 @@ export function NotificationSettingsScreen() {
   const styles = useStyles();
   const t = useStrings();
   const n = t.notifications;
-  const { preferences, loadFailed, saving, notice, change, changeQuietHours } =
+  const { preferences, loadFailed, reload, saving, notice, change, changeQuietHours } =
     useNotificationSettings();
   const noticeText =
     notice === 'blocked'
@@ -37,7 +38,7 @@ export function NotificationSettingsScreen() {
     >
       <AppText>{n.settingsIntro}</AppText>
       {pushDelivery === 'local' && <AppText variant="caption">{n.localOnly}</AppText>}
-      <FormError message={loadFailed ? n.settingsLoadFailed : null} />
+      <LoadProblem failed={loadFailed} message={n.settingsLoadFailed} onRetry={reload} />
       {preferences !== null &&
         rows.map((key) => (
           <ToggleRow

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { FormError } from '@/components/ui/FormError';
+import { LoadProblem } from '@/components/ui/LoadProblem';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useStrings } from '@/i18n';
 import { logCode } from '@/lib/logCode';
@@ -66,7 +66,7 @@ export function PlaceLeaderboardScreen({
         onChange={setBoard}
       />
       <AppText variant="caption">{s.boardHints[board]}</AppText>
-      <FormError message={failed ? s.loadFailed : null} />
+      <LoadProblem failed={failed} message={s.loadFailed} onRetry={refresh} />
       <LeaderboardList
         entries={data}
         emptyText={{ week: s.emptyWeek, season: s.emptySeason, held: s.emptyHeld }[board]}

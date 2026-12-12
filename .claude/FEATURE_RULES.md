@@ -204,9 +204,22 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   Sign out (`AccountActions`) asks first only while an activity is recording or paused (`hasUnfinishedActivity`): it
   discards local trails; a failed check asks too.
 - **Crash reports** go only through `lib/telemetry.ts` (Sentry, ESLint-enforced): off in dev and without a DSN; no PII,
-  screenshots, view trees, console breadcrumbs, request bodies or traces; every event and breadcrumb passes
-  `telemetryScrub.ts` (coordinates, fractional numbers, URL queries). `logCode` adds a code-only breadcrumb. New data
-  sent to Sentry needs the same review.
+  screenshots, view trees, console breadcrumbs, request bodies, traces or replays (both replay rates set to 0); every
+  event and breadcrumb passes `telemetryScrub.ts` (coordinates, fractional numbers, URL queries). `logCode` adds a
+  code-only breadcrumb. New data sent to Sentry needs the same review.
+- **Crash screen** (step 36, `features/crash`): release builds route fatal JS errors (global handler) and render errors
+  (`CrashBoundary`, under `I18nProvider`) to `CrashScreen`, reported with `reportCrash`; Restart = `reloadAppAsync`, and a
+  recording resumes through launch recovery. Development keeps the red error screen.
+- **Offline** (step 36): `lib/network.ts` is the one connection state: `offline` (expo-network), `serverDown` (the
+  Supabase fetch got no answer or a 502–504/52x while online; any answer clears it), else `online`. `onReconnect`
+  retries the upload queue and watch imports and reloads own data. `OfflineBanner` sits inside `TopBar`; screens that load
+  server data show `LoadProblem` (offline text + Try again) instead of only an error. Only the player's own data is kept
+  between launches (`lib/ownCache.ts`, `qabza.cache.*`, tagged with the user id, Zod-parsed, cleared on sign out):
+  profile, activity list (newest unfiltered page), profile stats, progress (not rivals), own territory shapes (last fetch
+  with some, ≤ 400 K chars; dropped when a privacy zone is added). Boards, feed, inbox, badges and other players are never cached. An offline launch keeps the
+  stored session (`readStoredSession`: Supabase reports none when an expired token can't refresh) and the cached profile;
+  only a missing profile row (`PGRST116`) or no copy reaches "account error". The Mapbox tile cache is 300 MB
+  (`mapConfig.tileCacheBytes`, TileStore `disk-quota`); no offline downloads.
 - **The profile picture** is `avatars/<uid>/avatar.jpg` (private bucket, JPEG ≤ 512 KB, Storage RLS on that exact
   path), resized to 512 px on the phone (`pickAvatar`). Storage files don't cascade: `deleteAccount` removes it
   through the Storage API before `delete_account`, and stops if that fails.

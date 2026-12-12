@@ -21,6 +21,7 @@ import { TextLink } from '@/components/ui/TextLink';
 import { boundsOf } from '@/features/map/mapBounds';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import { useStrings } from '@/i18n';
+import { useOnline } from '@/lib/network';
 import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 import { useActivity } from './activityContext';
@@ -44,6 +45,7 @@ export function SaveActivityScreen() {
   const { height } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   const recorder = useActivity();
+  const online = useOnline();
   const { activity, busy } = recorder;
   const suggested = activity ? autoName(activity.startedAtMs, activity.type, t) : '';
   const [name, setName] = useState(suggested);
@@ -145,6 +147,11 @@ export function SaveActivityScreen() {
         </View>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(bottom, spacing.lg) }]}>
+        {!online && (
+          <AppText variant="label" accessibilityLiveRegion="polite" style={styles.offlineNote}>
+            {t.offline.saveLater}
+          </AppText>
+        )}
         <Button
           label={t.save.save}
           size="large"
@@ -208,5 +215,6 @@ const useStyles = makeStyles(({ colors }) =>
     },
     discard: { alignItems: 'center', marginTop: spacing.xs },
     center: { textAlign: 'center' },
+    offlineNote: { textAlign: 'center', marginBottom: spacing.sm },
   }),
 );
