@@ -6,6 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormError';
 import { RenameField } from '@/components/ui/RenameField';
+import { closingLinks } from '@/features/activity/closingLinks';
 import { boundsOf } from '@/features/map/mapBounds';
 import { QabzaMap } from '@/features/map/QabzaMap';
 import type { MapViewport } from '@/features/map/types';
@@ -53,6 +54,7 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
   const [openedAtMs] = useState(() => Date.now());
   const { territories } = useTerritories(viewport);
   const fitBounds = useMemo(() => boundsOf(activity.segments.flat()), [activity.segments]);
+  const links = useMemo(() => closingLinks(activity.segments), [activity.segments]);
   const [name, setName] = useState(activity.name);
   const title = name ?? t.activityTypes.label[activity.type];
   const noRoute =
@@ -71,6 +73,7 @@ function ActivityDetailContent({ activity }: { activity: ActivityDetail }) {
             showUserLocation={false}
             following={false}
             trail={activity.segments}
+            trailLinks={links}
             fitBounds={fitBounds}
             territories={territories}
             onViewportChange={setViewport}

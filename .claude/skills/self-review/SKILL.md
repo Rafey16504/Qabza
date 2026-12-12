@@ -217,6 +217,9 @@ own bundle id, so nothing loops · Windows can't prebuild iOS: the `ios-unsigned
 A `PressableScale` in a row shrinks through `layoutStyle` (flex in `style` never reaches the row): screenshot docks and
 button rows in their longest state (recording, large text) · a `ShapeSource` with `onPress` swallows map taps, so it
 listens only when its screen passes a handler.
+A control that swaps the screen while the finger is still down (hold to finish) is a gesture-handler gesture, never a
+Pressable (a Pressable removed under a finger swallows the next tap: test one tap right after on the emulator); a local
+`GestureHandlerRootView` gets a style (its default `flex: 1` collapses where buttons stack at large text).
 Per-frame map animation (the gliding dot) updates only a tiny source, never a whole trail every frame, jumps through
 big catch-up batches, idles when paused, and has a reduced-motion path (jump).
 Background runners started per session (upload queue, watch sync) stop writing after sign out (a generation check),
@@ -272,6 +275,7 @@ section of step 4 and a dated line to the changelog. Remove lines that turned ou
 
 ## Changelog
 
+- 2026-12-12: Screen swaps under a held finger need a gesture-handler gesture; local root view style (Phase B fix B8).
 - 2026-12-12: Per-frame map animation: tiny sources only, jump through catch-ups, idle when paused (Phase B fix B7).
 - 2026-12-12: iPhone builds on EAS: entitlement stripping lives in two build files (step 57).
 - 2026-12-12: Settings beside the push types stay out of anyOn/turnedOn and keep old RPCs working (quiet hours opt-in).

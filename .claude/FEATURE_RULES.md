@@ -54,7 +54,12 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
 - **Recording UI**: Finish is hold-to-finish (`HoldToFinish`) → the save screen (`phase: 'reviewing'`, paused) → Save,
   Resume or Discard (confirmed; `discardRecording` deletes it from the phone); nothing uploads before Save. Finishing
   under `minClaimDistanceM` (`tooShort.ts`) skips the save screen: "Too short to save", and it is dropped. The hold
-  finishes as the finger lifts (a button removed under a finger swallows the next tap). The live big number is the local claim estimate (`claimEstimate.ts`; under `minClaimDistanceM` the hero, notice and Live Activity say "Claiming starts after 50 m" and
+  finishes the moment the pill fills (owner, 2026-12-12), and the save screen ignores taps for
+  `recorderConfig.saveTapGuardMs` (300 ms) so the lifting finger presses nothing. The activity map and the save screen
+  draw a dashed link (`closingLinks.ts`, `QabzaMap` `trailLinks`) where a trail end closed a loop without touching
+  itself (within the closing distance, ≥ the revisit gap of trail back, room for a hole in the server's band); display
+  only. Pieces resumed within `pauseJoinDistanceM` count as one line for the search (the server joins pauses), but the
+  join isn't drawn (a short gap can be a privacy zone's edge). The live big number is the local claim estimate (`claimEstimate.ts`; under `minClaimDistanceM` the hero, notice and Live Activity say "Claiming starts after 50 m" and
   the metres left (`LiveClaim.startsInM`), never a bare 0: corridor +
   loops by the server's rules on the same grid, own privacy zones out, loop search only on a revisit and throttled; fed
   once per runtime by `liveClaim.ts` from the recorder sink and the screen, which flushes a held-back search while
@@ -80,6 +85,8 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
 - **Recorder at large text**: from font scale 1.3 (`lib/useLargeText`) side-by-side buttons stack; the stats row stays one
   row with its text capped (`LiveStats`: labels 1.1, values 1.15), or words and times break mid-word at 360 pt. The map's
   Routes and Start stack too. When the panel leaves the map too short, the map buttons move beside the compass.
+  Stat tiles in a wrapping row use a basis of at least 140 pt (two a row on a 360 pt phone; 100 fitted three and broke
+  "DISTANCE") and the whole row from 1.3 (`lib/tileBasis.ts`, activity detail).
 - **The phone's Location switch** (`features/map/locationServices.ts`): expo-location silently never asks for fixes when a
   task starts with it off, so Start, Resume and recentre go through `ensureLocationServices` (Android's own dialog, iOS
   Settings; Android reports the switch late, so after "Turn on" it polls up to 5 s) and `recorder.ts` refuses to start

@@ -1,5 +1,5 @@
 import { activityNameMaxLength, activityNoteMaxLength } from '@qabza/shared';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -26,8 +26,10 @@ import { makeStyles, radius, spacing, touch, useTheme } from '@/theme';
 import { useActivity } from './activityContext';
 import { autoName } from './autoName';
 import { ClaimEstimateHero } from './ClaimEstimateHero';
+import { closingLinks } from './closingLinks';
 import { LiveStats } from './LiveStats';
 import { LoopClosedChip } from './LoopClosedChip';
+import { recorderConfig } from './recorderConfig';
 import { trailLines } from './trailJoin';
 
 /**
@@ -48,6 +50,17 @@ export function SaveActivityScreen() {
   const [note, setNote] = useState('');
   const trail = useMemo(() => trailLines(recorder.points), [recorder.points]);
   const fitBounds = useMemo(() => boundsOf(trail.flat()), [trail]);
+  const links = useMemo(() => closingLinks(trail), [trail]);
+  // Hold to finish ends under the finger: taps in the first moment are that finger lifting, not a choice.
+  const [tapsOn, setTapsOn] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setTapsOn(true);
+    }, recorderConfig.saveTapGuardMs);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
   if (!activity) return null;
 
   const confirmDiscard = () => {
@@ -74,12 +87,15 @@ export function SaveActivityScreen() {
             fitBounds={fitBounds ?? undefined}
             topInset={top + touch.min}
             trail={trail}
+            trailLinks={links}
           />
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel={t.record.resume}
             disabled={busy}
-            onPress={() => void recorder.resume()}
+            onPress={() => {
+              if (tapsOn) void recorder.resume();
+            }}
             style={[styles.resume, { top: top + spacing.sm }]}
           >
             <Icon
@@ -134,6 +150,7 @@ export function SaveActivityScreen() {
           size="large"
           busy={busy}
           onPress={() => {
+            if (!tapsOn) return;
             const trimmedNote = note.trim();
             void recorder.save({
               // A cleared name falls back to the suggestion: every activity has one.
@@ -147,7 +164,7 @@ export function SaveActivityScreen() {
             label={t.save.discard}
             role="button"
             onPress={() => {
-              if (!busy) confirmDiscard();
+              if (tapsOn && !busy) confirmDiscard();
             }}
           />
         </View>

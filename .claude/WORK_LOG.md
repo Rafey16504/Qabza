@@ -7,6 +7,7 @@ Format: `- YYYY-MM-DD: what was done`
 
 ## 2026-12
 
+- 2026-12-12: Walk fixes (B8): a dashed line shows where a loop closed short of its start, hold to finish ends the moment it fills (without losing the next tap), and activity stat tiles no longer break words.
 - 2026-12-12: While recording, the map's dot now glides from fix to fix with the camera (and the trail's end with it) instead of jumping once a second, on iPhone and Android.
 - 2026-12-12: Step 57: the unsigned iPhone .ipa now builds on EAS (`ios-unsigned` profile, custom build, `eas_ios_download.py`) and installs with xtool; the GitHub workflow stays as the fallback.
 - 2026-12-12: Phase B leftovers (1.9.1): push taps open their screen after Android kills Qabza, uninstalled phones' push tokens are removed, the old "Loop closed" notice goes, largest-text fixes, and quiet hours are now an opt-in switch (pushes go out when due).

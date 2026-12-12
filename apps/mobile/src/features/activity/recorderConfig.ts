@@ -91,6 +91,8 @@ export const recorderConfig = {
   minClaimDistanceM: 50,
   /** Finish needs a hold this long (no accidental stops mid-run). */
   holdToFinishMs: 1_200,
+  /** Hold to finish ends under the finger: the save screen ignores taps this long, so the lifting finger presses nothing. */
+  saveTapGuardMs: 300,
   /** The optional countdown before recording starts. */
   countdownS: 3,
 } as const;

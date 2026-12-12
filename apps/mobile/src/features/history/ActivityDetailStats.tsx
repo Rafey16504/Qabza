@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { StatTile } from '@/components/ui/StatTile';
@@ -12,7 +12,7 @@ import { paceSPerKm, speedKmh } from '@/features/activity/stats';
 import { useStrings } from '@/i18n';
 import { formatArea } from '@/lib/formatArea';
 import { groupThousands } from '@/lib/formatNumber';
-import { useScaledBasis } from '@/lib/useScaledBasis';
+import { tileBasis } from '@/lib/tileBasis';
 import { makeStyles, spacing } from '@/theme';
 
 import type { ActivityDetail } from './historyApi';
@@ -22,7 +22,7 @@ import { activityStatusText } from './activityStatusText';
 export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) {
   const styles = useStyles();
   const t = useStrings();
-  const tileBasis = useScaledBasis(100);
+  const basis = tileBasis(tileBasisPt, useWindowDimensions().fontScale);
   const movingMs = activity.movingS * 1000;
   const distance = formatDistance(activity.distanceM, t.units);
   const tiles = [
@@ -68,7 +68,7 @@ export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) 
             label={label}
             value={value}
             unit={unit}
-            style={[styles.tile, tileBasis]}
+            style={[styles.tile, basis]}
           />
         ))}
       </View>
@@ -99,6 +99,9 @@ export function ActivityDetailStats({ activity }: { activity: ActivityDetail }) 
     </View>
   );
 }
+
+// Two tiles a row on a 360 pt-wide phone at normal text (100 fitted three, and "DISTANCE" broke mid-word).
+const tileBasisPt = 140;
 
 const useStyles = makeStyles(({ colors }) =>
   StyleSheet.create({
