@@ -61,7 +61,7 @@ export function HoldToFinish({ onFinish, disabled = false }: HoldToFinishProps) 
 
   return (
     // Its own root: the long press works here without wrapping the whole app's touch handling.
-    <GestureHandlerRootView>
+    <GestureHandlerRootView style={styles.root}>
       <GestureDetector gesture={hold}>
         <View
           accessible
@@ -90,6 +90,8 @@ const holdSlopPt = 24;
 
 const useStyles = makeStyles(({ colors }) =>
   StyleSheet.create({
+    // Not the root view's default flex: 1, which collapses it where the buttons stack (large text).
+    root: { alignSelf: 'stretch' },
     pill: {
       minHeight: touch.moving,
       borderRadius: radius.full,
