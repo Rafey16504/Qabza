@@ -7,6 +7,8 @@ gets an entry here in the same PR that changes the plan.
 
 | Date | Decision | Why | Details |
 |---|---|---|---|
+| 2026-12-13 | Phase C starts before the owner's Phase B phone checks are in; results come later | — | build-plan-2 "Order" |
+| 2026-12-13 | Offline (step 36): bigger Mapbox tile cache (no downloads), only the player's own data kept on the phone, expo-network for reconnects (0.10.0) | — | build-plan-2 step 36 |
 | 2026-12-12 | Numbered 0.x until launch; launch is 1.0.0 (1.9.1 became 0.9.1) | The app isn't launched yet | build-plan-2 Phase B device check (B9); FEATURE_RULES "Version numbers" |
 | 2026-12-12 | "What's new": one entry per version, updates fold into it; no dot or pop-up after an update | — | build-plan-2 Phase B device check (B9) |
 | 2026-12-11 | Exact territory shapes replace 10 m squares only **after launch**, as a big update (step 58); squares stay until then | — | build-plan-2 "After launch"; game-design §7.3 |

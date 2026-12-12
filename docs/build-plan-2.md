@@ -38,6 +38,9 @@ them, they show real streets).
 | Deferred | 30, 31, 55 | Pro tier, store release, iPhone APNs push (when the owner says the Apple account is paid) | |
 | After launch | 58 | Exact territory shapes instead of 10 m squares, as a big update (owner, 2026-12-11; `docs/decisions.md`) | yes |
 
+**Phase B device check results come later (owner, 2026-12-13)**: Phase C starts while the owner's open Phase B phone
+checks wait; their results are added when the owner sends them.
+
 **Phase by phase (owner, 2026-12-10)**: finish every step of a phase (and its device check) before starting the next
 phase; the next step is always the first open row of the earliest open phase. Every finished prompt (step, device
 check, review, or a numbered item inside a list step) starts with "✅ DONE ·" and its Order row is struck through
@@ -714,6 +717,17 @@ Added to step 36 (owner, 2026-12-08):
 - When something isn't working, say so at once: a clear screen or banner for no internet, server unreachable, location
   off (26b-4 item 2) and a crash (26b-4 item 19), each with what still works and a Retry. Don't block the app behind a
   "you need internet" screen unless the action really needs it (first sign-in).
+```
+
+Decided for step 36 (owner, 2026-12-13; checked first: today an offline open ends at "account error" because
+`AuthProvider` treats a failed profile load as `profileError`; `useRemote` keeps nothing between launches; uploads retry
+only on backoff and on foreground; no NetInfo, no offline banner, no crash screen; recording and the queue already work):
+```
+- Map: no downloads; raise Mapbox's automatic tile cache so places the player usually walks stay available offline.
+- Cached data: only the player's own (profile, own territory, activity list, progress) kept on the phone between
+  launches; boards, feed, inbox, badges and other players show an "Offline" state with Retry.
+- Reconnect: expo-network (state + change listener) retries the upload queue and drives the offline banner. Native
+  module: version 0.10.0, new builds for both phones.
 ```
 
 ### Step 59: Links opened from a closed app land on the map (found in the Phase B device check; owner, 2026-12-12: plan it)
