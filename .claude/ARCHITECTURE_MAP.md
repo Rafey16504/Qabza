@@ -72,7 +72,7 @@ Qabza/
 │           │                #   (Stack.Protected per auth status) → (auth)/ welcome (initial), sign-in (?mode=join|signIn),
 │           │                #   verify · loading · account-error · onboarding · (app)/ (signed in; _layout holds the recorder):
 │           │                #   (tabs)/ Me · Capture · Social (NativeTabs on iOS, FloatingTabBar on Android): index (Capture map),
-│           │                #   profile/ (Stack: index = Me, activity/[id], account, privacy, privacy-zone, battery,
+│           │                #   profile/ (Stack: index = Me, activity/[id], account, app-version, privacy, privacy-zone, battery,
 │           │                #   competitions, badges, watch-sync), social/ (Stack: index = Feed / Boards / Friends,
 │           │                #   leaderboards, place/[id], friends = invite-link target) · record (full screen, above the tabs)
 │           │                #   · tour (full-screen modal) · record-options (form sheet) · routes/ (Stack: index = My routes,
@@ -83,6 +83,9 @@ Qabza/
 │           │   │            #   minVersionApi.ts (app_min_version RPC), appBuild.ts (platform + config version),
 │           │   │            #   useUpdateGate (open/foreground check, qabza.minAppVersion, waits for a recording),
 │           │   │            #   UpdateGate (root: replaces the app) + UpdateRequiredScreen
+│           │   ├── app-version/ # B9: releases.ts (versions newest first; notes in en.ts appVersion.notes; + test),
+│           │   │            #   bundle.ts (update / as installed / dev; + test), runningBuild.ts (expo-updates +
+│           │   │            #   config version), VersionRow (Account) → AppVersionScreen + ReleaseCard
 │           │   └── activity/ #  recorder: engine/RecorderEngine.ts (interface) + expoLocationEngine.ts (expo-location task,
 │           │                #   Android foreground service) + engine/recordingNotice.ts (the only qabza-recording-notice binding) + engine/fixTiming.ts
 │           │                #   (once a minute logs `[qabza-fixes]`: batch sizes and gaps, no positions, + test);

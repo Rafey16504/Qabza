@@ -162,6 +162,45 @@ export const en = {
     tourButton: 'How Qabza works',
     deleteNote: 'Deleting your account removes your activities, trails and territory for good.',
   },
+  appVersion: {
+    title: 'App version',
+    version: (version: string) => `Version ${version}`,
+    /** The EAS Update this phone runs, by the short id the owner's notes use. */
+    update: (id: string) => `Update ${id}`,
+    asInstalled: 'As installed, no updates yet',
+    development: 'Development build',
+    rowHint: "See what's new in each version",
+    intro: 'What changed in each version of Qabza, newest first.',
+    onThisPhone: 'On this phone',
+    showNotes: 'Shows what changed',
+    hideNotes: 'Hides what changed',
+    /** Plain words for players: what they'll notice, no step numbers or technical terms. Newest version first. */
+    notes: {
+      '0.9.1': [
+        'While you record, the dot on the map glides smoothly with the map instead of jumping every second.',
+        'When a loop closes a little short of where it started, a dashed line shows where it was joined.',
+        'Hold to finish ends the moment the bar fills, and your next tap counts straight away.',
+        'Activity stats sit two to a row and no longer break words, even with large text.',
+        'Tapping a notification opens the right screen, even when Qabza was closed.',
+        'Quiet hours are now a switch you turn on. Until then, notifications arrive when they happen.',
+        'Screens fit better at the largest text sizes.',
+        'This screen: see which version you have and what changed.',
+      ],
+      '0.9.0': [
+        'The dot on the map stays on your trail while you record.',
+        'The recording notification keeps up with your live distance, time and pace.',
+        'If Location is off when you press Start, Qabza helps you turn it on and then starts recording.',
+        'Discarding a recording, and finishing one too short to save, work more clearly.',
+        '"Loop closed" shows only when you are really back where the loop started.',
+        'A loop claims every square that is at least a quarter inside it, so loops earn more of the ground they circle.',
+        'The recording screen stays readable at the largest text size.',
+      ],
+      '0.8.0': [
+        'Spoken directions when you follow a route: turns, leaving and rejoining the route, a loop about to close, and arriving.',
+        'Directions play over your music and with the screen off, and a mute button silences them.',
+      ],
+    },
+  },
   tour: {
     skip: 'Skip',
     next: 'Next',

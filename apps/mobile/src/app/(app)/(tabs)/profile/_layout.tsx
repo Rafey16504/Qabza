@@ -16,6 +16,7 @@ export default function ProfileLayout() {
       <Stack.Screen name="index" options={{ title: t.tabs.me, headerShown: false }} />
       <Stack.Screen name="activity/[id]" options={{ title: t.profile.activityTitle }} />
       <Stack.Screen name="account" options={{ title: t.account.title }} />
+      <Stack.Screen name="app-version" options={{ title: t.appVersion.title }} />
       <Stack.Screen name="privacy" options={{ title: t.privacy.screenTitle }} />
       <Stack.Screen name="privacy-zone" options={{ title: t.privacy.newZoneTitle }} />
       <Stack.Screen name="battery" options={{ title: t.battery.title }} />

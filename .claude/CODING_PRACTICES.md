@@ -204,6 +204,9 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 - Add or update tests with each feature: unit tests for logic, pgTAP for RLS and capture SQL, integration tests
   (`*.integration.test.ts`, `npm run test:integration`) against the local stack, e2e for critical flows.
 - Run `/self-review` before every push or PR and fix every 🔴 and 🟡 finding.
+- **Finishing a step that players will notice** adds its lines, in plain words for players, to the running version's
+  notes in `en.ts` (`appVersion.notes`) in the same PR, so its EAS Update or build brings them. A new `version` gets a
+  new entry in `features/app-version/releases.ts` (FEATURE_RULES "Version numbers").
 
 ---
 
