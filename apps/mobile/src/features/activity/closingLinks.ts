@@ -7,8 +7,9 @@ import { recorderConfig } from './recorderConfig';
  * `loop_close_distance_m` of itself, so a player who stops ~10 m short of the start still earns the loop, but the
  * drawn trail shows a gap there. For each end of each line this finds the nearest point of the same line within
  * `closeM`, at least `minTrailM` of trail away, whose enclosed ring leaves a hole in the server's band (a point inside
- * at least `holeRadiusM` from the ring), and returns the link [end, that point] to draw dashed. Display only: capture
- * is the server's.
+ * at least `holeRadiusM` from the ring), and returns the link [end, that point] to draw dashed. Pieces that resume
+ * within `joinM` of where the last one stopped (a pause) count as one line, as the server's clean_trail joins them; the
+ * join itself isn't drawn (a short gap can also be a privacy zone's edge). Display only: capture is the server's.
  */
 export interface ClosingLinkConfig {
   closeM: number;
@@ -17,6 +18,8 @@ export interface ClosingLinkConfig {
   holeRadiusM: number;
   /** Spacing of the points tried for that; a hole is accepted within one step of the radius. */
   sampleStepM: number;
+  /** A pause resumed within this joins two pieces into one line: the server's pause_join_distance_m. */
+  joinM: number;
   /** Shorter gaps are invisible under the trail's line. */
   minGapM: number;
 }
@@ -26,6 +29,7 @@ export const closingLinkConfig: ClosingLinkConfig = {
   minTrailM: recorderConfig.estimateLoopRevisitGapM,
   holeRadiusM: recorderConfig.estimateLoopCloseDistanceM / 2,
   sampleStepM: 2.5,
+  joinM: recorderConfig.pauseJoinDistanceM,
   minGapM: 2,
 };
 
@@ -134,12 +138,31 @@ function sameLink(a: readonly Xy[], b: readonly Xy[], toleranceM: number): boole
   return (near(a[0], b[0]) && near(a[1], b[1])) || (near(a[0], b[1]) && near(a[1], b[0]));
 }
 
+/** Consecutive pieces joined where the next starts within `joinM` of where the last stopped. */
+function joinPauses(lines: readonly (readonly LatLng[])[], joinM: number): LatLng[][] {
+  const joined: LatLng[][] = [];
+  for (const line of lines) {
+    const current = joined.at(-1);
+    const end = current?.at(-1);
+    const start = line[0];
+    if (!current || !end || !start) {
+      if (line.length > 0) joined.push([...line]);
+      continue;
+    }
+    const { toXy } = projector(end);
+    const gap = toXy(start);
+    if (Math.hypot(gap.x, gap.y) <= joinM) current.push(...line);
+    else joined.push([...line]);
+  }
+  return joined;
+}
+
 export function closingLinks(
   lines: readonly (readonly LatLng[])[],
   cfg: ClosingLinkConfig = closingLinkConfig,
 ): LatLng[][] {
   const links: LatLng[][] = [];
-  for (const line of lines) {
+  for (const line of joinPauses(lines, cfg.joinM)) {
     const first = line[0];
     const last = line.at(-1);
     if (!first || !last || line.length < 3) continue;

@@ -67,9 +67,19 @@ describe('closingLinks', () => {
     expect(lengthM(links[0] ?? [])).toBeCloseTo(12, 0);
   });
 
-  it('keeps each line to itself (a pause or zone split never joins two pieces)', () => {
+  it('joins a piece after a pause resumed nearby, linking from its end', () => {
+    // The loop stops 17 m short, a pause, then 8 m more towards the start from 3 m away (the owner's walk).
+    const loop = path([0, 0], [100, 0], [100, 100], [0, 100], [0, 17]);
+    const after = path([3, 15], [3, 7]);
+    const links = closingLinks([loop, after]);
+    expect(links).toHaveLength(1);
+    expect(links[0]?.[0]).toEqual(after.at(-1));
+    expect(lengthM(links[0] ?? [])).toBeCloseTo(7, 0);
+  });
+
+  it('keeps pieces apart when the next starts farther than the pause join distance', () => {
     const a = path([0, 0], [100, 0], [100, 100]);
-    const b = path([90, 105], [0, 100], [0, 10]);
+    const b = path([60, 105], [0, 100], [0, 10]);
     expect(closingLinks([a, b])).toEqual([]);
   });
 
