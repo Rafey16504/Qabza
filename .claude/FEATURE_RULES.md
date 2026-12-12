@@ -58,7 +58,8 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
   `recorderConfig.saveTapGuardMs` (300 ms) so the lifting finger presses nothing. The activity map and the save screen
   draw a dashed link (`closingLinks.ts`, `QabzaMap` `trailLinks`) where a trail end closed a loop without touching
   itself (within the closing distance, ≥ the revisit gap of trail back, room for a hole in the server's band); display
-  only, each line on its own (never across a pause or zone split). The live big number is the local claim estimate (`claimEstimate.ts`; under `minClaimDistanceM` the hero, notice and Live Activity say "Claiming starts after 50 m" and
+  only. Pieces resumed within `pauseJoinDistanceM` count as one line for the search (the server joins pauses), but the
+  join isn't drawn (a short gap can be a privacy zone's edge). The live big number is the local claim estimate (`claimEstimate.ts`; under `minClaimDistanceM` the hero, notice and Live Activity say "Claiming starts after 50 m" and
   the metres left (`LiveClaim.startsInM`), never a bare 0: corridor +
   loops by the server's rules on the same grid, own privacy zones out, loop search only on a revisit and throttled; fed
   once per runtime by `liveClaim.ts` from the recorder sink and the screen, which flushes a held-back search while
