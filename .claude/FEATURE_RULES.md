@@ -234,4 +234,4 @@ changing it; add a section when a new feature sets its own rules. `CODING_PRACTI
 
 ---
 
-**Last Updated**: 2026-12-12
+**Last Updated**: 2026-12-13

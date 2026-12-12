@@ -344,4 +344,4 @@ apps/server/       # Hono API, only if capture processing outgrows Postgres func
 
 ---
 
-**Last Updated**: 2026-12-12
+**Last Updated**: 2026-12-13

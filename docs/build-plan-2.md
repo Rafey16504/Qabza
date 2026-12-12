@@ -666,6 +666,22 @@ Rules:
   the end-of-step work. Start the list with the player-facing changes of 0.8.0, 0.9.0 and 0.9.1 (from the work log).
   Decide first: one entry per EAS Update or one per version (updates folded in); whether a first open after an update
   points at the new entry (a quiet dot on Account, never a pop-up).
+- **B9 decided (owner, 2026-12-12)**: one "What's new" entry per version (updates fold into it), no dot after an
+  update. B7 and B8 not yet checked by the owner: both stay open.
+- **B9 built (branch `fix/b9-version`, 0.9.1; Android EAS preview build bb8cdef9)**: `version` 0.9.1 in `app.config.ts`,
+  `apps/mobile/package.json` and its lockfile entry. Step 56 minimums are 0.0.0 for both platforms, local and cloud (one
+  cloud project serves preview and production), so 0.9.1 gets in; nothing compares versions assuming 1.x (only the
+  `set_min_app_version.py` examples said 1.7.0, now 0.9.1). Account's last row: "APP VERSION · Version 0.9.1 · As installed,
+  no updates yet" (an update shows "Update" + its group id's first 8 characters); it opens "App version": the same two
+  lines selectable, then 0.9.1, 0.9.0, 0.8.0 with dates, the running one marked "On this phone" and open, each card
+  opening and closing its notes (`features/app-version`, notes in `en.ts`). Tests: release list matches the config
+  version, stays 0.x, newest first, notes for every version in plain words; bundle labels.
+  **S22 (preview build 0.9.1, installed over USB with data kept, 2026-12-13)**: still signed in; map, territory chip,
+  Feed, Me and Activities load from the cloud. Account row and App version screen in dark and light at font scale 1.0
+  and 2.0: nothing clipped or broken, cards open and close, long press selects "Version 0.9.1" (Copy). A recording
+  starts (fix, territory, stats), pauses, hold to finish ends it ("Too short to save"), the notice goes. iPhone build
+  (`ios-unsigned` + xtool) not started: waits for the owner. Open: owner's look on both phones; an EAS Update on 0.9.1
+  to confirm the row shows its id.
 - **Still open in this check**: iPhone voice directions (owner retest); Step 56 on the iPhone and with TalkBack;
   iPhone "taken" push from a second account (open, screen-off while recording, reopen after closing, tap).
 
@@ -1106,4 +1122,4 @@ One ≤5-line handoff per finished step, newest last: what exists now, anything 
 
 ---
 
-**Last Updated**: 2026-12-12
+**Last Updated**: 2026-12-13

@@ -210,4 +210,4 @@ Paths below describe the planned layout (`.claude/ARCHITECTURE_MAP.md`); adjust 
 
 ---
 
-**Last Updated**: 2026-12-12
+**Last Updated**: 2026-12-13
